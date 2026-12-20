@@ -122,7 +122,7 @@ Triangles, Budget and Rig are the 1★ model's; 2★ and 3★ are the triangles 
 | Sam | Hobbit | `units/sam.py` | 1,596 | 1,600 | 16 bones, 7 clips | 1,757, rigged | 1,741 |
 | Bandobras | Hobbit | `units/bandobras.py` | 1,723 | 2,400 | 33 bones, 7 clips | 1,775, rigged | 1,745 |
 | Elrond | Elf | `units/elrond.py` | 1,594 | 1,600 | 17 bones, 7 clips | 1,792, rigged | 1,862 |
-| Galadriel | Elf | `units/galadriel.py` | 725 | 1,600 | 17 bones, 7 clips | 850, rigged | 970 |
+| Galadriel | Elf | `units/galadriel.py` | 1,596 | 1,600 | 17 bones, 7 clips | 1,737, rigged | 1,951 |
 | Haldir | Elf | `units/haldir.py` | 1,584 | 1,600 | 19 bones, 7 clips | 1,752, rigged | 1,783 |
 | Legolas | Elf | `units/legolas.py` | 1,571 | 1,600 | 18 bones, 7 clips | 1,695, rigged | 1,711 |
 | Arwen | Elf | `units/arwen.py` | 1,659 | 2,400 | 34 bones, 7 clips | 1,707, rigged | 1,702 |
