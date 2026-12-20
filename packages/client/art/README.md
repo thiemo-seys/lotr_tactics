@@ -131,7 +131,7 @@ Triangles, Budget and Rig are the 1★ model's; 2★ and 3★ are the triangles 
 | Gimli | Dwarf | `units/gimli.py` | 793 | 1,600 | 17 bones, 7 clips | 851, rigged | 857 |
 | Glóin | Dwarf | `units/gloin.py` | 719 | 1,600 | 17 bones, 7 clips | 815, rigged | 961 |
 | Aragorn | Gondor | `units/aragorn.py` | 1,472 | 1,600 | 17 bones, 7 clips | 1,600, rigged | 1,650 |
-| Beregond | Gondor | `units/beregond.py` | 793 | 1,600 | 17 bones, 7 clips | 847, rigged | 886 |
+| Beregond | Gondor | `units/beregond.py` | 1,559 | 1,600 | 17 bones, 7 clips | 1,679, rigged | 1,734 |
 | Boromir | Gondor | `units/boromir.py` | 1,578 | 1,600 | 17 bones, 7 clips | 1,720, rigged | 1,724 |
 | Faramir | Gondor | `units/faramir.py` | 742 | 1,600 | 18 bones, 7 clips | 840, rigged | 788 |
 | Éomer | Rohan | `units/eomer.py` | 1,199 | 2,400 | 33 bones, 7 clips | 1,293, rigged | 1,293 |
@@ -638,9 +638,9 @@ For each frame with a clash it prints the deepest point of each carried bone in 
 
 A point counts when it is more than 4 mm inside the target's convex hull and under its surface by the nearest face. That overstates for wide parts, such as pauldrons, hoods, capes, a hunched chest or a head with big ears, whose hull takes in the space between them and the body, and for a mouthpiece at the lips or a hand drawn to the cheek, which are in the head by design. A real clash can be hidden too, such as a fist in a big beard or the butt of a haft inside the body behind the hand that holds it. It samples edges, not faces, so a flat blade's middle can pass through a thin part unseen, and it doesn't look for what the hands carry in the arms, the legs, the other hand or a mount. So check a report against a close render (`preview.py --clips=attack --frames=1,2,3 --size=400`), seen from the game camera's front and back, before changing anything.
 
-The chest materials the models have been checked with, and other options:
+Chest materials the models were checked with:
 
-- On foot: Gimli `mail`; Aragorn `coat,jerkin`, his open coat over his jerkin; Boromir `jerkin,burgundy`, his jerkin laced over his tunic; Faramir `buckskin`; Dáin `plate` with `--targets=beard`; Glóin `coat`; Alatar `team`; Lurtz `plate`; Uglúk `studded-leather`; Shagrat `mail,plate`; Gríma `robe`; the Mouth of Sauron `robe,armour`; Gandalf's gear model `cloak` with `--leave=team` and `--targets=beard`; Éowyn's gear model `corslet`.
+- On foot: Gimli `mail`; Aragorn `coat,jerkin`, his open coat over his jerkin; Boromir `jerkin,burgundy`, his jerkin laced over his tunic; Beregond `sable`; Faramir `buckskin`; Dáin `plate` with `--targets=beard`; Glóin `coat`; Alatar `team`; Lurtz `plate`; Uglúk `studded-leather`; Shagrat `mail,plate`; Gríma `robe`; the Mouth of Sauron `robe,armour`; Gandalf's gear model `cloak` with `--leave=team` and `--targets=beard`; Éowyn's gear model `corslet`.
 - Riders: Éomer `scale`, with `--carried=forearm_l`; Sharku `leather`, with the warg's head, jaw, neck and body as `--targets`; Bandobras `team,shirt` and Arwen `gown`, each with the horse's neck, head and body as `--targets`, and Arwen her hair and cape too.
 - Large: Treebeard `bark,furrows`, his upper trunk (the moss on it is `moss`, and his `team` colour is on his leaves); Sauron `iron`; the Olog-hai `hide,iron`; Shelob `chitin` with `--chest-on=body` (Roster slice D above).
 - Monsters and summons: the goblins `skin`; the Orc grunt `jerkin`; the Eye's Nazgûl `cloak`, with `--targets=spine`; the Cave Troll `hide,scales,belly`; the Balrog `hide,crust,ember,fire`, with `--targets=wing_l,wing_r,mane`.
