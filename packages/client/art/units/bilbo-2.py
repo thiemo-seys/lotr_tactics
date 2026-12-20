@@ -1,59 +1,44 @@
 import importlib
-import math
 import os
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [os.path.join(HERE, '..'), HERE]
-from kit import (
-    GEAR_BUDGET,
-    box,
-    cone,
-    finish,
-    loft,
-    nearest_on_line,
-    part,
-    tube,
-)
+from kit import GEAR_BUDGET, finish, loft, material, part
 
 bilbo = importlib.import_module('bilbo')
+frodo = bilbo.frodo
 M = bilbo.M
 
-
 STING_LENGTH = 0.30
-STING_STATIONS = [(0.0, 0.026, 0.009), (0.55, 0.022, 0.008), (0.86, 0.013, 0.006)]
 
 
-def sting(fist):
-    along = bilbo.KNIFE
-    level = bilbo.V(along.y, -along.x, 0).normalized()
-    upright = level.cross(along).normalized()
-    if upright.z < 0:
-        upright = -upright
-    roll = math.radians(bilbo.KNIFE_ROLL)
-    width = math.cos(roll) * upright + math.sin(roll) * level
-    flat = along.cross(width).normalized()
-
+def blade(fist, along, length):
+    along, width, flat = frodo.sting_frame(along)
     guard = fist + 0.055 * along
-    rings = []
-    for t, w, th in STING_STATIONS:
-        c = guard + t * STING_LENGTH * along
-        rings.append([c + w * width, c + th * flat, c - w * width, c - th * flat])
-    verts, faces, _ = loft(rings)
-    tip, last = len(verts), (len(rings) - 1) * 4
-    point = guard + STING_LENGTH * along
-    verts.append(point)
-    faces += [(last + i, last + (i + 1) % 4, tip) for i in range(4)]
-    part('blade', verts, faces, M['steel'], inside=nearest_on_line(guard, guard + along))
 
-    box('guard', guard, [along, width, flat], (0.011, 0.058, 0.016), M['trim'], 0.8)
-    end = fist - 0.06 * along
-    tube('grip', end, guard, [(0, 0.015), (1, 0.015)], M['leather'], n=4, phase=45)
-    cone('pommel', end, end - 0.032 * along, 0.024, M['trim'], n=4, phase=45, back=end + 0.012 * along)
+    def section(t, w, f, d):
+        c = guard + t * length * along
+        return [c + w * width, c + f * width + d * flat, c - f * width + d * flat, c - w * width,
+                c - f * width - d * flat, c + f * width - d * flat]
 
-    u, v = bilbo.SEAX['point']
-    seax_guard = fist + 0.056 * along
-    return seax_guard + u * along + v * width + 0 * bilbo.SEAX_THICK * flat, -width
+    rings = [section(*s) for s in frodo.STING_BLADE]
+    verts, faces, bands = loft(rings)
+    mats = [1 if k % 6 in (1, 4) and b < frodo.FULLER_BANDS else 0 for k, b in enumerate(bands)]
+    tip = guard + length * along
+    verts.append(tip)
+    last = (len(rings) - 1) * 6
+    faces += [(last + i, last + (i + 1) % 6, len(verts) - 1) for i in range(6)]
+    mats += [0] * 6
+    part('sting', verts, faces, [M['steel'], M['fuller']], mats,
+         inside=lambda c: guard + (c - guard).dot(along) * along)
+
+
+def sting(fist, along, length=STING_LENGTH):
+    M['grip'] = material('grip', frodo.GRIP, roughness=0.9)
+    blade(fist, along, length)
+    frodo.hilt(fist, along)
+    return bilbo.seax_tip(fist, along)
 
 
 def main():
