@@ -1,10 +1,11 @@
 import importlib
+import math
 import os
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [os.path.join(HERE, '..'), HERE]
-from kit import BOOK_BUDGET, V, box, finish, material, unbound
+from kit import BOOK_BUDGET, V, finish, loft, lump, material, part, tube, unbound
 
 shagrat = importlib.import_module('shagrat')
 gear = importlib.import_module('shagrat-2')
@@ -12,19 +13,79 @@ M = shagrat.M
 
 ELVEN_GREY = 0x6F7568
 MITHRIL = 0xE3E8EE
+LEAF = 0x5E7A52
 
-ROLL = V(0.0, 0.3, 0.62)
-ROLL_HALF = (0.19, 0.08, 0.085)
+ROLL = V(0.0, 0.31, 0.585)
+ROLL_TILT = 8
+ROLL_SIDES = 8
+ROLL_STATIONS = [(-0.2, 0.066), (-0.17, 0.08), (0.0, 0.086), (0.17, 0.08), (0.2, 0.066)]
+ROLL_FOLD = 0.01
+CORDS = (-0.1, 0.1)
+CORD = (0.022, 0.099)
+SHIRT = V(-0.215, 0.0, 0.004)
+SHIRT_RADII = (0.04, 0.062, 0.056)
+SHIRT_FALL = [(-0.2, -0.03, -0.035), (-0.215, 0.045, -0.035), (-0.205, 0.04, -0.13), (-0.19, -0.02, -0.11)]
+BROOCH = V(0.05, 0.0, 0.0)
+BROOCH_LEAF = [(0.0, 0.03), (0.016, 0.0), (0.0, -0.03), (-0.016, 0.0)]
+
+
+def make_materials():
+    M['elven'] = material('elven-cloak', ELVEN_GREY, roughness=0.9)
+    M['mithril'] = material('mithril', MITHRIL, roughness=0.35, metallic=0.12)
+    M['leaf'] = material('leaf', LEAF, roughness=0.5, metallic=0.1)
+
+
+def roll_frame():
+    tilt = math.radians(ROLL_TILT)
+    along = V(math.cos(tilt), 0, math.sin(tilt))
+    back = V(0, 1, 0)
+    return along, back, along.cross(back).normalized()
+
+
+def on_roll(x, y, z):
+    along, back, up = roll_frame()
+    return ROLL + x * along + y * back + z * up
+
+
+def roll():
+    along, back, up = roll_frame()
+    rings = []
+    for x, r in ROLL_STATIONS:
+        ring = []
+        for i in range(ROLL_SIDES):
+            a = math.tau * (i + 0.5) / ROLL_SIDES
+            k = r + (ROLL_FOLD if i % 2 else 0.0) * (r / ROLL_STATIONS[2][1])
+            ring.append(on_roll(x, k * math.cos(a), k * math.sin(a)))
+        rings.append(ring)
+    verts, faces, _ = loft(rings)
+    last = len(verts) - ROLL_SIDES
+    faces += [tuple(range(ROLL_SIDES)), tuple(range(last, last + ROLL_SIDES))]
+    part('bundle', verts, faces, M['elven'], inside=lambda c: ROLL + (c - ROLL).dot(along) * along)
+    for k, x in enumerate(CORDS):
+        half, r = CORD
+        tube(f'bundle-cord-{k}', on_roll(x - half, 0, 0), on_roll(x + half, 0, 0), [(0, r), (1, r)], M['leather'],
+             n=ROLL_SIDES, phase=360 / ROLL_SIDES / 2)
+
+
+def mithril():
+    lump('bundle-mithril', on_roll(*SHIRT), SHIRT_RADII, M['mithril'], seed=7, rough=0.14)
+    verts = [on_roll(*p) for p in SHIRT_FALL]
+    part('bundle-mithril-fall', verts, [(0, 1, 2, 3)], M['mithril'], outward=V(-1, 0.4, 0))
+
+
+def brooch():
+    _, back, up = roll_frame()
+    top = ROLL_STATIONS[2][1] + 0.004
+    verts = [on_roll(BROOCH.x + u, top, v) for u, v in BROOCH_LEAF]
+    part('bundle-brooch', verts, [(0, 1, 2, 3)], M['leaf'], outward=back)
 
 
 def bundle():
-    M['elven'] = material('elven-cloak', ELVEN_GREY, roughness=0.9)
-    M['mithril'] = material('mithril', MITHRIL, roughness=0.35, metallic=0.12)
-    axes = [V(1, 0, 0), V(0, 1, 0.15), V(0, -0.15, 1)]
+    make_materials()
     with shagrat.bone('hips'):
-        box('bundle', ROLL, axes, ROLL_HALF, M['elven'], 0.85)
-        box('bundle-mithril', ROLL + V(-0.19, 0.005, 0.0), axes, (0.05, 0.065, 0.07), M['mithril'], 0.8)
-        box('bundle-cord', ROLL + V(0.02, 0, 0), axes, (0.018, 0.087, 0.092), M['leather'])
+        roll()
+        mithril()
+        brooch()
 
 
 def main():
