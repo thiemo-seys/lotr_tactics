@@ -418,8 +418,8 @@ def axe_parts():
 
 CLIPS = resting(fit({
     'move': ('run', {'heavy': 1.0}),
-    'attack': ('chop', {}),
-    'cast': ('rally', {}),
+    'attack': 'overhand',
+    'cast': 'overhand',
     'stun': ('dazed', {}),
     'death': ('knees', {'lay': 0.45}),
 }, between=True))

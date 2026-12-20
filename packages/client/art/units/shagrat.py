@@ -558,7 +558,7 @@ def captain(rig, seconds=0.8, height=4):
 
 CLIPS = fit({
     'move': ('run', {'seconds': 0.43, 'heavy': 0.7, 'stride': 0.3, 'lift': 0.25, 'lean': 6.0, 'off': 'high'}),
-    'attack': ('chop', {'wide': 0.3}),
+    'attack': ('overhand', {'wide': 0.41, 'reach': 0.94, 'slant': 19, 'drop': 22}),
     'cast': captain,
     'stun': ('dazed', {}),
     'death': ('knees', {'slump': 0.7, 'dropped': True}),

@@ -448,7 +448,7 @@ RIG = Rig(
     bones={'cape': ('spine', 'cape_top', 'cape_hem')},
     clips=tweened({
         'move': ('run', {'heavy': 1.0}),
-        'attack': ('chop', {}),
+        'attack': 'overhand',
         'cast': ('sweep', {'guard': True}),
         'stun': ('dazed', {}),
         'death': ('knees', {}),

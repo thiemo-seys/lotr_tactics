@@ -528,7 +528,7 @@ def standard():
 
 CLIPS = fit({
     'move': ('run', {'seconds': 0.43, 'heavy': 0.7, 'stride': 0.3, 'lift': 0.25, 'lean': 6.0}),
-    'attack': ('chop', {'wide': 0.5, 'steep': 60.0, 'out': 40.0, 'clear': 0.7, 'lift': 80.0, 'elbow': 0.25}),
+    'attack': ('overhand', {'wide': 0.51, 'reach': 1.06, 'slant': 24, 'drop': 30}),
     'cast': ('plant', {'out': 0.45}),
     'stun': ('dazed', {'low': 1.0}),
     'death': ('knees', {'hand': 'l'}),

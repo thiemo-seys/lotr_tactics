@@ -431,7 +431,7 @@ CROWN = V(0, 0.015, 1.414)
 
 CLIPS = fit({
     'move': ('run', {'heavy': 0.3, 'lead': 'r', 'lean': 10.0, 'off': 'high'}),
-    'attack': ('chop', {'wide': 0.2, 'steep': 10.0, 'out': 25.0}),
+    'attack': ('overhand', {'wide': 0.44, 'reach': 1.14, 'slant': 29, 'drop': 24}),
     'cast': ('riposte', {}),
     'stun': ('dazed', {'low': 1.0}),
     'death': ('knees', {'slump': 0.8}),
