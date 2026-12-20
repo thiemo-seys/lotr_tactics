@@ -18,11 +18,11 @@ ROPE = 0x8A8C85
 
 COIL_TOP, COIL_BOTTOM = V(-0.115, 0.01, 1.16), V(0.2, 0.02, 0.78)
 COIL_ANGLES = [0, 16, 34, 55, 78, 102, 126, 148, 166, 180, 194, 212, 235, 260, 285, 310, 330, 346]
-COIL_ACROSS, COIL_RIDGE = 0.036, 0.03
-COIL_BINDING = 180
+COIL_ACROSS, COIL_RIDGE, COIL_GROOVE = 0.036, 0.03, 0.017
+COIL_BINDINGS = (180, 285)
 COIL_CAPE = 0.4
-COIL_SURFACES = {'skirt', 'chest', 'mantle', 'hood', 'cloak', 'hair-tail', 'hair-clasp', 'sash-knot',
-                 'sash-brooch', 'clasp'}
+COIL_SURFACES = {'skirt', 'sash', 'sash-knot', 'sash-brooch', 'sash-end-0', 'sash-end-1', 'chest', 'mantle',
+                 'hood', 'clasp', 'cloak', 'hair-tail', 'hair-clasp'}
 
 
 def lay_on(start, target):
@@ -38,6 +38,12 @@ def lay_on(start, target):
             return location, obj.name.split('.')[0]
         at = location + 1e-4 * direction
     raise ValueError(f'nothing to lie on between {start} and {target}')
+
+
+def profile(p, across, out, grow=0.0):
+    ra, ridge, groove = COIL_ACROSS + grow, COIL_RIDGE + grow, COIL_GROOVE + grow
+    return [p + ra * across, p + 0.5 * ra * across + ridge * out, p + groove * out,
+            p - 0.5 * ra * across + ridge * out, p - ra * across]
 
 
 def coil():
@@ -67,26 +73,24 @@ def coil():
         out = (outs[k] - outs[k].dot(ahead) * ahead).normalized()
         frames.append((ahead, ahead.cross(out).normalized(), out))
 
-    def ring(p, across, out, ra, ridge):
-        return [p + ra * across, p + ridge * out, p - ra * across]
-
-    rings = [ring(p, across, out, COIL_ACROSS, COIL_RIDGE) for p, (_, across, out) in zip(points, frames)]
+    rings = [profile(p, across, out) for p, (_, across, out) in zip(points, frames)]
     caped = [v for r, c in zip(rings, on_cloak) if c for v in r]
 
     def follows(v):
         return 'cape' if any((v - q).length < 1e-5 for q in caped) else None
 
     with bone('spine', follows=follows):
-        verts, faces, _ = loft(rings + rings[:1])
-        middles = [p + COIL_RIDGE / 3 * out for p, (_, _, out) in zip(points, frames)]
-        part('coil', verts, faces, M['rope'], inside=nearest_on_polyline(middles + middles[:1]))
-        k = COIL_ANGLES.index(COIL_BINDING)
-        ahead, across, out = frames[k]
-        base = points[k] - 0.004 * out
-        rings = [ring(base + t * ahead, across, out, COIL_ACROSS + 0.01, COIL_RIDGE + 0.01) for t in (-0.024, 0.024)]
-        verts, faces, _ = loft(rings)
-        middle = base + COIL_RIDGE / 3 * out
-        part('coil-binding', verts, faces, M['trim'], inside=nearest_on_line(middle, middle + ahead))
+        verts, faces, _ = loft(rings + rings[:1], closed=False)
+        under = [p - 0.02 * out for p, (_, _, out) in zip(points, frames)]
+        part('coil', verts, faces, M['rope'], inside=nearest_on_polyline(under + under[:1]))
+        for a in COIL_BINDINGS:
+            k = COIL_ANGLES.index(a)
+            ahead, across, out = frames[k]
+            base = points[k] - 0.004 * out
+            rings = [profile(base + t * ahead, across, out, 0.007) + [base - 0.003 * out] for t in (-0.022, 0.022)]
+            verts, faces, _ = loft(rings)
+            centre = base + COIL_RIDGE / 3 * out
+            part(f'coil-binding-{a}', verts, faces, M['trim'], inside=nearest_on_line(centre, centre + ahead))
 
 
 def main():
