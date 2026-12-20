@@ -45,7 +45,8 @@ import { EFFECT_TICKS, FLOATING_TEXT, type FloatingText, type MutablePoint, type
 import { BENCH_NOTE_HEIGHT, BOARD_COLOURS, GIFT_ROWS, CAMERA, CAMERA_FOV, CAMERA_LIMITS, DEFAULT_ARENA, EFFECTS, MAX_PIXEL_RATIO, PAWN_COLOUR, STAR_UP, type ArenaId, type CameraView, type Framing } from './look.js';
 import { CANVAS, Post } from './post.js';
 import { WarmUp } from './warm-up.js';
-import { stoneTiles } from './tiles.js';
+import { stoneTiles, tile } from './tiles.js';
+import { GroundShadows } from './ground-shadows.js';
 import { LABEL, LARGE_PAWN_SCALE, MINOR_PAWN_SCALE } from './stars.js';
 import { StarUps, drawnStar, newStarUpFrame, starUpInto, type PlayerUnits, type StarUp } from './starup.js';
 import { FloatView } from './ui/float.js';
@@ -62,9 +63,6 @@ const HEX_TILE_RADIUS = HEX_RADIUS;
 const BOARD_OPACITY = 0.72;
 
 const BENCH_COLOUR = 0x5f4c3b;
-
-const TILE_HEIGHT = 0.16;
-const TILE_BEVEL = 0.05;
 
 const TEXT_GAP = 2;
 
@@ -131,16 +129,6 @@ interface Body {
 export type UnitPick =
   | { readonly kind: 'fight'; readonly id: number; readonly label: HTMLElement }
   | { readonly kind: 'planning'; readonly id: number; readonly label: HTMLElement };
-
-function tile(radius: number, sides: number, phase = 0): THREE.BufferGeometry {
-  const profile = [
-    new THREE.Vector2(radius, -TILE_HEIGHT),
-    new THREE.Vector2(radius, -TILE_BEVEL),
-    new THREE.Vector2(radius - TILE_BEVEL, 0),
-    new THREE.Vector2(0, 0),
-  ];
-  return new THREE.LatheGeometry(profile, sides, phase);
-}
 
 const geometry = {
   hex: tile(HEX_TILE_RADIUS, 6),
@@ -235,6 +223,7 @@ export class FightScene {
   private shadersReady = 0;
   readonly arena: ArenaStage;
   readonly highlight = new Sigils(() => this.redraws.change());
+  private readonly shadows = new GroundShadows();
   private readonly swaps = new ModelSwaps();
   private readonly redraws = new Redraws();
   private idlers = 0;
@@ -301,7 +290,7 @@ export class FightScene {
     this.buildBench();
     this.buildBenchNote();
     this.buildMarker();
-    this.scene.add(this.fightLayer, this.benchLayer, this.highlight.group);
+    this.scene.add(this.fightLayer, this.benchLayer, this.highlight.group, this.shadows.mesh);
     this.warmUp = new WarmUp(this.renderer, this.post.target, [this.fx.group, pawnBody(1).shell(this.shellMaterial).object], this.camera, this.scene, () => this.redraws.change());
     this.resize();
     new ResizeObserver(() => this.resize()).observe(container);
@@ -688,6 +677,7 @@ export class FightScene {
     this.showScreenFlash();
     this.updateStarUps(seconds);
     this.updatePlanning(seconds);
+    this.shadows.end();
     this.highlight.update(this.planning.values(), this.units, seconds, still);
     const starUps = this.starUpList;
     this.starUpShown = starUps.length > 0;
@@ -850,6 +840,7 @@ export class FightScene {
       let opacity = 1;
       for (const skins of this.skins) opacity = Math.min(opacity, skins.update(id, view.squash, body, effects, playback.time));
       body.fade(opacity);
+      this.shadows.cast(view, opacity);
       body.glow(rising === null ? 0 : ERUPTION_LOOKS.glow, rising?.heat ?? 0);
       view.label.visible = (unit.alive || executed >= 0) && (rising?.label ?? true);
       if (!unit.alive && executed >= 0) view.overlay.executed(executed);
@@ -861,6 +852,7 @@ export class FightScene {
     const still = this.reducedMotion.matches;
     let idlers = 0;
     for (const view of this.planning.values()) {
+      this.shadows.cast(view, 1);
       const parts = view.starUp;
       const time = parts === null ? seconds : seconds - parts.held;
       const { animator } = view.body;

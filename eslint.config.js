@@ -23,7 +23,7 @@ const readonlyGlobals = (names) => Object.fromEntries(names.map((name) => [name,
 
 const CLIENT = 'packages/client/src';
 const BOUNDARY = 'keep logic without Three.js or the DOM in a module of its own (docs/viewer-spec.md section 2; the allow-lists are in eslint.config.js)';
-const THREE_MODULES = ['sigils.ts', 'ambient.ts', 'ambient-layers.ts', 'ambient-lava.ts', 'animator.ts', 'arena.ts', 'fx.ts', 'fx-parts.ts', 'fx-tethers.ts', 'fx-graces.ts', 'fx-poisons.ts', 'fx-shields.ts', 'fx-heals.ts', 'fx-lifesteal.ts', 'fx-auras.ts', 'fx-horns.ts', 'fx-mace.ts', 'fx-strikes.ts', 'fx-bolts.ts', 'fx-unseen.ts', 'fx-iron.ts', 'fx-eruption.ts', 'aura-skins.ts', 'iron-skins.ts', 'unseen-skins.ts', 'models.ts', 'post.ts', 'scene.ts', 'tiles.ts', 'warm-up.ts'];
+const THREE_MODULES = ['sigils.ts', 'ground-shadows.ts', 'back-light.ts', 'ambient.ts', 'ambient-layers.ts', 'ambient-lava.ts', 'animator.ts', 'arena.ts', 'fx.ts', 'fx-parts.ts', 'fx-tethers.ts', 'fx-graces.ts', 'fx-poisons.ts', 'fx-shields.ts', 'fx-heals.ts', 'fx-lifesteal.ts', 'fx-auras.ts', 'fx-horns.ts', 'fx-mace.ts', 'fx-strikes.ts', 'fx-bolts.ts', 'fx-unseen.ts', 'fx-iron.ts', 'fx-eruption.ts', 'aura-skins.ts', 'iron-skins.ts', 'unseen-skins.ts', 'models.ts', 'post.ts', 'scene.ts', 'tiles.ts', 'warm-up.ts'];
 const DOM_MODULES = [
   ...THREE_MODULES,
   'main.ts',

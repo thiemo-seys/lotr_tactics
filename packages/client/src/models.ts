@@ -5,6 +5,7 @@ import { clone as cloneSkinned } from 'three/addons/utils/SkeletonUtils.js';
 import MODEL_FILES from 'virtual:models';
 import { aimOf } from './aim.js';
 import { assetUrl } from './assets.js';
+import { unitMaterial } from './back-light.js';
 import { CLIPS, clipsNeeded, type ClipLengths, type ClipName, type ClipSet } from './animation.js';
 import { liveryOf } from './livery.js';
 import { modelLoadOrder } from './load-order.js';
@@ -406,7 +407,7 @@ export class ModelCopy {
         copy = (material as THREE.MeshStandardMaterial).clone();
         if (copy.name === TEAM_MATERIAL) copy.color.setHex(liveryOf(model.unitId));
         if (copy.name === TRIM_MATERIAL) copy.color.setHex(starColour('trim', star));
-        fadeable(copy);
+        unitMaterial(copy);
         materials.set(material, copy);
       }
       return copy;
@@ -482,11 +483,6 @@ export class ModelCopy {
     for (const material of this.materials) material.dispose();
     for (const skeleton of this.skeletons) skeleton.dispose();
   }
-}
-
-function fadeable(material: THREE.Material): void {
-  material.transparent = true;
-  material.forceSinglePass = true;
 }
 
 function cloneRig(source: THREE.Object3D): THREE.Object3D {

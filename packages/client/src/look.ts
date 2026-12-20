@@ -31,6 +31,10 @@ export const SIGILS = { size: 1.7, lift: 0.03, icons: 6, pixels: 512, turn: 0.25
 
 export const BOARD_COLOURS = { A: [0xc9ac84, 0xbfa17a], B: [0x9e7a62, 0x94705a] } as const;
 
+export const UNIT_SHADOWS = { radius: 0.8, core: 0.3, darkness: 0.9, large: 1.5, minor: 0.75, lift: 0.012, fadeHeight: 1.6, sinkDepth: 0.4 } as const;
+
+export const BACK_LIGHT = { edge: 2.2, top: 0.6, tint: 0.5 } as const;
+
 export const BLUR = { inner: 11, outer: 20, maxRadius: 8 } as const;
 
 export interface ArenaLook {
@@ -43,6 +47,8 @@ export interface ArenaLook {
     readonly sun: number;
     readonly sunIntensity: number;
     readonly sunFrom: Vec3;
+    readonly back: number;
+    readonly backStrength: number;
   };
   readonly grade: {
     readonly warmth: Vec3;
@@ -57,7 +63,7 @@ export interface ArenaLook {
 
 const MORDOR = {
   atmosphere: { colour: 0x3a1610, fogNear: 43, fogFar: 150 },
-  lights: { sky: 0xffb08a, ground: 0x4a1c10, ambient: 1.45, sun: 0xffc49a, sunIntensity: 2.0, sunFrom: [-9, 11, 7] },
+  lights: { sky: 0xffb08a, ground: 0x4a1c10, ambient: 1.45, sun: 0xffc49a, sunIntensity: 2.0, sunFrom: [-9, 11, 7], back: 0xff6a2e, backStrength: 0.9 },
   grade: { warmth: [1.05, 0.98, 0.92], saturation: 0.95, contrast: 1.08, centre: 0.35, vignette: 0.48, vignetteInner: 0.32, vignetteOuter: 0.95 },
 } as const;
 
@@ -65,31 +71,31 @@ export const ARENAS = {
   ruins: {
     name: 'Ruins',
     atmosphere: { colour: 0x2a2018, fogNear: 43, fogFar: 85 },
-    lights: { sky: 0xfff1da, ground: 0x5e4b3a, ambient: 1.55, sun: 0xffe6c0, sunIntensity: 1.9, sunFrom: [-7, 13, 9] },
+    lights: { sky: 0xfff1da, ground: 0x5e4b3a, ambient: 1.55, sun: 0xffe6c0, sunIntensity: 1.9, sunFrom: [-7, 13, 9], back: 0xffd9a8, backStrength: 0.7 },
     grade: { warmth: [1.05, 1.0, 0.88], saturation: 0.86, contrast: 1.06, centre: 0.35, vignette: 0.42, vignetteInner: 0.35, vignetteOuter: 0.95 },
   },
   osgiliath: {
     name: 'Osgiliath',
     atmosphere: { colour: 0x353254, fogNear: 43, fogFar: 100 },
-    lights: { sky: 0xc6caff, ground: 0x5a4a3a, ambient: 1.45, sun: 0xffb468, sunIntensity: 2.1, sunFrom: [-12, 8, 6] },
+    lights: { sky: 0xc6caff, ground: 0x5a4a3a, ambient: 1.45, sun: 0xffb468, sunIntensity: 2.1, sunFrom: [-12, 8, 6], back: 0xaab4ff, backStrength: 0.9 },
     grade: { warmth: [1.04, 1.0, 0.94], saturation: 0.95, contrast: 1.06, centre: 0.35, vignette: 0.42, vignetteInner: 0.35, vignetteOuter: 0.95 },
   },
   edoras: {
     name: 'Edoras',
     atmosphere: { colour: 0xa7c3c8, fogNear: 43, fogFar: 175 },
-    lights: { sky: 0xeff8ff, ground: 0x6a6834, ambient: 1.6, sun: 0xfff4de, sunIntensity: 2.0, sunFrom: [-7, 13, 9] },
+    lights: { sky: 0xeff8ff, ground: 0x6a6834, ambient: 1.6, sun: 0xfff4de, sunIntensity: 2.0, sunFrom: [-7, 13, 9], back: 0xfff6e6, backStrength: 0.6 },
     grade: { warmth: [1.02, 1.0, 0.96], saturation: 0.98, contrast: 1.05, centre: 0.35, vignette: 0.32, vignetteInner: 0.4, vignetteOuter: 1.0 },
   },
   moria: {
     name: 'Moria',
     atmosphere: { colour: 0x0e1117, fogNear: 43, fogFar: 95 },
-    lights: { sky: 0x9fb0cc, ground: 0x3a2618, ambient: 1.35, sun: 0xffae66, sunIntensity: 2.3, sunFrom: [-9, 10, 7] },
+    lights: { sky: 0x9fb0cc, ground: 0x3a2618, ambient: 1.35, sun: 0xffae66, sunIntensity: 2.3, sunFrom: [-9, 10, 7], back: 0x8fb8ff, backStrength: 1.1 },
     grade: { warmth: [1.0, 1.0, 0.97], saturation: 0.92, contrast: 1.1, centre: 0.35, vignette: 0.5, vignetteInner: 0.3, vignetteOuter: 0.95 },
   },
   lothlorien: {
     name: 'Lothlórien',
     atmosphere: { colour: 0x2b3d44, fogNear: 43, fogFar: 95 },
-    lights: { sky: 0xe8f1ff, ground: 0x3e5236, ambient: 1.55, sun: 0xfff0c4, sunIntensity: 1.9, sunFrom: [-8, 14, 6] },
+    lights: { sky: 0xe8f1ff, ground: 0x3e5236, ambient: 1.55, sun: 0xfff0c4, sunIntensity: 1.9, sunFrom: [-8, 14, 6], back: 0xcff2ff, backStrength: 0.8 },
     grade: { warmth: [1.0, 1.0, 1.0], saturation: 0.95, contrast: 1.05, centre: 0.35, vignette: 0.4, vignetteInner: 0.35, vignetteOuter: 0.95 },
   },
   mordor: { name: 'Mordor', ...MORDOR },

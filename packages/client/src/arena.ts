@@ -3,6 +3,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { ambienceOf } from './ambient-looks.js';
 import { ambienceFor, type Ambience } from './ambient.js';
 import { assetUrl } from './assets.js';
+import { setBackLight } from './back-light.js';
 import { OPENING, loads } from './load-queue.js';
 import { ARENAS, type ArenaId, type ArenaLook } from './look.js';
 import type { Post } from './post.js';
@@ -124,6 +125,7 @@ export class ArenaStage {
     this.sun.position.set(...lights.sunFrom);
     this.sky.intensity = lights.ambient;
     this.sun.intensity = lights.sunIntensity;
+    setBackLight(lights);
     this.post.setGrade(grade);
   }
 }

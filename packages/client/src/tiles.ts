@@ -1,6 +1,19 @@
 import * as THREE from 'three';
 import { TILE_TEXTURE } from './look.js';
 
+const TILE_HEIGHT = 0.16;
+const TILE_BEVEL = 0.05;
+
+export function tile(radius: number, sides: number, phase = 0): THREE.BufferGeometry {
+  const profile = [
+    new THREE.Vector2(radius, -TILE_HEIGHT),
+    new THREE.Vector2(radius, -TILE_BEVEL),
+    new THREE.Vector2(radius - TILE_BEVEL, 0),
+    new THREE.Vector2(0, 0),
+  ];
+  return new THREE.LatheGeometry(profile, sides, phase);
+}
+
 const NOISE = `
   varying vec3 vTile;
   varying vec2 vTileSeed;
