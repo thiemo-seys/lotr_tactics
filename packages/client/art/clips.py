@@ -1560,6 +1560,7 @@ def bounding_step(rig, clip):
             ch[key] = Vector(target.get(key, rest[key])) + motion['front' if leading else 'rear']
         return ch
 
+    clip.marks['landing'] = hit + 13
     return clip.with_pose(mount_grounded(rig, mount, pose) if mount else grounded(rig, pose))
 
 

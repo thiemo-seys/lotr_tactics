@@ -1,12 +1,12 @@
 import { readFileSync } from 'node:fs';
-import { TICKS_PER_SECOND } from '@lotr-tactics/sim';
+import { ATTACKS, MELEE_TEMPLATES, MONSTERS, SUMMONS, TICKS_PER_SECOND, UNITS, toTicks } from '@lotr-tactics/sim';
 import { AnimationMixer, LoopOnce, Quaternion, SkinnedMesh, Vector3 } from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { describe, expect, it } from 'vitest';
 import { HEX_SPACING } from '../src/layout.js';
 import { EFFECT_TICKS, lungeShare } from '../src/playback.js';
 import { smooth } from '../src/easing.js';
-import { STAR_GROW } from '../src/stars.js';
+import { STAR_GROW, starScale } from '../src/stars.js';
 
 async function loadClip(id: string, clip: string) {
   const file = readFileSync(new URL(`../public/models/${id}.glb`, import.meta.url));
@@ -50,6 +50,56 @@ async function sample(id: string, clip: string, parts: RegExp) {
 }
 
 describe('viewer spec 4–5 — contact and recovery in the shipped clips', () => {
+  const melee = [
+    ...Object.values(UNITS).filter(unit => MELEE_TEMPLATES.has(unit.template)).flatMap(unit => [unit.id, `${unit.id}-2`]),
+    ...Object.values(MONSTERS).filter(monster => monster.stats.range === 1).map(monster => monster.id),
+    ...Object.keys(SUMMONS),
+  ];
+
+  it.each(melee)('%s lifts its feet instead of sliding through an adjacent attack', async id => {
+    const { scene, seek } = await loadClip(id, 'attack');
+    scene.updateMatrixWorld(true);
+    const point = new Vector3();
+    const feet: { mesh: SkinnedMesh; index: number; planted: number | null }[] = [];
+    let radius = 0;
+    scene.traverse(mesh => {
+      if (!(mesh instanceof SkinnedMesh)) return;
+      const { position, skinIndex } = mesh.geometry.attributes;
+      for (let index = 0; index < position!.count; index++) {
+        point.fromBufferAttribute(position!, index).applyMatrix4(mesh.matrixWorld);
+        radius = Math.max(radius, Math.hypot(point.x, point.z));
+        const bone = mesh.skeleton.bones[skinIndex!.getX(index)]!;
+        if (point.y < 0.03 && /(?:foot_[lr]|leg_\d_3_[lr])$/.test(bone.name)) feet.push({ mesh, index, planted: null });
+      }
+    });
+    expect(feet.length).toBeGreaterThan(0);
+    const scale = starScale(id.endsWith('-2') ? 2 : 1, radius);
+    const { lungeIn, lungeHold, lungeOut } = EFFECT_TICKS;
+    const hit = toTicks(ATTACKS.meleeHitSeconds);
+    const start = hit - lungeIn;
+    const retreat = hit + lungeHold;
+    const stride = HEX_SPACING * lungeShare(HEX_SPACING);
+    let slide = 0;
+    let contact = false;
+    for (let frame = start; frame <= retreat + lungeOut; frame += 0.25) {
+      seek(frame);
+      const travel = stride * (smooth((frame - start) / lungeIn) - smooth((frame - retreat) / lungeOut));
+      for (const foot of feet) {
+        foot.mesh.getVertexPosition(foot.index, point).applyMatrix4(foot.mesh.matrixWorld);
+        if (scale * point.y > 0.01) {
+          foot.planted = null;
+          continue;
+        }
+        if (frame === hit) contact = true;
+        const z = scale * point.z + travel;
+        foot.planted ??= z;
+        slide = Math.max(slide, Math.abs(z - foot.planted));
+      }
+    }
+    expect(contact).toBe(true);
+    expect(slide).toBeLessThan(0.08 * HEX_SPACING);
+  });
+
   const cuts = ['aragorn', 'balin', 'gimli', 'gloin', 'eowyn', 'gothmog', 'sam', 'shagrat'];
   const variants = cuts.flatMap(unit => [unit, `${unit}-2`].map(id => ({ id, unit })));
 
