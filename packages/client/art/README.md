@@ -142,7 +142,7 @@ Triangles, Budget and Rig are the 1★ model's; 2★ and 3★ are the triangles 
 | Gandalf | Istari | `units/gandalf.py` | 1,571 | 1,600 | 18 bones, 7 clips | 1,601, rigged | 1,373 |
 | Radagast | Istari | `units/radagast.py` | 800 | 1,600 | 18 bones, 7 clips | 898, rigged | 888 |
 | Saruman | Istari | `units/saruman.py` | 785 | 1,600 | 18 bones, 7 clips | 845, rigged | 917 |
-| Alatar | Istari | `units/alatar.py` | 662 | 1,600 | 18 bones, 7 clips | 729, rigged | 808 |
+| Alatar | Istari | `units/alatar.py` | 1,487 | 1,600 | 18 bones, 7 clips | 1,600, rigged | 1,743 |
 | Gorbag | Orc | `units/gorbag.py` | 1,578 | 1,600 | 18 bones, 7 clips | 1,734, rigged | 1,848 |
 | Gothmog | Orc | `units/gothmog.py` | 792 | 1,600 | 16 bones, 7 clips | 840, rigged | 912 |
 | Grishnákh | Orc | `units/grishnakh.py` | 668 | 1,600 | 16 bones, 7 clips | 826, rigged | 980 |
