@@ -1,953 +1,117 @@
+import importlib
 import math
 import os
 import sys
-from dataclasses import dataclass
 from itertools import pairwise
 
 import bpy
-from mathutils import Matrix, Vector, geometry
+from mathutils import Vector
 
-sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
-from kit import (
-    BOOTS,
-    CLOTH,
-    EYES,
-    MOUNTED_BOOK_BUDGET,
-    STEEL,
-    WOOD,
-    V,
-    box,
-    cone,
-    ellipse,
-    finish,
-    loft,
-    material,
-    nearest_on_polyline,
-    on_surface,
-    part,
-    path_rings,
-    reset,
-    segment,
-    team_material,
-    trim_material,
-    tube,
-    wind,
-)
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path[:0] = [os.path.join(HERE, '..'), HERE]
+from gorbag import cast, on_front, triangles
+from kit import MOUNTED_BOOK_BUDGET, WOOD, V, cone, finish, loft, material, part, tube, unbound
 
-SKIN = 0x8E8B7F
-HAIR = 0xE0DCCF
-CREASE = 0x6C685D
-MANTLE = 0x7A7464
-JERKIN = 0x5A4630
-IRON = 0x5D6166
-BONE = 0xD5CAA8
-FUR = 0x5A5246
-DARK_FUR = 0x2A2A28
-PALE_FUR = 0x8A7A64
-WARG_SCAR = 0x8E6458
-GLARE = 0xC4AA62
-SHIELD = 0x26231F
+sharku = importlib.import_module('sharku')
+gear = importlib.import_module('sharku-2')
+M = sharku.M
+h = sharku.h
+
 WHITE = 0xE4E1D8
-
-M = {}
-
-
-def make_materials():
-    M.update(
-        team=team_material(),
-        skin=material('skin', SKIN, roughness=0.85),
-        hair=material('hair', HAIR, roughness=0.95),
-        crease=material('crease', CREASE, roughness=0.9),
-        mantle=material('mantle', MANTLE, roughness=0.95),
-        iron=material('iron', IRON, roughness=0.6, metallic=0.1),
-        steel=material('steel', STEEL, roughness=0.5, metallic=0.1),
-        leather=material('leather', JERKIN, roughness=0.85),
-        boots=material('boots', BOOTS, roughness=0.9),
-        cloth=material('cloth', CLOTH, roughness=0.9),
-        bone=material('bone', BONE, roughness=0.7),
-        eyes=material('eyes', EYES, roughness=0.6),
-        fur=material('fur', FUR, roughness=0.95),
-        dark_fur=material('dark-fur', DARK_FUR, roughness=0.95),
-        pale_fur=material('pale-fur', PALE_FUR, roughness=0.95),
-        glare=material('warg-eyes', GLARE, roughness=0.5),
-        warg_scar=material('warg-scar', WARG_SCAR, roughness=0.8),
-        trim=trim_material(),
-        shield=material('shield', SHIELD, roughness=0.8),
-        banner=material('banner', SHIELD, roughness=0.9),
-        white=material('white', WHITE, roughness=0.5),
-        wood=material('wood', WOOD, roughness=0.85),
-    )
+BANNER = 0x26231F
+PAINTS = {'white': (WHITE, 0.5), 'wood': (WOOD, 0.85), 'banner': (BANNER, 0.9)}
 
 
-def new_objects(before):
-    return [o for o in bpy.context.scene.objects if o not in before]
+def paint(name):
+    if name not in M:
+        colour, roughness = PAINTS[name]
+        M[name] = material(name, colour, roughness=roughness)
+    return M[name]
 
 
-def bend(root, end, upper, lower, pole):
-    root, end, pole = Vector(root), Vector(end), Vector(pole)
-    axis = end - root
-    reach = min(axis.length, upper + lower - 1e-3)
-    axis.normalize()
-    along = (upper * upper - lower * lower + reach * reach) / (2 * reach)
-    out = math.sqrt(max(upper * upper - along * along, 0.0))
-    side = pole - root
-    side = (side - side.dot(axis) * axis).normalized()
-    return root + along * axis + out * side
+N_HELM = 12
+HELM_PHASE = -75
+RIM = (0.201, 0.031)
+BAND = 0.036
+LIFT = 0.014
+LIP = 0.007
+DOME = [(0.5, 0.82), (0.8, 0.45)]
+AXIS = (0, -0.01)
+HELM_TOP = (0, 0.01, 0.44)
+HELM_INSIDE = (0, -0.01, 0.2)
+HELM_MATS = [0, 0, 1, 1]
+RUNE = [(0.03, 0.348), (-0.028, 0.322), (0.028, 0.298), (-0.03, 0.274)]
+RUNE_HALF = 0.0095
+RUNE_LIFT = 0.004
 
 
-def tufts(name, spikes, mats, tuft_mats=None):
-    verts, faces, face_mats = [], [], []
-    for k, (base, tip) in enumerate(spikes):
-        first = len(verts)
-        base = [Vector(p) for p in base]
-        verts += base + [Vector(tip)]
-        inside = (sum(base, Vector()) / 3).lerp(Vector(tip), 0.02)
-        sides = [(first + i, first + (i + 1) % 3, first + 3) for i in range(3)]
-        faces += wind(verts, sides, inside=inside)
-        face_mats += [tuft_mats[k] if tuft_mats else 0] * 3
-    return part(name, verts, faces, mats, face_mats)
+def helm_angles():
+    return [math.radians(HELM_PHASE + 360 * k / N_HELM) for k in range(N_HELM)]
 
 
-def shaggy_tube(name, points, radii, mats, band_mats=None, n=6, phase=0.0, side=None, rough=0.0, end=None):
-    points = [Vector(p) for p in points]
-    rings = path_rings(points, radii, n, phase, side)
-    for r, ring in enumerate(rings):
-        for i, p in enumerate(ring):
-            ring[i] = points[r] + (p - points[r]) * (1 + rough * (1 if (i + r) % 2 else -1))
-    verts, faces, bands = loft(rings)
-    face_mats = [band_mats[b] for b in bands] if band_mats else [0] * len(faces)
-    faces = wind(verts, faces, inside=nearest_on_polyline(points))
-    if end is not None:
-        first = (len(rings) - 1) * n
-        verts.append(Vector(end))
-        fan = [(first + i, first + (i + 1) % n, len(verts) - 1) for i in range(n)]
-        faces += wind(verts, fan, inside=points[-1] - 0.01 * (points[-1] - points[-2]).normalized())
-        face_mats += [face_mats[-1]] * n
-    return part(name, verts, faces, mats, face_mats)
+def rim_z(a):
+    return RIM[0] - RIM[1] * math.sin(a)
 
 
-BIG_X, BIG_Z = 1.06, 1.12
+def axis(z):
+    p = h(AXIS[0], AXIS[1], 0)
+    return V(p.x, p.y, z)
 
 
-def big(p):
-    return V(BIG_X * p.x, p.y, BIG_Z * p.z)
+def surface(tris, a, z, lift):
+    way = V(math.cos(a), math.sin(a), 0)
+    hit = cast(tris, axis(z), way)
+    return None if hit is None else hit + lift * way
 
 
-C8 = math.cos(math.pi / 8)
+def band_ring(tris, rise, lift):
+    return [surface(tris, a, h(0, 0, rim_z(a) + rise).z, lift) for a in helm_angles()]
 
 
-def ring8(y, top, bottom, half, k_top=1.0, k_bottom=1.0, grow=0.0):
-    cz = (top + bottom) / 2
-    rz = (top - bottom) / 2 / C8 + grow
-    rx = half / C8 + grow
+def dome_ring(tris, band, t, s):
+    top = h(*HELM_TOP).z
     ring = []
-    for i in range(8):
-        a = math.radians(22.5 + 45 * i)
-        s = math.sin(a)
-        k = k_top if s > 0.7 else k_bottom if s < -0.7 else 1.0
-        ring.append(V(k * rx * math.cos(a), y, cz + rz * s))
+    for a, p in zip(helm_angles(), band):
+        z = p.z + (top - p.z) * t
+        centre = axis(z)
+        point = centre + s * V(p.x - centre.x, p.y - centre.y, 0)
+        floor = surface(tris, a, z, LIFT)
+        if floor is not None and (floor - centre).length > (point - centre).length:
+            point = floor
+        ring.append(point)
     return ring
 
 
-BODY = [
-    (-0.5, 0.62, 0.34, 0.14, 0.7, 0.6),
-    (-0.37, 0.735, 0.25, 0.235, 0.6, 0.5),
-    (-0.18, 0.695, 0.265, 0.24, 0.85, 0.6),
-    (0.03, 0.625, 0.34, 0.18, 1.0, 0.8),
-    (0.2, 0.6, 0.37, 0.16, 1.0, 0.8),
-    (0.35, 0.585, 0.36, 0.165, 0.85, 0.7),
-    (0.46, 0.54, 0.39, 0.105, 0.7, 0.7),
-]
-BREAST, RUMP = V(0, -0.545, 0.48), V(0, 0.505, 0.46)
-MANGE = {(1, 7), (1, 4), (4, 6), (4, 3), (5, 7), (0, 6), (5, 2)}
-
-
-def body_row(y):
-    for a, b in pairwise(BODY):
-        if a[0] <= y <= b[0]:
-            t = (y - a[0]) / (b[0] - a[0])
-            return tuple(p + t * (q - p) for p, q in zip(a, b))
-    raise ValueError(f'no body at y = {y}')
-
-
-def warg_body():
-    rings = [ring8(*row) for row in BODY]
-    verts, faces, _ = loft(rings)
-    face_mats = [2 if f % 8 == 1 else 1 if f % 8 == 5 or (f // 8, f % 8) in MANGE else 0 for f in range(len(faces))]
-
-    def inside(c):
-        y = min(max(c.y, BODY[0][0]), BODY[-1][0])
-        row = body_row(y)
-        return V(0, y, (row[1] + row[2]) / 2)
-
-    faces = wind(verts, faces, inside=inside)
-    hidden = {f for f in range(len(faces)) if (f // 8 in (2, 3) and f % 8 in (7, 0, 1, 2, 3)) or f % 8 == 5}
-    faces = [face for f, face in enumerate(faces) if f not in hidden]
-    face_mats = [m for f, m in enumerate(face_mats) if f not in hidden]
-    front, back, last = len(verts), len(verts) + 1, (len(rings) - 1) * 8
-    verts += [BREAST, RUMP]
-    faces += wind(verts, [(i, (i + 1) % 8, front) for i in range(8)], inside=V(0, BODY[0][0] + 0.02, 0.46))
-    faces += wind(verts, [(last + i, last + (i + 1) % 8, back) for i in range(8)],
-                  inside=V(0, BODY[-1][0] - 0.02, 0.48))
-    face_mats += [1] * 8 + [0] * 8
-    return part('warg-body', verts, faces, [M['fur'], M['pale_fur'], M['dark_fur']], face_mats)
-
-
-NECK = [
-    ((-0.30, 0.72), (-0.46, 0.3), 0.18),
-    ((-0.48, 0.78), (-0.6, 0.43), 0.165),
-    ((-0.59, 0.8), (-0.67, 0.55), 0.14),
-]
-
-
-def neck_ring(crest, throat, half):
-    c, t = V(0, *crest), V(0, *throat)
-    upper, lower = c.lerp(t, 0.3), c.lerp(t, 0.72)
-    side = V(1, 0, 0)
-    return [c, upper + 0.9 * half * side, lower + 0.8 * half * side, t, lower - 0.8 * half * side,
-            upper - 0.9 * half * side]
-
-
-def neck_centre(k):
-    crest, throat, _ = NECK[k]
-    return (V(0, *crest) + V(0, *throat)) / 2
-
-
-def warg_neck():
-    rings = [neck_ring(*row) for row in NECK]
-    verts, faces, _ = loft(rings)
-    face_mats = [1 if f % 6 in (2, 3) or f == 7 else 0 for f in range(len(faces))]
-    inside = nearest_on_polyline([neck_centre(k) for k in range(len(NECK))])
-    return part('warg-neck', verts, faces, [M['fur'], M['pale_fur']], face_mats, inside=inside)
-
-
-SKULL_BACK, NOSE = V(0, -0.56, 0.79), V(0, -0.88, 0.62)
-ALONG = NOSE - SKULL_BACK
-FORE = ALONG.normalized()
-SIDE = V(1, 0, 0)
-UP = FORE.cross(SIDE)
-HEAD = [
-    (0.0, 0.1, 0.115, 0.12, 0.115),
-    (0.22, 0.12, 0.1, 0.155, 0.165),
-    (0.45, 0.096, 0.068, 0.115, 0.12),
-    (0.75, 0.08, 0.052, 0.09, 0.1),
-    (1.0, 0.068, 0.036, 0.078, 0.082),
-]
-
-
-def head_row(t):
-    for a, b in pairwise(HEAD):
-        if a[0] <= t <= b[0]:
-            f = (t - a[0]) / (b[0] - a[0])
-            return tuple(p + f * (q - p) for p, q in zip(a, b))
-    raise ValueError(f'no head at t = {t}')
-
-
-def hp(t, up, side):
-    return SKULL_BACK + t * ALONG + up * UP + side * SIDE
-
-
-def head_ring(t, above, below, brow, cheek):
-    return [hp(t, above, 0), hp(t, 0.5 * above, brow), hp(t, -0.45 * below, cheek), hp(t, -below, 0),
-            hp(t, -0.45 * below, -cheek), hp(t, 0.5 * above, -brow)]
-
-
-def lip(t, s):
-    _, _, below, _, cheek = head_row(t)
-    return hp(t, -0.45 * below, s * cheek)
-
-
-def on_brow(t, s, f):
-    _, above, _, brow, _ = head_row(t)
-    p = hp(t, above, 0).lerp(hp(t, 0.5 * above, s * brow), f)
-    return p + 0.005 * (UP + s * SIDE).normalized()
-
-
-HINGE = hp(0.17, -0.085, 0)
-GAPE = 38
-OPEN = Matrix.Translation(HINGE) @ Matrix.Rotation(math.radians(GAPE), 4, 'X') @ Matrix.Translation(-HINGE)
-
-JAW = [
-    (0.14, -0.065, -0.175, 0.128),
-    (0.55, -0.058, -0.138, 0.102),
-    (0.95, -0.052, -0.108, 0.076),
-]
-
-
-def warg_head():
-    rings = [head_ring(*row) for row in HEAD]
+def helm():
+    tris = triangles([bpy.data.objects['skull']])
+    band_in = band_ring(tris, BAND, LIFT)
+    rings = [band_ring(tris, 0.0, LIFT + LIP), band_ring(tris, BAND, LIFT + LIP), band_in]
+    rings += [dome_ring(tris, band_in, t, s) for t, s in DOME]
     verts, faces, bands = loft(rings)
-    face_mats = [1 if b > 0 and f % 6 in (2, 3) else 2 if b > 1 and f % 6 in (1, 4) else 0
-                 for f, b in enumerate(bands)]
-    faces = wind(verts, faces, inside=nearest_on_polyline([SKULL_BACK, NOSE]))
-    tip = NOSE + 0.03 * FORE - 0.006 * UP
-    verts.append(tip)
-    last = (len(rings) - 1) * 6
-    faces += wind(verts, [(last + i, last + (i + 1) % 6, len(verts) - 1) for i in range(6)],
-                  inside=NOSE - 0.01 * FORE)
-    face_mats += [1] * 6
-    part('warg-head', verts, faces, [M['fur'], M['eyes'], M['pale_fur']], face_mats)
-
-    rings = [[hp(t, top, half), hp(t, bottom, 0.65 * half), hp(t, bottom, -0.65 * half), hp(t, top, -half)]
-             for t, top, bottom, half in JAW]
-    verts, faces, _ = loft(rings)
-    face_mats = [1 if f % 4 == 3 else 0 for f in range(len(faces))]
-    axis = [hp(t, (top + bottom) / 2, 0) for t, top, bottom, _ in JAW]
-    faces = wind(verts, faces, inside=nearest_on_polyline(axis))
-    last = (len(rings) - 1) * 4
-    faces += wind(verts, [tuple(range(last, last + 4))], outward=FORE)
-    face_mats.append(0)
-    jaw = part('warg-jaw', verts, faces, [M['pale_fur'], M['eyes']], face_mats)
-    jaw.data.transform(OPEN)
-
-    upper, lower = [], []
-    for s in (-1, 1):
-        base = lip(0.82, s) - 0.016 * s * SIDE + 0.016 * UP
-        upper.append(([base + 0.024 * FORE, base - 0.016 * FORE + 0.012 * s * SIDE,
-                       base - 0.016 * FORE - 0.014 * s * SIDE], base - 0.11 * UP + 0.015 * FORE))
-        t, top, half = 0.88, -0.053, 0.078
-        low = hp(t, top - 0.016, s * (half - 0.016))
-        base = [low + 0.018 * FORE, low - 0.014 * FORE + 0.012 * s * SIDE,
-                low - 0.014 * FORE - 0.014 * s * SIDE]
-        lower.append(([OPEN @ p for p in base], OPEN @ (low + 0.09 * UP)))
-    tufts('warg-fangs', upper, M['bone'])
-    tufts('warg-jaw-fangs', lower, M['bone'])
-
-    spikes = []
-    for s in (-1, 1):
-        root = hp(0.14, 0.09, s * 0.095)
-        base = [root + 0.06 * FORE, root - 0.035 * FORE + s * 0.055 * SIDE,
-                root - 0.035 * FORE - s * 0.045 * SIDE]
-        spikes.append((base, root - 0.08 * FORE + 0.075 * UP + s * 0.07 * SIDE))
-    tufts('warg-ears', spikes, M['dark_fur'])
-
-    spikes = []
-    for s in (-1, 1):
-        for t, up, lift in ((0.05, -0.02, 0.0), (0.18, -0.05, -0.04)):
-            c = hp(t, up, s * (head_row(t)[4] - 0.01))
-            base = [c + 0.05 * FORE, c - 0.03 * FORE + 0.04 * UP, c - 0.03 * FORE - 0.04 * UP]
-            spikes.append((base, c - 0.12 * FORE + s * 0.07 * SIDE + lift * UP))
-    tufts('warg-cheeks', spikes, M['fur'])
-
-    def on_muzzle(t, round_):
-        _, above, below, brow, cheek = head_row(t)
-        corners = [hp(t, above, 0), hp(t, 0.5 * above, brow), hp(t, -0.45 * below, cheek)]
-        k = min(int(abs(round_)), 1)
-        p = corners[k].lerp(corners[k + 1], abs(round_) - k)
-        if round_ < 0:
-            p = V(-p.x, p.y, p.z)
-        axis = SKULL_BACK + ALONG * t
-        return p + 0.006 * (p - axis).normalized()
-
-    for k, line in enumerate((((0.58, 1.4), (0.68, 0.6), (0.78, -0.2), (0.86, -0.9)),
-                              ((0.5, 1.8), (0.62, 1.55), (0.76, 1.35)))):
-        points = [on_muzzle(t, r) for t, r in line]
-        verts = []
-        for i, p in enumerate(points):
-            ahead = points[min(i + 1, len(points) - 1)] - points[max(i - 1, 0)]
-            out = p - (SKULL_BACK + ALONG * (line[i][0]))
-            across = ahead.cross(out).normalized() * (0.006 if i in (0, len(points) - 1) else 0.011)
-            verts += [p + across, p - across]
-        faces = [(2 * i, 2 * i + 1, 2 * i + 3, 2 * i + 2) for i in range(len(points) - 1)]
-        part(f'warg-scar-{k}', verts, faces, M['warg_scar'], inside=nearest_on_polyline([SKULL_BACK, NOSE]))
-
-    for s in (-1, 1):
-        verts = [on_brow(0.48, s, 0.55), on_brow(0.36, s, 0.92), on_brow(0.42, s, 0.95)]
-        part(f'warg-eye-{s}', verts, [(0, 1, 2)], M['glare'], outward=UP + s * SIDE)
-
-
-def hackles():
-    crest = [hp(0.04, 0.105, 0), V(0, *NECK[2][0]), V(0, *NECK[1][0]), V(0, -0.31, 0.73),
-             V(0, -0.2, 0.7)]
-    spikes = []
-    for f, h in ((0.1, 0.1), (0.6, 0.15), (1.4, 0.08), (2.2, 0.11), (3.0, 0.1)):
-        i = min(int(f), len(crest) - 2)
-        c = crest[i].lerp(crest[i + 1], f - i)
-        back = (crest[i + 1] - crest[i]).normalized()
-        up = SIDE.cross(back)
-        if up.z < 0:
-            up = -up
-        base = [c + 0.045 * SIDE + 0.025 * back, c - 0.045 * SIDE + 0.025 * back, c - 0.06 * back]
-        spikes.append((base, c + h * up + 0.07 * back))
-    tufts('warg-hackles', spikes, M['dark_fur'])
-
-
-def ruff():
-    ring = neck_ring(*NECK[1])
-    centre = neck_centre(1)
-    back = (neck_centre(0) - neck_centre(1)).normalized()
-    spikes, mats = [], []
-    for i in range(6):
-        a, b = ring[i], ring[(i + 1) % 6]
-        mid = (a + b) / 2
-        out = (mid - centre).normalized()
-        spikes.append(([a, b, mid + 0.06 * back - 0.02 * out], mid + 0.11 * out + 0.12 * back))
-        mats.append(1 if i in (2, 3) else 0)
-    tufts('warg-ruff', spikes, [M['fur'], M['pale_fur']], mats)
-
-
-def collar():
-    def ring(f, grow):
-        a, b = neck_ring(*NECK[1]), neck_ring(*NECK[2])
-        centre = neck_centre(1).lerp(neck_centre(2), f)
-        return [centre + (p.lerp(q, f) - centre) * grow for p, q in zip(a, b)]
-
-    back, front = ring(0.25, 1.15), ring(0.8, 1.18)
-    verts, faces, _ = loft([back, front])
-    knot = (verts[3] + verts[9]) / 2
-    for side, length in ((1, 0.2), (-1, 0.15)):
-        top = [knot + V(side * 0.005, 0.0, 0.0), knot + V(side * 0.06, 0.02, 0.0)]
-        bottom = [p + V(side * 0.012, 0.03, -length) for p in top]
-        first = len(verts)
-        verts += top + bottom + [(bottom[0] + bottom[1]) / 2 + V(0, 0.01, -0.06)]
-        faces += [(first, first + 1, first + 3, first + 2), (first + 2, first + 3, first + 4)]
-    for i, drop in ((1, V(0.02, 0.03, -0.08)), (4, V(-0.02, 0.03, -0.08))):
-        a, b = i, 6 + i
-        verts.append((verts[a] + verts[b]) / 2 + drop)
-        faces.append((a, b, len(verts) - 1))
-    axis = [neck_centre(1), neck_centre(2)]
-    part('collar', verts, faces, M['team'], inside=nearest_on_polyline(axis))
-    return back[1].lerp(front[1], 0.5)
-
-
-TURN = 34
-TURN_FROM, TURN_TO = -0.3, -0.58
-
-
-def turned(p, turn=TURN):
-    p = Vector(p)
-    f = min(max((TURN_FROM - p.y) / (TURN_FROM - TURN_TO), 0.0), 1.0)
-    a = math.radians(turn) * f
-    x, y = p.x, p.y - TURN_FROM
-    return V(x * math.cos(a) - y * math.sin(a), TURN_FROM + x * math.sin(a) + y * math.cos(a), p.z)
-
-
-FORELEG = [V(0, -0.34, 0.47), V(0.01, -0.3, 0.28), V(0.012, -0.33, 0.11), V(0.02, -0.37, 0.04)]
-HINDLEG = [V(0, 0.33, 0.5), V(0.025, 0.2, 0.3), V(0.015, 0.43, 0.14), V(0.02, 0.40, 0.04)]
-FORE_RADII = [(0.11, 0.125), (0.072, 0.08), (0.052, 0.056), (0.05, 0.052)]
-HIND_RADII = [(0.11, 0.135), (0.07, 0.082), (0.047, 0.056), (0.046, 0.048)]
-LEGS = [
-    ('fore-right', FORELEG, FORE_RADII, -0.135, 0.0),
-    ('fore-left', FORELEG, FORE_RADII, 0.135, -0.07),
-    ('hind-right', HINDLEG, HIND_RADII, -0.125, 0.03),
-    ('hind-left', HINDLEG, HIND_RADII, 0.125, -0.02),
-]
-
-
-def warg_legs():
-    for name, joints, radii, x, ahead in LEGS:
-        s = 1 if x > 0 else -1
-        points = [V(x + s * j.x, j.y + ahead, j.z) for j in joints]
-        mange = [1, 0, 0] if name in ('hind-left', 'fore-right') else [0, 0, 0]
-        shaggy_tube(f'warg-{name}', points, radii, [M['fur'], M['pale_fur']], mange, n=5, phase=90, side=SIDE)
-        spikes = []
-        if name.startswith('hind'):
-            hip, stifle = points[0], points[1]
-            for f, length in ((0.3, 0.13), (0.7, 0.11)):
-                c = hip.lerp(stifle, f) + V(s * 0.03, 0.07, 0)
-                base = [c + V(s * 0.03, -0.03, 0.04), c + V(-s * 0.02, -0.03, 0.04), c + V(0, -0.02, -0.05)]
-                spikes.append((base, c + V(s * 0.04, length, -0.05)))
-        else:
-            c = points[1] + V(s * 0.01, 0.04, 0.02)
-            base = [c + V(s * 0.03, -0.03, 0.05), c + V(-s * 0.025, -0.03, 0.05), c + V(0, -0.02, -0.04)]
-            spikes.append((base, c + V(s * 0.02, 0.08, -0.1)))
-        tufts(f'warg-feathering-{name}', spikes, M['fur'])
-        paw = points[-1]
-        axes = [V(0, -1, 0), V(1, 0, 0), V(0, 0, 1)]
-        box(f'warg-paw-{name}', V(paw.x, paw.y - 0.035, 0.032), axes, (0.075, 0.056, 0.032), M['fur'], 0.7)
-
-
-TAIL = [V(0, 0.42, 0.53), V(0, 0.54, 0.57), V(0.015, 0.645, 0.53), V(0.03, 0.725, 0.45)]
-TAIL_RADII = [0.055, 0.09, 0.1, 0.08]
-TAIL_TIP = V(0.04, 0.775, 0.34)
-
-
-def belly_fringe():
-    spikes, mats = [], []
-    for y, drop, back in ((-0.42, 0.1, 0.05), (-0.28, 0.11, 0.07), (-0.12, 0.09, 0.07), (0.05, 0.07, 0.06)):
-        ring = ring8(*body_row(y))
-        for i in (5, 6):
-            a, b = ring[i], ring[(i + 1) % 8]
-            mid = (a + b) / 2
-            base = [a + V(0, -0.03, 0), b + V(0, -0.03, 0), mid + V(0, 0.04, 0.01)]
-            out = V(mid.x, 0, 0) * 0.6
-            spikes.append((base, mid + out + V(0, back, -drop)))
-            mats.append(1 if y < -0.3 else 0)
-    tufts('warg-fringe', spikes, [M['fur'], M['pale_fur']], mats)
-
-
-def warg_tail():
-    shaggy_tube('warg-tail', TAIL, TAIL_RADII, [M['fur'], M['dark_fur']], [0, 0, 1], n=6, rough=0.15,
-                end=TAIL_TIP)
-
-
-CLOTH_GAP = 0.016
-
-
-def saddle_cloth():
-    rows = []
-    for y, drop in ((-0.34, 0.1), (-0.17, 0.09), (0.03, 0.1), (0.24, 0.08)):
-        ring = ring8(*body_row(y), grow=CLOTH_GAP)
-        across = [ring[i] for i in (7, 0, 1, 2, 3, 4)]
-        left, right = across[0], across[-1]
-        rows.append([left - V(0, 0, drop)] + across + [right - V(0, 0, drop)])
-    verts, faces, _ = loft(rows, closed=False)
-    width = len(rows[0])
-    for r in range(len(rows) - 1):
-        for i in (0, width - 1):
-            a, b = r * width + i, (r + 1) * width + i
-            verts.append((verts[a] + verts[b]) / 2 - V(0, 0, 0.08))
-            faces.append((a, b, len(verts) - 1))
-    last = (len(rows) - 1) * width
-    for i in range(0, width - 1, 2):
-        a, b = last + i, last + i + 1
-        verts.append((verts[a] + verts[b]) / 2 + V(0, 0.07, -0.03))
-        faces.append((a, b, len(verts) - 1))
-    part('saddle-cloth', verts, faces, M['team'], inside=lambda c: V(0, c.y, 0.48))
-
-
-@dataclass
-class Warg:
-    seat: Vector
-    knot: Vector
-    turn: float
-
-
-def warg():
-    start = set(bpy.context.scene.objects)
-    warg_body()
-    before = set(bpy.context.scene.objects)
-    warg_neck()
-    warg_head()
-    hackles()
-    ruff()
-    knot = collar()
-    for obj in new_objects(before):
-        for v in obj.data.vertices:
-            v.co = turned(v.co)
-    warg_legs()
-    belly_fringe()
-    warg_tail()
-    saddle_cloth()
-    war_harness()
-    for obj in new_objects(start):
-        for v in obj.data.vertices:
-            v.co = big(v.co)
-    top = ring8(*body_row(SEAT_Y), grow=CLOTH_GAP)
-    return Warg(seat=big((top[1] + top[2]) / 2), knot=big(turned(knot)), turn=TURN)
-
-
-RIDE = 0.072
-
-SEAT_Y = 0.03
-PIVOT = V(0, 0.05, 0.68)
-LEAN = 26
-MID = V(0, 0.06, 0.84)
-CURL = 20
-CURL_SPAN = 0.2
-ROLL = -12
-
-
-def hunched(p):
-    p = Vector(p)
-    t = min(max((p.z - MID.z) / CURL_SPAN, 0.0), 1.0)
-    if t > 0:
-        p = MID + Matrix.Rotation(math.radians(CURL * t), 3, 'X') @ (p - MID)
-    p = PIVOT + Matrix.Rotation(math.radians(LEAN), 3, 'X') @ (p - PIVOT)
-    return PIVOT + Matrix.Rotation(math.radians(ROLL), 3, 'Y') @ (p - PIVOT)
-
-
-def hunch(objects):
-    for obj in objects:
-        for v in obj.data.vertices:
-            v.co = hunched(v.co)
-
-
-TORSO = [
-    (0.63, 0.14, 0.115, 0.05),
-    (0.71, 0.15, 0.12, 0.05),
-    (0.77, 0.155, 0.125, 0.05),
-]
-CHEST = [
-    (0.735, 0.14, 0.11, 0.05),
-    (0.90, 0.2, 0.145, 0.05),
-    (1.02, 0.21, 0.14, 0.07),
-    (1.10, 0.11, 0.10, 0.04),
-]
-TORSO_BANDS = [0, 1]
-PELVIS_Y = 0.05
-
-
-def torso():
-    mats = [M['cloth'], M['boots'], M['leather'], M['skin']]
-
-    def inside(c):
-        return V(0, 0.05, min(max(c.z, 0.66), 1.06))
-
-    rings = [ellipse(0, cy, z, rx, ry, 8, 22.5) for z, rx, ry, cy in TORSO]
-    verts, faces, bands = loft(rings)
-    part('breeches', verts, wind(verts, faces, inside=inside), mats, [TORSO_BANDS[b] for b in bands])
-    rings = [ellipse(0, cy, z, rx, ry, 8, 22.5) for z, rx, ry, cy in CHEST]
-    verts, faces, bands = loft(rings)
-    faces = wind(verts, faces, inside=inside)
-    top = tuple(range(len(verts) - 8, len(verts)))
-    faces += wind(verts, [top], outward=V(0, 0, 1))
-    part('jerkin', verts, faces, mats, [2] * len(bands) + [3])
-
-
-def cloak():
-    rags()
-    mantle()
-
-
-def mantle():
-    spikes = []
-    for k in range(8):
-        a = math.radians(22.5 + 45 * k)
-        out = V(math.cos(a), math.sin(a), 0)
-        c = V(0, 0.06, 0) + V(0.235 * math.cos(a), 0.185 * math.sin(a), 1.075 + 0.02 * math.sin(a))
-        along = out.cross(V(0, 0, 1))
-        base = [c + 0.06 * along, c - 0.06 * along, c - 0.04 * out + V(0, 0, 0.05)]
-        spikes.append((base, c + 0.1 * out - V(0, 0, 0.07) + 0.02 * along))
-    tufts('mantle', spikes, M['mantle'])
-
-
-def rags():
-    collar_z = [1.12, 1.16, 1.18, 1.16, 1.12, 1.07, 1.05, 1.07]
-    collar = ellipse(0, 0.04, 0, 0.135, 0.125, 8, 0, collar_z)
-    dome = ellipse(0, 0.06, 0, 0.225, 0.175, 8, 0, [z - 0.06 for z in collar_z])
-    shoulder_z = [1.02, 1.0, 0.98, 1.0, 1.02, 1.01, 1.0, 1.01]
-    shoulder = ellipse(0, 0.07, 0, 0.25, 0.19, 8, 0, shoulder_z)
-    hem_drop = [0.05, 0.08, 0.09, 0.08, 0.05, 0.07, 0.09, 0.07]
-    hem = ellipse(0, 0.07, 0, 0.245, 0.195, 8, 0, [z - d for z, d in zip(shoulder_z, hem_drop)])
-    verts, faces, _ = loft([hem, shoulder, dome, collar])
-    drops = [0.1, 0.15, 0.17, 0.15, 0.1, 0.17, 0.2, 0.16]
-    for i in range(8):
-        a, b = hem[i], hem[(i + 1) % 8]
-        mid = (a + b) / 2
-        out = V(mid.x, mid.y - 0.07, 0).normalized()
-        verts.append(mid + 0.02 * out - V(0, 0, drops[i]))
-        faces.append((i, (i + 1) % 8, len(verts) - 1))
-    part('cloak', verts, faces, M['team'], inside=lambda c: V(0, 0.06, min(c.z, 1.0) - 0.1))
-
-
-HEAD_SCALE = 1.1
-
-SKULL = [
-    (0.0, (0.132, -0.03), (0.08, 0.055), 0.07, (0.116, -0.158), -0.2),
-    (0.075, (0.15, -0.005), (0.105, 0.09), 0.115, (0.128, -0.15), -0.182),
-    (0.165, (0.142, 0.005), (0.11, 0.105), 0.135, (0.118, -0.115), -0.152),
-    (0.245, (0.118, 0.015), (0.092, 0.105), 0.13, (0.088, -0.08), -0.1),
-]
-
-
-def head_origin():
-    return hunched(V(0, 0.0, 1.1)) + V(0, -0.07, -0.05)
-
-
-def head():
-    face()
-    origin = head_origin()
-    helm(lambda x, y, z: origin + HEAD_SCALE * V(x, y, z))
-
-
-LOCKS = [
-    ((1.0, -0.2, 0.3), 0.46, 0.04, -0.03, 35, 0.5),
-    ((1.0, 0.15, 0.4), 0.52, 0.07, 0.02, 55, 0.45),
-    ((0.8, 0.55, 0.4), 0.5, 0.06, 0.08, 30, 0.25),
-    ((0.4, 0.9, 0.4), 0.48, 0.04, 0.12, 10, 0.08),
-    ((-0.05, 1.0, 0.4), 0.5, 0.03, 0.14, 0, 0.2),
-    ((-0.5, 0.85, 0.4), 0.46, 0.05, 0.1, -20, 0.1),
-    ((-0.85, 0.45, 0.4), 0.52, 0.07, 0.05, -45, 1.0),
-    ((-1.0, 0.0, 0.35), 0.5, 0.06, 0.0, -55, 1.0),
-    ((-0.95, -0.3, 0.3), 0.4, 0.04, -0.03, -35, 1.0),
-    ((0.7, -0.4, 0.6), 0.36, 0.07, -0.05, 45, 0.88),
-    ((0.35, 0.45, 0.85), 0.5, 0.02, 0.2, 15, 0.27),
-    ((-0.3, 0.5, 0.85), 0.48, 0.02, 0.2, -15, 0.27),
-]
-LOCK_WIDTH = 0.058
-
-
-def shortened(points, keep):
-    lengths = [0.0]
-    for a, b in pairwise(points):
-        lengths.append(lengths[-1] + (b - a).length)
-    out = []
-    for at in lengths:
-        at *= keep
-        for (a, b), (la, lb) in zip(pairwise(points), pairwise(lengths)):
-            if at <= lb or b is points[-1]:
-                out.append(a.lerp(b, (at - la) / (lb - la)))
-                break
-    return out
-
-
-def face():
-    origin = head_origin()
-
-    def h(x, y, z):
-        return origin + HEAD_SCALE * V(x, y, z)
-
-    rings = []
-    for z, side, corner, back, front_corner, front in SKULL:
-        ring = [side, corner, (0, back), (-corner[0], corner[1]), (-side[0], side[1]),
-                (-front_corner[0], front_corner[1]), (0, front), front_corner]
-        rings.append([h(x, y, z) for x, y in ring])
-    verts, faces, bands = loft(rings)
-    face_mats = [1 if b > 0 and i % 8 < 4 else 0 for i, b in enumerate(bands)]
-    faces.append(tuple(range(8)))
-    face_mats.append(0)
-    apex, last = len(verts), 3 * 8
-    verts.append(h(0, 0.03, 0.33))
-    faces += [(last + i, last + (i + 1) % 8, apex) for i in range(8)]
-    face_mats += [1 if i < 4 else 0 for i in range(8)]
-    part('skull', verts, faces, [M['skin'], M['hair']], face_mats, inside=h(0, -0.03, 0.14))
-    skull = [(verts[f[0]], verts[f[k]], verts[f[k + 1]]) for f in faces for k in range(1, len(f) - 1)]
-    centre = h(0, -0.01, 0.14)
-
-    def on_skull(direction):
-        d = V(*direction).normalized()
-        hits = [geometry.intersect_ray_tri(a, b, c, d, centre, True) for a, b, c in skull]
-        return min((p for p in hits if p is not None), key=lambda p: (p - centre).length), d
-
-    verts, faces = [], []
-    for direction, drop, out, back, facing, keep in LOCKS:
-        root, d = on_skull(direction)
-        radial = V(d.x, d.y, 0).normalized()
-        across = radial.cross(V(0, 0, 1))
-        a = math.radians(facing)
-        across = math.cos(a) * across + math.sin(a) * radial
-        hanging = [root - 0.01 * d, root + V(0, 0, -0.35 * drop) + (out * radial) + V(0, 0.4 * back, 0),
-                   root + V(0, 0, -0.7 * drop) + 1.3 * out * radial + V(0, 0.8 * back, 0),
-                   root + V(0, 0, -drop) + 1.2 * out * radial + V(0, back, 0)]
-        *spine, tip = shortened(hanging, keep)
-        first = len(verts)
-        for k, p in enumerate(spine):
-            w = LOCK_WIDTH * (1.0, 0.85, 0.6)[k] / 2
-            verts += [p + w * across, p - w * across]
-        verts.append(tip)
-        faces += [(first, first + 1, first + 3, first + 2), (first + 2, first + 3, first + 5, first + 4),
-                  (first + 4, first + 5, first + 6)]
-    part('locks', verts, faces, M['hair'])
-
-    def front(band):
-        tris = []
-        for i in (4, 5, 6, 7):
-            a, b = rings[band][i], rings[band][(i + 1) % 8]
-            c, d = rings[band + 1][(i + 1) % 8], rings[band + 1][i]
-            tris += [(a, b, c), (a, c, d)]
-        return tris
-
-    face, jaw, brow = front(1), front(0), front(2)
-
-    def on(tris, x, z, lift):
-        p = h(x, 0, z)
-        return V(p.x, on_surface(tris, p.x, p.z) - lift, p.z)
-
-    def crease(name, points, width):
-        verts = []
-        for x, z in points:
-            tris = brow if z > 0.165 else face if z > 0.075 else jaw
-            p = on(tris, x, z, 0.004)
-            verts += [p + V(0, 0, width / 2), p - V(0, 0, width / 2)]
-        faces = [(2 * i, 2 * i + 1, 2 * i + 3, 2 * i + 2) for i in range(len(points) - 1)]
-        part(name, verts, faces, M['crease'], outward=V(0, -1, 0))
-
-    for s in (-1, 1):
-        crease(f'crease-cheek-{s}', [(s * 0.05, 0.11), (s * 0.085, 0.07), (s * 0.104, 0.035)], 0.009)
-
-    for s in (-1, 1):
-        corners = [on(face, x, z, 0.006) for x, z in ((s * 0.03, 0.127), (s * 0.1, 0.152), (s * 0.07, 0.116))]
-        part(f'eye-{s}', corners, [(0, 1, 2)], M['eyes'], outward=V(0, -1, 0))
-
-    sections = [
-        [h(-0.118, -0.05, 0.2), h(-0.118, -0.125, 0.183), h(-0.118, -0.07, 0.158)],
-        [h(0, -0.13, 0.195), h(0, -0.2, 0.165), h(0, -0.155, 0.14)],
-        [h(0.118, -0.05, 0.2), h(0.118, -0.125, 0.183), h(0.118, -0.07, 0.158)],
-    ]
-    verts, faces, _ = loft(sections)
-    faces += [(0, 1, 2), (6, 7, 8)]
-    part('brow', verts, faces, M['hair'], inside=h(0, -0.09, 0.17))
-
-    verts = [h(0, -0.156, 0.138), h(0, -0.218, 0.095), h(0.046, -0.165, 0.086), h(-0.046, -0.165, 0.086),
-             h(0, -0.178, 0.076)]
-    part('nose', verts, [(0, 2, 1), (0, 1, 3), (2, 4, 1), (4, 3, 1)], M['skin'], inside=h(0, -0.14, 0.1))
-
-    outline = [(0.096, 0.045), (0.04, 0.068), (-0.04, 0.068), (-0.096, 0.045), (-0.04, 0.03), (0.04, 0.03)]
-    verts = [on(jaw, x, z, 0.005) for x, z in outline]
-    part('mouth', verts, [(0, 1, 5), (1, 2, 4, 5), (2, 3, 4)], M['eyes'], outward=V(0, -1, 0))
-
-    for s, rise in ((1, 0.16), (-1, 0.075)):
-        x = s * 0.085
-        base = on(jaw, x, 0.03, 0.0)
-        y = (base.y - origin.y) / HEAD_SCALE
-        verts = [h(x - 0.028, y + 0.008, 0.018), h(x + 0.028, y + 0.008, 0.018), h(x, y + 0.04, 0.014),
-                 h(x + s * 0.035 * rise / 0.16, y - 0.05 * rise / 0.16, rise)]
-        part(f'tusk-{s}', verts, [(0, 1, 3), (1, 2, 3), (2, 0, 3)], M['bone'], inside=h(x, y + 0.01, 0.05))
-
-    for s in (-1, 1):
-        verts = [h(s * 0.128, -0.035, 0.11), h(s * 0.122, 0.07, 0.13), h(s * 0.115, 0.02, 0.2),
-                 h(s * 0.32, 0.17, 0.26)]
-        part(f'ear-{s}', verts, [(0, 2, 3), (2, 1, 3), (1, 0, 3)], M['skin'], inside=h(s * 0.1, 0.02, 0.15))
-
-
-HELM = [(0.162, 0.178), (0.232, 0.178), (0.238, 0.166), (0.34, 0.132), (0.4, 0.078)]
-HELM_TOP = (0, 0.03, 0.47)
-HELM_Y = 0.015
-RUNE = [(0.034, 0.326), (-0.03, 0.3), (0.03, 0.274), (-0.034, 0.248)]
-RUNE_HALF = 0.0095
-
-
-def helm(h):
-    rings = [[h(p.x, p.y + HELM_Y, z) for p in ellipse(0, 0, 0, r, r, 8, 22.5)] for z, r in HELM]
-    verts, faces, bands = loft(rings)
-    face_mats = [1 if b == 0 else 0 for b in bands]
+    face_mats = [HELM_MATS[min(b, len(HELM_MATS) - 1)] for b in bands]
+    apex, last = len(verts), (len(rings) - 1) * N_HELM
     verts.append(h(*HELM_TOP))
-    last = (len(HELM) - 1) * 8
-    faces += [(last + i, last + (i + 1) % 8, len(verts) - 1) for i in range(8)]
-    face_mats += [0] * 8
-    part('helm', verts, faces, [M['iron'], M['trim']], face_mats, inside=h(0, HELM_Y, 0.25))
+    faces += [(last + i, last + (i + 1) % N_HELM, apex) for i in range(N_HELM)]
+    face_mats += [1] * N_HELM
+    part('helm', verts, faces, [M['trim'], M['iron']], face_mats, inside=h(*HELM_INSIDE))
+    rune(triangles([bpy.data.objects['helm']]))
 
-    lo, hi = rings[2], rings[3]
-    plate = [(lo[5], lo[6], hi[6]), (lo[5], hi[6], hi[5])]
 
-    def at(x, z):
-        p = h(x, 0, z)
-        return V(p.x, on_surface(plate, p.x, p.z) - 0.004, p.z)
+def on_helm(tris, x, z):
+    p = h(x, 0, z)
+    return on_front(tris, p.x, p.z, RUNE_LIFT)
 
+
+def rune(tris):
     verts, faces = [], []
     for (x0, z0), (x1, z1) in pairwise(RUNE):
         k = RUNE_HALF / math.hypot(x1 - x0, z1 - z0)
         nx, nz = -(z1 - z0) * k, (x1 - x0) * k
         n = len(verts)
-        verts += [at(x0 + nx, z0 + nz), at(x1 + nx, z1 + nz), at(x1 - nx, z1 - nz), at(x0 - nx, z0 - nz)]
+        corners = [(x0 + nx, z0 + nz), (x1 + nx, z1 + nz), (x1 - nx, z1 - nz), (x0 - nx, z0 - nz)]
+        verts += [on_helm(tris, x, z) for x, z in corners]
         faces.append((n, n + 1, n + 2, n + 3))
-    part('rune', verts, faces, M['white'], outward=V(0, -1, 0))
-
-
-UPPER_ARM, FOREARM = 0.27, 0.28
-
-
-def arm(side, shoulder, fist, pole, fist_up):
-    reach = (fist - shoulder).normalized()
-    elbow = bend(shoulder, fist - 0.05 * reach, UPPER_ARM, FOREARM, pole)
-    wrist = fist - 0.05 * (fist - elbow).normalized()
-    tube(f'upper-arm-{side}', shoulder, elbow, [(-0.1, 0.07), (1.08, 0.058)], M['skin'])
-    tube(f'forearm-{side}', elbow, wrist, [(-0.12, 0.056), (0.4, 0.064), (1.0, 0.058)],
-         [M['skin'], M['iron']], [0, 1])
-    tube(f'bracer-band-{side}', elbow, wrist, [(0.4, 0.071), (0.52, 0.07)], M['trim'])
-    ahead = (fist - elbow).normalized()
-    up = (Vector(fist_up) - Vector(fist_up).dot(ahead) * ahead).normalized()
-    box(f'fist-{side}', fist, [ahead, up, ahead.cross(up)], (0.046, 0.05, 0.05), M['skin'], 0.85)
-
-
-BLADE_FIST = V(-0.4, -0.2, 1.15)
-BLADE_UP = V(-0.2, 0.05, 1.0).normalized()
-BLADE_EDGE = V(-1.0, -0.3, 0.0)
-
-
-def blade():
-    along = BLADE_UP
-    edge = (BLADE_EDGE - BLADE_EDGE.dot(along) * along).normalized()
-    flat = along.cross(edge)
-    stations = [(0.07, 0.0, 0.052, 0.012), (0.2, -0.012, 0.064, 0.011), (0.33, -0.035, 0.08, 0.01),
-                (0.45, -0.07, 0.094, 0.008)]
-    rings = []
-    for d, bow, width, thick in stations:
-        c = BLADE_FIST + d * along + bow * edge
-        rings.append([c + 0.5 * width * edge, c - 0.5 * width * edge + thick * flat,
-                      c - 0.5 * width * edge - thick * flat])
-    verts, faces, _ = loft(rings)
-    point = BLADE_FIST + 0.57 * along - 0.13 * edge
-    verts.append(point)
-    last = (len(rings) - 1) * 3
-    faces += [(last + i, last + (i + 1) % 3, len(verts) - 1) for i in range(3)]
-    faces.append((0, 1, 2))
-    axis = [BLADE_FIST + d * along + bow * edge for d, bow, _, _ in stations] + [point]
-    part('blade', verts, faces, M['steel'], inside=nearest_on_polyline(axis))
-    box('guard', BLADE_FIST + 0.06 * along, [along, edge, flat], (0.012, 0.055, 0.022), M['trim'])
-    cone('pommel', BLADE_FIST - 0.05 * along, BLADE_FIST - 0.1 * along, 0.03, M['trim'], n=4)
-
-
-REIN_FIST = V(0.1, -0.33, 0.76)
-
-
-def arms():
-    left, right = hunched(V(0.2, 0.07, 0.99)), hunched(V(-0.2, 0.07, 0.99))
-    arm('right', right, BLADE_FIST, right + V(-0.3, 0.1, -0.15), BLADE_UP)
-    arm('left', left, REIN_FIST, left + V(0.3, 0.1, -0.2), V(0, -0.3, 1))
-
-
-def rein(mount):
-    width = V(0, 0, 0.013)
-    fist = REIN_FIST + V(0, 0, RIDE)
-    held = fist + V(0, -0.04, 0)
-    path = [held, (fist + mount.knot) / 2 + V(0, 0, 0.03), mount.knot]
-    verts = [p + width for p in path] + [p - width for p in path]
-    part('rein', verts, [(0, 1, 4, 3), (1, 2, 5, 4)], M['leather'], outward=V(1, 0, 0))
-    rein_ring(mount.knot)
-
-
-def rein_ring(knot):
-    out = (knot - big(turned(neck_centre(1).lerp(neck_centre(2), 0.5)))).normalized()
-    at = knot + 0.008 * out
-    outer, inner = (segment(at - 0.01 * out, at + 0.01 * out, [(0.5, r)], 6, 30)[0] for r in (0.036, 0.021))
-    faces = [(i, (i + 1) % 6, 6 + (i + 1) % 6, 6 + i) for i in range(6)]
-    part('rein-ring', outer + inner, faces, M['trim'], outward=out)
-
-
-HIP, KNEE, ANKLE = V(0.1, 0.05, 0.68), V(0.285, -0.12, 0.52), V(0.26, 0.05, 0.36)
-
-
-def legs():
-    for s in (-1, 1):
-        flip = V(s, 1, 1)
-        hip, knee, ankle = (Vector(p * flip) for p in (HIP, KNEE, ANKLE))
-        tube(f'thigh-{s}', hip, knee, [(-0.1, 0.08), (1.1, 0.064)], M['cloth'])
-        tube(f'shin-{s}', knee, ankle, [(-0.1, 0.058), (1.15, 0.05)], M['skin'])
-        out = V(s * 0.6, -1, 0.1).normalized()
-        base = segment(knee, knee + out, [(0, 0.06)], 4, 45)[0]
-        part(f'knee-{s}', base + [knee + 0.085 * out], [(i, (i + 1) % 4, 4) for i in range(4)], M['iron'],
-             inside=knee)
-        axes = [V(s * 0.1, -1, -0.35), V(1, 0, 0), V(0, 0, 1)]
-        heel = ankle + V(0, -0.05, -0.03)
-        box(f'foot-{s}', heel, axes, (0.085, 0.045, 0.042), M['boots'], 0.75)
-
-
-SHIELD_RADIUS = 0.17
-SHIELD_AT = 0.2
-SHIELD_OFF = 0.07
-SHIELD_TILT = 60
-SHIELD_DEPTH = 0.025
-SHIELD_HAND = 0.2
-
-
-def rein_forearm():
-    left = hunched(V(0.2, 0.07, 0.99))
-    reach = (REIN_FIST - left).normalized()
-    elbow = bend(left, REIN_FIST - 0.05 * reach, UPPER_ARM, FOREARM, left + V(0.3, 0.1, -0.2))
-    return elbow, REIN_FIST
-
-
-def shield():
-    elbow, fist = rein_forearm()
-    along = (fist - elbow).normalized()
-    out = V(-along.y, along.x, 0).normalized()
-    if out.x < 0:
-        out = -out
-    up = (V(0, 0, 1) - along.z * along).normalized()
-    tilt = math.radians(SHIELD_TILT)
-    face = math.cos(tilt) * out + math.sin(tilt) * up
-    across = face.cross(along)
-    centre = elbow.lerp(fist, SHIELD_AT) + SHIELD_OFF * face
-    rim = [centre + SHIELD_RADIUS * (math.cos(a) * along + math.sin(a) * across)
-           for a in (math.tau * (k + 0.5) / 8 for k in range(8))]
-    back = [p - SHIELD_DEPTH * face for p in rim]
-    part('shield', rim, [tuple(range(8))], M['shield'], outward=face)
-    verts, faces, _ = loft([rim, back])
-    part('shield-rim', verts, faces, M['trim'], inside=centre - 0.5 * SHIELD_DEPTH * face)
-    part('shield-back', back, [tuple(range(8))], M['leather'], outward=-face)
-    white_hand('shield-hand', centre, face, V(0, 0, 1) - face.z * face, SHIELD_HAND)
+    part('rune', verts, faces, paint('white'), outward=V(0, -1, 0))
 
 
 HAND_PALM = [(-0.17, -0.5), (0.17, -0.5), (0.25, -0.1), (0.24, 0.08), (-0.24, 0.1), (-0.26, -0.12)]
@@ -956,15 +120,20 @@ HAND_FINGERS = [
 ]
 HAND_THUMB = [(-0.25, -0.18), (-0.24, 0.02), (-0.4, 0.2), (-0.46, 0.1)]
 HAND_LIFT = 0.005
+SHIELD_HAND = 0.2
+SHIELD_HAND_LIFT = 0.008
 
 
-def white_hand(name, centre, face, up, size):
+def white_hand(name, centre, face, up, size, onto=None, lift=HAND_LIFT):
     face = Vector(face).normalized()
     up = (Vector(up) - Vector(up).dot(face) * face).normalized()
     right = up.cross(face)
 
     def at(u, v):
-        return centre + size * (u * right + v * up) + HAND_LIFT * face
+        p = centre + size * (u * right + v * up)
+        if onto is not None:
+            p = cast(onto, p + 0.1 * face, -face)
+        return p + lift * face
 
     verts = [at(u, v) for u, v in HAND_PALM]
     faces = [(0, 1, 2, 5), (5, 2, 3, 4)]
@@ -973,74 +142,74 @@ def white_hand(name, centre, face, up, size):
         du, dv = -math.sin(a), math.cos(a)
         base = len(verts)
         tip = (u + length * du, 0.08 + length * dv)
-        verts += [at(u - w, 0.08), at(u + w, 0.08),
-                  at(tip[0] + 0.8 * w, tip[1]), at(tip[0] - 0.8 * w, tip[1])]
+        verts += [at(u - w, 0.08), at(u + w, 0.08), at(tip[0] + 0.8 * w, tip[1]), at(tip[0] - 0.8 * w, tip[1])]
         faces.append((base, base + 1, base + 2, base + 3))
     base = len(verts)
     verts += [at(u, v) for u, v in HAND_THUMB]
     faces.append((base, base + 1, base + 2, base + 3))
-    part(name, verts, faces, M['white'], outward=face)
+    part(name, verts, faces, paint('white'), outward=face)
 
 
-WAR_COLLAR = (0.0, 0.17, 1.24)
-COLLAR_SPIKE = 0.085
+def shield_hand(top, face):
+    centre = top - gear.SHIELD_DOME * face
+    white_hand('shield-hand', centre, face, V(0, 0, 1) - face.z * face, SHIELD_HAND,
+               onto=triangles([bpy.data.objects['shield']]), lift=SHIELD_HAND_LIFT)
 
 
-def neck_band(f, grow):
-    a, b = neck_ring(*NECK[1]), neck_ring(*NECK[2])
-    centre = neck_centre(1).lerp(neck_centre(2), f)
-    return [centre + (p.lerp(q, f) - centre) * grow for p, q in zip(a, b)]
+def war_shield():
+    gear.shield(device=shield_hand)
+
+
+WAR_SPIKES = (0, 2, 5, 7)
+WAR_SPIKE = 0.07
 
 
 def war_collar():
-    start, end, grow = WAR_COLLAR
-    back, front = neck_band(start, grow), neck_band(end, grow)
-    verts, faces, _ = loft([back, front])
-    axis = [neck_centre(1).lerp(neck_centre(2), f) for f in (start, end)]
-    part('war-collar', verts, faces, M['iron'], inside=nearest_on_polyline(axis))
-    centre = (axis[0] + axis[1]) / 2
+    start, end, grow_back, grow_front = sharku.COLLAR
+    back, front = sharku.collar_ring(start, grow_back), sharku.collar_ring(end, grow_front)
+    centre = sum(back + front, Vector()) / 16
     spikes = []
-    for i in range(6):
-        a, b, c, d = back[i], back[(i + 1) % 6], front[(i + 1) % 6], front[i]
+    for i in WAR_SPIKES:
+        a, b, c, d = back[i], back[(i + 1) % 8], front[(i + 1) % 8], front[i]
         mid = (a + b + c + d) / 4
         out = (mid - centre).normalized()
-        spikes.append(([mid.lerp(a, 0.45), mid.lerp(b, 0.45), mid.lerp((c + d) / 2, 0.6)],
-                       mid + COLLAR_SPIKE * out))
-    tufts('war-collar-spikes', spikes, M['iron'])
+        spikes.append(([mid.lerp(a, 0.5), mid.lerp(b, 0.5), mid.lerp((c + d) / 2, 0.6)], mid + WAR_SPIKE * out))
+    sharku.tufts('war-collar-spikes', spikes, M['iron'])
 
 
-CHANFRON = [0.06, 0.25, 0.45]
-CHANFRON_REACH = 0.5
+CHANFRON = [0.24, 0.4, 0.56, 0.7]
+CHANFRON_TIP = 0.8
+CHANFRON_REACH = 0.7
 CHANFRON_LIFT = 0.012
+CHANFRON_RIDGE = 0.01
 
 
 def chanfron():
     rows = []
     for t in CHANFRON:
-        _, above, _, brow, _ = head_row(t)
-        ridge = hp(t, above, 0)
-        row = []
-        for s in (1, 0, -1):
-            edge = ridge.lerp(hp(t, 0.5 * above, s * brow), CHANFRON_REACH)
-            row.append(edge + CHANFRON_LIFT * (UP + s * SIDE) if s else ridge + CHANFRON_LIFT * UP)
-        rows.append(row)
+        ring = sharku.skull_at(t, CHANFRON_LIFT)
+        ridge = ring[0] + CHANFRON_RIDGE * sharku.UP
+        rows.append([ring[0].lerp(ring[1], CHANFRON_REACH), ridge, ring[0].lerp(ring[-1], CHANFRON_REACH)])
     verts, faces, _ = loft(rows, closed=False)
-    part('chanfron', verts, faces, M['iron'], outward=UP)
+    verts.append(sharku.skull_at(CHANFRON_TIP, CHANFRON_LIFT)[0])
+    last, tip = 3 * (len(rows) - 1), len(verts) - 1
+    faces += [(last, last + 1, tip), (last + 1, last + 2, tip)]
+    part('chanfron', verts, faces, M['iron'], outward=sharku.UP)
 
 
-SHOULDER_PLATE = [-0.47, -0.385, -0.3]
+SHOULDER_PLATE = [-0.48, -0.4, -0.32]
 PLATE_LIFT = 0.03
+PLATE_POINTS = {1: (1, 2, 3), -1: (9, 8, 7)}
 
 
 def shoulder_plates():
-    for s in (1, -1):
+    for s, (top, side, low) in PLATE_POINTS.items():
         rows = []
         for y in SHOULDER_PLATE:
-            ring = ring8(*body_row(y), grow=PLATE_LIFT)
-            top, side, low = (ring[1], ring[0], ring[7]) if s > 0 else (ring[2], ring[3], ring[4])
-            rows.append([top, side, side.lerp(low, 0.6)])
+            ring = sharku.barrel(*sharku.body_row(y), grow=PLATE_LIFT)
+            rows.append([ring[top], ring[side], ring[side].lerp(ring[low], 0.6)])
         verts, faces, _ = loft(rows, closed=False)
-        part(f'shoulder-plate-{s}', verts, faces, M['iron'], inside=V(0, -0.385, 0.47))
+        part(f'shoulder-plate-{s}', verts, faces, M['iron'], inside=V(0, -0.4, 0.5))
         for k, p in enumerate(rows[1][:2]):
             out = V(s * 0.6, 0, 1).normalized() if k == 0 else V(s, 0, 0)
             cone(f'plate-rivet-{s}-{k}', p, p + 0.022 * out, 0.02, M['trim'], n=4, back=None)
@@ -1050,9 +219,9 @@ def war_harness():
     before = set(bpy.context.scene.objects)
     war_collar()
     chanfron()
-    for obj in new_objects(before):
+    for obj in sharku.new_objects(before):
         for v in obj.data.vertices:
-            v.co = turned(v.co)
+            v.co = sharku.turned(v.co)
     shoulder_plates()
 
 
@@ -1076,19 +245,17 @@ def flag_point(u, lift, z):
 
 def standard():
     foot, top = V(POLE.x, POLE.y, POLE_FOOT), V(POLE.x, POLE.y, POLE_TOP)
-    tube('pole', foot, top, [(0, 0.017), (1, 0.015)], M['wood'], n=4, phase=45)
+    tube('pole', foot, top, [(0, 0.017), (1, 0.015)], paint('wood'), n=4, phase=45)
     cone('pole-point', top - V(0, 0, 0.01), top + V(0, 0, 0.09), 0.026, M['trim'], n=4, phase=45,
          back=top - V(0, 0, 0.04))
     tube('pole-cup', foot - V(0, 0, 0.02), foot + V(0, 0, 0.08), [(0, 0.026), (1, 0.03)], M['leather'], n=4,
          phase=45)
-
     columns = []
     for k, (u, lift, zs) in enumerate(FLAG):
         us = [u, FLAG_NOTCH if k == len(FLAG) - 1 else u, u]
         columns.append([flag_point(c, lift, z) for c, z in zip(us, zs)])
     verts, faces, _ = loft(columns, closed=False)
-    part('banner', verts, faces, M['banner'], outward=FRONT)
-
+    part('banner', verts, faces, paint('banner'), outward=FRONT)
     (u0, l0, _), (u1, l1, _) = FLAG[1], FLAG[2]
     along = (flag_point(u1, l1, 0) - flag_point(u0, l0, 0)).normalized()
     face = along.cross(V(0, 0, 1))
@@ -1099,25 +266,10 @@ def standard():
 
 
 def main():
-    reset()
-    make_materials()
-    mount = warg()
-    before_rider = set(bpy.context.scene.objects)
-    legs()
-    before = set(bpy.context.scene.objects)
-    torso()
-    cloak()
-    hunch(new_objects(before))
-    head()
-    blade()
-    arms()
-    shield()
-    standard()
-    for obj in new_objects(before_rider):
-        for v in obj.data.vertices:
-            v.co.z += RIDE
-    rein(mount)
+    sharku.build(shield=war_shield, helm=helm, harness=war_harness, standard=standard)
+    unbound()
     finish('sharku-3', budget=MOUNTED_BOOK_BUDGET)
 
 
-main()
+if __name__ == '__main__':
+    main()
