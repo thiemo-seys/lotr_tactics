@@ -137,7 +137,7 @@ Triangles, Budget and Rig are the 1★ model's; 2★ and 3★ are the triangles 
 | Éomer | Rohan | `units/eomer.py` | 2,363 | 2,400 | 33 bones, 7 clips | 2,585, rigged | 2,475 |
 | Éowyn | Rohan | `units/eowyn.py` | 800 | 1,600 | 16 bones, 7 clips | 848, rigged | 805 |
 | Gamling | Rohan | `units/gamling.py` | 2,381 | 2,400 | 35 bones, 7 clips | 2,525, rigged | 2,643 |
-| Háma | Rohan | `units/hama.py` | 798 | 1,600 | 17 bones, 7 clips | 894, rigged | 938 |
+| Háma | Rohan | `units/hama.py` | 1,600 | 1,600 | 17 bones, 7 clips | 1,760, rigged | 1,836 |
 | Théoden | Rohan | `units/theoden.py` | 1,714 | 2,400 | 35 bones, 7 clips | 1,750, rigged | 1,612 |
 | Gandalf | Istari | `units/gandalf.py` | 1,571 | 1,600 | 18 bones, 7 clips | 1,601, rigged | 1,373 |
 | Radagast | Istari | `units/radagast.py` | 1,558 | 1,600 | 18 bones, 7 clips | 1,746, rigged | 1,735 |
@@ -427,7 +427,7 @@ The Ringwraith (`units/ringwraith.py`) is the Nazgûl's reference rig. Khamûl a
 
 ### Rohan on foot
 
-Éowyn and Háma follow Éomer's look from before his remake. They run as Men do, with Aragorn's run (`heavy` 0.3, `lean` 10), and hold the shield up as they run (`off='high'`), as Beregond does. Their boots bend at the ring round the ankle and their mail at the belt, at rings they already had.
+Háma follows Éomer's remade look, Éowyn his look before it. They run as Men do, with Aragorn's run (`heavy` 0.3, `lean` 10), and hold the shield up as they run (`off='high'`), as Beregond does. Their boots bend at the ring round the ankle and their mail at the belt, at rings they already had.
 
 - **Éowyn** (`units/eowyn.py`), 16 bones. Her thighs, which the kirtle hid, are added as green hose from the hip down into the boot, so a stride or a kneel shows legs. Her hair, side locks and short cloak ride her spine, so her head turns within her hair.
 - **Háma** (`units/hama.py`), 17 bones with a `cape`. His knee is at the top of his boot's cuff, where his leg already went into it, so his rig costs no triangles. His hair and braids ride his spine. His spear is a pole planted beside him, as Aragorn's standard is: `fit(pole='r', free=('attack', 'victory'))`. A spear 1.93 long held by its middle can't be thrust level in a hex 1.88 across. So `thrust`'s `rise` (55) points it up over the shield, `out` (35) turns it to his right so the blow shows from in front and from behind, and `wide` (0.15) draws the wind-up clear of his chest.
