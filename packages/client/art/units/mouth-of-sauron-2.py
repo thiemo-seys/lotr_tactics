@@ -10,25 +10,20 @@ mouth = importlib.import_module('mouth-of-sauron')
 M = mouth.M
 
 EYE_RED = 0xB3261B
-EYE = [(-0.062, 1.458), (0.0, 1.494), (0.062, 1.458), (0.0, 1.422)]
+EYE = [(-0.064, 1.458), (-0.034, 1.481), (0.0, 1.49), (0.034, 1.481), (0.064, 1.458), (0.034, 1.435), (0.0, 1.426),
+       (-0.034, 1.435)]
+EYE_FACES = [(0, 1, 7), (1, 2, 6, 7), (2, 3, 5, 6), (3, 4, 5)]
 SLIT = [(0.0, 1.488), (0.011, 1.458), (0.0, 1.428), (-0.011, 1.458)]
-
-
-def helm_y(x, z):
-    low, high = mouth.HELM[1], mouth.HELM[2]
-    t = (z - low[0][2]) / (high[0][2] - low[0][2])
-    middle = low[6][1] + t * (high[6][1] - low[6][1])
-    side_x = low[7][0] + t * (high[7][0] - low[7][0])
-    side_y = low[7][1] + t * (high[7][1] - low[7][1])
-    return middle + abs(x) / side_x * (side_y - middle)
+SLIT_FACES = [(0, 1, 3), (1, 2, 3)]
 
 
 def eye():
     M['device'] = material('red-eye', EYE_RED, roughness=0.6, emission=EYE_RED, emission_strength=0.6)
     M['pupil'] = material('pupil', EYES, roughness=0.6)
-    for name, points, lift, mat in (('helm-eye', EYE, 0.005, 'device'), ('helm-pupil', SLIT, 0.009, 'pupil')):
-        verts = [V(x, helm_y(x, z) - lift, z) for x, z in points]
-        part(name, verts, [(0, 1, 3), (1, 2, 3)], M[mat], outward=V(0, -1, 0))
+    for name, points, faces, lift, mat in (('helm-eye', EYE, EYE_FACES, 0.004, 'device'),
+                                           ('helm-pupil', SLIT, SLIT_FACES, 0.007, 'pupil')):
+        verts = [V(x, mouth.helm_front(x, z) - lift, z) for x, z in points]
+        part(name, verts, faces, M[mat], outward=V(0, -1, 0))
 
 
 def main():
