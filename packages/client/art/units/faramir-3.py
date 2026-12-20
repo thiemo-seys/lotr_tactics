@@ -1,92 +1,43 @@
+import importlib
 import math
 import os
 import sys
 
-from mathutils import Matrix, Vector
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path[:0] = [os.path.join(HERE, '..'), HERE]
+from kit import BOOK_BUDGET, V, cone, finish, flat, loft, material, mirror, on_surface, part, strand, tube, unbound
 
-sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
-from kit import (
-    BOOK_BUDGET,
-    BOOTS,
-    EYES,
-    LEATHER,
-    V,
-    bent_tube,
-    box,
-    cone,
-    ellipse,
-    finish,
-    loft,
-    lump,
-    material,
-    nearest_on_polyline,
-    on_surface,
-    part,
-    reset,
-    team_material,
-    trim_material,
-    tube,
-)
+faramir = importlib.import_module('faramir')
+M = faramir.M
 
-SKIN = 0xD4A07E
-HAIR = 0x2E2722
-TUNIC = 0x4F5C3C
-BUCKSKIN = 0x6B5540
-MASK = 0x6F7D52
-GAUNTLET = 0x5C6B44
-BOW = 0xAD8656
-STRING = 0xC6CEA0
 SABLE = 0x2B2B30
 SILVER = 0xC4C8CC
 MITHRIL = 0xE3E5E7
 ROD = 0xEDEAE2
 
-M = {}
-
 
 def make_materials():
     M.update(
-        team=team_material(),
-        skin=material('skin', SKIN, roughness=0.85),
-        hair=material('hair', HAIR, roughness=0.9),
-        tunic=material('tunic', TUNIC, roughness=0.9),
-        buckskin=material('buckskin', BUCKSKIN, roughness=0.88),
-        mask=material('mask', MASK, roughness=0.9),
-        gauntlet=material('gauntlet', GAUNTLET, roughness=0.8),
         sable=material('sable', SABLE, roughness=0.9),
         silver=material('silver', SILVER, roughness=0.5, metallic=0.1),
         mithril=material('mithril', MITHRIL, roughness=0.45, metallic=0.1),
         rod=material('rod', ROD, roughness=0.6),
-        boots=material('boots', BOOTS, roughness=0.9),
-        leather=material('leather', LEATHER, roughness=0.85),
-        wood=material('wood', BOW, roughness=0.7),
-        string=material('string', STRING, roughness=0.9),
-        eyes=material('eyes', EYES, roughness=0.6),
-        trim=trim_material(),
     )
 
 
-def yaw(degrees):
-    return Matrix.Rotation(math.radians(degrees), 3, 'Z')
+STEWARD = faramir.Stance(0, 0, 0, {
+    'right': (V(-0.082, 0.0, 0.675), V(-0.13, 0.03, 0.09), -14),
+    'left': (V(0.082, 0.0, 0.675), V(0.13, -0.03, 0.09), 10),
+})
 
-
-def bend(root, end, upper, lower, pole):
-    root, end, pole = Vector(root), Vector(end), Vector(pole)
-    axis = end - root
-    reach = min(axis.length, upper + lower - 1e-3)
-    axis.normalize()
-    along = (upper * upper - lower * lower + reach * reach) / (2 * reach)
-    out = math.sqrt(max(upper * upper - along * along, 0.0))
-    side = pole - root
-    side = (side - side.dot(axis) * axis).normalized()
-    return root + along * axis + out * side
-
-
-def flat(name, points, faces, mat, normal, lift=0.0):
-    normal = Vector(normal).normalized()
-    verts = [Vector(p) + lift * normal for p in points]
-    return part(name, verts, faces, mat, outward=normal)
-
+SURCOAT = [
+    (0.735, 0.172, 0.132, -0.004, 4, 0.0),
+    (0.64, 0.206, 0.16, -0.006, 5, 0.006),
+    (0.51, 0.232, 0.192, -0.01, 7, 0.014),
+    (0.41, 0.246, 0.212, -0.012, 9, 0.02),
+    (0.37, 0.25, 0.22, -0.012, 10, 0.022),
+]
+SURCOAT_BANDS = [0, 0, 0, 1]
 
 TREE_TRUNK = [(-0.2, 0.0), (0.2, 0.0), (0.05, 0.12), (0.045, 0.44), (-0.045, 0.44), (-0.05, 0.12)]
 TREE_HUB = (0.0, 0.66)
@@ -105,205 +56,198 @@ TREE_CROWN = _boughs()
 TREE_POINTS = TREE_TRUNK + [TREE_HUB] + TREE_CROWN
 _OUTLINE = list(range(7, 7 + len(TREE_CROWN))) + [4, 3]
 TREE_FACES = [(0, 1, 2, 5), (5, 2, 3, 4)] + [(6, a, b) for a, b in zip(_OUTLINE, _OUTLINE[1:] + _OUTLINE[:1])]
+TREE_AT, TREE_SIZE = (0.0, 0.768), (0.09, 0.098)
 
-
-HIP_Z = 0.675
-THIGH, SHIN = 0.31, 0.3
-LEGS = {
-    'right': (V(-0.082, 0.0, HIP_Z), V(-0.13, 0.03, 0.09), -14),
-    'left': (V(0.082, 0.0, HIP_Z), V(0.13, -0.03, 0.09), 10),
-}
-
-FOOT = [
-    (0.0, [(0.07, -0.016), (0.058, 0.08), (0.05, -0.168)]),
-    (0.066, [(0.07, -0.008), (0.06, 0.082), (0.05, -0.128)]),
-    (0.16, [(0.064, 0.004), (0.056, 0.064), (0.05, -0.05)]),
+LONG_CLOAK = [
+    (0.94, 0.94, 0.272, 0.18, 0.02, 24, 0.0),
+    (0.74, 0.76, 0.292, 0.208, 0.018, 18, 0.02),
+    (0.52, 0.56, 0.318, 0.246, 0.02, 12, 0.034),
+    (0.25, 0.3, 0.346, 0.286, 0.028, 7, 0.05),
 ]
+N_LONG = 13
 
-
-def boot(name, ankle, foot_yaw):
-    facing = yaw(foot_yaw)
-    at = V(ankle.x, ankle.y, 0)
-    rings = []
-    for z, (side, heel, toe) in FOOT:
-        outline = [side, heel, (-heel[0], heel[1]), (-side[0], side[1]), (-toe[0], toe[1]), toe]
-        rings.append([at + facing @ V(x, y, z) for x, y in outline])
-    verts, faces, _ = loft(rings)
-    part(name, verts, faces, M['boots'], inside=at + V(0, 0, 0.07))
-
-
-def legs():
-    for side, (hip, ankle, foot_yaw) in LEGS.items():
-        ahead = yaw(foot_yaw) @ V(0, -1, 0)
-        knee = bend(hip, ankle, THIGH, SHIN, (hip + ankle) / 2 + 0.3 * ahead)
-        shin = knee.lerp(ankle, 0.14)
-        bent_tube(f'leg-{side}', [hip, knee, shin, ankle], [0.084, 0.074, 0.072, 0.062],
-                  [M['buckskin'], M['boots']], band_mats=[0, 0, 1])
-        tube(f'cuff-{side}', knee.lerp(ankle, 0.1), knee.lerp(ankle, 0.27), [(0, 0.078), (1, 0.088)],
-             M['leather'])
-        boot(f'boot-{side}', ankle, foot_yaw)
-
-
-TORSO = [
-    (0.37, 0.25, 0.222, -0.012),
-    (0.41, 0.244, 0.214, -0.012),
-    (0.64, 0.204, 0.158, -0.006),
-    (0.695, 0.176, 0.134, -0.004),
-    (0.755, 0.18, 0.136, -0.004),
-    (0.88, 0.236, 0.16, -0.01),
-    (0.97, 0.232, 0.14, 0.0),
-    (0.995, 0.074, 0.07, 0.01),
+HOOD = [
+    (V(0, 0.19, 1.105), V(0.14, 0.07, 1.075), 2.0),
+    (V(0, 0.25, 1.065), V(0.15, 0.08, 1.065), 2.0),
+    (V(0, 0.3, 1.095), V(0.165, 0.1, 1.08), 2.0),
+    (V(0, 0.318, 1.044), V(0.19, 0.13, 1.05), 1.7),
+    (V(0, 0.318, 0.95), V(0.215, 0.19, 0.948), 1.6),
+    (V(0, 0.29, 0.852), V(0.14, 0.235, 0.866), 1.5),
 ]
-TORSO_BANDS = [2, 0, 0, 1, 0, 0, 0]
-OCTAGON = [math.radians(22.5 + 45 * i) for i in range(8)]
+HOOD_PEAK = V(0, 0.265, 0.74)
+HOOD_LINED = 2
+HOOD_SEAM = 0.016
 
 
-def torso():
-    rings = [[V(rx * math.cos(a), cy + ry * math.sin(a), z) for a in OCTAGON] for z, rx, ry, cy in TORSO]
-    verts, faces, bands = loft(rings)
-    part('torso', verts, faces, [M['sable'], M['leather'], M['silver']], [TORSO_BANDS[b] for b in bands],
-         inside=lambda c: V(0, 0, c.z))
+def garb():
+    make_materials()
+    faramir.skirt('surcoat', SURCOAT, [M['sable'], M['silver']], SURCOAT_BANDS)
+    faramir.belt()
+    faramir.chest(M['sable'])
+    tree()
+    faramir.cloak()
+    long_cloak()
+    hood()
 
-    front = [(rings[r][5], rings[r][6]) for r in (4, 5)]
-    plate = [(front[0][0], front[0][1], front[1][1]), (front[0][0], front[1][1], front[1][0])]
-    normal = (front[0][1] - front[0][0]).cross(front[1][0] - front[0][0])
+
+def tree():
+    lo, hi = faramir.chest_rings()[:2]
+    i = int((270 - faramir.CHEST_PHASE) / (360 / faramir.N_CHEST))
+    a, b, c, d = lo[i], lo[i + 1], hi[i + 1], hi[i]
+    normal = (b - a).cross(d - a).normalized()
     if normal.y > 0:
         normal = -normal
-
-    def place(u, v):
-        x, z = 0.11 * u, 0.762 + 0.1 * v
-        return V(x, on_surface(plate, x, z), z)
-
-    flat('tree', [place(u, v) for u, v in TREE_POINTS], TREE_FACES, M['mithril'], normal, 0.003)
-
-    axes = [V(0, -1, 0), V(1, 0, 0), V(0, 0, 1)]
-    box('buckle', V(0, -0.14, 0.725), axes, (0.014, 0.03, 0.028), M['trim'], 0.75)
+    plate = [(a, b, c), (a, c, d)]
+    (tx, tz), (tw, th) = TREE_AT, TREE_SIZE
+    placed = []
+    for u, v in TREE_POINTS:
+        x, z = tx + tw * u, tz + th * v
+        placed.append(V(x, on_surface(plate, x, z), z))
+    flat('tree', placed, TREE_FACES, M['mithril'], normal, 0.003)
 
 
-HEAD = [
-    (1.03, (0.078, 0.012), (0.056, 0.064), 0.078, (0.054, -0.05), -0.062),
-    (1.085, (0.098, 0.004), (0.072, 0.076), 0.092, (0.068, -0.09), -0.118),
-    (1.16, (0.116, -0.002), (0.092, 0.088), 0.106, (0.084, -0.1), -0.13),
-    (1.245, (0.128, 0.002), (0.102, 0.096), 0.118, (0.096, -0.104), -0.126),
-    (1.315, (0.13, 0.008), (0.104, 0.102), 0.124, (0.094, -0.108), -0.127),
-    (1.35, (0.128, 0.011), (0.102, 0.102), 0.124, (0.088, -0.102), -0.118),
-    (1.395, (0.102, 0.016), (0.082, 0.088), 0.106, (0.07, -0.08), -0.09),
+def long_cloak():
+    rings = []
+    for k, (middle, edge, rx, ry, cy, spread, fold) in enumerate(LONG_CLOAK):
+        ring = []
+        for i in range(N_LONG):
+            a = math.radians(spread + (180 - 2 * spread) * i / (N_LONG - 1))
+            ridge = i % 2
+            r = 1 + (fold / ry if ridge else -0.35 * fold / ry)
+            z = edge + (middle - edge) * math.sin(a) ** 2
+            if k == len(LONG_CLOAK) - 1:
+                z -= 0.012 if ridge else -0.004
+            ring.append(V(r * rx * math.cos(a), cy + r * ry * math.sin(a), z))
+        rings.append(ring)
+    verts, faces, _ = loft(rings, closed=False)
+    part('long-cloak', verts, faces, M['team'], inside=lambda c: V(0, 0, c.z))
+
+
+def hood():
+    rings = []
+    for k, (centre, end, q) in enumerate(HOOD):
+        ring = []
+        for i in range(7):
+            u = (i - 3) / 3
+            w = 1 - abs(u) ** q
+            p = V(u * end.x, end.y + (centre.y - end.y) * w, end.z + (centre.z - end.z) * w)
+            if i == 3 and k > HOOD_LINED:
+                p.y += HOOD_SEAM
+            ring.append(p)
+        rings.append(ring)
+    verts, faces, bands = loft(rings, closed=False)
+    face_mats = [1 if b < HOOD_LINED else 0 for b in bands]
+    last = (len(rings) - 1) * 7
+    verts.append(HOOD_PEAK)
+    faces += [(last + i, last + i + 1, len(verts) - 1) for i in range(6)]
+    face_mats += [0] * 6
+    part('hood', verts, faces, [M['team'], M['lining']], face_mats, inside=V(0, 0.16, 0.98))
+
+
+NOSE = [V(0, -0.15, 1.252), V(0, -0.165, 1.222), V(0, -0.177, 1.19), V(0, -0.153, 1.173),
+        V(0.025, -0.147, 1.181), V(0.017, -0.149, 1.234)]
+MOUTH = [(-0.031, 1.13), (0.0, 1.133), (0.031, 1.13), (0.024, 1.124), (0.0, 1.126), (-0.024, 1.124)]
+CAP = [
+    [(0, -0.138, 1.338), (0.07, -0.125, 1.33), (0.128, -0.082, 1.302), (0.154, 0.0, 1.282), (0.144, 0.08, 1.266),
+     (0.1, 0.13, 1.256), (0, 0.15, 1.25)],
+    [(0, -0.1, 1.402), (0.07, -0.088, 1.398), (0.113, -0.046, 1.391), (0.132, 0.01, 1.386), (0.121, 0.068, 1.379),
+     (0.08, 0.108, 1.373), (0, 0.12, 1.369)],
 ]
-CROWN = V(0, 0.016, 1.425)
-SKIN_FACES = [{4, 5, 6, 7}, {4, 5, 6, 7}, {4, 5, 6, 7}, {5, 6}, {5, 6}, set()]
+CROWN_TOP = V(0, 0.004, 1.438)
+FALL = (50, 13, 0.04, [
+    (1.29, 0.158, 0.154, 0.012, 0.0, 0.0),
+    (1.17, 0.17, 0.164, 0.02, 0.014, 0.0),
+    (1.065, 0.168, 0.16, 0.03, 0.01, 0.04),
+])
+LAYER = (66, 15, 0.03, [
+    (1.392, 0.108, 0.098, 0.01, 0.0, 0.0),
+    (1.3, 0.172, 0.168, 0.012, 0.012, 0.0),
+    (1.185, 0.196, 0.19, 0.022, 0.012, 0.034),
+])
+LOOSE = [
+    (V(0.124, -0.082, 1.33), V(0.138, -0.076, 1.08), 0.024, V(1, -0.7, 0), 0.01),
+    (V(-0.124, -0.082, 1.33), V(-0.14, -0.072, 1.09), 0.024, V(-1, -0.7, 0), 0.01),
+    (V(0.16, 0.05, 1.31), V(0.188, 0.07, 1.05), 0.03, V(1, 0.2, 0), 0.024),
+    (V(-0.16, 0.05, 1.31), V(-0.19, 0.074, 1.06), 0.03, V(-1, 0.2, 0), 0.024),
+    (V(0.07, 0.17, 1.32), V(0.09, 0.21, 1.035), 0.032, V(0.3, 1, 0), 0.026),
+    (V(-0.05, 0.175, 1.32), V(-0.064, 0.214, 1.04), 0.032, V(-0.2, 1, 0), 0.026),
+]
+SCARF = [
+    [(0, -0.118, 0.975), (0.06, -0.106, 0.98), (0.1, -0.06, 0.99), (0.114, 0.0, 1.0), (0.104, 0.06, 1.01),
+     (0.07, 0.1, 1.018), (0, 0.112, 1.022)],
+    [(0, -0.134, 1.012), (0.072, -0.12, 1.02), (0.12, -0.066, 1.03), (0.13, 0.0, 1.04), (0.118, 0.066, 1.048),
+     (0.078, 0.112, 1.054), (0, 0.126, 1.056)],
+    [(0, -0.122, 1.046), (0.064, -0.11, 1.054), (0.1, -0.064, 1.066), (0.108, 0.0, 1.078), (0.098, 0.058, 1.086),
+     (0.064, 0.094, 1.09), (0, 0.104, 1.092)],
+]
 
 
-def head_ring(z, side, back_corner, back_y, front_corner, front_y):
-    (sx, sy), (bx, by), (fx, fy) = side, back_corner, front_corner
-    return [V(sx, sy, z), V(bx, by, z), V(0, back_y, z), V(-bx, by, z), V(-sx, sy, z), V(-fx, fy, z),
-            V(0, front_y, z), V(fx, fy, z)]
+def bare():
+    nose()
+    mouth()
+    cap()
+    fall()
+    neck()
+    scarf()
 
 
-def head():
-    rings = [head_ring(*r) for r in HEAD]
-    verts, faces, bands = loft(rings)
-    face_mats = [0 if i % 8 in SKIN_FACES[b] else 1 for i, b in zip(range(len(faces)), bands)]
-    apex, last = len(verts), (len(rings) - 1) * 8
-    verts.append(CROWN)
-    faces += [(last + i, last + (i + 1) % 8, apex) for i in range(8)]
-    face_mats += [1] * 8
-    part('head', verts, faces, [M['skin'], M['hair']], face_mats, inside=V(0, 0.0, 1.22))
+def nose():
+    top, bridge, tip, under, wing, cheek = NOSE
+    verts = [top, bridge, tip, under, wing, cheek, mirror(wing), mirror(cheek)]
+    faces = [(0, 5, 1), (5, 4, 1), (1, 4, 2), (4, 3, 2), (0, 1, 7), (7, 1, 6), (1, 2, 6), (6, 2, 3)]
+    part('nose', verts, faces, M['skin'], inside=V(0, -0.1, 1.22))
 
-    face = []
-    for r in range(1, 4):
-        lo, hi = rings[r], rings[r + 1]
-        for a, b in ((5, 6), (6, 7)):
-            face += [(lo[a], lo[b], hi[b]), (lo[a], hi[b], hi[a])]
 
-    for s in (-1, 1):
-        corners = [(s * 0.022, 1.266), (s * 0.088, 1.268), (s * 0.055, 1.244)]
-        verts = [V(x, on_surface(face, x, z) - 0.005, z) for x, z in corners]
-        part(f'eye-{s}', verts, [(0, 1, 2)], M['eyes'], outward=V(0, -1, 0))
-
-        ends = []
-        for x, z in ((s * 0.018, 1.284), (s * 0.088, 1.296)):
-            y = on_surface(face, x, z)
-            ends.append([V(x, y - 0.004, z + 0.012), V(x, y - 0.018, z), V(x, y - 0.004, z - 0.008)])
-        verts, faces, _ = loft(ends)
-        faces += [(0, 1, 2), (3, 4, 5)]
-        part(f'brow-{s}', verts, faces, M['hair'], inside=V(s * 0.06, -0.08, 1.28))
-
-    corners = [(-0.034, 1.152), (0, 1.155), (0.034, 1.152), (0.028, 1.145), (0, 1.148), (-0.028, 1.145)]
-    verts = [V(x, on_surface(face, x, z) - 0.003, z) for x, z in corners]
+def mouth():
+    rows = [faramir.face_row(z, half) for z, half in faramir.FACE[-1:] + faramir.BARE]
+    lips = faramir.surface(rows)
+    verts = [V(x, on_surface(lips, x, z) - 0.002, z) for x, z in MOUTH]
     part('mouth', verts, [(0, 1, 4, 5), (1, 2, 3, 4)], M['eyes'], outward=V(0, -1, 0))
 
-    top, tip = V(0, -0.12, 1.29), V(0, -0.16, 1.2)
-    left, right, under = V(-0.026, -0.114, 1.198), V(0.026, -0.114, 1.198), V(0, -0.124, 1.186)
-    verts = [top, tip, left, right, under]
-    part('nose', verts, [(0, 2, 1), (0, 1, 3), (2, 4, 1), (4, 3, 1)], M['skin'], inside=V(0, -0.08, 1.24))
+
+def cap():
+    rings = [faramir.hood_ring(half) for half in CAP]
+    n = len(rings[0])
+    verts, faces, _ = loft(rings)
+    verts.append(CROWN_TOP)
+    faces += [(n + i, n + (i + 1) % n, len(verts) - 1) for i in range(n)]
+    part('hair-cap', verts, faces, M['hair'], inside=V(0, 0.0, 1.3))
 
 
-def hair():
-    angles = [math.radians(a) for a in (-15, 20, 55, 90, 125, 160, 195)]
-    top = [(0.138, -0.034, 1.35), (0.137, 0.046, 1.362), (0.092, 0.116, 1.376), (0, 0.132, 1.385)]
-    levels = [
-        (0.148, 0.14, 0.006, [1.18, 1.17, 1.165, 1.16, 1.165, 1.17, 1.18]),
-        (0.162, 0.158, 0.03, [1.1, 1.07, 1.08, 1.06, 1.08, 1.07, 1.1]),
-    ]
-    rings = [[V(*p) for p in top] + [V(-x, y, z) for x, y, z in reversed(top[:-1])]]
-    rings += [[V(rx * math.cos(a), cy + ry * math.sin(a), z) for a, z in zip(angles, zs)] for rx, ry, cy, zs in levels]
+def hair_ring(z, rx, ry, cy, ridge, ragged, opening, n, rise):
+    ring = []
+    for i in range(n):
+        phi = math.radians(opening + (360 - 2 * opening) * i / (n - 1))
+        out = 1 + (ridge / rx if i % 2 else -0.3 * ridge / rx)
+        tip = (ragged * (0.6 + 0.4 * ((i * 7) % 5) / 4) if i % 2 else -0.25 * ragged) if ragged else 0.0
+        lift = rise * max(0.0, -math.cos(phi)) ** 2
+        ring.append(V(out * rx * math.sin(phi), cy - out * ry * math.cos(phi), z - tip + lift))
+    return ring
+
+
+def hair_layer(name, spec):
+    opening, n, rise, levels = spec
+    last = len(levels) - 1
+    rings = [hair_ring(*level, opening, n, rise if k == last else 0.0) for k, level in enumerate(levels)]
     verts, faces, _ = loft(rings, closed=False)
-    part('hair', verts, faces, M['hair'], inside=lambda c: V(0, 0.0, c.z))
+    part(name, verts, faces, M['hair'], inside=lambda c: V(0, 0.01, min(c.z, 1.3)))
 
 
-NECK_Z = [1.06, 1.075, 1.09, 1.075, 1.06, 1.035, 1.015, 1.035]
+def fall():
+    hair_layer('hair-fall', FALL)
+    hair_layer('hair-layer', LAYER)
+    for k, (root, tip, width, out, bulge) in enumerate(LOOSE):
+        strand(f'loose-lock-{k}', root, tip, width, out, M['hair'], bulge=bulge)
+
+
+def neck():
+    tube('neck', V(0, 0.012, 0.98), V(0, 0.004, 1.09), [(0, 0.062), (1, 0.058)], M['skin'])
 
 
 def scarf():
-    lower = ellipse(0, 0.01, 0, 0.11, 0.106, 8, 0, [z - 0.006 for z in NECK_Z])
-    upper = ellipse(0, 0.004, 0, 0.098, 0.098, 8, 0, [z + 0.042 for z in NECK_Z])
-    verts, faces, _ = loft([lower, upper])
-    part('scarf', verts, faces, M['mask'], inside=V(0, 0.005, 1.06))
+    verts, faces, _ = loft([faramir.hood_ring(half) for half in SCARF])
+    part('scarf', verts, faces, M['mask'], inside=lambda c: V(0, 0.005, c.z))
 
-
-def mantle():
-    neck = ellipse(0, 0.012, 0, 0.1, 0.096, 8, 0, NECK_Z)
-    dome = ellipse(0, 0.01, 0, 0.238, 0.174, 8, 0, [z - 0.045 for z in NECK_Z])
-    shoulder_z = [0.955, 0.965, 0.975, 0.965, 0.955, 0.94, 0.925, 0.94]
-    shoulder = ellipse(0, 0.008, 0, 0.314, 0.212, 8, 0, shoulder_z)
-    drop = [0.08, 0.085, 0.09, 0.085, 0.08, 0.065, 0.055, 0.065]
-    hem = ellipse(0, 0.008, 0, 0.304, 0.206, 8, 0, [z - d for z, d in zip(shoulder_z, drop)])
-    verts, faces, _ = loft([hem, shoulder, dome, neck])
-    part('mantle', verts, faces, M['team'], inside=V(0, 0.01, 0.9))
-
-    at = V(0, -0.15, 0.982)
-    out = V(0, -0.82, 0.57).normalized()
-    cone('brooch', at, at + 0.026 * out, 0.03, M['trim'], n=4, phase=45, back=at - 0.008 * out)
-
-    a, g, b = V(-0.15, 0.125, 1.07), V(0, 0.185, 1.11), V(0.15, 0.125, 1.07)
-    c, e, d = V(-0.2, 0.235, 0.93), V(0, 0.285, 0.97), V(0.2, 0.235, 0.93)
-    f = V(0, 0.265, 0.76)
-    verts = [a, g, b, c, e, d, f]
-    faces = [(0, 1, 4, 3), (1, 2, 5, 4), (3, 4, 6), (4, 5, 6)]
-    part('hood', verts, faces, M['team'], inside=V(0, 0.12, 0.92))
-
-
-def cloak():
-    levels = [
-        (0.94, 0.94, 0.275, 0.18, 0.02, 24, 0.0),
-        (0.62, 0.65, 0.31, 0.236, 0.016, 14, 0.03),
-        (0.21, 0.28, 0.35, 0.292, 0.03, 6, 0.05),
-    ]
-    rings = []
-    for middle, edge, rx, ry, cy, spread, fold in levels:
-        ring = []
-        for i in range(9):
-            a = math.radians(spread + (180 - 2 * spread) * i / 8)
-            k = 1 + (fold / ry if i % 2 else 0)
-            z = edge + (middle - edge) * math.sin(a) ** 2
-            ring.append(V(k * rx * math.cos(a), cy + k * ry * math.sin(a), z))
-        rings.append(ring)
-    verts, faces, _ = loft(rings, closed=False)
-    part('cloak', verts, faces, M['team'], inside=lambda c: V(0, 0, c.z))
-
-
-SHOULDER = V(0.218, 0.015, 0.955)
-UPPER_ARM, FOREARM = 0.28, 0.27
 
 BOW_FIST = V(0.46, -0.2, 0.78)
 BOW_UP = V(0.04, 0.0, 1.0).normalized()
@@ -324,86 +268,44 @@ STAVE = [
     (0.65, 0.125, 0.028),
     (0.74, 0.17, 0.0),
 ]
-STAVE_BANDS = [0, 0, 0, 0, 2, 1, 2, 0, 0, 0, 0]
-
 ROD_FIST = V(-0.36, -0.22, 0.93)
 ROD_UP = V(-0.06, -0.035, 1.0).normalized()
 ROD_BELOW, ROD_ABOVE = 0.3, 0.72
 
 
-def bow():
-    side = STRING_SIDE.cross(BOW_UP).normalized()
-    centres = [BOW_FIST + u * BOW_UP + w * STRING_SIDE for u, w, _ in STAVE]
-    rings = []
-    for k, (_u, _w, t) in enumerate(STAVE):
-        if t == 0:
-            continue
-        ahead = (centres[k + 1] - centres[k - 1]).normalized()
-        back = side.cross(ahead)
-        c = centres[k]
-        rings.append([c + t * back, c + 0.85 * t * side, c - t * back, c - 0.85 * t * side])
-    verts, faces, bands = loft(rings)
-    face_mats = [STAVE_BANDS[b] for b in bands]
-    for tip, ring_start in ((centres[0], 0), (centres[-1], 4 * (len(rings) - 1))):
-        verts.append(tip)
-        faces += [(ring_start + i, ring_start + (i + 1) % 4, len(verts) - 1) for i in range(4)]
-        face_mats += [0] * 4
-    part('bow', verts, faces, [M['wood'], M['leather'], M['trim']], face_mats, inside=nearest_on_polyline(centres))
+def hands():
+    left = faramir.SHOULDER
+    reach = (BOW_FIST - left).normalized()
+    wrist = BOW_FIST - 0.05 * reach
+    elbow = faramir.bend(left, wrist, faramir.UPPER_ARM, faramir.FOREARM, left + V(0.12, 0.25, -0.6))
+    faramir.arm('left', left, elbow, wrist, BOW_FIST)
+    faramir.hand('left', BOW_FIST, BOW_UP, wrist - elbow, V(-1, 0, 0))
+    centres = faramir.stave(BOW_FIST, BOW_UP, STRING_SIDE, STAVE)
+    tube('string', centres[0] + 0.03 * BOW_UP, centres[-1] - 0.03 * BOW_UP, [(0, 0.008), (1, 0.008)],
+         M['feather'], n=3)
 
-    top, bottom = centres[-1] - 0.03 * BOW_UP, centres[0] + 0.03 * BOW_UP
-    tube('string', bottom, top, [(0, 0.008), (1, 0.008)], M['string'], n=3)
+    right = mirror(faramir.SHOULDER)
+    reach = (ROD_FIST - right).normalized()
+    wrist = ROD_FIST - 0.05 * reach
+    elbow = faramir.bend(right, wrist, faramir.UPPER_ARM, faramir.FOREARM, right + V(-0.25, 0.1, -0.6))
+    faramir.arm('right', right, elbow, wrist, ROD_FIST)
+    faramir.hand('right', ROD_FIST, ROD_UP, wrist - elbow, V(1, 0, 0))
+    rod()
 
 
 def rod():
-    foot, head = ROD_FIST - ROD_BELOW * ROD_UP, ROD_FIST + ROD_ABOVE * ROD_UP
-    tube('rod', foot, head, [(0, 0.021), (1, 0.021)], M['rod'], n=6)
-    cone('rod-foot', foot, foot - 0.018 * ROD_UP, 0.021, M['rod'], n=6, back=None)
-    lump('knob', head + 0.03 * ROD_UP, (0.04, 0.04, 0.036), M['trim'], seed=1, rough=0.0)
-
-
-def arm(side, shoulder, elbow, wrist):
-    cuff = elbow.lerp(wrist, 0.35)
-    bent_tube(f'arm-{side}', [shoulder, elbow, cuff, wrist], [0.074, 0.06, 0.07, 0.052],
-              [M['tunic'], M['gauntlet']], band_mats=[0, 0, 1])
-
-
-def fist(side, at, wrist, grip):
-    reach = (at - wrist).normalized()
-    along = (grip - grip.dot(reach) * reach).normalized()
-    box(f'fist-{side}', at, [reach, along, reach.cross(along)], (0.05, 0.056, 0.046), M['gauntlet'], 0.85)
-
-
-def arms():
-    left_shoulder = SHOULDER
-    right_shoulder = V(-SHOULDER.x, SHOULDER.y, SHOULDER.z)
-
-    reach = (BOW_FIST - left_shoulder).normalized()
-    wrist = BOW_FIST - 0.05 * reach
-    elbow = bend(left_shoulder, wrist, UPPER_ARM, FOREARM, left_shoulder + V(0.12, 0.25, -0.6))
-    arm('left', left_shoulder, elbow, wrist)
-    fist('left', BOW_FIST, wrist, BOW_UP)
-
-    reach = (ROD_FIST - right_shoulder).normalized()
-    wrist = ROD_FIST - 0.05 * reach
-    elbow = bend(right_shoulder, wrist, UPPER_ARM, FOREARM, right_shoulder + V(-0.25, 0.1, -0.6))
-    arm('right', right_shoulder, elbow, wrist)
-    fist('right', ROD_FIST, wrist, ROD_UP)
+    foot, top = ROD_FIST - ROD_BELOW * ROD_UP, ROD_FIST + ROD_ABOVE * ROD_UP
+    tube('rod', foot, top, [(0, 0.018), (1, 0.019)], M['rod'], n=6)
+    cone('rod-foot', foot + 0.02 * ROD_UP, foot - 0.016 * ROD_UP, 0.022, M['trim'], n=6, back='cap')
+    tube('rod-collar', top - 0.03 * ROD_UP, top + 0.012 * ROD_UP, [(0, 0.024), (1, 0.026)], M['trim'], n=6)
+    cone('rod-knob', top + 0.03 * ROD_UP, top + 0.085 * ROD_UP, 0.036, M['trim'], n=6, back=top + 0.008 * ROD_UP)
 
 
 def main():
-    reset()
-    make_materials()
-    legs()
-    torso()
-    head()
-    hair()
-    mantle()
-    scarf()
-    cloak()
-    arms()
-    bow()
-    rod()
+    faramir.build(stance=STEWARD, garb=garb, bare=bare, hands=hands)
+    unbound()
     finish('faramir-3', budget=BOOK_BUDGET)
 
 
-main()
+if __name__ == '__main__':
+    main()
