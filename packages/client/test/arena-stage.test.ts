@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { describe, expect, it, vi } from 'vitest';
+import { backLightOf } from './back-light-stub.js';
 import { ARENAS } from '../src/look.js';
 import type { Post } from '../src/post.js';
 
@@ -69,10 +70,12 @@ describe("the arena's lights", () => {
     const sun = scene.children.find((c) => c instanceof THREE.DirectionalLight)!;
     expect(sky.intensity).toBe(ARENAS.mordor.lights.ambient);
     expect(sun.intensity).toBe(ARENAS.mordor.lights.sunIntensity);
+    expect(backLightOf()).toEqual(new THREE.Color(ARENAS.mordor.lights.back).multiplyScalar(ARENAS.mordor.lights.backStrength));
     stage.choose('ruins');
     await loadArena('ruins');
     await Promise.resolve();
     expect(sky.intensity).toBe(ARENAS.ruins.lights.ambient);
     expect(sun.intensity).toBe(ARENAS.ruins.lights.sunIntensity);
+    expect(backLightOf()).toEqual(new THREE.Color(ARENAS.ruins.lights.back).multiplyScalar(ARENAS.ruins.lights.backStrength));
   });
 });
