@@ -138,7 +138,7 @@ Triangles, Budget and Rig are the 1★ model's; 2★ and 3★ are the triangles 
 | Éowyn | Rohan | `units/eowyn.py` | 800 | 1,600 | 16 bones, 7 clips | 848, rigged | 805 |
 | Gamling | Rohan | `units/gamling.py` | 2,381 | 2,400 | 35 bones, 7 clips | 2,525, rigged | 2,643 |
 | Háma | Rohan | `units/hama.py` | 1,600 | 1,600 | 17 bones, 7 clips | 1,760, rigged | 1,836 |
-| Théoden | Rohan | `units/theoden.py` | 1,714 | 2,400 | 35 bones, 7 clips | 1,750, rigged | 1,612 |
+| Théoden | Rohan | `units/theoden.py` | 2,392 | 2,400 | 35 bones, 7 clips | 2,424, rigged | 2,280 |
 | Gandalf | Istari | `units/gandalf.py` | 1,571 | 1,600 | 18 bones, 7 clips | 1,601, rigged | 1,373 |
 | Radagast | Istari | `units/radagast.py` | 1,558 | 1,600 | 18 bones, 7 clips | 1,746, rigged | 1,735 |
 | Saruman | Istari | `units/saruman.py` | 1,573 | 1,600 | 18 bones, 7 clips | 1,641, rigged | 1,753 |
