@@ -140,7 +140,7 @@ Triangles, Budget and Rig are the 1★ model's; 2★ and 3★ are the triangles 
 | Háma | Rohan | `units/hama.py` | 798 | 1,600 | 17 bones, 7 clips | 894, rigged | 938 |
 | Théoden | Rohan | `units/theoden.py` | 1,714 | 2,400 | 35 bones, 7 clips | 1,750, rigged | 1,612 |
 | Gandalf | Istari | `units/gandalf.py` | 1,571 | 1,600 | 18 bones, 7 clips | 1,601, rigged | 1,373 |
-| Radagast | Istari | `units/radagast.py` | 800 | 1,600 | 18 bones, 7 clips | 898, rigged | 888 |
+| Radagast | Istari | `units/radagast.py` | 1,558 | 1,600 | 18 bones, 7 clips | 1,746, rigged | 1,735 |
 | Saruman | Istari | `units/saruman.py` | 785 | 1,600 | 18 bones, 7 clips | 845, rigged | 917 |
 | Alatar | Istari | `units/alatar.py` | 1,487 | 1,600 | 18 bones, 7 clips | 1,600, rigged | 1,743 |
 | Gorbag | Orc | `units/gorbag.py` | 1,578 | 1,600 | 18 bones, 7 clips | 1,734, rigged | 1,848 |
@@ -300,7 +300,7 @@ A rigged model is one mesh skinned to one armature, rigidly: every vertex follow
   - a pauldron's rivets and rims ride `spine`, an armlet or bracer band the forearm, and a weapon's, staff's or bow's fittings the hand that holds it;
   - a hair clasp or clip rides the bone its hair rides (`head`, or `spine` for long hair down the back), and a beard clasp `beard`;
   - on a mount, the browband rides `mount_head`, a caparison's bosses `mount_body` and a rein ring `mount_neck`. A rider's stirrups ride `foot_*`, not the mount: the hips turn a few degrees against the saddle, so a stirrup on `mount_body` would cut through the boot.
-- **Paying for fittings.** Where `trim` parts take a rigged model over its budget, it leaves out faces nobody sees, inside a garment that closes round them, rather than changing anything that shows. Balin's and Radagast's brows are open at the back, where they lie on the brow. Gandalf's robe stops at his shoulders, under the mantle and the scarf. Radagast's left thumb has no side inside his fist, and his staff's side shoot is open at its end, inside its leaves. The Witch-king's cloak leaves out the faces his mantle hides (`UNDER_MANTLE`). Gimli's axe socket stays open at its ends, now in `trim`.
+- **Paying for fittings.** Where `trim` parts take a rigged model over its budget, it leaves out faces nobody sees, inside a garment that closes round them, rather than changing anything that shows. Balin's brows are open at the back, where they lie on the brow. Gandalf's robe stops at his shoulders, under the mantle and the scarf. Radagast's staff and its side shoot are open at their ends, inside their leaves. The Witch-king's cloak leaves out the faces his mantle hides (`UNDER_MANTLE`). Gimli's axe socket stays open at its ends, now in `trim`.
 - **What the hands hold.** `rig.hold(hand, grip, tip, face)` says what a hand holds: from its grip to its business end, and the way its edge or front faces. Clips use it to aim the weapon, the shield or the staff.
 - **The rig.** End with `finish(id, rig=Rig(clips={...}))`, picking a style from the clip library for each clip. Its `kind` sets the bone budget and size limit: `'foot'`, `'large'` or `'mounted'`; `'beast'` and `'large-beast'` for a beast with no rider, a mount alone (Beasts above); `'large-creature'` for a creature of its own shape, with `root` and its script's own `bones` alone and a Large model's budgets (Watcher in the Water above, and Shelob, Roster slice D below).
 
