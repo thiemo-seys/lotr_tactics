@@ -6,6 +6,7 @@ import { describe, expect, it } from 'vitest';
 import { HEX_SPACING } from '../src/layout.js';
 import { EFFECT_TICKS, lungeShare } from '../src/playback.js';
 import { smooth } from '../src/easing.js';
+import { STAR_GROW } from '../src/stars.js';
 
 async function loadClip(id: string, clip: string) {
   const file = readFileSync(new URL(`../public/models/${id}.glb`, import.meta.url));
@@ -88,6 +89,36 @@ describe('viewer spec 4–5 — contact and recovery in the shipped clips', () =
       expect(extraReach).toBeLessThan(0.05 * HEX_SPACING);
     },
   );
+
+  it.each([
+    { id: 'gloin', scale: 1 },
+    { id: 'gloin-2', scale: STAR_GROW },
+  ])('$id plants each boot against the board as the other steps', async ({ id, scale }) => {
+    const left = await sample(id, 'attack', /^foot_l$/);
+    const right = await sample(id, 'attack', /^foot_r$/);
+    const { lungeIn, lungeHold, lungeOut } = EFFECT_TICKS;
+    const hit = 7;
+    const start = hit - lungeIn;
+    const retreat = hit + lungeHold;
+    const end = retreat + lungeOut;
+    const stride = HEX_SPACING * lungeShare(HEX_SPACING);
+    const plant = (foot: typeof left, from: number, to: number, offset: number) => {
+      const toe = scale * foot(0).reach + offset;
+      for (let frame = from; frame <= to; frame += 0.5) {
+        const pose = foot(frame);
+        const travel = stride * (smooth((frame - start) / lungeIn) - smooth((frame - retreat) / lungeOut));
+        expect(Math.abs(scale * pose.reach + travel - toe), `toe at frame ${frame}`).toBeLessThan(0.02);
+        expect(Math.abs(scale * pose.floor), `sole at frame ${frame}`).toBeLessThan(0.01);
+      }
+    };
+    plant(right, start, start + 1, 0);
+    plant(left, hit - 1, retreat + 2, stride);
+    plant(right, end - 2, end, 0);
+    expect(left(start + 1).floor).toBeGreaterThan(0.03);
+    expect(right(hit - 1).floor).toBeGreaterThan(0.03);
+    expect(right(retreat + 2).floor).toBeGreaterThan(0.03);
+    expect(left(end - 2).floor).toBeGreaterThan(0.03);
+  });
 
   it.each(['sauron', 'treebeard', 'eomer'])('%s pushes off and lands around the fast part of the return', async id => {
     const pose = await sample(id, 'attack', /foot_[lr]$/);
