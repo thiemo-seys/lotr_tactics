@@ -115,7 +115,7 @@ Triangles, Budget and Rig are the 1★ model's; 2★ and 3★ are the triangles 
 | Unit | People | Script | Triangles | Budget | Rig | 2★ | 3★ |
 |---|---|---|---|---|---|---|---|
 | Bilbo | Hobbit | `units/bilbo.py` | 749 | 1,600 | 17 bones, 7 clips | 760, rigged | 874 |
-| Frodo | Hobbit | `units/frodo.py` | 752 | 1,600 | 16 bones, 7 clips | 870, rigged | 918 |
+| Frodo | Hobbit | `units/frodo.py` | 1,584 | 1,600 | 16 bones, 7 clips | 1,702, rigged | 1,781 |
 | Gollum | Hobbit | `units/gollum.py` | 783 | 1,600 | 16 bones, 7 clips | 893, rigged | 899 |
 | Merry | Hobbit | `units/merry.py` | 800 | 1,600 | 17 bones, 7 clips | 894, rigged | 996 |
 | Pippin | Hobbit | `units/pippin.py` | 754 | 1,600 | 17 bones, 7 clips | 802, rigged | 936 |
