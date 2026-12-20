@@ -713,7 +713,15 @@ class Rig:
     def _clip(self, name, spec) -> Clip:
         import clips as library
 
-        return library.made(self, name, spec)
+        clip = library.made(self, name, spec)
+        if name == 'attack' and self.timing.melee and 'landing' not in clip.marks:
+            from footwork import on_foot, on_mount
+
+            if self.mount:
+                return on_mount(self, clip)
+            if self.figure:
+                return on_foot(self, clip)
+        return clip
 
     def _check_clips(self) -> None:
         t = self.timing

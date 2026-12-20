@@ -5,7 +5,8 @@ import sys
 from mathutils import Vector
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
-from clips import EASES, HEX_SPACING, degrees_of, wave
+from clips import EASES, HEX_SPACING, Keys, degrees_of, wave
+from footwork import stride_length
 from kit import (
     LARGE_BUDGET,
     V,
@@ -309,16 +310,18 @@ def mixed(a, b, u):
     return {key: tuple(x + (y - x) * u for x, y in zip(a[key], b[key])) for key in a}
 
 
-def keyed(rig, keys):
+def keyed(rig, keys, adjust=None):
     keys = [(f, ease, resolved(rig, pose)) for f, ease, pose in keys]
 
     def at(f):
-        if f <= keys[0][0]:
-            return channels(rig, keys[0][2])
+        pose = dict(keys[0][2] if f <= keys[0][0] else keys[-1][2])
         for (f0, _, p0), (f1, ease, p1) in zip(keys, keys[1:]):
-            if f <= f1:
-                return channels(rig, mixed(p0, p1, EASES[ease]((f - f0) / (f1 - f0))))
-        return channels(rig, keys[-1][2])
+            if f0 <= f <= f1:
+                pose = mixed(p0, p1, EASES[ease]((f - f0) / (f1 - f0)))
+                break
+        if adjust:
+            adjust(f, pose)
+        return channels(rig, pose)
 
     return at
 
@@ -431,7 +434,48 @@ def attack(rig):
     keys = [(0, 'smooth', {}), (t - 4, 'smooth', reared), (t - 3, 'out', high),
             (t, 'in', strike), (t + 4, 'out', follow),
             (n, 'smooth', {})]
-    return Clip(n, keyed(rig, keys), marks={'strike': t})
+    stride = stride_length(rig)
+    retreat = [stride * EASES['smooth'](i / 7) for i in range(4)]
+    still = V(0, 0, 0)
+    k = Keys()
+    k.key(-4, rear=still, brace=still)
+    k.key(-3, brace=V(-0.02, 0.03, 0.075))
+    k.key(-2, brace=V(-0.04, -0.07, 0.002))
+    k.key(-1, brace=V(-0.04, stride / 2 - stride * EASES['smooth'](1 / 4) - 0.07, 0.002))
+    k.key(0, brace=V(-0.02, 0.07, 0.085))
+    k.key(1, brace=still)
+    k.key(5, brace=still)
+    k.key(6, brace=V(-0.02, 0.03, 0.06))
+    k.key(7, brace=V(-0.04, 0.1, 0.002))
+    k.key(8, brace=V(-0.04, 0.1 + retreat[1] - retreat[2], 0.002))
+    k.key(10, brace=V(-0.05, 0.08, 0.1))
+    k.key(12, brace=V(0, retreat[1], 0))
+    k.key(13, brace=still)
+    k.key(-3, rear=V(0, stride * EASES['smooth'](1 / 4), 0))
+    k.key(-2, rear=V(0, 0.08, 0.09))
+    k.key(-1, rear=V(0, 0.03, 0.065))
+    k.key(0, rear=still, fore=V(-0.06, -0.2, 0.004), middle=V(0, -0.1, 0))
+    k.key(5, rear=still, middle=V(0, -0.1, 0))
+    k.key(6, fore=V(-0.06, -0.2, 0.004))
+    k.key(7, fore=V(-0.06, -0.2 - retreat[1], 0.004), middle=V(-0.02, 0, 0.1))
+    k.key(8, fore=V(-0.06, -0.22, 0.1), rear=V(-0.04, 0.09, 0.11))
+    k.key(9, middle=V(-0.04, stride / 2 - retreat[3], 0.002))
+    k.key(10, fore=V(-0.03, -0.07, 0.13), middle=V(-0.04, retreat[3] - stride / 2, 0.002))
+    k.key(11, rear=V(0, retreat[2], 0))
+    k.key(12, middle=V(-0.03, 0, 0.08), rear=V(0, retreat[1], 0))
+    k.key(13, fore=still, middle=still, rear=still)
+
+    def transfer(f, pose):
+        offset = k(f - t)
+        for leg, side in LEG_IDS:
+            group = ('fore', 'middle', 'brace', 'rear')[leg - 1]
+            if leg < 3 and f < t:
+                continue
+            x, y, z = offset[group]
+            claw = measured(rig).rest[(leg, side)][3]
+            pose[('claw_at', leg, side)] = claw + V(x if side == 'l' else -x, y, z)
+
+    return Clip(n, keyed(rig, keys, transfer), marks={'strike': t})
 
 
 def reared_legs(p, lift=1.0):

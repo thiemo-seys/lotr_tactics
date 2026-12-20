@@ -304,7 +304,7 @@ When a merge takes a unit up a star level, the merged unit plays the **star-up**
     - It flies from the shooter's muzzle to the target's chest, so it leaves the bow, staff, hand or sling and strikes a Hobbit and an Ent alike. The muzzle is the armature's `muzzle` (section 4, Rigs and clips), or else the unit's 1★ model's, or else a rigged archer's bow, or just ahead of the chest of any other model or pawn.
     - **Its look** is the shooter's, from a table by unit or monster id that a test keeps complete for everything that fires projectiles; anything else gets a default bolt. Arrows for the archers, dark for the Orcs'; a stone for Pippin; a bolt of light for the sorcerers, the Watcher and the Balrog. A shot is lighter than an ability's projectile, in a shallow arc.
     - The muzzle flashes as it leaves, and sparks burst at the target's chest as it hits. A dodged or wasted shot has none.
-  - **Melee attacks:** Lunge for four ticks until `hitTick`, hold for six, then ease back over seven. Long melee reaches farther. Moving, dashing, displacement or death fades the lunge over three ticks.
+  - **Melee attacks:** Lunge four ticks to `hitTick`, hold six, return over seven. Plant feet through impact. Long melee reaches farther. Moves, dashes, displacement or death fade the lunge over three ticks.
   - **Numbers:** `damage` and `heal` rise from just above the target's label and fade.
     - A text starts clear of its unit's other texts, and all rise at the same pace, so texts that start together, or a multi-hit's, stack rather than overlap.
     - Physical damage is orange, magic blue, true white; heals are green and start with `+`.

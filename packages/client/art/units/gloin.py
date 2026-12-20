@@ -6,7 +6,8 @@ import bpy
 from mathutils import Matrix, Vector
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
-from clips import EASES, HEX_SPACING, Keys, fit, grounded, made, resting, sole_lift
+from clips import fit, made, resting
+from footwork import on_foot
 from kit import (
     BOOTS,
     EYES,
@@ -417,47 +418,7 @@ def axe_parts():
 
 
 def attack(rig):
-    clip = made(rig, 'attack', 'overhand')
-    hit = clip.marks['strike']
-    stride = 0.3 * HEX_SPACING / (1.1 if rig.gear else 1)
-    push = stride * EASES['smooth'](1 / 4)
-    release = stride * EASES['smooth'](1 / 7)
-    back = stride * EASES['smooth'](2 / 7)
-    k = Keys()
-    still = V(0, 0, 0)
-    k.key(-hit, hips=still, left=still, right=still)
-    k.key(-5, hips=V(-0.02, 0.015, -0.035), left=still)
-    k.key(-4, hips=V(-0.025, 0.025, -0.048), right=still)
-    k.key(-3, hips=V(-0.015, 0.015, -0.03), left=V(0.055, 0.048, -8), right=V(-push, 0, 0))
-    k.key(-2, hips=V(0, 0, -0.005), left=V(0.1, 0.04, -10), right=V(-0.09, 0.026, 18))
-    k.key(-1, hips=V(0.02, -0.018, -0.04), left=V(push, 0, 0), right=V(-0.06, 0.05, 14))
-    k.key(0, hips=V(0.02, -0.015, -0.055), left=still)
-    k.key(1, hips=V(0.022, -0.018, -0.06), right=still)
-    k.key(5, hips=V(0.02, -0.01, -0.04), right=still)
-    k.key(6, hips=V(0.03, -0.015, -0.052), left=still)
-    k.key(7, left=V(release, 0, 0), right=V(-0.05, 0.04, -8))
-    k.key(8, hips=V(0.025, -0.02, -0.047), left=V(back, 0, 0))
-    k.key(9, hips=V(0, 0, -0.012), left=V(0.095, 0.013, 11), right=V(-0.095, 0.055, -12))
-    k.key(10, hips=V(-0.01, 0.01, -0.015), left=V(0.065, 0.05, 15), right=V(-0.12, 0.012, -8))
-    k.key(11, hips=V(-0.025, 0.025, -0.053), right=V(-back, 0, 0))
-    k.key(12, hips=V(-0.02, 0.02, -0.055), left=V(0.015, 0.035, 8), right=V(-release, 0, 0))
-    k.key(13, right=still)
-    k.key(14, left=still)
-    k.key(clip.frames - hit, hips=still)
-
-    def step(frame):
-        ch = clip.pose(frame)
-        motion = k(frame - hit)
-        shift = motion['hips'] - ch['hips_at']
-        ch['hand_r_at'] = ch['hand_r_at'] + shift * ch['hand_r_world']
-        ch['hips_at'] = motion['hips']
-        for s, side in (('l', 'left'), ('r', 'right')):
-            forward, lift, pitch = motion[side]
-            ch[f'foot_{s}_at'] = rig.joint(f'ankle_{s}') + V(0, -forward, lift + sole_lift(rig, s, pitch))
-            ch[f'foot_{s}'] = V(pitch, 0, 0)
-        return ch
-
-    return clip.with_pose(grounded(rig, step))
+    return on_foot(rig, made(rig, 'attack', 'overhand'), crouch=True)
 
 
 CLIPS = resting(fit({
