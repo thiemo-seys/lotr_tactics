@@ -155,7 +155,7 @@ Triangles, Budget and Rig are the 1★ model's; 2★ and 3★ are the triangles 
 | Khamûl | Nazgûl | `units/khamul.py` | 2,391 | 2,400 | 32 bones, 7 clips | 2,417, rigged | 2,498 |
 | Ringwraith | Nazgûl | `units/ringwraith.py` | 1,468 | 1,600 | 17 bones, 7 clips | 1,514, rigged | 1,746 |
 | Witch-king | Nazgûl | `units/witch-king.py` | 2,396 | 2,400 | 32 bones, 7 clips | 2,612, rigged | 2,270 |
-| Treebeard | Ent | `units/treebeard.py` | 1,850 | 4,000 | 19 bones, 7 clips | 2,044, rigged | 1,967 |
+| Treebeard | Ent | `units/treebeard.py` | 3,849 | 4,000 | 19 bones, 7 clips | 4,153, rigged | 3,972 |
 | Sauron | Dark Lord | `units/sauron.py` | 1,262 | 4,000 | 16 bones, 7 clips | 1,370, rigged | 1,390 |
 | Olog-hai | Troll | `units/olog-hai.py` | 843 | 4,000 | 16 bones, 7 clips | 863, rigged | 911 |
 | Shelob | Spider | `units/shelob.py` | 1,225 | 4,000 | 30 bones, 7 clips | 1,588, rigged | 1,672 |
@@ -484,7 +484,7 @@ Treebeard (`units/treebeard.py`) and Sauron (`units/sauron.py`) are built at ful
 - **Treebeard**, 19 bones: the 16, `beard`, `leaves` and `boulder`.
   - **Bends, for no triangles.** His legs, trunk and arms split as the troll's do, each lower piece inside the upper and a little narrower; the belly ring is dropped for the trunk's. Its ridges wind alike in both, so they line up, and the spine bends about the back of the waist. The shin's flare ends above the ankle, so it stays out of the ground as the shin tilts.
   - **His beard and leaves sway.** The beard hangs from the chin on `beard`, its top along the cheeks following `head`; the crown of leafy branches on his head is on `leaves`. `swaying()` makes both trail after the head, and the beard hang from the chin as he bows or rears (`share` 0.6).
-  - **His lichen,** his `trim`, is in five patches, each bound to the piece of bark it lies on and placed clear of the knees and the waist's seam. Each patch is flat facets, where his 3★ model has low domes: flat-shaded and skinned, every facet has vertices of its own, and domes would take his `.glb` over its limit. His 2★ model is built on this one, so its lichen is flat too.
+  - **His lichen,** his `trim`, is in five patches, each bound to the piece of bark it lies on and placed clear of the knees and the waist's seam. Each patch is flat facets, where his 3★ model has low domes (`domes=True`): flat-shaded and skinned, every facet has vertices of its own, so his rigged models spend them on detail. His 2★ model is built on this one, so its lichen is flat too.
   - **His size.** For the same reason, his clumps and the tips of his fingers, toes and twigs are quads, each pair of triangles sharing one facet's shading (`paired()`), and faces wholly inside a solid part on the same bone are left out (`leave_out_unseen()`).
   - **His 2★ boughs** (`units/treebeard-2.py`) are on `spine` and spread no wider than the moss and twigs on his shoulders, inside the hull of everything on his 1★ spine. So his hands, which his clips keep out of that hull (`kept_between()`), move as they do at 1★.
   - **The boulder** is on `boulder`, hanging from the right hand, for his cast, `heave`, which needs the joint `boulder_inside`, where the hurled boulder waits inside his chest until he tears up another. His open left hand swats (`swing`, `hand='l'`).
