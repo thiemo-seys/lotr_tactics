@@ -1,5 +1,4 @@
 import importlib
-import math
 import os
 import sys
 
@@ -12,18 +11,9 @@ M = balin.M
 
 GEM = 0xF4F2EC
 
-
-GIRDLE = [(0.325, 1.05), (0.4, 1.1), (0.475, 1.05)]
-GIRDLE_CORNERS = [337.5, 22.5, 67.5, 112.5, 157.5, 202.5, 247.5, 292.5]
-GEM_FACES = [0, 1, 2, 3, 4, 5, 7]
-
-
-def coat_at(z):
-    for (z0, rx0, ry0, cy0), (z1, rx1, ry1, cy1) in zip(balin.TORSO, balin.TORSO[1:]):
-        if z0 <= z <= z1:
-            t = (z - z0) / (z1 - z0)
-            return rx0 + t * (rx1 - rx0), ry0 + t * (ry1 - ry0), cy0 + t * (cy1 - cy0)
-    raise ValueError(z)
+GIRDLE = [(0.325, 1.03), (0.34, 1.075), (0.46, 1.075), (0.475, 1.03)]
+GEM_FACES = [0, 1, 2, 3, 4, 5, 6, 10, 11]
+GEM_AT = 0.4
 
 
 def girdle():
@@ -32,23 +22,27 @@ def girdle():
         girdle_parts()
 
 
+def grown(ring, grow):
+    return [V(grow * p.x, grow * p.y, p.z) for p in ring]
+
+
+def outward(a, b):
+    at = (a + b) / 2
+    out = V(b.y - a.y, a.x - b.x, 0).normalized()
+    return at, out if out.dot(V(at.x, at.y, 0)) > 0 else -out
+
+
 def girdle_parts():
-    rings = []
-    for z, grow in GIRDLE:
-        rx, ry, cy = coat_at(z)
-        rings.append([V(grow * rx * math.cos(math.radians(a)), cy + grow * ry * math.sin(math.radians(a)), z)
-                      for a in GIRDLE_CORNERS])
+    rings = [grown(balin.skirt_at(z), grow) for z, grow in GIRDLE]
     verts, faces, _ = loft(rings)
     part('girdle', verts, faces, M['trim'], inside=lambda c: V(0, 0, c.z))
 
-    middle, n = rings[1], len(rings[1])
+    middle = grown(balin.skirt_at(GEM_AT), GIRDLE[1][1])
+    n = len(middle)
     for k in GEM_FACES:
-        a, b = middle[k], middle[(k + 1) % n]
-        at = (a + b) / 2
-        out = V(b.y - a.y, a.x - b.x, 0).normalized()
-        if out.dot(V(at.x, at.y, 0)) < 0:
-            out = -out
-        cone(f'gem-{k}', at - 0.004 * out, at + 0.03 * out, 0.028, M['gem'], n=4, back=None)
+        at, out = outward(middle[k], middle[(k + 1) % n])
+        cone(f'setting-{k}', at - 0.004 * out, at + 0.014 * out, 0.046, M['trim'], n=4, back=None)
+        cone(f'gem-{k}', at + 0.004 * out, at + 0.036 * out, 0.026, M['gem'], n=4, back=None)
 
 
 def main():
