@@ -81,7 +81,7 @@ if __name__ == '__main__':
 | Treebeard | Young branches in leaf, rising behind his head from the twigs on his shoulders, no wider than the moss and twigs they grow from (The Large units below) |
 | Frodo | Faramir's staff in his free left fist, 0.75 long, its foot 0.2 under the fist, leaning a little out and back. The clips swing it low as he sways in `stun`, so it is short enough to stay out of the ground, and up behind his head as he ducks in `cast`, so it leans back to rise over his head rather than through it |
 | Sam | His elven cloak of Lórien, pinned with a leaf of `trim`, to above his knees under the pack, its hood not drawn; its back stays inside the pack in every clip |
-| Merry | The small round shield of Rohan in his guard fist, turned out 30 degrees, tipped up 30 and held 1.5 cm above its middle, so it comes to rest on the ground as he dies rather than in it |
+| Merry | The small round shield of Rohan in his guard fist, turned out 30 degrees, tipped up 30 and held 3.5 cm above its middle, clear of his jaw, so it comes to rest on the ground as he dies rather than in it |
 | Pippin | The barrow-blade through his 1★ left fist, up, forward and out to his left, its flat to the front. The fist and the blade are on `forearm_l`, the wrist stiff (`build(blade=...)`): the clips turn the empty hand over by his knee as he dies, which on the hand put the point into the ground |
 | Bilbo | Sting in place of the seax, along its line, 0.30 from the guard to the point, so it stays out of the ground as his sword hand droops in `stun`; what the hand holds (`hold()`) stays the seax's |
 | Gollum | Sam's elven rope round his left ankle, trailing to a coil on the ground, darker than his skin, so its turns show. The turns are on `shin_l` and the rest on `root`, so it stretches from his ankle to where it lies, and the coil stays put |
@@ -117,7 +117,7 @@ Triangles, Budget and Rig are the 1★ model's; 2★ and 3★ are the triangles 
 | Bilbo | Hobbit | `units/bilbo.py` | 1,599 | 1,600 | 17 bones, 7 clips | 1,654, rigged | 1,768 |
 | Frodo | Hobbit | `units/frodo.py` | 1,584 | 1,600 | 16 bones, 7 clips | 1,702, rigged | 1,781 |
 | Gollum | Hobbit | `units/gollum.py` | 783 | 1,600 | 16 bones, 7 clips | 893, rigged | 899 |
-| Merry | Hobbit | `units/merry.py` | 800 | 1,600 | 17 bones, 7 clips | 894, rigged | 996 |
+| Merry | Hobbit | `units/merry.py` | 1,598 | 1,600 | 17 bones, 7 clips | 1,764, rigged | 1,946 |
 | Pippin | Hobbit | `units/pippin.py` | 1,588 | 1,600 | 17 bones, 7 clips | 1,734, rigged | 1,776 |
 | Sam | Hobbit | `units/sam.py` | 1,596 | 1,600 | 16 bones, 7 clips | 1,757, rigged | 1,741 |
 | Bandobras | Hobbit | `units/bandobras.py` | 1,723 | 2,400 | 33 bones, 7 clips | 1,775, rigged | 1,745 |
@@ -181,11 +181,11 @@ The goblins, grunt and Eye’s Nazgûl use `fit()` with `between`. The grunt pai
 
 A beast with no rider, the warg and the Mûmak, is rigged as a mount alone (`docs/viewer-spec.md` section 4, Rigs and clips). `Rig(kind='beast', mount=...)`, or `'large-beast'` for a Large one, takes the beast's `rig.Mount` as a rider's `Rig` does, with a unit's budgets on foot or a Large unit's. `Rig.solve()` poses the mount's bones and stops. Its clips move `mount_body` (`mount_body_at`), and none moves `root`.
 
-Its clips are the mounted styles' mount half. `saddle`, `gallop`, `reel`, `fall` and `rear` leave out the rider's channels when the rig is a beast's (`rider()` gives no `Body`, and `seated()` the mount alone), so a rider's clips are unchanged by it. `saddle`'s `pant` works a jaw (`mount_jaw`) as a wolf pants. Four styles are a beast's own. They are written from a mount's measurements alone (`Steed`), so they serve a heavy Large beast as well as a warg: a jaw is optional, and `heavy` (0 to 1) scales their turns down.
+Its clips are the mounted styles' mount half. `saddle`, `gallop`, `reel`, `fall` and `rear` leave out the rider's channels when the rig is a beast's (`rider()` gives no `Body`, and `seated()` the mount alone), so a rider's clips are unchanged by it. `saddle`'s `pant` works a jaw (`mount_jaw`) as a wolf pants. Four styles are a beast's own. They are written from a mount's measurements alone (`Steed`), so they serve a warg and a heavy Large beast: a jaw is optional, and `heavy` (0 to 1) scales their turns down.
 
 - `maul` (attack): it springs off its hind feet (`leap`, 0 to keep the forefeet down) and snaps its jaws shut at full stretch, its body thrown forward `reach` of a share of its height, then lands and worries what it bit. Without a jaw it is a lunge of the head, as a gore with tusks.
 - `howl` (victory): it settles back on its haunches (`sit`) and throws its head up with its jaws open. Without a jaw it is a great beast trumpeting.
-- `stampede` (cast), for an ability that dashes: reared, then crashing down on its forefeet and surging forward. It marks that frame `off` as well as `height`, since the dash sets off there (`timed()` puts it at the release). A stamp and a settle follow, which show only if no dash carries it off. `rear`, `surge` and `heavy` scale it.
+- `stampede` (cast), for an ability that dashes: reared, then crashing down on its forefeet and surging forward. It marks that frame `off` and `height`, since the dash sets off there (`timed()` puts it at the release). A stamp and a settle follow, which show only if no dash carries it off. `rear`, `surge` and `heavy` scale it.
 - `founder` (death): its forelegs buckle (`kneel` degrees), then its hind legs fold, until it lies on its belly sunk `sink` of its height and rolled `roll` degrees onto its left. It keeps over its own legs, where `fall` pitches a mount forward onto its knees, so a long head or a load on its back ends low and inside the hex.
 
 A mount's bones that its script moves itself, such as the Mûmak's trunk, are its `rig.Mount`'s `free` (`mount_rig(free=...)`). `mount_grounded()` doesn't hold the body up by them, so the script keeps them out of the ground itself.
@@ -345,12 +345,12 @@ Gamling, Théoden, Khamûl and the Witch-king ride the shared horse as Éomer do
 
 ### Hobbits
 
-Frodo (`units/frodo.py`) is the Hobbits' reference rig. Sam, Merry, Pippin and Bilbo follow him. Gollum moves as a creature, not a Hobbit (Gollum below).
+Frodo (`units/frodo.py`) is the Hobbits' reference rig. Sam, Merry, Pippin and Bilbo follow him.
 
 - **Bends, for no triangles.** The body meets at the belt: the breeches and the belt on `hips`, and the waistcoat on `spine` from a ring inside the belt. A full sleeve is two tubes that overlap past the elbow, and the bare shin starts up inside the breeches' cuff, so the knee bends without a gap. Bilbo's body bends under his round belly: the breeches, the waistcoat's lower band and its points are on `hips`, and the rest of the waistcoat on `spine` from a ring deep inside that band. A knee is set forward of the line from hip to ankle, so the IK bends it that way.
 - **Bones.** Frodo and Sam have the 16, since neither wears a cloak: Frodo's open jacket and Sam's pack ride `spine` with the waistcoat. Merry's `cape` swings the long end of his scarf down his back, and Bilbo's carries Dwalin's hood. Pippin has `stone` (A thrower of stones below).
 - **What the hands hold.** Sam's pan goes from its handle to its middle, its bottom to the enemy, as a shield.
-- **One people, one way of moving.** Every Hobbit runs `run` with `heavy` 0.25, `stride` 0.7 and `lift` 0.45: a light, quick run, longer in the stride and higher in the step than the library's for short legs. Big curls and round bellies need room: weapons go up and back `wide` of the curls (`swing`, `chop`, and `raise` with `out` 0.35) and follow through `ahead` of the belly.
+- **One people, one way of moving.** Every Hobbit runs `run` with `heavy` 0.25, `stride` 0.7 and `lift` 0.45: a light, quick run with a long, high step for short legs. Merry's `run()` lifts his hips 1.6 cm, so his bent knee clears the ground. Big curls and round bellies need room: weapons go up and back `wide` of the curls (`swing`, `chop`, and `raise` with `out` 0.35) and follow through `ahead` of the belly.
 
 #### A thrower of stones
 
