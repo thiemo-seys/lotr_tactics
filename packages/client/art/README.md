@@ -116,7 +116,7 @@ Triangles, Budget and Rig are the 1★ model's; 2★ and 3★ are the triangles 
 |---|---|---|---|---|---|---|---|
 | Bilbo | Hobbit | `units/bilbo.py` | 1,599 | 1,600 | 17 bones, 7 clips | 1,654, rigged | 1,768 |
 | Frodo | Hobbit | `units/frodo.py` | 1,584 | 1,600 | 16 bones, 7 clips | 1,702, rigged | 1,781 |
-| Gollum | Hobbit | `units/gollum.py` | 783 | 1,600 | 16 bones, 7 clips | 893, rigged | 899 |
+| Gollum | Hobbit | `units/gollum.py` | 1,592 | 1,600 | 16 bones, 7 clips | 1,772, rigged | 1,794 |
 | Merry | Hobbit | `units/merry.py` | 1,598 | 1,600 | 17 bones, 7 clips | 1,764, rigged | 1,946 |
 | Pippin | Hobbit | `units/pippin.py` | 1,588 | 1,600 | 17 bones, 7 clips | 1,734, rigged | 1,776 |
 | Sam | Hobbit | `units/sam.py` | 1,596 | 1,600 | 16 bones, 7 clips | 1,757, rigged | 1,741 |
@@ -360,7 +360,7 @@ Pippin throws stones from a hand he holds cocked by his head. The stone is on a 
 
 Gollum (`units/gollum.py`) is a Hobbit but no runner. He crouches on bent legs like a frog, his left hand flat on the ground and his right lifted and clawed. He has the 16 bones and styles of his own (The clip library below), which keep that hand (`paw`) down in the model's own frame (`pinned()`) or set it pawing.
 
-- **Bends.** His arms and legs are two pieces each. The upper piece closes in a bony point just past the elbow or knee, and the lower starts inside it, because his limbs fold too far for open tube ends to stay hidden. His body bends at the thin waist, and his head and long neck turn where the neck leaves his shoulders.
+- **Bends.** His arms and legs are two pieces each. The upper piece closes in a bony point just past the elbow or knee, and the lower in one inside it, because his limbs fold too far for open ends to stay hidden. His body bends at the thin waist, and his head and long neck turn where the neck leaves his shoulders.
 - **The ground.** The loincloth's front flap hangs nearly to the ground on `hips`, so every clip that moves his hips is `grounded()`. In the stun, the claw is kept off the ground by measuring its own parts.
 - **`paw_down(clips, paw='l', held=...)`** keeps the paw flat on the ground, and the body out of it, in a library style (his `raise`).
 
