@@ -7,6 +7,7 @@ import { HealView } from './fx-heals.js';
 import { HornView } from './fx-horns.js';
 import { IronView } from './fx-iron.js';
 import { LifestealView } from './fx-lifesteal.js';
+import { MaceView } from './fx-mace.js';
 import { PoisonView } from './fx-poisons.js';
 import { ShieldView } from './fx-shields.js';
 import { StrikeView } from './fx-strikes.js';
@@ -24,6 +25,7 @@ export function fxParts(shared: SharedLayers, billboard: Quaternion, lamp: Lamp)
     new LifestealView(shared, billboard, lamp),
     new AuraView(shared, billboard, lamp),
     new HornView(shared, billboard, lamp),
+    new MaceView(shared, billboard, lamp),
     new StrikeView(shared, billboard, lamp),
     new BoltView(shared, billboard, lamp),
     new UnseenView(shared, billboard, lamp),

@@ -129,7 +129,7 @@ export class Effects {
   private readonly casting: (CastFx | undefined)[] = [];
   private bursted = 0;
   private readonly giftSlots: Record<Team, number> = { A: 0, B: 0 };
-  private readonly shots: { readonly source: number; readonly target: number; readonly hitTick: number }[] = [];
+  private readonly attackImpacts: { readonly source: number; readonly target: number; readonly hitTick: number }[] = [];
   private readonly shrugTicks: number[][] = [];
   private readonly stackTicks: Record<StackTrait, number[][]> = { istari: [], rohan: [] };
 
@@ -492,7 +492,7 @@ export class Effects {
         this.gift(e);
         break;
       case 'attack':
-        if (e.ranged) this.shots.push({ source: e.unit, target: e.target, hitTick: e.hitTick });
+        if (e.ranged || this.playback.combat.state.units[e.unit]?.unitId === 'sauron') this.attackImpacts.push({ source: e.unit, target: e.target, hitTick: e.hitTick });
         break;
       case 'cast':
         this.cast(e);
@@ -518,7 +518,7 @@ export class Effects {
         this.bolts.damage(e, this.missiles);
         if (e.poison) break;
         if (e.kind === 'ability') this.reach(e.source, e.target, e.tick, e.damageType);
-        else if (e.kind === 'attack') this.shotLands(e.source, e.target, e.tick);
+        else if (e.kind === 'attack') this.attackLands(e.source, e.target, e.tick);
         else if (e.kind === 'trait') this.impact(e.target, e.tick, e.damageType);
         break;
       }
@@ -821,14 +821,14 @@ export class Effects {
     return true;
   }
 
-  private shotLands(source: number, target: number, tick: number): void {
-    const i = this.shots.findIndex((s) => s.source === source && s.target === target && s.hitTick === tick);
+  private attackLands(source: number, target: number, tick: number): void {
+    const i = this.attackImpacts.findIndex((s) => s.source === source && s.target === target && s.hitTick === tick);
     if (i < 0) return;
-    this.shots.splice(i, 1);
+    this.attackImpacts.splice(i, 1);
     const unitId = this.playback.combat.state.units[source]?.unitId;
     if (unitId === undefined) return;
-    const { colour } = shotLook(unitId);
-    const { impact } = EFFECTS.shot;
+    const colour = unitId === 'sauron' ? abilityLook(unitId).colour : shotLook(unitId).colour;
+    const impact = unitId === 'sauron' ? EFFECTS.maceImpact : EFFECTS.shot.impact;
     const end = tick + ticks(impact.seconds);
     this.bursts.push({ start: tick, end, unit: target, x: 0, y: 0, z: 0, colour, count: impact.count, speed: impact.speed, seed: this.bursted++, heart: false });
     this.glows.push({ start: tick, end, unit: target, x: 0, y: 0, z: 0, colour, size: impact.glow });
@@ -841,7 +841,7 @@ export class Effects {
   }
 
   private settle(tick: number): void {
-    for (let i = 0; i < this.shots.length; i++) if (this.shots[i]!.hitTick <= tick) this.shots.splice(i--, 1);
+    for (let i = 0; i < this.attackImpacts.length; i++) if (this.attackImpacts[i]!.hitTick <= tick) this.attackImpacts.splice(i--, 1);
     for (let c = 0; c < this.pending.length; c++) {
       const cast = this.pending[c]!;
       let left = 0;

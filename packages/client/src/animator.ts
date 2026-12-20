@@ -64,6 +64,14 @@ export class Animator {
     for (const entry of this.bones.values()) if (entry.hidden) entry.bone?.scale.setScalar(HIDDEN_SCALE);
   }
 
+  attackPoint(name: string, point: THREE.Vector3, space: THREE.Object3D): number | null {
+    if (this.shown.clip !== 'attack' || this.shown.weight <= 0) return null;
+    const bone = this.root.getObjectByName(name);
+    if (!bone) return null;
+    space.worldToLocal(bone.localToWorld(point));
+    return this.shown.time;
+  }
+
   hide(name: string, hidden: boolean): void {
     let entry = this.bones.get(name);
     if (entry === undefined) {

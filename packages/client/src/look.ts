@@ -130,6 +130,7 @@ export const TILE_TEXTURE = {
 export { ABILITY_LOOKS, SHOT_LOOKS, type AbilityLook, type ProjectileKind, type ShotKind, type ShotLook } from './unit-looks.js';
 
 export const EFFECTS = {
+  maceImpact: { count: 18, speed: 4.5, seconds: 0.32, glow: 1.1 },
   shot: {
     default: { kind: 'bolt', colour: 0xffc850 } as ShotLook,
     ahead: 0.3,
