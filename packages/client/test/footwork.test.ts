@@ -49,8 +49,12 @@ async function sample(id: string, clip: string, parts: RegExp) {
 }
 
 describe('viewer spec 4–5 — contact and recovery in the shipped clips', () => {
-  it.each(['aragorn', 'aragorn-2'])('%s keeps the sword arm moving smoothly through both cuts', async id => {
-    for (const clip of ['attack', 'cast']) {
+  const cuts = ['aragorn', 'balin', 'gimli', 'gloin', 'eowyn', 'gothmog', 'sam', 'shagrat'];
+  const variants = cuts.flatMap(unit => [unit, `${unit}-2`].map(id => ({ id, unit })));
+
+  it.each(variants)('$id keeps the weapon arm moving smoothly through the cut', async ({ id, unit }) => {
+    const clips = unit === 'aragorn' || unit === 'gloin' ? ['attack', 'cast'] : ['attack'];
+    for (const clip of clips) {
       const { scene, frames, seek } = await loadClip(id, clip);
       seek(0);
       const arm = ['upper_arm_r', 'forearm_r', 'hand_r'].map(name => scene.getObjectByName(name)!);
@@ -68,7 +72,7 @@ describe('viewer spec 4–5 — contact and recovery in the shipped clips', () =
     }
   });
 
-  it.each(['aragorn', 'gothmog', 'boromir', 'merry', 'balin', 'gimli', 'gloin'])(
+  it.each([...cuts, 'boromir', 'merry'])(
     '%s pulls the weapon back without a second thrust during recovery',
     async id => {
       const pose = await sample(id, 'attack', /^hand_r$/);

@@ -529,7 +529,7 @@ NECK, CROWN = V(0, 0.0, 0.585), V(0, -0.006, 0.876)
 RIG = Rig(
     clips={
         'move': ('run', {'heavy': 0.25, 'stride': 0.7, 'lift': 0.45, 'off': 'high'}),
-        'attack': ('chop', {'wide': 0.3, 'clear': 0.2}),
+        'attack': ('overhand', {'wide': 0.45, 'reach': 1.34, 'slant': 22, 'drop': 24}),
         'cast': ('brace', {}),
         'stun': ('dazed', {}),
         'death': ('knees', {'lay': 0.34}),

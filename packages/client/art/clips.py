@@ -311,6 +311,47 @@ def run(rig, hand='r', seconds=0.5, heavy=0.5, stride=0.34, lift=0.3, lean=12.0,
     return Clip(n, pose, loop=True)
 
 
+@style('attack', 'overhand')
+def overhand(rig, hand='r', *, wide=0.35, reach=1.36, slant=14, drop=15, rally=False):
+    b = Body(rig, hand)
+    hit = 4
+    end = hit + (20 if rally else 15)
+    k = Keys()
+    k.key(0, **b.still())
+
+    def cut(x, y, z, angle, roll=0, tilt=1):
+        axis, edge = arc(angle, b.yaw(-slant * 0.7), b.yaw(slant * tilt))
+        aim = rig.aim(hand, axis, edge.lerp(b.side * axis.cross(edge), roll))
+        return b.arm(hand, b.near(x, y, z), aim, (0.85, 0.25, -0.65), world=1.0)
+
+    k.key(0, **cut(wide + 0.1, -0.21, 0.39, -34 if rally else -24, 0.45, 0.4),
+          hips=V(-2, 0, b.yaw(5)), spine=V(-7, 0, b.yaw(13)), head=V(5, 0, b.yaw(-12)), cape=V(-4, 0, 0))
+    k.key(0, **b.arm(b.off, b.wrist(b.off, 0, -0.08, 0.04)))
+    k.key(2, 'in', **cut(wide, -0.5, 0.52, 20, 0.2, 0.6),
+          hips=V(1, 0, b.yaw(-2)), spine=V(0, 0, b.yaw(3)), head=V(1, 0, b.yaw(-4)))
+    k.key(3, 'linear', **cut(wide * 0.8, -reach * 0.73, 0.39, 54))
+    k.key(hit, 'linear', **cut(0.06, -reach, 0.08, 91),
+          hips=V(3, 0, b.yaw(-5)), spine=V(9, 0, b.yaw(-10)), head=V(-7, 0, b.yaw(10)), cape=V(8, 0, 0))
+    k.key(hit, 'in', **b.arm(b.off, b.wrist(b.off, 0.06, 0.1, -0.03)))
+    k.key(hit + 1, 'out', **cut(-0.02, -reach, -0.13, 91 + drop),
+          spine=V(12, 0, b.yaw(-13)), head=V(-9, 0, b.yaw(12)), cape=V(11, 0, 0))
+    k.key(hit + 5, **cut(0.0, -reach + 0.07, -0.16, 93 + drop))
+    k.key(hit + 9, 'linear', **cut(wide * 0.65, -0.77, -0.14, 86, 0.25, 0.4),
+          hips=V(1, 0, b.yaw(-2)), spine=V(6, 0, b.yaw(-4)), head=V(-3, 0, b.yaw(3)), cape=V(4, 0, 0))
+    k.key(hit + 12, 'linear', **cut(wide, -0.58, 0.04, 35, 0.45, 0))
+    if rally:
+        k.key(hit + 15, 'linear', **cut(wide, -0.32, 0.66, -5, 0.9, 0.3),
+              spine=V(-7, 0, b.yaw(3)), head=V(-10, 0, 0), cape=V(5, 0, 0))
+    k.key(end, **b.still())
+    k.key(end, **{f'hand_{hand}_world': 1.0})
+    return Clip(end, k, marks={'height' if rally else 'strike': hit})
+
+
+@style('cast', 'overhand')
+def overhand_rally(rig, hand='r', **options):
+    return overhand(rig, hand, rally=True, **options)
+
+
 @style('attack', 'chop')
 def chop(rig, hand='r', seconds=0.6, low=1.0, steep=0.0, out=0.0, wide=0.0, clear=0.0, lift=36.0,
          elbow=0.0, early=0.0, slow=0):

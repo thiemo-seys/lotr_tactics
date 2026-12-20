@@ -439,10 +439,10 @@ def banner():
         part(name, verts, DEVICE_FACES, M['silver'], outward=normal)
 
 
-CHOP = {'out': -45.0, 'steep': 20.0, 'wide': 0.4, 'clear': 0.6}
+OVERHAND = {'wide': 0.4, 'slant': 25}
 CLIPS = hanging(fit({
     'move': ('run', {'heavy': 1.0}),
-    'attack': ('chop', CHOP),
+    'attack': ('overhand', OVERHAND),
     'cast': ('plant', {'rise': 0.26}),
     'stun': ('dazed', {}),
     'death': ('knees', {}),
