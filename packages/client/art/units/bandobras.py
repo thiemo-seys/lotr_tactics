@@ -1,12 +1,13 @@
+import importlib
 import math
 import os
 import sys
-from itertools import pairwise
 
 import bpy
 from mathutils import Matrix, Vector
 
-sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path[:0] = [os.path.join(HERE, '..'), HERE]
 from clips import Body, Keys, Steed, arc, fit, frames_for, seated, timed
 from kit import (
     EYES,
@@ -16,12 +17,11 @@ from kit import (
     bone,
     box,
     cone,
-    ellipse,
     finish,
     loft,
     material,
+    mirror,
     nearest_on_polyline,
-    on_surface,
     part,
     path_rings,
     reset,
@@ -33,6 +33,9 @@ from kit import (
 from mounts import horse
 from rig import Clip, Rig, hold, joint
 
+frodo = importlib.import_module('frodo')
+M = frodo.M
+
 COAT = 0xC9A566
 POINTS = 0xE9E0C8
 BLAZE = 0xF0ECE2
@@ -41,9 +44,10 @@ HAIR = 0x6A4128
 SHIRT = 0xE8E2D2
 BREECHES = 0x5E5242
 CUDGEL = 0x5A4130
-MOUTH = 0x6A4434
-
-M = {}
+KNOT = 0x4A3426
+MOUTH = 0x7A4436
+IRIS_COLOUR = 0x3A2C22
+WHITES = 0xEDE7DC
 
 
 def make_materials():
@@ -55,14 +59,13 @@ def make_materials():
         breeches=material('breeches', BREECHES, roughness=0.9),
         leather=material('leather', LEATHER, roughness=0.85),
         club=material('club', CUDGEL, roughness=0.9),
+        knot=material('knot', KNOT, roughness=0.9),
         trim=trim_material(),
         eyes=material('eyes', EYES, roughness=0.6),
+        iris=material('iris', IRIS_COLOUR, roughness=0.5),
+        whites=material('whites', WHITES, roughness=0.6),
         mouth=material('mouth', MOUTH, roughness=0.8),
     )
-
-
-def lerp(a, b, t):
-    return a + (b - a) * t
 
 
 HIPS, SEAT, GROW = V(0, 0, 0.27), V(0, 0.033, 0.66), 1.1
@@ -75,183 +78,210 @@ def carried(p):
     return CARRY @ Vector(p)
 
 
-TORSO = [
+def grown(objects, about, k=GROW):
+    scale = Matrix.Translation(about) @ Matrix.Scale(k, 4) @ Matrix.Translation(-Vector(about))
+    for obj in objects:
+        obj.data.transform(scale)
+
+
+def made_since(before):
+    return [obj for obj in bpy.context.scene.objects if obj not in before]
+
+
+SEAT_RINGS = [
     (0.215, 0.128, 0.105, 0.015),
-    (0.285, 0.152, 0.128, 0.004),
-    (0.325, 0.163, 0.143, -0.01),
+    (0.285, 0.155, 0.13, 0.004),
+    (0.325, 0.165, 0.145, -0.01),
 ]
-TORSO_BANDS = [0, 1]
-CHEST = [
-    (0.295, 0.148, 0.124, 0.0),
-    (0.405, 0.18, 0.168, -0.036),
-    (0.475, 0.158, 0.132, -0.014),
-    (0.53, 0.128, 0.098, 0.0),
-    (0.575, 0.062, 0.058, -0.006),
-]
-CHEST_BANDS = [0, 0, 1, 1]
+SEAT_BANDS = [0, 1]
+OPEN = [set(), set(), set(), {0, 9}, {0, 1, 8, 9}, set(range(10))]
 PELVIS, WAIST = V(0, 0.005, 0.26), V(0, -0.003, 0.305)
+BUTTONS = [0.312, 0.342, 0.372]
+FACING = [(0.0, 0.446), (0.068, 0.446), (0.062, 0.494), (0.114, 0.494), (0.1, 0.539), (0.092, 0.539)]
+FACING_FACES = [(0, 1, 2), (0, 2, 5), (2, 3, 4), (2, 4, 5)]
+
+
+def seat():
+    rings = [frodo.round_ring(*level) for level in SEAT_RINGS]
+    verts, faces, bands = loft(rings)
+    with bone('hips'):
+        part('seat', verts, faces, [M['breeches'], M['leather']], [SEAT_BANDS[b] for b in bands],
+             inside=lambda c: V(0, 0, c.z))
+        front = rings[1][0].lerp(rings[2][0], 0.5)
+        axes = [V(1, 0, 0), V(0, 0, 1), V(0, 1, 0)]
+        box('buckle', front + V(0, -0.006, 0), axes, (0.028, 0.024, 0.006), M['trim'], 0.85)
+
+
+def waistcoat():
+    rings = [frodo.round_ring(*level) for level in frodo.CHEST]
+    verts, faces, bands = loft(rings)
+    mats = [1 if k % len(rings[0]) in OPEN[b] else 0 for k, b in enumerate(bands)]
+    tree = frodo.surface(verts, faces)
+    part('chest', verts, faces, [M['team'], M['shirt']], mats, inside=frodo.chest_inside)
+    for s in (-1, 1):
+        verts = [frodo.front_of(tree, s * x, z, 0.005) for x, z in FACING]
+        part(f'facing-{s}', verts, FACING_FACES, M['team'], outward=V(0, -1, 0.3))
+    for k, z in enumerate(BUTTONS):
+        at, normal = frodo.onto(tree, V(0, -0.5, z), V(0, 1, 0), 0.0)
+        cone(f'button-{k}', at - 0.002 * normal, at + 0.007 * normal, 0.011, M['trim'], n=4, back=None)
+    frodo.shirt_collar()
 
 
 def torso():
-    rings = [ellipse(0, cy, z, rx, ry, 8, 22.5) for z, rx, ry, cy in TORSO]
-    verts, faces, bands = loft(rings)
-    face_mats = [TORSO_BANDS[b] for b in bands]
-    with bone('hips'):
-        part('torso', verts, faces, [M['breeches'], M['leather']], face_mats, inside=lambda c: V(0, -0.01, c.z))
-        box('buckle', V(0, -0.132, 0.305), [V(1, 0, 0), V(0, 0, 1), V(0, 1, 0)], (0.026, 0.024, 0.008), M['trim'], 0.85)
-    rings = [ellipse(0, cy, z, rx, ry, 8, 22.5) for z, rx, ry, cy in CHEST]
-    verts, faces, bands = loft(rings)
-    face_mats = [CHEST_BANDS[b] for b in bands]
+    seat()
     with bone('spine'):
-        part('chest', verts, faces, [M['team'], M['shirt']], face_mats, inside=lambda c: V(0, -0.01, min(c.z, 0.55)))
-        for y, z in ((-0.17, 0.37), (-0.188, 0.41), (-0.165, 0.445)):
-            at = V(0, y, z)
-            cone(f'button-{z}', at, at + V(0, -0.016, 0), 0.013, M['trim'], n=4, phase=45, back=at + V(0, 0.01, 0))
+        waistcoat()
     with bone('head'):
-        tube('neck', V(0, 0.005, 0.55), V(0, -0.015, 0.64), [(0, 0.048), (1, 0.046)], M['skin'])
+        tube('neck', V(0, 0.005, 0.55), V(0, -0.015, 0.64), [(0, 0.05), (1, 0.048)], M['skin'])
     joint('pelvis', PELVIS)
     joint('waist', WAIST)
 
 
 HEAD = [
-    (0.6, 0.05, 0.045, -0.052),
-    (0.632, 0.098, 0.092, -0.03),
-    (0.69, 0.127, 0.113, -0.018),
-    (0.752, 0.124, 0.112, -0.012),
-    (0.81, 0.108, 0.1, -0.008),
+    (0.598, [(0, -0.1), (0.033, -0.097), (0.06, -0.077), (0.074, -0.035), (0.07, 0.012), (0.046, 0.044),
+             (0, 0.052)]),
+    (0.625, [(0, -0.122), (0.04, -0.118), (0.082, -0.097), (0.108, -0.045), (0.104, 0.026), (0.069, 0.068),
+             (0, 0.078)]),
+    (0.655, [(0, -0.131), (0.045, -0.129), (0.097, -0.107), (0.127, -0.045), (0.123, 0.04), (0.084, 0.092),
+             (0, 0.103)]),
+    (0.688, [(0, -0.132), (0.053, -0.136), (0.105, -0.113), (0.135, -0.042), (0.131, 0.048), (0.09, 0.104),
+             (0, 0.115)]),
+    (0.722, [(0, -0.132), (0.045, -0.121), (0.099, -0.109), (0.133, -0.04), (0.132, 0.052), (0.092, 0.108),
+             (0, 0.12)]),
+    (0.758, [(0, -0.136), (0.05, -0.135), (0.099, -0.111), (0.128, -0.04), (0.13, 0.054), (0.09, 0.108),
+             (0, 0.12)]),
+    (0.8, [(0, -0.122), (0.048, -0.118), (0.092, -0.096), (0.118, -0.035), (0.12, 0.05), (0.085, 0.1),
+           (0, 0.112)]),
+]
+SKULL_TOP = V(0, 0.0, 0.845)
+HAIRED = [set(), {4, 5, 6, 7}, {4, 5, 6, 7}, {4, 5, 6, 7}, {4, 5, 6, 7}, set(range(2, 10))]
+
+
+def skull():
+    rings = [frodo.mirrored(z, half) for z, half in HEAD]
+    n = len(rings[0])
+    verts, faces, bands = loft(rings)
+    mats = [1 if k % n in HAIRED[b] else 0 for k, b in enumerate(bands)]
+    top, last = len(verts), (len(rings) - 1) * n
+    verts.append(SKULL_TOP)
+    faces += [(last + i, last + (i + 1) % n, top) for i in range(n)]
+    mats += [1] * n
+
+    def middle(c):
+        return V(0, -0.005, min(max(c.z, 0.64), 0.76))
+
+    split, split_mats = [], []
+    for face, mat in zip(faces, mats):
+        pieces = frodo.triangles(verts, [face], middle)
+        split += pieces
+        split_mats += [mat] * len(pieces)
+    part('head', verts, split, [M['skin'], M['hair']], split_mats, inside=middle)
+    return frodo.surface(verts, split)
+
+
+NOSE = [V(0, -0.138, 0.74), V(0, -0.152, 0.712), V(0, -0.168, 0.69), V(0, -0.147, 0.673), V(0.03, -0.136, 0.681),
+        V(0.016, -0.137, 0.718)]
+EYE = [(0.022, 0.731), (0.033, 0.743), (0.055, 0.745), (0.07, 0.731), (0.058, 0.721), (0.035, 0.721)]
+IRIS = [(0.035, 0.741), (0.053, 0.743), (0.057, 0.731), (0.048, 0.722), (0.037, 0.724)]
+BROW = [(0.012, 0.758), (0.044, 0.772), (0.084, 0.766), (0.082, 0.752), (0.046, 0.758), (0.016, 0.746)]
+LIPS = [(-0.036, 0.668), (-0.016, 0.66), (0.0, 0.661), (0.016, 0.66), (0.036, 0.668), (0.018, 0.65), (0.0, 0.648),
+        (-0.018, 0.65)]
+
+
+def face(tree):
+    def at(x, z, lift):
+        return frodo.front_of(tree, x, z, lift)
+
+    top, bridge, tip, under, wing, cheek = NOSE
+    verts = [top, bridge, tip, under, wing, cheek, mirror(wing), mirror(cheek)]
+    faces = [(0, 5, 1), (5, 4, 1), (1, 4, 2), (4, 3, 2), (0, 1, 7), (7, 1, 6), (1, 2, 6), (6, 2, 3)]
+    part('nose', verts, faces, M['skin'], inside=V(0, -0.11, 0.71))
+
+    for s in (-1, 1):
+        verts = [at(s * x, z, 0.003) for x, z in EYE]
+        part(f'eye-{s}', verts, [(0, 1, 5), (1, 2, 4, 5), (2, 3, 4)], M['whites'], outward=V(0, -1, 0))
+        verts = [at(s * x, z, 0.0045) for x, z in IRIS]
+        part(f'iris-{s}', verts, [(0, 1, 2), (0, 2, 3), (0, 3, 4)], M['iris'], outward=V(0, -1, 0))
+        verts = [at(s * x, z, 0.006 if k < 3 else 0.004) for k, (x, z) in enumerate(BROW)]
+        part(f'brow-{s}', verts, [(0, 1, 4, 5), (1, 2, 3, 4)], M['hair'], outward=V(0, -1, 0.2))
+
+    verts = [at(x, z, 0.003) for x, z in LIPS]
+    part('mouth', verts, [(0, 1, 7), (1, 2, 6, 7), (2, 3, 5, 6), (3, 4, 5)], M['mouth'], outward=V(0, -1, 0))
+
+
+HAIR_CENTRE = V(0, 0.0, 0.736)
+CLUMPS = [
+    (0, 76, 0.116, (0.066, 0.062, 0.04)), (120, 72, 0.118, (0.064, 0.06, 0.04)), (240, 72, 0.118, (0.064, 0.06, 0.04)),
+    (40, 46, 0.136, (0.06, 0.054, 0.038)), (95, 42, 0.14, (0.058, 0.052, 0.038)), (150, 38, 0.14, (0.062, 0.052, 0.038)),
+    (210, 38, 0.14, (0.062, 0.052, 0.038)), (265, 42, 0.14, (0.058, 0.052, 0.038)), (320, 46, 0.136, (0.06, 0.054, 0.038)),
+    (-24, 28, 0.132, (0.056, 0.036, 0.034)), (24, 28, 0.132, (0.056, 0.036, 0.034)),
+    (62, 16, 0.138, (0.052, 0.046, 0.034)), (298, 16, 0.138, (0.052, 0.046, 0.034)),
+    (116, 6, 0.136, (0.058, 0.054, 0.038)), (244, 6, 0.136, (0.058, 0.054, 0.038)),
+    (180, 6, 0.132, (0.064, 0.056, 0.04)),
+    (154, -24, 0.12, (0.058, 0.05, 0.036)), (206, -24, 0.12, (0.058, 0.05, 0.036)),
 ]
 
 
-def head():
-    rings = [ellipse(0, cy, z, rx, ry, 8, 0) for z, rx, ry, cy in HEAD]
-    verts, faces, _ = loft(rings)
-    faces.append(tuple(range(8)))
-    part('head', verts, faces, M['skin'], inside=lambda c: V(0, -0.02, min(max(c.z, 0.65), 0.8)))
-
-    def plane(a, b, low, high):
-        p, q, r, s = rings[low][a], rings[low][b], rings[high][b], rings[high][a]
-        return [(p, q, r), (p, r, s)]
-
-    cheeks = plane(5, 6, 2, 3) + plane(6, 7, 2, 3)
-    jaw = plane(5, 6, 1, 2) + plane(6, 7, 1, 2)
-
-    for s in (-1, 1):
-        x, z = s * 0.045, 0.727
-        corners = [(x - 0.016, z), (x - 0.008, z + 0.012), (x + 0.008, z + 0.012), (x + 0.016, z),
-                   (x + 0.008, z - 0.012), (x - 0.008, z - 0.012)]
-        verts = [V(u, on_surface(cheeks, u, w) - 0.005, w) for u, w in corners]
-        part(f'eye-{s}', verts, [(0, 1, 2, 3, 4, 5)], M['eyes'], outward=V(0, -1, 0))
-
-    corners = [(-0.044, 0.672), (0, 0.656), (0.044, 0.672), (0, 0.644)]
-    verts = [V(x, on_surface(jaw, x, z) - 0.004, z) for x, z in corners]
-    part('mouth', verts, [(0, 3, 1), (1, 3, 2)], M['mouth'], outward=V(0, -1, 0))
-
-    top, tip, under = V(0, -0.127, 0.726), V(0, -0.156, 0.698), V(0, -0.135, 0.68)
-    left, right = V(0.03, -0.121, 0.695), V(-0.03, -0.121, 0.695)
-    verts = [top, left, under, right, tip]
-    faces = [(0, 1, 4), (1, 2, 4), (2, 3, 4), (3, 0, 4)]
-    part('nose', verts, faces, M['skin'], inside=V(0, -0.1, 0.7))
-
-    for s in (-1, 1):
-        verts = [V(s * 0.02, 0, 0.77), V(s * 0.074, 0, 0.775), V(s * 0.072, 0, 0.76), V(s * 0.022, 0, 0.756)]
-        verts = [V(p.x, on_surface(cheeks + plane(5, 6, 3, 4) + plane(6, 7, 3, 4), p.x, p.z) - 0.007, p.z)
-                 for p in verts]
-        part(f'brow-{s}', verts, [(0, 1, 2, 3)], M['hair'], outward=V(0, -1, 0.2))
-
-    for s in (-1, 1):
-        base = [V(s * 0.118, -0.018, 0.686), V(s * 0.12, 0.028, 0.698), V(s * 0.115, 0.014, 0.75),
-                V(s * 0.118, -0.022, 0.735)]
-        tip = V(s * 0.158, 0.026, 0.762)
-        part(f'ear-{s}', base + [tip], [(0, 1, 4), (1, 2, 4), (2, 3, 4), (3, 0, 4)], M['skin'],
-             inside=V(s * 0.09, 0.0, 0.72))
-
-
-def head_ring(z):
-    for (z0, *low), (z1, *high) in pairwise(HEAD):
-        if z0 <= z <= z1:
-            t = (z - z0) / (z1 - z0)
-            return [lerp(a, b, t) for a, b in zip(low, high)]
-    raise ValueError(z)
-
-
-HAIRLINE = [(0, 0.765), (45, 0.67), (90, 0.628), (135, 0.67), (180, 0.765), (225, 0.775), (270, 0.79),
-            (315, 0.775), (360, 0.765)]
-HAIR_POINTS = 12
-CURL = 0.02
-MOP = V(0, -0.006, 0.728), (0.152, 0.146, 0.15)
-BUMP = 0.22
-
-
-def hairline(degrees):
-    for (a0, z0), (a1, z1) in pairwise(HAIRLINE):
-        if a0 <= degrees <= a1:
-            return lerp(z0, z1, (degrees - a0) / (a1 - a0))
-    raise ValueError(degrees)
-
-
 def hair():
-    centre, (rx, ry, rz) = MOP
-    n = HAIR_POINTS
-    rings = [[], [], [], []]
-    high = set()
-    for i in range(n):
-        a = math.tau * i / n
-        cos, sin = math.cos(a), math.sin(a)
-        z = hairline(360 * i / n)
-        curl = i % 2 == 1
-        z0 = z - CURL if curl else z + 0.006
-        hx, hy, hc = head_ring(z0)
-        rings[0].append(V(0.94 * hx * cos, hc + 0.94 * hy * sin, z0))
-        low = math.asin((z + 0.028 - centre.z) / rz)
-        for k, t in enumerate((0.0, 0.4, 0.75)):
-            up = low + (math.pi / 2 - low) * t
-            out = (i + k) % 2 == 1
-            if out:
-                high.add((k + 1) * n + i)
-            r = math.cos(up) * (1 + BUMP * out)
-            z = rz * math.sin(up) * (1 + 0.5 * BUMP * out) - (0.022 if out and k == 0 else 0.0)
-            rings[k + 1].append(centre + V(rx * r * cos, ry * r * sin, z))
-    verts, quads, _ = loft(rings)
-    faces = []
-    for a, b, c, d in quads:
-        if a in high or c in high:
-            faces += [(a, b, d), (b, c, d)]
-        else:
-            faces += [(a, b, c), (a, c, d)]
-    crown = len(verts)
-    verts.append(centre + V(0, 0, rz))
-    last = 3 * n
-    faces += [(last + i, last + (i + 1) % n, crown) for i in range(n)]
-    part('hair', verts, faces, M['hair'], inside=centre)
+    for k, (phi, rise, reach, radii) in enumerate(CLUMPS):
+        e = math.radians(rise)
+        way = frodo.heading(phi) * math.cos(e) + V(0, 0, math.sin(e))
+        frodo.clump(f'curl-{k}', HAIR_CENTRE + reach * way, radii, way, k)
+
+
+def head():
+    tree = skull()
+    face(tree)
+    frodo.ears()
+    hair()
 
 
 NECK, CROWN = V(0, 0.0, 0.58), V(0, -0.006, 0.878)
+N_CAPE = 13
+CAPE = [
+    (0.567, 0.56, 0.15, 0.12, 0.0, 26, 0.0),
+    (0.5, 0.51, 0.176, 0.152, 0.004, 20, 0.008),
+    (0.4, 0.425, 0.196, 0.18, 0.01, 15, 0.016),
+    (0.3, 0.33, 0.206, 0.196, 0.016, 11, 0.026),
+]
+CAPE_RAG = 0.014
+CAPE_PIN = 0.012
 
 
 def cape():
-    levels = [
-        (0.565, 0.56, 0.148, 0.118, 0.0, 24, 0.0),
-        (0.45, 0.47, 0.19, 0.17, 0.0, 16, 0.012),
-        (0.3, 0.33, 0.2, 0.19, 0.012, 12, 0.02),
-    ]
     rings = []
-    for middle, edge, rx, ry, cy, spread, fold in levels:
+    for k, (middle, edge, rx, ry, cy, spread, fold) in enumerate(CAPE):
         ring = []
-        for i in range(9):
-            a = math.radians(spread + (180 - 2 * spread) * i / 8)
-            k = 1 + (fold / ry if i % 2 else 0)
+        for i in range(N_CAPE):
+            a = math.radians(spread + (180 - 2 * spread) * i / (N_CAPE - 1))
+            ridge = i % 2
+            r = 1 + (fold / ry if ridge else -0.35 * fold / ry)
             z = edge + (middle - edge) * math.sin(a) ** 2
-            ring.append(V(k * rx * math.cos(a), cy + k * ry * math.sin(a), z))
+            if k == len(CAPE) - 1:
+                z -= CAPE_RAG if ridge else -0.004
+            ring.append(V(r * rx * math.cos(a), cy + r * ry * math.sin(a), z))
         rings.append(ring)
     verts, faces, _ = loft(rings, closed=False)
     with bone('cape'):
         part('cape', verts, faces, M['team'], inside=lambda c: V(0, 0.0, c.z))
+        for corner in (rings[0][0], rings[0][-1]):
+            out = V(corner.x, corner.y, 0).normalized()
+            at = corner + V(0, -0.006, -0.012)
+            cone(f'cape-pin-{corner.x:.2f}', at, at + CAPE_PIN * (out + V(0, -0.6, 0.4)).normalized(), 0.012,
+                 M['trim'], n=3, back=None)
     joint('cape_top', V(0, 0.1, 0.55))
     joint('cape_hem', V(0, 0.2, 0.3))
 
 
 KNEE, ANKLE = V(0.27, -0.09, 0.54), V(0.29, -0.04, 0.405)
+THIGH = [(0.0, 0.074), (1.0, 0.06)]
 KNEE_OVERLAP = 0.025
+CUFF = [(-0.004, 0.066), (0.05, 0.061)]
+SHIN = [(1.0, 0.037)]
+SHIN_TOP = 0.02
+FOOT_WAY = V(0.2, -1, -0.3)
+FOOT_SIZE = 0.76
+TOE_COUNT = 3
 
 
 def legs():
@@ -260,46 +290,97 @@ def legs():
         side = 'l' if s > 0 else 'r'
         hip = carried(V(s * 0.078, 0.005, 0.27))
         knee, ankle = (Vector(p * flip) for p in (KNEE, ANKLE))
-        rings = path_rings([hip, knee, ankle], [0.068, 0.052, 0.036], side=V(0, 1, 0))
-        thigh = [rings[0], [p + KNEE_OVERLAP / (knee - hip).length * (p - q) for p, q in zip(rings[1], rings[0])]]
-        shin = [[p + KNEE_OVERLAP / (knee - ankle).length * (p - q) for p, q in zip(rings[1], rings[2])], rings[2]]
-        for name, rings_, line, mat in (('thigh', thigh, [hip, knee], 'breeches'), ('shin', shin, [knee, ankle], 'skin')):
-            verts, faces, _ = loft(rings_)
-            with bone(f'{name}_{side}'):
-                part(f'{name}-{s}', verts, wind(verts, faces, inside=nearest_on_polyline(line)), M[mat])
+        down = (ankle - knee).normalized()
+        length = (ankle - knee).length
+        with bone(f'thigh_{side}'):
+            tube(f'thigh-{s}', hip, knee + KNEE_OVERLAP * (knee - hip).normalized(), THIGH, M['breeches'], n=8,
+                 phase=22.5)
+            tube(f'knee-cuff-{s}', knee, ankle, [(t / length, r) for t, r in CUFF], M['breeches'], phase=30)
+            out = V(s, 0, 0)
+            out = (out - out.dot(down) * down).normalized()
+            at = knee + 0.02 * down + 0.064 * out
+            cone(f'knee-button-{s}', at - 0.002 * out, at + 0.008 * out, 0.01, M['trim'], n=4, back=None)
+        with bone(f'shin_{side}'):
+            tube(f'shin-{s}', knee, ankle, [(-SHIN_TOP / length, 0.05)] + SHIN, M['skin'])
         ahead = V(s * 0.2, -1, -0.25).normalized()
         heel = ankle + V(0, 0.01, -0.03)
         toe = heel + 0.1 * ahead
-        axes = [ahead, V(1, 0, 0), ahead.cross(V(1, 0, 0)) * -1]
         with bone(f'foot_{side}'):
-            box(f'foot-{s}', heel + 0.045 * ahead, axes, (0.085, 0.048, 0.03), M['skin'], 0.85)
-            box(f'thatch-{s}', heel + 0.04 * ahead + 0.026 * Vector(axes[2]), axes, (0.06, 0.04, 0.012), M['hair'], 0.7)
+            foot(s, ankle)
         joint(f'hip_{side}', hip)
         joint(f'knee_{side}', knee)
         joint(f'ankle_{side}', ankle)
         joint(f'toe_{side}', toe)
 
 
+def foot_frame(s):
+    ahead = V(s * FOOT_WAY.x, FOOT_WAY.y, FOOT_WAY.z).normalized()
+    up = (V(0, 0, 1) - V(0, 0, 1).dot(ahead) * ahead).normalized()
+    across = V(1, 0, 0)
+    across = (across - across.dot(ahead) * ahead - across.dot(up) * up).normalized()
+    return ahead, across, up
+
+
+def foot(s, ankle):
+    ahead, across, up = foot_frame(s)
+    inner = -s
+    k = FOOT_SIZE * frodo.FOOT_SCALE
+
+    def place(p):
+        x, y, z = p
+        return ankle + k * (inner * x * across - y * ahead + (z - frodo.ANKLE_Z) * up)
+
+    rings = [[place(p) for p in ring] for ring in frodo.FOOT]
+    verts, faces, _ = loft(rings)
+    middle = [place((0, 0.03, 0.03)), place((0, -0.12, 0.012))]
+    axis = nearest_on_polyline(middle)
+    faces = frodo.triangles(verts, faces, axis)
+    part(f'foot-{s}', verts, faces, M['skin'], inside=axis)
+    for n, (centre, (length, width, height)) in enumerate(frodo.TOES[:TOE_COUNT]):
+        mid = place(centre)
+        corners = []
+        for along, size in ((-k * length, 1.0), (k * length, frodo.TOE_TAPER)):
+            for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1)):
+                corners.append(mid + along * ahead + size * (a * k * width * inner * across + b * k * height * up))
+        quads = [(4, 5, 6, 7), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)]
+        part(f'toe-{s}-{n}', corners, quads, M['skin'], inside=mid)
+    tree = frodo.surface(verts, faces)
+    edge = [frodo.onto(tree, place((x, y, 0.3)), -up, 0.003)[0] for x, y in frodo.FOOT_HAIR]
+    centre = frodo.onto(tree, place((*frodo.FOOT_HAIR_MIDDLE, 0.3)), -up, 0.01)[0]
+    fan = [(i, i + 1, len(edge)) for i in range(len(edge) - 1)]
+    part(f'foot-hair-{s}', edge + [centre], fan, M['hair'], outward=up)
+
+
 SHOULDER_R, SHOULDER_L = carried(V(-0.138, 0.0, 0.495)), carried(V(0.138, 0.0, 0.495))
 R_ELBOW, R_WRIST = V(-0.24, 0.06, 0.78), V(-0.25, -0.07, 0.77)
 L_ELBOW, L_WRIST = V(0.24, -0.02, 0.8), V(0.15, -0.17, 0.79)
 ELBOW = 0.02
+BELLY_Y = -0.007
+FIST_HALF, FIST_SHIFT = 0.04, 0.006
 CLUB_UP = V(-0.12, -0.32, 0.94).normalized()
+REIN_UP = V(0.2, -0.6, 0.8)
+SLEEVE = [(-0.03, 0.062), (0.5, 0.068)]
+FOREARM = [(0.8, 0.05), (1.0, 0.055)]
 
 
-def arm(side, shoulder, elbow, wrist, up):
+def arm(side, shoulder, elbow, wrist, up, clear=0.0):
     s = side[0]
     with bone(f'upper_arm_{s}'):
         past = 1 + ELBOW / (elbow - shoulder).length
-        tube(f'sleeve-{side}', shoulder, elbow, [(0, 0.058), (past, 0.054)], M['shirt'])
+        tube(f'sleeve-{side}', shoulder, elbow, SLEEVE + [(past, 0.056)], M['shirt'], phase=30)
     with bone(f'forearm_{s}'):
-        tube(f'cuff-{side}', elbow, wrist, [(-ELBOW / (wrist - elbow).length, 0.056), (1, 0.044)], M['shirt'])
+        before = -ELBOW / (wrist - elbow).length
+        tube(f'cuff-{side}', elbow, wrist, [(before, 0.058)] + FOREARM, M['shirt'], phase=30)
     ahead = (wrist - elbow).normalized()
-    up = (up - up.dot(ahead) * ahead).normalized()
-    across = ahead.cross(up)
     fist = wrist + 0.032 * ahead
     with bone(f'hand_{s}'):
-        box(f'fist-{side}', fist, [ahead, up, across], (0.04, 0.043, 0.045), M['skin'], 0.86)
+        before = set(bpy.context.scene.objects)
+        frodo.hand(side, fist, up, ahead)
+        away = V(fist.x, fist.y - BELLY_Y, 0).normalized()
+        made = made_since(before)
+        grown(made, fist - clear * FIST_HALF * away)
+        for obj in made:
+            obj.data.transform(Matrix.Translation(clear * FIST_SHIFT * away))
     joint(f'shoulder_{s}', shoulder)
     joint(f'elbow_{s}', elbow)
     joint(f'wrist_{s}', wrist)
@@ -308,40 +389,55 @@ def arm(side, shoulder, elbow, wrist, up):
 
 
 CLUB = [
-    (-0.08, 0.02),
+    (-0.08, 0.021),
     (0.0, 0.024),
     (0.22, 0.03),
     (0.34, 0.045),
     (0.4, 0.05),
     (0.43, 0.05),
     (0.5, 0.058),
-    (0.56, 0.04),
+    (0.56, 0.042),
 ]
 CLUB_BANDS = [0, 0, 0, 0, 1, 0, 0]
-KNOTS = [(0.48, 60, 0.03), (0.52, 200, 0.032), (0.29, 300, 0.022)]
+CLUB_BEND = [(0.22, 0.004, 0.0), (0.34, -0.004, 0.003), (0.5, 0.005, -0.004)]
+WRAP = [(-0.07, 0.027), (0.07, 0.029)]
+KNOTS = [(0.48, 60, 0.03), (0.52, 200, 0.032), (0.29, 300, 0.022), (0.37, 130, 0.024)]
+
+
+def club_radius(t):
+    for (t0, r0), (t1, r1) in zip(CLUB, CLUB[1:]):
+        if t0 <= t <= t1:
+            return r0 + (r1 - r0) * (t - t0) / (t1 - t0)
+    raise ValueError(t)
 
 
 def club(fist):
     along = CLUB_UP
     u = along.cross(V(1, 0, 0)).normalized()
     w = along.cross(u)
-    points = [fist + t * along for t, _ in CLUB]
+    bend = {t: a * u + b * w for t, a, b in CLUB_BEND}
+    points = [fist + t * along + bend.get(t, V(0, 0, 0)) for t, _ in CLUB]
     radii = [r for _, r in CLUB]
     rings = path_rings(points, radii, 6)
     verts, faces, bands = loft(rings)
     face_mats = [CLUB_BANDS[b] for b in bands]
     tip = fist + (CLUB[-1][0] + 0.03) * along
-    verts.append(tip)
+    butt = fist + (CLUB[0][0] - 0.012) * along
+    verts += [tip, butt]
     last = (len(rings) - 1) * 6
-    faces += [(last + i, last + (i + 1) % 6, len(verts) - 1) for i in range(6)]
-    face_mats += [0] * 6
+    faces += [(last + i, last + (i + 1) % 6, len(verts) - 2) for i in range(6)]
+    faces += [(i, (i + 1) % 6, len(verts) - 1) for i in range(6)]
+    face_mats += [0] * 12
     with bone('hand_r'):
-        part('club', verts, faces, [M['club'], M['trim']], face_mats, inside=nearest_on_polyline(points + [tip]))
+        faces = wind(verts, faces, inside=nearest_on_polyline([butt + 0.01 * along] + points + [tip - 0.01 * along]))
+        part('club', verts, faces, [M['club'], M['trim']], face_mats)
+        tube('club-wrap', fist + WRAP[0][0] * along, fist + WRAP[1][0] * along,
+             [(0, WRAP[0][1]), (1, WRAP[1][1])], M['leather'], phase=30)
         for k, (t, a, size) in enumerate(KNOTS):
-            r = dict(CLUB).get(t, 0.05)
+            r = club_radius(t)
             out = math.cos(math.radians(a)) * u + math.sin(math.radians(a)) * w
-            base = fist + t * along + 0.7 * r * out
-            cone(f'knot-{k}', base, base + (size + 0.3 * r) * out, size, M['club'], n=4, back=None)
+            base = fist + t * along + bend.get(t, V(0, 0, 0)) + 0.7 * r * out
+            cone(f'knot-{k}', base, base + (size + 0.3 * r) * out, size, M['knot'], n=4, back=None)
     return tip
 
 
@@ -411,13 +507,12 @@ def build(gear=None, raised=None):
     torso()
     with bone('head'):
         head()
-        hair()
     joint('neck', NECK)
     joint('crown', CROWN)
     cape()
     for obj in set(bpy.context.scene.objects) - fixed:
         obj.data.transform(CARRY)
-    left = arm('left', SHOULDER_L, L_ELBOW, L_WRIST, V(0.2, -0.6, 0.8))
+    left = arm('left', SHOULDER_L, L_ELBOW, L_WRIST, REIN_UP, clear=1.0)
     right = arm('right', SHOULDER_R, R_ELBOW, R_WRIST, CLUB_UP)
     top = club(right)
     hold('r', right, top, top + 0.1 * V(-1, 0, 0))
