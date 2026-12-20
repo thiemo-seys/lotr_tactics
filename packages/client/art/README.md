@@ -128,7 +128,7 @@ Triangles, Budget and Rig are the 1★ model's; 2★ and 3★ are the triangles 
 | Arwen | Elf | `units/arwen.py` | 1,138 | 2,400 | 34 bones, 7 clips | 1,186, rigged | 1,185 |
 | Balin | Dwarf | `units/balin.py` | 777 | 1,600 | 17 bones, 7 clips | 817, rigged | 994 |
 | Dáin | Dwarf | `units/dain.py` | 792 | 1,600 | 17 bones, 7 clips | 864, rigged | 927 |
-| Gimli | Dwarf | `units/gimli.py` | 793 | 1,600 | 17 bones, 7 clips | 851, rigged | 857 |
+| Gimli | Dwarf | `units/gimli.py` | 1,594 | 1,600 | 17 bones, 7 clips | 1,736, rigged | 1,742 |
 | Glóin | Dwarf | `units/gloin.py` | 719 | 1,600 | 17 bones, 7 clips | 815, rigged | 961 |
 | Aragorn | Gondor | `units/aragorn.py` | 1,472 | 1,600 | 17 bones, 7 clips | 1,600, rigged | 1,650 |
 | Beregond | Gondor | `units/beregond.py` | 1,559 | 1,600 | 17 bones, 7 clips | 1,679, rigged | 1,734 |
