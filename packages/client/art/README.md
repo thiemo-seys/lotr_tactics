@@ -147,7 +147,7 @@ Triangles, Budget and Rig are the 1★ model's; 2★ and 3★ are the triangles 
 | Gothmog | Orc | `units/gothmog.py` | 1,546 | 1,600 | 16 bones, 7 clips | 1,690, rigged | 1,834 |
 | Grishnákh | Orc | `units/grishnakh.py` | 1,562 | 1,600 | 16 bones, 7 clips | 1,762, rigged | 1,986 |
 | Lurtz | Orc | `units/lurtz.py` | 1,556 | 1,600 | 18 bones, 7 clips | 1,654, rigged | 1,808 |
-| Sharku | Orc | `units/sharku.py` | 1,173 | 2,400 | 33 bones, 7 clips | 1,209, rigged | 1,417 |
+| Sharku | Orc | `units/sharku.py` | 2,375 | 2,400 | 33 bones, 7 clips | 2,493, rigged | 2,727 |
 | Shagrat | Orc | `units/shagrat.py` | 1,579 | 1,600 | 16 bones, 7 clips | 1,703, rigged | 1,835 |
 | Uglúk | Orc | `units/ugluk.py` | 1,556 | 1,600 | 18 bones, 7 clips | 1,714, rigged | 1,828 |
 | Gríma | Man | `units/grima.py` | 1,552 | 1,600 | 18 bones, 7 clips | 1,708, rigged | 1,816 |
