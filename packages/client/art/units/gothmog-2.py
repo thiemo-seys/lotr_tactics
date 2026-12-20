@@ -13,34 +13,54 @@ hunched = gothmog.hunched
 
 BLACK = 0x2A2627
 
-
 CLOAK_RINGS = [
-    (0.9, 0.25, 0.16, 0.035, True),
-    (0.66, 0.25, 0.19, 0.02, True),
-    (0.36, 0.35, 0.27, 0.03, False),
-    (0.0, 0.48, 0.38, 0.04, False),
+    (0.9, 0.25, 0.16, 0.035, True, 0.0),
+    (0.66, 0.25, 0.19, 0.02, True, 0.008),
+    (0.46, 0.316, 0.243, 0.027, False, 0.02),
+    (0.22, 0.4, 0.313, 0.034, False, 0.034),
+    (0.0, 0.48, 0.38, 0.04, False, 0.048),
 ]
-CLOAK_ANGLES = [15 + 18.75 * k for k in range(9)]
-CLOAK_FOLD = 0.035
-CLOAK_HEM = [0.13, 0.04, 0.1, 0.03, 0.09, 0.03, 0.1, 0.04, 0.13]
+CLOAK_SPAN = (15, 165)
+CLOAK_COLUMNS = 17
+CLOAK_HEM = (0.03, 0.1)
+CLOAK_RAGS = [0.05, 0.02, 0.06, 0.03, 0.045, 0.015, 0.055, 0.025, 0.05, 0.02, 0.06, 0.03, 0.045, 0.02, 0.055, 0.03]
+HUNG = 0.5
 
 
 def hung(p):
-    return 'root' if p.z < 0.5 else None
+    return 'root' if p.z < HUNG else None
+
+
+def cloak_angles():
+    a0, a1 = CLOAK_SPAN
+    return [math.radians(a0 + (a1 - a0) * i / (CLOAK_COLUMNS - 1)) for i in range(CLOAK_COLUMNS)]
+
+
+def hem_z(i, a):
+    low, rise = CLOAK_HEM
+    return low + rise * math.cos(a) ** 2 + (0.03 if i % 2 == 0 else 0.0)
+
+
+def cloak_ring(k, z, rx, ry, cy, upright, fold):
+    ring = []
+    for i, a in enumerate(cloak_angles()):
+        r = 1 + (fold / ry if i % 2 else -0.3 * fold / ry)
+        p = V(r * rx * math.cos(a), cy + r * ry * math.sin(a), hem_z(i, a) if k == len(CLOAK_RINGS) - 1 else z)
+        ring.append(hunched(p) if upright else p)
+    return ring
 
 
 def cloak():
     M['cloak'] = material('cloak', BLACK, roughness=0.95)
-    rows = []
-    for k, (z, rx, ry, cy, upright) in enumerate(CLOAK_RINGS):
-        row = []
-        for i, a in enumerate(CLOAK_ANGLES):
-            a = math.radians(a)
-            fold = 1 + (CLOAK_FOLD / rx if k >= 2 and i % 2 else 0)
-            p = V(fold * rx * math.cos(a), cy + fold * ry * math.sin(a), CLOAK_HEM[i] if k == 3 else z)
-            row.append(hunched(p) if upright else p)
-        rows.append(row)
+    rows = [cloak_ring(k, *level) for k, level in enumerate(CLOAK_RINGS)]
     verts, faces, _ = loft(rows, closed=False)
+    hem = rows[-1]
+    first = len(verts) - len(hem)
+    for i, rag in enumerate(CLOAK_RAGS):
+        mid = hem[i].lerp(hem[i + 1], 0.5)
+        out = V(mid.x, mid.y, 0).normalized()
+        verts.append(V(mid.x, mid.y, 0) + 0.008 * out + V(0, 0, max(min(hem[i].z, hem[i + 1].z) - rag, 0.004)))
+        faces.append((first + i, first + i + 1, len(verts) - 1))
     with bone('spine', follows=hung):
         part('cloak', verts, faces, M['cloak'], inside=lambda c: V(0, 0.03, c.z))
 
