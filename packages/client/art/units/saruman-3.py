@@ -1,42 +1,19 @@
+import importlib
 import math
 import os
 import random
 import sys
 
 import bpy
-from mathutils import Matrix, Vector
 
-sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
-from kit import (
-    BOOK_BUDGET,
-    EYES,
-    V,
-    box,
-    ellipse,
-    finish,
-    loft,
-    lump,
-    material,
-    nearest_on_line,
-    nearest_on_polyline,
-    on_surface,
-    part,
-    reset,
-    segment,
-    stoop,
-    team_material,
-    trim_material,
-    tube,
-)
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path[:0] = [os.path.join(HERE, '..'), HERE]
+from kit import BOOK_BUDGET, V, finish, loft, material, part, unbound
 
-ROBE = 0xD9D3C6
-HAIR = 0xEAE8E2
-STREAK = 0x2E2A27
-SKIN = 0xD6A88C
-LEATHER = 0x37312C
-BLACK = 0x33302D
-STONE = 0xEFEEE8
-GLOBE = 0x353331
+saruman = importlib.import_module('saruman')
+gear = importlib.import_module('saruman-2')
+M = saruman.M
+
 HUES = {
     'ochre': 0xDFCFAC,
     'sage': 0xC9D2B7,
@@ -45,105 +22,57 @@ HUES = {
     'gold': 0xE5D8AE,
 }
 
-M = {}
-
-
-def make_materials():
-    M.update(
-        team=team_material(),
-        robe=material('robe', ROBE, roughness=0.9),
-        hair=material('hair', HAIR, roughness=0.9),
-        streak=material('streak', STREAK, roughness=0.9),
-        skin=material('skin', SKIN, roughness=0.85),
-        eyes=material('eyes', EYES, roughness=0.6),
-        leather=material('leather', LEATHER, roughness=0.8),
-        staff=material('staff', BLACK, roughness=0.55, metallic=0.1),
-        trim=trim_material(),
-        stone=material('stone', STONE, roughness=0.4, emission=STONE, emission_strength=1.0),
-        palantir=material('palantir', GLOBE, roughness=0.25),
-    )
-    M.update({f'robe-{name}': material(f'robe-{name}', colour, roughness=0.8) for name, colour in HUES.items()})
-
-
-def front_triangles(rings, closed=True):
-    verts, faces, _ = loft(rings, closed)
-    triangles = []
-    for a, b, c, d in faces:
-        for t in ((verts[a], verts[b], verts[c]), (verts[a], verts[c], verts[d])):
-            facing = (t[1] - t[0]).cross(t[2] - t[0])
-            if (t[0] + t[1] + t[2]).y < 0 and abs(facing.y) > 0.2 * facing.length:
-                triangles.append(t)
-    return triangles
-
-
-SKIRT = [
-    (0.0, 0.258, 0.236, 0.012, 0.032),
-    (0.20, 0.235, 0.212, 0.009, 0.025),
-    (0.40, 0.212, 0.188, 0.006, 0.018),
-    (0.60, 0.189, 0.164, 0.003, 0.009),
-    (0.80, 0.166, 0.14, 0.0, 0.0),
-]
-
-TORSO = [
-    (0.775, 0.172, 0.146, 0.0),
-    (0.83, 0.178, 0.15, 0.0),
-    (1.075, 0.212, 0.148, 0.01),
-    (1.19, 0.092, 0.088, 0.02),
-]
-TORSO_BANDS = [1, 0, 0]
-
-
-def skirt_rings():
-    rings = []
-    for z, rx, ry, cy, pleat in SKIRT:
-        ring = []
-        for i in range(12):
-            a = math.tau * i / 12
-            k = pleat if i % 2 else 0.0
-            ring.append(V((rx + k) * math.cos(a), cy + (ry + k) * math.sin(a), z))
-        rings.append(ring)
-    return rings
-
-
-def torso_rings():
-    return [ellipse(0, cy, z, rx, ry, 8, 22.5) for z, rx, ry, cy in TORSO]
-
-
-def robe():
-    verts, faces, _ = loft(skirt_rings())
-    part('skirt', verts, faces, M['robe'], inside=lambda c: V(0, 0.01, c.z))
-    verts, faces, bands = loft(torso_rings())
-    face_mats = [TORSO_BANDS[b] for b in bands]
-    part('torso', verts, faces, [M['robe'], M['leather']], face_mats, inside=lambda c: V(0, 0.01, c.z))
-
-
+N_GREAT = 13
 GREAT_CLOAK = [
     (1.0, 0.98, 0.25, 0.175, 0.02, 30, 0.0),
+    (0.78, 0.78, 0.276, 0.214, 0.024, 20, 0.014),
     (0.55, 0.57, 0.3, 0.255, 0.03, 12, 0.025),
     (0.1, 0.14, 0.33, 0.31, 0.06, 2, 0.035),
     (0.0, 0.0, 0.35, 0.42, 0.11, -2, 0.04),
 ]
-GREAT_POINTS = 11
+GREAT_HEM = 0.016
+LINING_IN = 0.007
+
+LONG_STOLE = saruman.STOLE[:5] + [
+    (0.56, 0.069, 0.106, 0.142),
+    (0.38, 0.068, 0.106, 0.144),
+    (0.34, 0.068, 0.106, 0.144),
+]
+
+
+def great_ring(middle, edge, rx, ry, cy, spread, fold, hem=False, inset=0.0):
+    ring = []
+    for i in range(N_GREAT):
+        a = math.radians(spread + (180 - 2 * spread) * i / (N_GREAT - 1))
+        ridge = i % 2
+        k = 1 + (fold / ry if ridge else -0.35 * fold / ry)
+        z = edge + (middle - edge) * math.sin(a) ** 2
+        if hem and not ridge:
+            z += GREAT_HEM
+        ring.append(V((k * rx - inset) * math.cos(a), cy + (k * ry - inset) * math.sin(a), z))
+    return ring
+
+
+def great_rings(inset=0.0):
+    last = len(GREAT_CLOAK) - 1
+    return [great_ring(*level, hem=k == last, inset=inset) for k, level in enumerate(GREAT_CLOAK)]
 
 
 def great_cloak():
-    rings = []
-    for middle, edge, rx, ry, cy, spread, fold in GREAT_CLOAK:
-        ring = []
-        for i in range(GREAT_POINTS):
-            a = math.radians(spread + (180 - 2 * spread) * i / (GREAT_POINTS - 1))
-            k = 1 + (fold / ry if i % 2 else 0)
-            z = edge + (middle - edge) * math.sin(a) ** 2
-            ring.append(V(k * rx * math.cos(a), cy + k * ry * math.sin(a), z))
-        rings.append(ring)
-    verts, faces, _ = loft(rings, closed=False)
+    verts, faces, _ = loft(great_rings(), closed=False)
     part('great-cloak', verts, faces, M['robe'], inside=lambda c: V(0, 0, c.z))
+    inner = great_rings(LINING_IN)
+    for side, columns in (('left', slice(0, 2)), ('right', slice(N_GREAT - 2, N_GREAT))):
+        verts, faces, _ = loft([ring[columns] for ring in inner], closed=False)
+        part(f'great-lining-{side}', verts, faces, M['lining'], inside=lambda c: V(0, 0, c.z))
 
 
 def weave(seed=5):
-    hues = [M[f'robe-{name}'] for name in HUES]
+    hues = [material(f'robe-{name}', colour, roughness=0.8) for name, colour in HUES.items()]
     pick = random.Random(seed)
     for obj in sorted(bpy.context.scene.objects, key=lambda o: o.name):
+        if obj.type != 'MESH':
+            continue
         mesh = obj.data
         names = [m.name for m in mesh.materials]
         if 'robe' not in names:
@@ -162,339 +91,12 @@ def weave(seed=5):
             poly.material_index = pick.choice([first + k for k in range(len(hues)) if first + k not in taken])
 
 
-SHOES = [(V(-0.085, -0.13, 0), -10), (V(0.09, -0.12, 0), 12)]
-
-
-def shoes():
-    for k, (at, yaw) in enumerate(SHOES):
-        turn = Matrix.Rotation(math.radians(yaw), 3, 'Z')
-        toe = [V(0.026, -0.13, 0.014), V(-0.026, -0.13, 0.014)]
-        sides = [V(0.052, -0.06, 0), V(-0.052, -0.06, 0)]
-        instep, back = V(0, -0.07, 0.064), V(0, 0.03, 0.04)
-        verts = [at + turn @ p for p in toe + sides + [instep, back]]
-        faces = [(0, 1, 4), (0, 4, 2), (1, 3, 4), (2, 4, 5), (4, 3, 5), (0, 2, 3, 1)]
-        part(f'shoe-{k}', verts, faces, M['leather'], inside=at + V(0, -0.04, 0.02))
-
-
-CAPE = [
-    (1.15, 1.17, 0.135, 0.125, 0.015, 0.0, 34),
-    (1.07, 1.095, 0.258, 0.19, 0.012, 0.0, 40),
-    (0.92, 0.83, 0.288, 0.218, 0.02, 0.018, 44),
-]
-N_CAPE = 13
-
-
-def cape_ring(front, back, rx, ry, cy, fold, opening):
-    ring = []
-    for i in range(N_CAPE):
-        a = math.radians(-90 + opening + (360 - 2 * opening) * i / (N_CAPE - 1))
-        z = front + (back - front) * (1 + math.sin(a)) / 2
-        k = 1 + (fold / ry if i % 2 else 0)
-        ring.append(V(k * rx * math.cos(a), cy + k * ry * math.sin(a), z))
-    return ring
-
-
-CLASP = (0.026, 0.034, 0.012)
-
-
-def cape():
-    rings = [cape_ring(*level) for level in CAPE]
-    verts, faces, _ = loft(rings, closed=False)
-    part('cape', verts, faces, M['team'], inside=lambda c: V(0, 0.01, c.z))
-
-    _, _, rx, ry, cy, _, _ = CAPE[1]
-    w, h, d = CLASP
-    for k, edge in enumerate((rings[1][0], rings[1][-1])):
-        out = V(edge.x / rx**2, (edge.y - cy) / ry**2, 0).normalized()
-        across = V(0, 0, 1).cross(out)
-        centre = edge + V(0, 0, -0.03) + 0.004 * out
-        verts = [centre + w * across, centre + h * V(0, 0, 1), centre - w * across, centre - h * V(0, 0, 1),
-                 centre + d * out, centre - 0.006 * out]
-        faces = [(i, (i + 1) % 4, 4) for i in range(4)] + [(i, (i + 1) % 4, 5) for i in range(4)]
-        part(f'clasp-{k}', verts, faces, M['trim'], inside=centre)
-
-
-COLLAR = [
-    CAPE[0],
-    (1.22, 1.31, 0.17, 0.172, 0.032, 0.0, 58),
-    (1.28, 1.43, 0.192, 0.19, 0.04, 0.008, 62),
-    (1.30, 1.46, 0.196, 0.194, 0.042, 0.008, 63),
-]
-COLLAR_BANDS = [0, 0, 1]
-HEM = (0.885, 0.795, 0.293, 0.223, 0.02, 0.018, 44)
-
-
-def collar():
-    rings = [cape_ring(*level) for level in COLLAR]
-    verts, faces, bands = loft(rings, closed=False)
-    face_mats = [COLLAR_BANDS[b] for b in bands]
-    part('collar', verts, faces, [M['team'], M['trim']], face_mats, inside=lambda c: V(0, 0.01, c.z))
-    verts, faces, _ = loft([cape_ring(*CAPE[-1]), cape_ring(*HEM)], closed=False)
-    part('hem', verts, faces, M['trim'], inside=lambda c: V(0, 0.01, c.z))
-
-
-STOLE = [
-    (1.15, 0.058, 0.08, 0.102),
-    (1.03, 0.092, 0.128, 0.164),
-    (0.81, 0.07, 0.105, 0.14),
-    (0.34, 0.068, 0.106, 0.144),
-]
-STOLE_OFF = 0.014
-
-
-def stole():
-    upper = front_triangles(torso_rings())
-    lower = front_triangles(skirt_rings())
-    for s in (-1, 1):
-        rings = []
-        for z, *xs in STOLE:
-            surface = upper if z >= 0.8 else lower
-            ring = [V(s * x, on_surface(surface, s * x, z) - STOLE_OFF, z) for x in xs]
-            rings.append(ring if s > 0 else list(reversed(ring)))
-        verts, faces, _ = loft(rings, closed=False)
-        part(f'stole-{s}', verts, faces, M['team'], outward=V(0, -1, 0))
-
-
-HEAD_RAISE = (1.2, 1.49, -0.012)
-
-FACE_RIM = [
-    V(-0.084, -0.1, 1.44), V(0.084, -0.1, 1.44), V(0.122, -0.08, 1.31),
-    V(0.068, -0.124, 1.218), V(0, -0.136, 1.205), V(-0.068, -0.124, 1.218), V(-0.122, -0.08, 1.31),
-]
-FACE_ROOT = V(0, -0.154, 1.36)
-
-
-def face():
-    rim, root = FACE_RIM, FACE_ROOT
-    plate = [(rim[i], rim[(i + 1) % 7], root) for i in range(7)]
-    part('face', rim + [root], [(i, (i + 1) % 7, 7) for i in range(7)], M['skin'], outward=V(0, -1, 0))
-
-    ends = [level[-1] for level in HAIR_LEVELS]
-    for s in (-1, 1):
-        hairline = [V(s * p.x, p.y, p.z) for p in ends]
-        i, j, k = (1, 2, 3) if s > 0 else (0, 6, 5)
-        verts = [rim[i], hairline[0], hairline[1], rim[j], hairline[2], rim[k]]
-        part(f'temple-{s}', verts, [(0, 1, 2, 3), (3, 2, 4, 5)], M['skin'], inside=V(0, 0.0, 1.33))
-    top = [rim[0], rim[1], ends[0], V(-ends[0].x, ends[0].y, ends[0].z)]
-    part('forehead', top, [(0, 1, 2, 3)], M['skin'], inside=V(0, 0.0, 1.33))
-
-    for s in (-1, 1):
-        corners = [(s * 0.026, 1.352), (s * 0.088, 1.358), (s * 0.06, 1.333)]
-        verts = [V(x, on_surface(plate, x, z) - 0.006, z) for x, z in corners]
-        part(f'eye-{s}', verts, [(0, 1, 2)], M['eyes'], outward=V(0, -1, 0))
-
-    top, bridge, tip = V(0, -0.154, 1.378), V(0, -0.192, 1.33), V(0, -0.222, 1.274)
-    left, right, under = V(-0.04, -0.152, 1.272), V(0.04, -0.152, 1.272), V(0, -0.168, 1.257)
-    verts = [top, bridge, tip, left, right, under]
-    faces = [(0, 3, 1), (0, 1, 4), (1, 3, 2), (1, 2, 4), (3, 5, 2), (5, 4, 2)]
-    part('nose', verts, faces, M['skin'], inside=V(0, -0.12, 1.3))
-
-    for s in (-1, 1):
-        inner = [V(s * 0.012, -0.15, 1.382), V(s * 0.012, -0.174, 1.372), V(s * 0.012, -0.153, 1.362)]
-        mid = [V(s * 0.07, -0.118, 1.394), V(s * 0.072, -0.146, 1.386), V(s * 0.07, -0.124, 1.375)]
-        tip = V(s * 0.104, -0.096, 1.392)
-        verts = inner + mid + [tip]
-        faces = [(0, 1, 4, 3), (1, 2, 5, 4), (2, 0, 3, 5), (3, 4, 6), (4, 5, 6), (5, 3, 6), (0, 2, 1)]
-        part(f'brow-{s}', verts, faces, M['streak'], inside=sum(verts, Vector()) / len(verts))
-
-
-HAIR_ANGLES = [-40, -5, 30, 60, 90, 120, 150, 185, 220]
-HAIR_LOCKS = [0, 0, 1, 0, 1, 0, 1, 0, 0]
-HAIR_LEVELS = [
-    (1.44, 1.415, 0.128, 0.134, 0.0, 0.006, V(0.1, -0.082, 1.47)),
-    (1.33, 1.33, 0.141, 0.158, 0.008, 0.012, V(0.14, -0.042, 1.33)),
-    (1.21, 1.21, 0.13, 0.118, 0.02, 0.008, V(0.118, -0.04, 1.215)),
-]
-HAIR_TIPS = [0, -0.015, 0, 0, 0, 0, 0, -0.015, 0]
-CROWN = (1.478, 0.085, 0.09, 0.012)
-CROWN_TOP = V(0, 0.012, 1.488)
-
-
-def hair():
-    rings = []
-    last = len(HAIR_LEVELS) - 1
-    for k, (side, back, rx, ry, cy, lock, end) in enumerate(HAIR_LEVELS):
-        ring = []
-        for i, a in enumerate(map(math.radians, HAIR_ANGLES)):
-            out = lock * HAIR_LOCKS[i]
-            z = side + (back - side) * max(0.0, math.sin(a)) ** 2 + (HAIR_TIPS[i] if k == last else 0.0)
-            ring.append(V((rx + out) * math.cos(a), cy + (ry + out) * math.sin(a), z))
-        ring[0], ring[-1] = end, V(-end.x, end.y, end.z)
-        rings.append(ring)
-    verts, faces, _ = loft(rings, closed=False)
-    part('hair', verts, faces, M['hair'], inside=lambda c: V(0, 0.02, c.z))
-
-    z, rx, ry, cy = CROWN
-    top = [V(rx * math.cos(a), cy + ry * math.sin(a), z) for a in map(math.radians, HAIR_ANGLES)]
-    verts, faces, _ = loft([rings[0], top])
-    apex = len(verts)
-    verts.append(CROWN_TOP)
-    m = len(top)
-    faces += [(m + i, m + (i + 1) % m, apex) for i in range(m)]
-    part('crown', verts, faces, M['hair'], inside=V(0, 0.0, 1.36))
-
-
-def moustache():
-    for s in (-1, 1):
-        root = [V(s * 0.01, -0.165, 1.25), V(s * 0.01, -0.192, 1.238), V(s * 0.01, -0.162, 1.228)]
-        mid = [V(s * 0.055, -0.17, 1.234), V(s * 0.056, -0.2, 1.218), V(s * 0.055, -0.168, 1.206)]
-        tip = V(s * 0.076, -0.192, 1.17)
-        verts = root + mid + [tip]
-        faces = [(0, 1, 4, 3), (1, 2, 5, 4), (2, 0, 3, 5), (3, 4, 6), (4, 5, 6), (5, 3, 6)]
-        part(f'moustache-{s}', verts, faces, M['streak'], inside=sum(verts, Vector()) / len(verts))
-
-
-BEARD = [
-    [(-0.124, -0.07, 1.31), (-0.118, -0.105, 1.262), (-0.066, -0.138, 1.232), (0.0, -0.146, 1.222)],
-    [(-0.132, -0.08, 1.20), (-0.126, -0.142, 1.172), (-0.066, -0.17, 1.162), (0.0, -0.18, 1.156)],
-    [(-0.138, -0.09, 1.10), (-0.132, -0.17, 1.08), (-0.066, -0.196, 1.07), (0.0, -0.212, 1.065)],
-    [(-0.11, -0.12, 0.94), (-0.102, -0.196, 0.93), (-0.05, -0.21, 0.925), (0.0, -0.226, 0.92)],
-    [(-0.06, -0.14, 0.78), (-0.056, -0.186, 0.775), (-0.028, -0.194, 0.77), (0.0, -0.204, 0.765)],
-    [(-0.012, -0.15, 0.66), (-0.011, -0.165, 0.658), (-0.006, -0.167, 0.656), (0.0, -0.17, 0.654)],
-]
-STRANDS = [
-    ((-0.074, 1.19), 0.034, (-0.056, 0.99)),
-    ((0.072, 1.18), 0.03, (0.062, 1.04)),
-    ((-0.02, 1.13), 0.022, (-0.014, 1.03)),
-]
-STRAND_ROWS = 4
-
-
-def beard():
-    rings = []
-    for level in BEARD:
-        right = [V(*p) for p in level]
-        left = [V(-p.x, p.y, p.z) for p in reversed(right[:-1])]
-        rings.append(right + left)
-    verts, faces, _ = loft(rings, closed=False)
-    part('beard', verts, faces, M['hair'], inside=lambda c: V(0, -0.05, c.z))
-
-    surface = front_triangles(rings, closed=False)
-    for k, ((x, z), width, (px, pz)) in enumerate(STRANDS):
-        verts, faces = [], []
-        for r in range(STRAND_ROWS):
-            t = r / STRAND_ROWS
-            cx, cz, w = x + (px - x) * t, z + (pz - z) * t, width * (1 - t) / 2
-            verts += [V(cx + dx, on_surface(surface, cx + dx, cz) - 0.006, cz) for dx in (-w, w)]
-            if r:
-                faces.append((2 * r - 2, 2 * r - 1, 2 * r + 1, 2 * r))
-        verts.append(V(px, on_surface(surface, px, pz) - 0.006, pz))
-        faces.append((len(verts) - 3, len(verts) - 2, len(verts) - 1))
-        part(f'strand-{k}', verts, faces, M['streak'], outward=V(0, -1, 0))
-
-
-R_SHOULDER, R_ELBOW, R_WRIST = V(-0.205, 0.005, 1.065), V(-0.325, 0.04, 0.885), V(-0.385, -0.085, 0.985)
-L_SHOULDER, L_ELBOW, L_WRIST = V(0.205, 0.005, 1.065), V(0.33, 0.05, 0.875), V(0.29, -0.12, 0.86)
-SLEEVE_DROOP = 0.07
-
-
-def sleeve(side, shoulder, elbow, wrist, hand):
-    tube(f'sleeve-{side}', shoulder, elbow, [(0, 0.078), (1.1, 0.07)], M['robe'])
-    stations = [(0, 0.032), (1, 0.03)]
-    tube(f'wrist-{side}', elbow.lerp(wrist, 0.55), hand, stations, M['skin'], n=4, phase=45)
-    cuff = elbow.lerp(wrist, 0.92)
-    rings = segment(elbow, cuff, [(-0.12, 0.066), (0.5, 0.082), (1.0, 0.118)], 6, 30)
-    for p in rings[-1]:
-        drop = cuff.z - p.z
-        if drop > 0:
-            p.z -= SLEEVE_DROOP * drop / 0.118
-    verts, faces, _ = loft(rings)
-    part(f'bell-{side}', verts, faces, M['robe'], inside=nearest_on_line(elbow, cuff))
-
-
-def fist(side, at, ahead, grip, thumb=False):
-    up = (Vector(grip) - Vector(grip).dot(ahead) * ahead).normalized()
-    across = ahead.cross(up)
-    box(f'fist-{side}', at, [ahead, up, across], (0.052, 0.056, 0.056), M['skin'], 0.88)
-    if thumb:
-        centre = at + 0.012 * ahead + 0.03 * up - 0.058 * across
-        box(f'thumb-{side}', centre, [ahead, up, across], (0.044, 0.022, 0.019), M['skin'], 0.7)
-
-
-STAFF_GRIP = V(-0.40, -0.125, 1.005)
-STAFF_UP = V(-0.035, -0.012, 1.0).normalized()
-FERRULE = 0.075
-STAFF = [
-    (None, 0.024),
-    ('ferrule', 0.024),
-    (0.0, 0.025),
-    (0.64, 0.027),
-    (0.675, 0.046),
-    (0.71, 0.027),
-    (0.735, 0.03),
-    (0.79, 0.054),
-]
-STAFF_BANDS = [1, 0, 0, 1, 1, 1, 1]
-STONE_AT, STONE_R, STONE_H = 0.83, 0.05, 0.075
-
-
-def staff():
-    points, radii = [], []
-    foot = -STAFF_GRIP.z / STAFF_UP.z
-    for t, r in STAFF:
-        if t is None:
-            t = foot
-        elif t == 'ferrule':
-            t = foot + FERRULE
-        points.append(STAFF_GRIP + t * STAFF_UP)
-        radii.append(r)
-    rings = [segment(p, p + STAFF_UP, [(0, r)], 6, 0)[0] for p, r in zip(points, radii)]
-    rings[0] = [V(p.x, p.y, 0.0) for p in rings[0]]
-    verts, faces, bands = loft(rings)
-    face_mats = [STAFF_BANDS[b] for b in bands]
-    part('staff', verts, faces, [M['staff'], M['trim']], face_mats, inside=nearest_on_polyline(points))
-    part('cup', rings[-1], [tuple(range(6))], M['trim'], outward=STAFF_UP)
-
-    centre = STAFF_GRIP + STONE_AT * STAFF_UP
-    lump('stone', centre, (STONE_R, STONE_R, STONE_H), M['stone'], seed=7, rough=0.0, angles=(0, 0, 18))
-
-    sleeve('right', R_SHOULDER, R_ELBOW, R_WRIST, STAFF_GRIP)
-    fist('right', STAFF_GRIP, (STAFF_GRIP - R_ELBOW).normalized(), STAFF_UP, thumb=True)
-
-
-GLOBE_R = 0.066
-CUP = [(0.0, 0.034), (0.018, 0.022), (0.036, 0.046), (0.054, 0.062)]
-CUP_SEAT = 0.028
-
-
-def palantir():
-    ahead = L_WRIST - L_ELBOW
-    ahead = V(ahead.x, ahead.y, 0).normalized()
-    up = V(0, 0, 1)
-    across = ahead.cross(up)
-    palm = L_WRIST + 0.045 * ahead
-    sleeve('left', L_SHOULDER, L_ELBOW, L_WRIST, palm)
-    box('palm', palm, [ahead, up, across], (0.052, 0.022, 0.05), M['skin'], 0.9)
-    fingers = palm + 0.064 * ahead + 0.002 * up
-    box('fingers', fingers, [ahead, up, across], (0.03, 0.017, 0.046), M['skin'], 0.8)
-    thumb = palm - 0.012 * ahead + 0.03 * up - 0.05 * across
-    box('thumb-left', thumb, [up, ahead, across], (0.03, 0.02, 0.016), M['skin'], 0.8)
-    foot = palm + 0.022 * up
-    height = CUP[-1][0]
-    tube('palantir-cup', foot, foot + height * up, [(h / height, r) for h, r in CUP], M['trim'], phase=30)
-    globe = foot + (CUP_SEAT + GLOBE_R) * up
-    lump('palantir', globe, GLOBE_R, M['palantir'], seed=3, rough=0.0, angles=(10, 20, 0))
-
-
 def main():
-    reset()
-    make_materials()
-    shoes()
-    robe()
-    great_cloak()
-    cape()
-    stole()
-    built = set(bpy.context.scene.objects)
-    face()
-    hair()
-    moustache()
-    beard()
-    stoop([o for o in bpy.context.scene.objects if o not in built], *HEAD_RAISE)
-    staff()
-    palantir()
-    collar()
+    saruman.build(collar=gear.collar, cloak=great_cloak, stole_rows=LONG_STOLE)
     weave()
+    unbound()
     finish('saruman-3', budget=BOOK_BUDGET)
 
 
-main()
+if __name__ == '__main__':
+    main()
