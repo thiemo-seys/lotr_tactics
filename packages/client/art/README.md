@@ -153,7 +153,7 @@ Triangles, Budget and Rig are the 1★ model's; 2★ and 3★ are the triangles 
 | Gríma | Man | `units/grima.py` | 1,552 | 1,600 | 18 bones, 7 clips | 1,708, rigged | 1,816 |
 | Mouth of Sauron | Man | `units/mouth-of-sauron.py` | 1,568 | 1,600 | 17 bones, 7 clips | 1,576, rigged | 1,719 |
 | Khamûl | Nazgûl | `units/khamul.py` | 1,144 | 2,400 | 32 bones, 7 clips | 1,150, rigged | 1,223 |
-| Ringwraith | Nazgûl | `units/ringwraith.py` | 659 | 1,600 | 17 bones, 7 clips | 654, rigged | 732 |
+| Ringwraith | Nazgûl | `units/ringwraith.py` | 1,468 | 1,600 | 17 bones, 7 clips | 1,514, rigged | 1,746 |
 | Witch-king | Nazgûl | `units/witch-king.py` | 1,194 | 2,400 | 32 bones, 7 clips | 1,326, rigged | 1,178 |
 | Treebeard | Ent | `units/treebeard.py` | 1,850 | 4,000 | 19 bones, 7 clips | 2,044, rigged | 1,967 |
 | Sauron | Dark Lord | `units/sauron.py` | 1,262 | 4,000 | 16 bones, 7 clips | 1,370, rigged | 1,390 |
