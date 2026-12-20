@@ -12,6 +12,7 @@ export interface Grounded {
   readonly group: THREE.Object3D;
   readonly unitId: UnitState['unitId'];
   readonly minor: boolean;
+  readonly body: { readonly model: boolean };
 }
 
 const VERTEX = `
@@ -62,7 +63,7 @@ export class GroundShadows {
   cast(unit: Grounded, opacity: number): void {
     if (!shown(unit.group)) return;
     unit.group.getWorldPosition(this.at);
-    const { radius, strength } = shadowShapeInto(this.shape, this.at.y, isLarge(unit.unitId), unit.minor, opacity);
+    const { radius, strength } = shadowShapeInto(this.shape, this.at.y, isLarge(unit.unitId), unit.minor && !unit.body.model, opacity);
     if (strength <= 0) return;
     this.at.y = UNIT_SHADOWS.lift;
     this.matrix.compose(this.at, this.flat, this.size.setScalar(radius));

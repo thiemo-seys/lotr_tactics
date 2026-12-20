@@ -2,14 +2,14 @@ import { describe, expect, it } from 'vitest';
 import { UNIT_SHADOWS } from '../src/look.js';
 import { shadowShapeInto, type ShadowShape } from '../src/shadow-shape.js';
 
-const shape = (height: number, large = false, minor = false, opacity = 1): ShadowShape => shadowShapeInto({ radius: 0, strength: 0 }, height, large, minor, opacity);
+const shape = (height: number, large = false, shrunkPawn = false, opacity = 1): ShadowShape => shadowShapeInto({ radius: 0, strength: 0 }, height, large, shrunkPawn, opacity);
 
 describe('unit shadows (viewer-spec section 3, Arena, Shadows)', () => {
   it('lie at full strength under a unit standing on the ground', () => {
     expect(shape(0)).toEqual({ radius: UNIT_SHADOWS.radius, strength: 1 });
   });
 
-  it('are wider under a Large unit and narrower under a minor one', () => {
+  it("are wider under a Large unit and narrower under a summon's shrunk pawn (section 4, Models), but not under its model", () => {
     expect(shape(0, true).radius).toBe(UNIT_SHADOWS.radius * UNIT_SHADOWS.large);
     expect(shape(0, false, true).radius).toBe(UNIT_SHADOWS.radius * UNIT_SHADOWS.minor);
   });
