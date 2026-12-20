@@ -135,7 +135,7 @@ Triangles, Budget and Rig are the 1★ model's; 2★ and 3★ are the triangles 
 | Boromir | Gondor | `units/boromir.py` | 1,578 | 1,600 | 17 bones, 7 clips | 1,720, rigged | 1,724 |
 | Faramir | Gondor | `units/faramir.py` | 1,584 | 1,600 | 18 bones, 7 clips | 1,772, rigged | 1,634 |
 | Éomer | Rohan | `units/eomer.py` | 2,363 | 2,400 | 33 bones, 7 clips | 2,585, rigged | 2,475 |
-| Éowyn | Rohan | `units/eowyn.py` | 800 | 1,600 | 16 bones, 7 clips | 848, rigged | 805 |
+| Éowyn | Rohan | `units/eowyn.py` | 1,594 | 1,600 | 16 bones, 7 clips | 1,622, rigged | 1,367 |
 | Gamling | Rohan | `units/gamling.py` | 2,381 | 2,400 | 35 bones, 7 clips | 2,525, rigged | 2,643 |
 | Háma | Rohan | `units/hama.py` | 1,600 | 1,600 | 17 bones, 7 clips | 1,760, rigged | 1,836 |
 | Théoden | Rohan | `units/theoden.py` | 2,392 | 2,400 | 35 bones, 7 clips | 2,424, rigged | 2,280 |
@@ -427,9 +427,9 @@ The Ringwraith (`units/ringwraith.py`) is the Nazgûl's reference rig. Khamûl a
 
 ### Rohan on foot
 
-Háma follows Éomer's remade look, Éowyn his look before it. They run as Men do, with Aragorn's run (`heavy` 0.3, `lean` 10), and hold the shield up as they run (`off='high'`), as Beregond does. Their boots bend at the ring round the ankle and their mail at the belt, at rings they already had.
+Éowyn and Háma follow Éomer's remade look. They run as Men do, with Aragorn's run (`heavy` 0.3, `lean` 10), and hold the shield up as they run (`off='high'`), as Beregond does. Their boots bend at the ring round the ankle and their mail at the belt, at rings they already had.
 
-- **Éowyn** (`units/eowyn.py`), 16 bones. Her thighs, which the kirtle hid, are added as green hose from the hip down into the boot, so a stride or a kneel shows legs. Her hair, side locks and short cloak ride her spine, so her head turns within her hair.
+- **Éowyn** (`units/eowyn.py`), 16 bones. Her thighs, which the kirtle hid, are added as green hose from the hip down into the boot, so strides and kneels show legs. Her hair's cap and the tops of her locks ride her head, the rest and her short cloak her spine.
 - **Háma** (`units/hama.py`), 17 bones with a `cape`. His knee is at the top of his boot's cuff, where his leg already went into it, so his rig costs no triangles. His hair and braids ride his spine. His spear is a pole planted beside him, as Aragorn's standard is: `fit(pole='r', free=('attack', 'victory'))`. A spear 1.93 long held by its middle can't be thrust level in a hex 1.88 across. So `thrust`'s `rise` (55) points it up over the shield, `out` (35) turns it to his right so the blow shows from in front and from behind, and `wide` (0.15) draws the wind-up clear of his chest.
 
 ### Elves
@@ -640,7 +640,7 @@ A point counts when it is more than 4 mm inside the target's convex hull and und
 
 Chest materials the models were checked with:
 
-- On foot: Gimli `mail`; Aragorn `coat,jerkin`, his open coat over his jerkin; Boromir `jerkin,burgundy`, his jerkin laced over his tunic; Beregond `sable`; Faramir `buckskin`; Pippin `team,shirt`; Dáin `plate` with `--targets=beard`; Glóin `coat`; Alatar `team`; Lurtz `plate`; Uglúk `studded-leather`; Gorbag `leather`; Shagrat `mail,plate`; Gríma `robe`; the Mouth of Sauron `robe,armour`; Gandalf's gear model `cloak` with `--leave=team` and `--targets=beard`; Éowyn's gear model `corslet`.
+- On foot: Gimli `mail`; Aragorn `coat,jerkin`, his open coat over his jerkin; Boromir `jerkin,burgundy`, his jerkin laced over his tunic; Beregond `sable`; Faramir `buckskin`; Pippin `team,shirt`; Dáin `plate` with `--targets=beard`; Glóin `coat`; Alatar `team`; Lurtz `plate`; Uglúk `studded-leather`; Gorbag `leather`; Shagrat `mail,plate`; Gríma `robe`; the Mouth of Sauron `robe,armour`; Gandalf's gear model `cloak` with `--leave=team` and `--targets=beard`; Éowyn `mail`, her gear model `corslet`.
 - Riders: Éomer `scale`, with `--carried=forearm_l`; Sharku `leather`, with the warg's head, jaw, neck and body as `--targets`; Bandobras `team,shirt` and Arwen `gown`, each with the horse's neck, head and body as `--targets`, and Arwen her hair and cape too.
 - Large: Treebeard `bark,furrows`, his upper trunk (its moss is `moss`, and his `team` colour is on his leaves); Sauron `iron`; the Olog-hai `hide,iron`; Shelob `chitin` with `--chest-on=body` (Roster slice D above).
 - Monsters and summons: the goblins `skin`; the Orc grunt `jerkin`; the Eye's Nazgûl `cloak`, with `--targets=spine`; the Cave Troll `hide,scales,belly`; the Balrog `hide,crust,ember,fire`, with `--targets=wing_l,wing_r,mane`.
