@@ -1,416 +1,33 @@
+import importlib
 import math
 import os
 import random
 import sys
-from itertools import pairwise
 
 import bpy
-from mathutils import Matrix, Vector
-from mathutils.bvhtree import BVHTree
+from mathutils import Matrix
 
-sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
-from kit import (
-    LARGE_BOOK_BUDGET,
-    V,
-    box,
-    ellipse,
-    finish,
-    frame,
-    lean,
-    loft,
-    material,
-    on_surface,
-    part,
-    reset,
-    team_material,
-    trim_material,
-)
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path[:0] = [os.path.join(HERE, '..'), HERE]
+from kit import LARGE_BOOK_BUDGET, V, finish, linear, loft, material, part, unbound
 
-BARK = 0x5A4632
-FURROW = 0x3E3226
-FACE = 0x75603F
-ROOT = 0x4A3A2A
-BEARD = 0x8A8A6A
-MOSS = 0x6B7A44
+treebeard = importlib.import_module('treebeard')
+M = treebeard.M
+
 STONE = 0x7A7772
 MORTAR = 0x3A3734
-EYE = 0x5A4A18
 GLINT = 0xD9C78E
+GLINT_STRENGTH = 0.6
 
-M = {}
-
-SCALE = 0.92
 LEAN = -2
-HIPS = V(0, 0, 0.9)
-
-
-def make_materials():
-    M.update(
-        team=team_material(),
-        bark=material('bark', BARK, roughness=0.95),
-        furrows=material('furrows', FURROW, roughness=0.95),
-        face=material('face', FACE, roughness=0.85),
-        root=material('root', ROOT, roughness=0.95),
-        beard=material('beard', BEARD, roughness=0.95),
-        moss=material('moss', MOSS, roughness=0.95),
-        stone=material('stone', STONE, roughness=0.9),
-        mortar=material('mortar', MORTAR, roughness=0.95),
-        eyes=material('eyes', EYE, roughness=0.5, emission=GLINT, emission_strength=0.6),
-        trim=trim_material(),
-    )
-
-
-def bark(ridges, groove):
-    return [((r + f) / ridges, k) for r in range(ridges) for f, k in ((0, 1), (0.5, 1), (0.75, 1 - groove))]
-
-
-def furrow_mats(faces, n):
-    return [0 if f[0] % n % 3 == 0 else 1 for f in faces]
-
-
-def round_ring(n):
-    return [(k / n, 1.0) for k in range(n)]
-
-
-def path_rings(points, radii, pattern, phase=0.0, squash=1.0):
-    pts = [Vector(p) for p in points]
-    dirs = []
-    for i in range(len(pts)):
-        d = Vector((0.0, 0.0, 0.0))
-        if i > 0:
-            d += (pts[i] - pts[i - 1]).normalized()
-        if i + 1 < len(pts):
-            d += (pts[i + 1] - pts[i]).normalized()
-        dirs.append(d.normalized())
-    u, _ = frame(dirs[0])
-    rings = []
-    for i, r in enumerate(radii):
-        if i > 0:
-            u = dirs[i - 1].rotation_difference(dirs[i]) @ u
-            u = (u - u.dot(dirs[i]) * dirs[i]).normalized()
-        v = dirs[i].cross(u)
-        ring = []
-        for f, k in pattern:
-            a = math.radians(phase) + math.tau * f
-            ring.append(pts[i] + k * r * math.cos(a) * u + k * r * squash * math.sin(a) * v)
-        rings.append(ring)
-    return rings
-
-
-def nearest_on_path(points):
-    pts = [Vector(p) for p in points]
-
-    def nearest(p):
-        best, dist = pts[0], math.inf
-        for a, b in pairwise(pts):
-            ab = b - a
-            t = max(0.0, min(1.0, (p - a).dot(ab) / ab.length_squared))
-            q = a + t * ab
-            if (p - q).length < dist:
-                best, dist = q, (p - q).length
-        return best
-
-    return nearest
-
-
-def limb(name, points, radii, mats, band_mats=None, n=6, phase=0.0, squash=1.0, stripes=False):
-    rings = path_rings(points, radii, round_ring(n), phase, squash)
-    verts, faces, bands = loft(rings)
-    if stripes:
-        face_mats = [k % 2 for k in range(len(faces))]
-    else:
-        face_mats = [band_mats[b] for b in bands] if band_mats else None
-    if len(points) > len(radii):
-        tip, last = len(verts), (len(rings) - 1) * n
-        verts.append(Vector(points[-1]))
-        faces += [(last + i, last + (i + 1) % n, tip) for i in range(n)]
-        if face_mats is not None:
-            face_mats += [face_mats[-1]] * n
-    return part(name, verts, faces, mats, face_mats, inside=nearest_on_path(points))
-
-
-GOLDEN = (1 + 5**0.5) / 2
-ICO_VERTS = [
-    (-1, GOLDEN, 0), (1, GOLDEN, 0), (-1, -GOLDEN, 0), (1, -GOLDEN, 0),
-    (0, -1, GOLDEN), (0, 1, GOLDEN), (0, -1, -GOLDEN), (0, 1, -GOLDEN),
-    (GOLDEN, 0, -1), (GOLDEN, 0, 1), (-GOLDEN, 0, -1), (-GOLDEN, 0, 1),
-]
-ICO_FACES = [
-    (0, 11, 5), (0, 5, 1), (0, 1, 7), (0, 7, 10), (0, 10, 11), (1, 5, 9), (5, 11, 4), (11, 10, 2),
-    (10, 7, 6), (7, 1, 8), (3, 9, 4), (3, 4, 2), (3, 2, 6), (3, 6, 8), (3, 8, 9), (4, 9, 5),
-    (2, 4, 11), (6, 2, 10), (8, 6, 7), (9, 8, 1),
-]
-
-
-def lump(name, centre, radii, mat, seed, rough=0.1, turn=(0, 0, 0)):
-    rotation = (
-        Matrix.Rotation(math.radians(turn[2]), 3, 'Z')
-        @ Matrix.Rotation(math.radians(turn[1]), 3, 'Y')
-        @ Matrix.Rotation(math.radians(turn[0]), 3, 'X')
-    )
-    centre = Vector(centre)
-    jitter = random.Random(seed)
-    verts = []
-    for p in (Vector(q).normalized() for q in ICO_VERTS):
-        k = 1 + jitter.uniform(-rough, rough)
-        verts.append(centre + rotation @ V(k * p.x * radii[0], k * p.y * radii[1], k * p.z * radii[2]))
-    return part(name, verts, ICO_FACES, mat, inside=centre)
-
-
-def leaf_clump(name, centre, size, seed, turn=0):
-    return lump(name, centre, size, M['team'], seed, rough=0.16, turn=(0, 0, turn))
-
-
-LEGS = [
-    ('right', V(-0.19, 0.04, 0.98), V(-0.28, 0.06, 0.56), V(-0.33, 0.11, 0.07), -16),
-    ('left', V(0.19, -0.0, 0.98), V(0.29, -0.06, 0.56), V(0.33, -0.1, 0.07), 14),
-]
-LEG_RADII = [0.215, 0.175, 0.19, 0.2]
-LEG_RIDGES, LEG_GROOVE = 5, 0.26
-FLARE = 0.16
-
-FOOT = [(0.0, -0.03, 0.25, 0.27), (0.1, -0.01, 0.21, 0.22), (0.22, 0.0, 0.13, 0.13)]
-TOES = [(-64, 0.17, 0.05), (-30, 0.24, 0.06), (0, 0.27, 0.065), (30, 0.23, 0.06), (64, 0.16, 0.05)]
-
-
-def foot(side, ankle, yaw):
-    turn = Matrix.Rotation(math.radians(yaw), 3, 'Z')
-    at = V(ankle.x, ankle.y, 0)
-    rings = [[at + turn @ p for p in ellipse(0, cy, z, rx, ry, 8, 22.5)] for z, cy, rx, ry in FOOT]
-    verts, faces, _ = loft(rings)
-    part(f'foot-{side}', verts, faces, M['root'], inside=at + V(0, 0, 0.1))
-    for k, (angle, reach, thick) in enumerate(TOES):
-        a = math.radians(angle)
-        out = turn @ V(math.sin(a), -math.cos(a), 0)
-        root = at + 0.12 * out + V(0, 0, 0.09)
-        knuckle = root + 0.45 * reach * out + V(0, 0, 0.01)
-        end = root + 0.85 * reach * out - V(0, 0, 0.05)
-        tip = root + reach * out - V(0, 0, 0.09)
-        limb(f'toe-{side}-{k}', [root, knuckle, end, tip], [thick, 0.8 * thick, 0.55 * thick], M['root'], n=4,
-             phase=45)
-
-
-def legs():
-    for side, hip, knee, ankle, yaw in LEGS:
-        low = knee.lerp(ankle, 0.55)
-        path = [hip, knee, low, V(ankle.x, ankle.y, FLARE)]
-        rings = path_rings(path, LEG_RADII, bark(LEG_RIDGES, LEG_GROOVE), phase=10)
-        verts, faces, _ = loft(rings)
-        part(f'leg-{side}', verts, faces, [M['bark'], M['furrows']], furrow_mats(faces, len(rings[0])),
-             inside=nearest_on_path(path))
-        foot(side, ankle, yaw)
-
-
-TRUNK = [
-    (0.80, 0.31, 0.25, 0.0),
-    (1.00, 0.45, 0.35, 0.0),
-    (1.20, 0.475, 0.37, 0.0),
-    (1.40, 0.48, 0.37, 0.005),
-    (1.53, 0.47, 0.34, 0.015),
-    (1.63, 0.38, 0.28, 0.02),
-    (1.70, 0.24, 0.21, 0.02),
-]
-RIDGES, GROOVE = 7, 0.24
-TWIST = 55
-
-BURLS = [
-    (V(0.33, -0.27, 1.08), (0.12, 0.08, 0.13), 81),
-    (V(-0.4, -0.19, 1.43), (0.1, 0.08, 0.11), 82),
-    (V(0.12, 0.36, 1.38), (0.13, 0.09, 0.12), 83),
-    (V(-0.26, 0.29, 1.07), (0.11, 0.08, 0.1), 84),
-]
-
-
-def trunk_ring(z, rx, ry, cy):
-    turn = math.radians(TWIST * (z - TRUNK[0][0]))
-    return [V(k * rx * math.cos(turn + math.tau * f), cy + k * ry * math.sin(turn + math.tau * f), z)
-            for f, k in bark(RIDGES, GROOVE)]
-
-
-def trunk():
-    n = 3 * RIDGES
-    verts, faces, _ = loft([trunk_ring(*level) for level in TRUNK])
-    face_mats = furrow_mats(faces, n)
-    faces.append(tuple(reversed(range(n))))
-    face_mats.append(1)
-    part('trunk', verts, faces, [M['bark'], M['furrows']], face_mats,
-         inside=lambda c: V(0, 0, min(max(c.z, 0.9), 1.6)))
-    for k, (centre, size, seed) in enumerate(BURLS):
-        lump(f'burl-{k}', centre, size, M['bark'], seed, rough=0.18, turn=(0, 0, 40 * k))
-
-
-MOSS_CLUMPS = [
-    (V(0.36, 0.06, 1.63), (0.2, 0.2, 0.09), 11),
-    (V(0.52, 0.06, 1.52), (0.09, 0.13, 0.11), 12),
-    (V(-0.35, 0.04, 1.62), (0.19, 0.2, 0.09), 21),
-    (V(-0.5, 0.05, 1.53), (0.08, 0.12, 0.1), 22),
-]
-SHOULDER_TWIGS = [
-    ([V(0.3, 0.18, 1.6), V(0.4, 0.26, 1.82), V(0.46, 0.3, 1.98)], [0.045, 0.03],
-     (V(0.47, 0.3, 2.02), (0.13, 0.11, 0.1), 31)),
-    ([V(-0.3, 0.17, 1.6), V(-0.38, 0.27, 1.78), V(-0.42, 0.32, 1.92)], [0.04, 0.028],
-     (V(-0.43, 0.32, 1.95), (0.11, 0.1, 0.09), 32)),
-]
-
-
-def moss():
-    for k, (centre, size, seed) in enumerate(MOSS_CLUMPS):
-        lump(f'moss-{k}', centre, size, M['moss'], seed, rough=0.18, turn=(0, 0, 25 if centre.x > 0 else -25))
-    for k, (points, radii, (centre, size, seed)) in enumerate(SHOULDER_TWIGS):
-        limb(f'shoulder-twig-{k}', points, radii, [M['bark'], M['furrows']], n=4, stripes=True)
-        leaf_clump(f'shoulder-leaves-{k}', centre, size, seed, 35 * k)
-
-
-HEAD = [
-    (1.54, 0.26, 0.23, 0.01, {}),
-    (1.70, 0.25, 0.215, 0.0, {0: 0.03}),
-    (1.82, 0.24, 0.2, 0.0, {0: 0.04, 1: 0.025, 11: 0.025}),
-    (1.92, 0.23, 0.19, 0.005, {0: 0.0, 1: -0.045, 11: -0.045, 2: -0.012, 10: -0.012}),
-    (1.99, 0.24, 0.2, 0.01, {0: 0.06, 1: 0.08, 11: 0.08, 2: 0.06, 10: 0.06}),
-    (2.07, 0.215, 0.19, 0.015, {0: 0.02, 1: 0.02, 11: 0.02}),
-    (2.15, 0.175, 0.165, 0.02, {}),
-]
-FACE_POINTS = {10, 11, 0, 1}
-BACK_FURROWS = {3, 5, 7, 9}
-FURROW_DEPTH = 0.026
-EYE_Z = 1.925
-
-
-def head_point(level, i):
-    z, rx, ry, cy, push = HEAD[level]
-    a = math.radians(-90 + 30 * i)
-    out = push.get(i, -FURROW_DEPTH if i in BACK_FURROWS else 0.0)
-    return V((rx + out) * math.cos(a), cy + (ry + out) * math.sin(a), z)
-
-
-def head():
-    rings = [[head_point(level, i) for i in range(12)] for level in range(len(HEAD))]
-    verts, faces, bands = loft(rings)
-    face_mats = [1 if 1 <= b <= 4 and f[0] % 12 in FACE_POINTS else 0 for f, b in zip(faces, bands)]
-    last = (len(HEAD) - 1) * 12
-    faces.append(tuple(range(last, last + 12)))
-    face_mats.append(2)
-    part('head', verts, faces, [M['bark'], M['face'], M['furrows']], face_mats,
-         inside=lambda c: V(0, 0.01, min(max(c.z, 1.6), 2.09)))
-    plate = []
-    for f, b in zip(faces, bands):
-        if 2 <= b <= 3 and f[0] % 12 in FACE_POINTS:
-            a, b_, c, d = (verts[i] for i in f)
-            plate += [(a, b_, c), (a, c, d)]
-
-    for s in (-1, 1):
-        corners = [(s * 0.045, EYE_Z), (s * 0.09, EYE_Z + 0.016), (s * 0.135, EYE_Z - 0.004),
-                   (s * 0.092, EYE_Z - 0.02)]
-        verts = [V(x, on_surface(plate, x, z) - 0.008, z) for x, z in corners]
-        part(f'eye-{s}', verts, [(0, 1, 2, 3)], M['eyes'], outward=V(0, -1, 0))
-
-    for s in (-1, 1):
-        y = head_point(4, 0).y
-        points = [V(s * 0.015, y + 0.0, 1.99), V(s * 0.13, y + 0.01, 2.005), V(s * 0.25, y + 0.06, 1.99),
-                  V(s * 0.32, y + 0.11, 1.93)]
-        limb(f'brow-{s}', points, [0.045, 0.045, 0.032], M['beard'], n=4, phase=45, squash=0.75)
-
-    bridge = head_point(3, 0)
-    nose = [bridge + V(0, 0.03, 0.02), bridge + V(0, -0.06, -0.06), V(0, -0.35, 1.78), V(0, -0.34, 1.71)]
-    limb('nose', nose, [0.055, 0.06, 0.07], M['face'], n=6, phase=30)
-
-
-BEARD_LEVELS = [
-    [(-0.2, -0.09, 1.84), (-0.2, -0.18, 1.78), (-0.1, -0.245, 1.745), (0.0, -0.27, 1.73)],
-    [(-0.26, -0.15, 1.6), (-0.24, -0.31, 1.57), (-0.12, -0.29, 1.56), (0.0, -0.36, 1.55)],
-    [(-0.25, -0.29, 1.36), (-0.22, -0.43, 1.33), (-0.11, -0.39, 1.35), (0.0, -0.45, 1.31)],
-    [(-0.21, -0.35, 1.12), (-0.19, -0.46, 1.07), (-0.1, -0.42, 1.12), (0.0, -0.48, 1.04)],
-    [(-0.16, -0.37, 0.95), (-0.16, -0.45, 0.8), (-0.08, -0.43, 0.97), (0.0, -0.47, 0.76)],
-]
-BEARD_MOSS_FROM = 3
-BEARD_TWIGS = [
-    ([V(-0.16, -0.42, 1.25), V(-0.27, -0.47, 1.18), V(-0.33, -0.48, 1.1)], [0.022, 0.015]),
-    ([V(0.13, -0.44, 1.05), V(0.22, -0.48, 0.95), V(0.26, -0.48, 0.88)], [0.02, 0.014]),
-    ([V(0.06, -0.42, 1.42), V(0.16, -0.48, 1.38)], [0.018]),
-]
-
-
-def beard():
-    rings = []
-    for level in BEARD_LEVELS:
-        right = [V(*p) for p in level]
-        left = [V(-p.x, p.y, p.z) for p in reversed(right[:-1])]
-        rings.append(right + left)
-    verts, faces, bands = loft(rings, closed=False)
-    face_mats = [1 if b >= BEARD_MOSS_FROM else 0 for b in bands]
-    part('beard', verts, faces, [M['beard'], M['moss']], face_mats, inside=lambda c: V(0, -0.1, c.z))
-    for k, (points, radii) in enumerate(BEARD_TWIGS):
-        limb(f'beard-twig-{k}', points, radii, M['furrows'], n=4)
-    for side in (-1, 1):
-        root = [V(side * 0.01, -0.3, 1.74), V(side * 0.01, -0.33, 1.715), V(side * 0.01, -0.3, 1.7)]
-        mid = [V(side * 0.09, -0.29, 1.72), V(side * 0.09, -0.33, 1.69), V(side * 0.09, -0.29, 1.67)]
-        tip = V(side * 0.17, -0.33, 1.56)
-        verts, faces, _ = loft([root, mid])
-        verts.append(tip)
-        faces += [(3, 4, 6), (4, 5, 6), (5, 3, 6)]
-        part(f'moustache-{side}', verts, faces, M['beard'], inside=V(side * 0.07, -0.24, 1.70))
-
-
-CROWN_BRANCHES = [
-    ([V(0.0, 0.06, 2.1), V(0.0, 0.12, 2.3), V(-0.02, 0.2, 2.46), V(-0.03, 0.26, 2.56)], [0.075, 0.055, 0.035]),
-    ([V(0.08, 0.03, 2.1), V(0.2, 0.07, 2.25), V(0.3, 0.13, 2.36), V(0.37, 0.18, 2.42)], [0.06, 0.042, 0.028]),
-    ([V(-0.08, 0.04, 2.1), V(-0.2, 0.09, 2.24), V(-0.29, 0.16, 2.34), V(-0.35, 0.21, 2.39)], [0.06, 0.042, 0.028]),
-    ([V(0.0, 0.12, 2.3), V(0.12, 0.12, 2.42), V(0.18, 0.12, 2.49)], [0.028, 0.018]),
-    ([V(-0.2, 0.09, 2.24), V(-0.17, 0.07, 2.37), V(-0.16, 0.07, 2.46)], [0.025, 0.016]),
-]
-CROWN_SIDES = [5, 5, 5, 4, 4]
-CROWN_LEAVES = [
-    (V(-0.03, 0.26, 2.57), (0.23, 0.18, 0.14), 1),
-    (V(0.37, 0.18, 2.42), (0.17, 0.15, 0.12), 2),
-    (V(-0.35, 0.21, 2.39), (0.17, 0.15, 0.12), 3),
-    (V(0.18, 0.12, 2.51), (0.14, 0.12, 0.1), 4),
-    (V(-0.16, 0.07, 2.47), (0.12, 0.1, 0.09), 5),
-    (V(0.2, 0.3, 2.45), (0.15, 0.13, 0.11), 6),
-    (V(-0.2, 0.33, 2.42), (0.15, 0.13, 0.11), 7),
-]
-CROWN_SWEEP, CROWN_PIVOT = 50, V(0, 0.05, 2.12)
-
-
-def leaves():
-    made = set(bpy.context.scene.objects)
-    for k, (points, radii) in enumerate(CROWN_BRANCHES):
-        limb(f'crown-branch-{k}', points, radii, [M['bark'], M['furrows']], n=CROWN_SIDES[k],
-             stripes=CROWN_SIDES[k] % 2 == 0)
-    for k, (centre, size, seed) in enumerate(CROWN_LEAVES):
-        leaf_clump(f'crown-leaves-{k}', centre, size, seed, 30 * k)
-    sweep = (Matrix.Translation(CROWN_PIVOT) @ Matrix.Rotation(math.radians(-CROWN_SWEEP), 4, 'X')
-             @ Matrix.Translation(-CROWN_PIVOT))
-    for o in bpy.context.scene.objects:
-        if o not in made:
-            o.data.transform(sweep)
-
-
-ARM_RADII = (0.16, 0.145, 0.125, 0.1)
-ARM_TWIG = {'left': (V(0.6, 0.6, 0.2), 0.13), 'right': (V(-0.6, 0.6, 0.2), 0.13)}
-ARM_LEAVES = (0.075, 0.07, 0.06)
-
-
-def arm(side, shoulder, elbow, wrist):
-    below = shoulder.lerp(elbow, 0.4)
-    limb(f'arm-{side}', [shoulder, below, elbow, wrist], ARM_RADII, [M['bark'], M['furrows']], stripes=True)
-    grows, length = ARM_TWIG[side]
-    root = elbow.lerp(wrist, 0.35)
-    tip = root + length * grows.normalized()
-    limb(f'arm-twig-{side}', [root, root.lerp(tip, 0.6), tip], [0.03, 0.02], M['furrows'], n=4)
-    leaf_clump(f'arm-leaves-{side}', tip, ARM_LEAVES, 70 + len(side), 0)
-
-
-def finger(name, points, radius=0.036):
-    points = [Vector(p) for p in points]
-    end = points[-1] + 0.04 * (points[-1] - points[-2]).normalized()
-    radii = [radius * (1 - 0.35 * i / (len(points) - 1)) for i in range(len(points))]
-    limb(name, points + [end], radii, M['face'], n=4, phase=45)
-
+CROWN_SWEEP = 50
 
 BLOCK = V(0.0, -0.03, 2.66)
 BLOCK_HALF = (0.46, 0.17)
 COURSE = 0.165
 JOINT = 0.014
+BEVEL = 0.018
+HEWN = 0.006
 COURSES = [
     [(-0.46, -0.03), (-0.03, 0.46)],
     [(-0.46, -0.24), (-0.24, 0.24)],
@@ -419,22 +36,47 @@ RAISED = {
     'right': (V(-0.3, 0.03, 1.4), V(-0.7, -0.02, 2.07)),
     'left': (V(0.3, 0.03, 1.4), V(0.71, -0.02, 2.09)),
 }
+RAISED_TWIG = {'right': (V(-0.6, 0.6, 0.2), 0.13), 'left': (V(0.6, 0.6, 0.2), 0.13)}
+TILT = -8
+
+
+def recolour(mat, colour, glow=None, strength=None):
+    bsdf = mat.node_tree.nodes['Principled BSDF']
+    if glow is None:
+        bsdf.inputs['Base Color'].default_value = linear(colour)
+        mat.diffuse_color = linear(colour)
+    else:
+        bsdf.inputs['Emission Color'].default_value = linear(glow)
+        bsdf.inputs['Emission Strength'].default_value = strength
+
+
+def hewn(name, centre, half, mat, seed):
+    jitter = random.Random(seed)
+    hx, hy, hz = half
+    rings = []
+    for y, inset in ((-hy, BEVEL), (-hy + BEVEL, 0.0), (hy - BEVEL, 0.0), (hy, BEVEL)):
+        corners = [(-1, -1), (1, -1), (1, 1), (-1, 1)]
+        rings.append([centre + V(sx * (hx - inset + jitter.uniform(-HEWN, HEWN)), y,
+                                 sz * (hz - inset + jitter.uniform(-HEWN, HEWN))) for sx, sz in corners])
+    verts, faces, _ = loft(rings)
+    faces += [(0, 1, 2, 3), (12, 13, 14, 15)]
+    part(name, verts, faces, mat, inside=centre)
 
 
 def block():
+    M['mortar'] = material('mortar', MORTAR, roughness=0.95)
     bottom = BLOCK.z - COURSE
-    axes = [V(1, 0, 0), V(0, 1, 0), V(0, 0, 1)]
     for c, stones in enumerate(COURSES):
         z = bottom + (c + 0.5) * COURSE
         for k, (x0, x1) in enumerate(stones):
             centre = V(BLOCK.x + (x0 + x1) / 2, BLOCK.y, z)
-            half = ((x1 - x0 - JOINT) / 2, BLOCK_HALF[1], (COURSE - JOINT) / 2)
-            box(f'stone-{c}-{k}', centre, axes, half, M['stone'])
+            hewn(f'stone-{c}-{k}', centre, ((x1 - x0 - JOINT) / 2, BLOCK_HALF[1], (COURSE - JOINT) / 2), M['stone'],
+                 10 * c + k)
         x0, x1 = stones[0][0] + 0.02, stones[-1][1] - 0.02
         low = bottom + c * COURSE + (0.012 if c == 0 else -JOINT)
         high = bottom + (c + 1) * COURSE - 0.012
         centre = V(BLOCK.x + (x0 + x1) / 2, BLOCK.y, (low + high) / 2)
-        box(f'mortar-{c}', centre, axes, ((x1 - x0) / 2, BLOCK_HALF[1] - 0.02, (high - low) / 2), M['mortar'])
+        hewn(f'mortar-{c}', centre, ((x1 - x0) / 2, BLOCK_HALF[1] - 0.02, (high - low) / 2), M['mortar'], 20 + c)
 
 
 def gripping_hand(side):
@@ -444,20 +86,17 @@ def gripping_hand(side):
     end_x = BLOCK.x + s * BLOCK_HALF[0]
     top = BLOCK.z - COURSE + courses * COURSE - JOINT / 2
     out, up, across = V(s, 0, 0), V(0, 0, 1), V(0, 1, 0)
-    palm = V(end_x + s * 0.045, BLOCK.y + 0.01, top - 0.11)
-    box(f'palm-{side}', palm, [out, up, across], (0.045, 0.1, 0.095), M['face'], 0.85)
+    middle = V(end_x + s * 0.045, BLOCK.y + 0.01, top - 0.11)
+    treebeard.palm(f'palm-{side}', middle, up, out, across, (0.1, 0.045, 0.095), 0.85)
     for k, dy in enumerate((-0.065, 0.0, 0.065)):
         y = BLOCK.y + 0.01 + dy
-        finger(f'finger-{side}-{k}', [V(end_x + s * 0.035, y, top - 0.05), V(end_x + s * 0.035, y, top + 0.03),
-                                      V(end_x - s * 0.07, y, top + 0.04)])
+        treebeard.finger(f'finger-{side}-{k}', [V(end_x + s * 0.035, y, top - 0.05), V(end_x + s * 0.035, y, top + 0.02),
+                                                V(end_x - s * 0.02, y, top + 0.045), V(end_x - s * 0.075, y, top + 0.04)])
     front = BLOCK.y - BLOCK_HALF[1]
     thumb = [V(end_x + s * 0.03, BLOCK.y - 0.08, top - 0.15), V(end_x - s * 0.01, front - 0.035, top - 0.12),
              V(end_x - s * 0.09, front - 0.04, top - 0.1)]
-    finger(f'thumb-{side}', thumb, 0.04)
-    return palm + V(s * 0.01, 0.0, -0.06)
-
-
-TILT = -8
+    treebeard.finger(f'thumb-{side}', thumb, 0.04)
+    return middle + V(s * 0.01, 0.0, -0.06)
 
 
 def raised_arms():
@@ -469,128 +108,17 @@ def raised_arms():
         if o not in before:
             o.data.transform(tip)
     for side, (shoulder, elbow) in RAISED.items():
-        arm(side, shoulder, elbow, tip @ wrists[side])
-
-
-LICHEN_LIFT = 0.006
-LICHEN_DOME = 0.008
-ROSETTES = [((0.0, 0.0), 1.0, 9, 0.0), ((0.8, 0.0), 0.6, 6, 0.002)]
-LOBES = (1.0, 0.86)
-
-
-def surface(name):
-    data = bpy.data.objects[name].data
-    return BVHTree.FromPolygons([v.co.copy() for v in data.vertices], [tuple(p.vertices) for p in data.polygons])
-
-
-def lichen_patch(name, tree, target, axis, along, size, seed):
-    out = (target - axis).normalized()
-    hit, normal, _, _ = tree.ray_cast(target + 0.3 * out, -out)
-    if hit is None:
-        raise RuntimeError(f'{name}: no bark under it')
-    n = normal.normalized() if normal.dot(out) > 0 else -normal.normalized()
-    u = (along - along.dot(n) * n).normalized()
-    v = n.cross(u)
-    jitter = random.Random(seed)
-    spin = Matrix.Rotation(jitter.uniform(0, math.tau), 3, n)
-
-    def on_bark(p, lift):
-        under, _, _, _ = tree.ray_cast(p + 0.15 * n, -n, 0.3)
-        rise = max(0.0, (under - p).dot(n)) if under is not None else 0.0
-        return p + (rise + lift) * n
-
-    verts, faces = [], []
-    for (du, dv), k, points, sink in ROSETTES:
-        centre = hit + spin @ (du * size[0] * u + dv * size[1] * v)
-        first = len(verts)
-        verts.append(on_bark(centre, LICHEN_LIFT + LICHEN_DOME - sink))
-        for i in range(points):
-            a = math.tau * (i + jitter.uniform(-0.2, 0.2)) / points
-            reach = k * LOBES[i % 2] * jitter.uniform(0.8, 1.06)
-            verts.append(on_bark(centre + reach * (size[0] * math.cos(a) * u + size[1] * math.sin(a) * v),
-                                 LICHEN_LIFT - sink))
-        faces += [(first, first + 1 + i, first + 1 + (i + 1) % points) for i in range(points)]
-    part(name, verts, faces, M['trim'], outward=n)
-
-
-def trunk_plate(z, near):
-    def plates(height):
-        for (z0, *low), (z1, *high) in pairwise(TRUNK):
-            if z0 <= height <= z1:
-                rx, ry, cy = (a + (b - a) * (height - z0) / (z1 - z0) for a, b in zip(low, high))
-                break
-        turn = math.radians(TWIST * (height - TRUNK[0][0]))
-        edges = [V(rx * math.cos(turn + math.tau * f), cy + ry * math.sin(turn + math.tau * f), height)
-                 for r in range(RIDGES) for f in (r / RIDGES, (r + 0.5) / RIDGES)]
-        return [(edges[2 * r] + edges[2 * r + 1]) / 2 for r in range(RIDGES)], V(0, cy, height)
-
-    middles, axis = plates(z)
-    facing = V(math.cos(math.radians(near)), math.sin(math.radians(near)), 0)
-    r = max(range(RIDGES), key=lambda r: (middles[r] - axis).normalized().dot(facing))
-    along = plates(z + 0.02)[0][r] - plates(z - 0.02)[0][r]
-    return middles[r], axis, along
-
-
-def leg_plate(side, t, near):
-    _, hip, knee, ankle, _ = next(leg for leg in LEGS if leg[0] == side)
-    path = [hip, knee, knee.lerp(ankle, 0.55), ankle]
-    n = LEG_RIDGES
-    edges = path_rings(path, LEG_RADII, [(f / n, 1.0) for r in range(n) for f in (r, r + 0.5)], phase=10)
-    middles = [[(ring[2 * r] + ring[2 * r + 1]) / 2 for r in range(n)] for ring in edges]
-    k = min(int(t * 3), 2)
-    s = t * 3 - k
-    axis = path[k].lerp(path[k + 1], s)
-    facing = V(math.cos(math.radians(near)), math.sin(math.radians(near)), 0)
-    points = [middles[k][r].lerp(middles[k + 1][r], s) for r in range(n)]
-    r = max(range(n), key=lambda r: (points[r] - axis).normalized().dot(facing))
-    return points[r], axis, middles[k + 1][r] - middles[k][r]
-
-
-LEG_LICHEN = [
-    ('leg-right', 0.74, 255, (0.07, 0.05), 32),
-    ('leg-right', 0.27, 110, (0.08, 0.055), 33),
-]
-TRUNK_LICHEN = [
-    (1.05, 60, (0.11, 0.075), 43),
-    (1.45, 138, (0.1, 0.07), 44),
-]
-HEAD_LICHEN = [(V(-0.04, 0.0, 1.87), 100, (0.08, 0.065), 51)]
-
-
-def leg_lichen():
-    for k, (name, t, near, size, seed) in enumerate(LEG_LICHEN):
-        point, axis, along = leg_plate(name.split('-')[1], t, near)
-        lichen_patch(f'lichen-leg-{k}', surface(name), point, axis, along, size, seed)
-
-
-def body_lichen():
-    trunk_surface = surface('trunk')
-    for k, (z, near, size, seed) in enumerate(TRUNK_LICHEN):
-        point, axis, along = trunk_plate(z, near)
-        lichen_patch(f'lichen-trunk-{k}', trunk_surface, point, axis, along, size, seed)
-    head_surface = surface('head')
-    for k, (axis, near, size, seed) in enumerate(HEAD_LICHEN):
-        out = V(math.cos(math.radians(near)), math.sin(math.radians(near)), 0)
-        lichen_patch(f'lichen-head-{k}', head_surface, axis + 0.2 * out, axis, V(0, 0, 1), size, seed)
+        wrist = tip @ wrists[side]
+        treebeard.arm(side, shoulder, elbow, wrist, wrist, RAISED_TWIG[side])
 
 
 def main():
-    reset()
-    make_materials()
-    legs()
-    leg_lichen()
-    lower = set(bpy.context.scene.objects)
-    trunk()
-    moss()
-    head()
-    beard()
-    leaves()
-    raised_arms()
-    body_lichen()
-    lean([o for o in bpy.context.scene.objects if o not in lower], HIPS, LEAN)
-    for o in bpy.context.scene.objects:
-        o.data.transform(Matrix.Scale(SCALE, 4))
+    treebeard.build(arms=raised_arms, tilt=LEAN, sweep=CROWN_SWEEP, domes=True)
+    recolour(M['stone'], STONE)
+    recolour(M['eyes'], None, GLINT, GLINT_STRENGTH)
+    unbound()
     finish('treebeard-3', budget=LARGE_BOOK_BUDGET)
 
 
-main()
+if __name__ == '__main__':
+    main()
