@@ -152,6 +152,7 @@ What changes in the game for the people who play it: new content, changed rules 
 
 ### Art and animation
 
+- **Changed** Sauron raises the Ring, then drives his fiery mace forward and keeps it at chest height through the hit.
 - **Changed** Units run more steadily and flow into attacks. Melee fighters finish their swing before stepping back and recover sooner if they move away. Aragorn now cuts diagonally across his target and raises Andúril to finish his ability.
 - **Changed** Melee fighters and mounts push off, plant their feet through the hit and step back to their hex. Shelob shifts her weight between pairs of legs.
 - **Changed** Gimli, Glóin, Balin, Éowyn, Gothmog, Sam and Shagrat swing through their overhand strikes without jerking the elbow at impact. Glóin raises his axe smoothly after his ability lands.

@@ -170,6 +170,18 @@ describe('viewer spec 4–5 — contact and recovery in the shipped clips', () =
     expect(left(end - 2).floor).toBeGreaterThan(0.03);
   });
 
+  it.each(['sauron', 'sauron-2'])('%s drives the mace to the next hex at chest height and holds it there', async id => {
+    const pose = await sample(id, 'attack', /^hand_r$/);
+    const hit = toTicks(ATTACKS.meleeHitSeconds);
+    const distance = HEX_SPACING * (1 - lungeShare(HEX_SPACING));
+    for (let frame = hit; frame <= hit + 5; frame++) {
+      const { reach, floor } = pose(frame);
+      expect(reach).toBeGreaterThan(distance);
+      expect(floor).toBeGreaterThan(0.6);
+      expect(floor).toBeLessThan(0.9);
+    }
+  });
+
   it.each(['sauron', 'treebeard', 'eomer'])('%s pushes off and lands around the fast part of the return', async id => {
     const pose = await sample(id, 'attack', /foot_[lr]$/);
     const start = 7 + EFFECT_TICKS.lungeHold;

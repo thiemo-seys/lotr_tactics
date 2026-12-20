@@ -6,6 +6,7 @@ import bpy
 from mathutils import Matrix, Vector
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
+from character.sauron import forward_strike
 from clips import fit
 from kit import (
     LARGE_BUDGET,
@@ -376,7 +377,7 @@ def mace_parts():
 
 CLIPS = fit({
     'move': ('run', {'heavy': 0.6, 'stride': 0.4, 'lift': 0.2, 'lean': 8.0, 'off': 'high'}),
-    'attack': ('smash', {'long_step': True, 'onto': True}),
+    'attack': forward_strike,
     'cast': ('reap', {'turn': 55.0, 'begin': 1.0}),
     'stun': ('dazed', {'seconds': 1.4, 'low': 0.3, 'off_low': 0.7}),
     'death': ('knees', {'dropped': True, 'behind': 0.0, 'slump': 0.8, 'back': 0.15}),

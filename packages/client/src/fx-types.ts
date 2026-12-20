@@ -10,6 +10,7 @@ import type { StarUp, StarUpFrame } from './starup.js';
 export interface FxUnits {
   count(): number;
   chest(unit: number): number;
+  attackPoint(unit: number, bone: string, point: Vector3): number | null;
   bow(unit: number, out: Vec3Out): boolean;
   muzzle(unit: number, out: Vec3Out): boolean;
   shot(unit: number): ShotLook;

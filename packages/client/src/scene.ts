@@ -184,14 +184,14 @@ export class FightScene {
   private readonly fxUnits: FxUnits = {
     count: () => this.units.length,
     chest: (unit) => this.units[unit]?.body.chest ?? PAWN_CHEST,
+    attackPoint: (unit, bone, point) => this.units[unit]?.body.animator?.attackPoint(bone, point, this.fightLayer) ?? null,
     bow: (unit, out) => bowInto(out, this.units[unit]?.body),
     muzzle: (unit, out) => muzzleInto(out, this.units[unit]?.body),
     shot: (unit) => shotLook(this.playback!.combat.state.units[unit]!.unitId),
     facing: (unit) => facingOf(this.units[unit]?.body),
-    livery: (unit) => {
-      const view = this.units[unit];
-      return view?.body.model === true ? liveryOf(view.unitId) : PAWN_COLOUR;
-    },
+    livery: (unit) => this.units[unit]?.body.model === true
+      ? liveryOf(this.units[unit]!.unitId)
+      : PAWN_COLOUR,
     team: (unit) => this.playback!.combat.state.units[unit]!.team,
     breakDelay: (unit) => sinkDelay(this.units[unit]?.body.animator?.lengths ?? null),
     shielded: (unit) => {

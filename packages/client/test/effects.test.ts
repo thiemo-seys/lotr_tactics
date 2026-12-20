@@ -493,7 +493,25 @@ describe('impact', () => {
     expect(fx.rings.some((r) => r.x === centre.x && r.z === centre.z && r.start === cast.releaseTick)).toBe(false);
   });
 
-  it('sparks at the target of a ranged basic attack as its shot lands, in the shot’s colour, and not for a melee blow', () => {
+  it('sparks at the target of Sauron’s mace only when the blow lands', () => {
+    const { p, fx } = fight('random', 'random', 2, undefined, 3);
+    while (!p.combat.isOver()) {
+      const attack = p.step().find((e): e is AttackEvent => e.type === 'attack' && p.combat.state.units[e.unit]?.unitId === 'sauron');
+      fx.update();
+      if (!attack) continue;
+      const hit = { unit: attack.target, colour: ABILITY_LOOKS.sauron!.colour };
+      stepTo(p, fx, attack.hitTick - 1);
+      expect(fx.bursts).not.toContainEqual(expect.objectContaining(hit));
+      const events = stepTo(p, fx, attack.hitTick);
+      expect(events).toContainEqual(expect.objectContaining({ type: 'damage', kind: 'attack', source: attack.unit, target: attack.target }));
+      expect(fx.bursts).toContainEqual(expect.objectContaining({ ...hit, start: attack.hitTick, count: EFFECTS.maceImpact.count }));
+      expect(fx.glows).toContainEqual(expect.objectContaining({ ...hit, start: attack.hitTick, size: EFFECTS.maceImpact.glow }));
+      return;
+    }
+    throw new Error('no mace attack');
+  });
+
+  it('sparks in the shot’s colour for a ranged hit and skips ordinary melee blows', () => {
     const firstLanded = (ranged: boolean): { p: Playback; fx: Effects; attack: AttackEvent } => {
       const { p, fx } = fight('archers', 'tanks', 1);
       const attacks: AttackEvent[] = [];
