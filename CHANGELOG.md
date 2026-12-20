@@ -152,6 +152,8 @@ What changes in the game for the people who play it: new content, changed rules 
 
 ### Art and animation
 
+- **New** Units cast a soft shadow at their feet, on the board and the bench, so they stand on the ground rather than float over it.
+- **New** A back light in each arena's colour picks out the edges of every unit, so units stand out from the board and the scenery behind them: red-orange in Mordor, cold blue in Moria.
 - **Changed** Sauron raises the Ring, then drives his fiery mace forward and keeps it at chest height through the hit.
 - **Changed** Units run more steadily and flow into attacks. Melee fighters finish their swing before stepping back and recover sooner if they move away. Aragorn now cuts diagonally across his target and raises Andúril to finish his ability.
 - **Changed** Melee fighters and mounts push off, plant their feet through the hit and step back to their hex. Shelob shifts her weight between pairs of legs.
