@@ -133,7 +133,7 @@ Triangles, Budget and Rig are the 1★ model's; 2★ and 3★ are the triangles 
 | Aragorn | Gondor | `units/aragorn.py` | 1,472 | 1,600 | 17 bones, 7 clips | 1,600, rigged | 1,650 |
 | Beregond | Gondor | `units/beregond.py` | 1,559 | 1,600 | 17 bones, 7 clips | 1,679, rigged | 1,734 |
 | Boromir | Gondor | `units/boromir.py` | 1,578 | 1,600 | 17 bones, 7 clips | 1,720, rigged | 1,724 |
-| Faramir | Gondor | `units/faramir.py` | 742 | 1,600 | 18 bones, 7 clips | 840, rigged | 788 |
+| Faramir | Gondor | `units/faramir.py` | 1,584 | 1,600 | 18 bones, 7 clips | 1,772, rigged | 1,634 |
 | Éomer | Rohan | `units/eomer.py` | 1,199 | 2,400 | 33 bones, 7 clips | 1,293, rigged | 1,293 |
 | Éowyn | Rohan | `units/eowyn.py` | 800 | 1,600 | 16 bones, 7 clips | 848, rigged | 805 |
 | Gamling | Rohan | `units/gamling.py` | 1,191 | 2,400 | 35 bones, 7 clips | 1,261, rigged | 1,329 |
