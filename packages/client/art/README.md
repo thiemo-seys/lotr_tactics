@@ -143,7 +143,7 @@ Triangles, Budget and Rig are the 1★ model's; 2★ and 3★ are the triangles 
 | Radagast | Istari | `units/radagast.py` | 800 | 1,600 | 18 bones, 7 clips | 898, rigged | 888 |
 | Saruman | Istari | `units/saruman.py` | 785 | 1,600 | 18 bones, 7 clips | 845, rigged | 917 |
 | Alatar | Istari | `units/alatar.py` | 662 | 1,600 | 18 bones, 7 clips | 729, rigged | 808 |
-| Gorbag | Orc | `units/gorbag.py` | 793 | 1,600 | 18 bones, 7 clips | 863, rigged | 939 |
+| Gorbag | Orc | `units/gorbag.py` | 1,578 | 1,600 | 18 bones, 7 clips | 1,734, rigged | 1,848 |
 | Gothmog | Orc | `units/gothmog.py` | 792 | 1,600 | 16 bones, 7 clips | 840, rigged | 912 |
 | Grishnákh | Orc | `units/grishnakh.py` | 668 | 1,600 | 16 bones, 7 clips | 826, rigged | 980 |
 | Lurtz | Orc | `units/lurtz.py` | 765 | 1,600 | 18 bones, 7 clips | 821, rigged | 931 |
@@ -640,7 +640,7 @@ A point counts when it is more than 4 mm inside the target's convex hull and und
 
 Chest materials the models were checked with:
 
-- On foot: Gimli `mail`; Aragorn `coat,jerkin`, his open coat over his jerkin; Boromir `jerkin,burgundy`, his jerkin laced over his tunic; Beregond `sable`; Faramir `buckskin`; Dáin `plate` with `--targets=beard`; Glóin `coat`; Alatar `team`; Lurtz `plate`; Uglúk `studded-leather`; Shagrat `mail,plate`; Gríma `robe`; the Mouth of Sauron `robe,armour`; Gandalf's gear model `cloak` with `--leave=team` and `--targets=beard`; Éowyn's gear model `corslet`.
+- On foot: Gimli `mail`; Aragorn `coat,jerkin`, his open coat over his jerkin; Boromir `jerkin,burgundy`, his jerkin laced over his tunic; Beregond `sable`; Faramir `buckskin`; Dáin `plate` with `--targets=beard`; Glóin `coat`; Alatar `team`; Lurtz `plate`; Uglúk `studded-leather`; Gorbag `leather`; Shagrat `mail,plate`; Gríma `robe`; the Mouth of Sauron `robe,armour`; Gandalf's gear model `cloak` with `--leave=team` and `--targets=beard`; Éowyn's gear model `corslet`.
 - Riders: Éomer `scale`, with `--carried=forearm_l`; Sharku `leather`, with the warg's head, jaw, neck and body as `--targets`; Bandobras `team,shirt` and Arwen `gown`, each with the horse's neck, head and body as `--targets`, and Arwen her hair and cape too.
 - Large: Treebeard `bark,furrows`, his upper trunk (the moss on it is `moss`, and his `team` colour is on his leaves); Sauron `iron`; the Olog-hai `hide,iron`; Shelob `chitin` with `--chest-on=body` (Roster slice D above).
 - Monsters and summons: the goblins `skin`; the Orc grunt `jerkin`; the Eye's Nazgûl `cloak`, with `--targets=spine`; the Cave Troll `hide,scales,belly`; the Balrog `hide,crust,ember,fire`, with `--targets=wing_l,wing_r,mane`.
