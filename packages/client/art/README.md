@@ -124,7 +124,7 @@ Triangles, Budget and Rig are the 1★ model's; 2★ and 3★ are the triangles 
 | Elrond | Elf | `units/elrond.py` | 692 | 1,600 | 17 bones, 7 clips | 816, rigged | 892 |
 | Galadriel | Elf | `units/galadriel.py` | 725 | 1,600 | 17 bones, 7 clips | 850, rigged | 970 |
 | Haldir | Elf | `units/haldir.py` | 758 | 1,600 | 19 bones, 7 clips | 872, rigged | 945 |
-| Legolas | Elf | `units/legolas.py` | 780 | 1,600 | 18 bones, 7 clips | 808, rigged | 808 |
+| Legolas | Elf | `units/legolas.py` | 1,571 | 1,600 | 18 bones, 7 clips | 1,695, rigged | 1,711 |
 | Arwen | Elf | `units/arwen.py` | 1,138 | 2,400 | 34 bones, 7 clips | 1,186, rigged | 1,185 |
 | Balin | Dwarf | `units/balin.py` | 777 | 1,600 | 17 bones, 7 clips | 817, rigged | 994 |
 | Dáin | Dwarf | `units/dain.py` | 792 | 1,600 | 17 bones, 7 clips | 864, rigged | 927 |
