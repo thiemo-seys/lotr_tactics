@@ -4,51 +4,48 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [os.path.join(HERE, '..'), HERE]
-from kit import GEAR_BUDGET, V, box, cone, finish, loft, material, part
+from kit import GEAR_BUDGET, V, finish, material
 
 ringwraith = importlib.import_module('ringwraith')
 M = ringwraith.M
 
 STEEL = 0xB7BAB9
+FULLER = 0x80878B
 GRIP = 0x1F1D1C
-
 
 SWORD = V(0.2, 0.15, 0.97).normalized()
 SWORD_LENGTH = 0.62
-SWORD_STATIONS = [(0.0, 0.034, 0.011), (0.8, 0.026, 0.009)]
-SWORD_GUARD = 0.085
-SWORD_GRIP = 0.15
+SWORD_STATIONS = [(0.0, 0.034, 0.012, 0.011), (0.72, 0.028, 0.01, 0.009), (0.86, 0.019, 0.007, 0.007)]
+SWORD_FIST = 0.045
+SWORD_GUARD = 0.072
+SWORD_QUILLON = (0.085, 0.02, 0.015)
+SWORD_GRIP = 0.078
+SWORD_POMMEL = (0.045, 0.03)
 
 
-def sword():
-    M['steel'] = material('steel', STEEL, roughness=0.4, metallic=0.1)
-    M['grip'] = material('grip', GRIP, roughness=0.8)
-    ahead = (ringwraith.L_WRIST - ringwraith.L_ELBOW).normalized()
-    fist = ringwraith.L_WRIST + 0.045 * ahead
-    knuckles = (ahead - ahead.dot(SWORD) * SWORD).normalized()
-    box('fist-left', fist, [knuckles, SWORD, knuckles.cross(SWORD)], (0.05, 0.054, 0.05), M['skin'], 0.86)
+def make_materials():
+    M.update(
+        steel=material('steel', STEEL, roughness=0.4, metallic=0.1),
+        fuller=material('fuller', FULLER, roughness=0.45, metallic=0.1),
+        grip=material('grip', GRIP, roughness=0.8),
+    )
 
-    width = SWORD.cross(V(0, 1, 0)).normalized()
-    side = SWORD.cross(width).normalized()
-    guard = fist + 0.072 * SWORD
-    rings = []
-    for t, w, th in SWORD_STATIONS:
-        c = guard + t * SWORD_LENGTH * SWORD
-        rings.append([c + w * width, c + th * side, c - w * width, c - th * side])
-    verts, faces, _ = loft(rings)
-    tip, last = len(verts), (len(rings) - 1) * 4
-    verts.append(guard + SWORD_LENGTH * SWORD)
-    faces += [(last + i, last + (i + 1) % 4, tip) for i in range(4)]
-    part('sword', verts, faces, M['steel'], inside=lambda c: guard + (c - guard).dot(SWORD) * SWORD)
 
-    box('sword-guard', guard, [SWORD, width, side], (0.014, SWORD_GUARD, 0.02), M['trim'], 0.8)
-    end = guard - SWORD_GRIP * SWORD
-    ringwraith.limb('sword-grip', [end, guard], [0.017, 0.017], M['grip'], n=4, phase=45)
-    cone('sword-pommel', end, end - 0.045 * SWORD, 0.03, M['trim'], n=4, phase=45, back=end + 0.016 * SWORD)
+def long_sword(direction=SWORD):
+    make_materials()
+    forearm = ringwraith.L_WRIST - ringwraith.L_ELBOW
+    grip = ringwraith.L_WRIST + SWORD_FIST * forearm.normalized()
+    ringwraith.gauntlet_fist('left', grip, direction, forearm)
+    width = direction.cross(V(0, 1, 0)).normalized()
+    side = direction.cross(width).normalized()
+    guard = grip + SWORD_GUARD * direction
+    ringwraith.blade('sword', guard, direction, width, side, SWORD_LENGTH, SWORD_STATIONS, [M['steel'], M['fuller']])
+    ringwraith.hilt('sword', grip, guard, direction, width, side, M['grip'], quillon=SWORD_QUILLON,
+                    length=SWORD_GRIP, pommel=SWORD_POMMEL)
 
 
 def main():
-    rig = ringwraith.build(sword=sword)
+    rig = ringwraith.build(sword=long_sword)
     finish('ringwraith-2', budget=GEAR_BUDGET, rig=rig.geared())
 
 
