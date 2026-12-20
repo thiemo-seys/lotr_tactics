@@ -6,51 +6,67 @@ from mathutils import Vector
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [os.path.join(HERE, '..'), HERE]
-from kit import GEAR_BUDGET, V, box, finish, loft, material, nearest_on_polyline, part, tube
+from kit import GEAR_BUDGET, V, finish, loft, material, part, tube
 
 gandalf = importlib.import_module('gandalf')
 M = gandalf.M
 
 BLADE = 0xD6D7D3
+FULLER = 0x9AA0A6
 
-
-FIST = gandalf.HILT + 0.075 * gandalf.HILT_DIR
 SWORD_UP = V(0.22, -0.14, 1.0).normalized()
 GUARD = 0.062
 GRIP_LENGTH = 0.13
 BLADE_LENGTH = 0.58
-BLADE_WIDTH, BLADE_THICK = 0.034, 0.009
-POINT = 0.84
+EDGE = [(0.0, 0.036, 0.011, 0.01), (0.82, 0.03, 0.008, 0.008), (0.92, 0.02, 0.004, 0.006)]
 
 
-def drawn():
-    M['blade'] = material('blade', BLADE, roughness=0.3, metallic=0.1)
-    width = SWORD_UP.cross(V(0, 1, 0)).normalized()
-    thick = SWORD_UP.cross(width)
-    guard = Vector(FIST) + GUARD * SWORD_UP
-    box('crossguard', guard, [SWORD_UP, width, thick], (0.014, 0.08, 0.02), M['trim'], 0.8)
+def make_materials():
+    M.update(
+        blade=material('blade', BLADE, roughness=0.3, metallic=0.1),
+        fuller=material('fuller', FULLER, roughness=0.4, metallic=0.1),
+    )
 
-    rings = []
-    for t, k in ((0.0, 1.0), (POINT, 0.82)):
-        c = guard + t * BLADE_LENGTH * SWORD_UP
-        rings.append([c + k * BLADE_WIDTH * width, c + k * BLADE_THICK * thick,
-                      c - k * BLADE_WIDTH * width, c - k * BLADE_THICK * thick])
+
+def sword_frame(up):
+    across = up.cross(V(0, 1, 0)).normalized()
+    return across, up.cross(across)
+
+
+def glamdring(fist, up=SWORD_UP):
+    make_materials()
+    up = Vector(up).normalized()
+    across, thick = sword_frame(up)
+    guard = Vector(fist) + GUARD * up
+
+    def section(t, w, f, d):
+        c = guard + t * BLADE_LENGTH * up
+        return [c + w * across, c + f * across + d * thick, c - f * across + d * thick, c - w * across,
+                c - f * across - d * thick, c + f * across - d * thick]
+
+    rings = [section(*s) for s in EDGE]
     verts, faces, _ = loft(rings)
-    tip = len(verts)
-    verts.append(guard + BLADE_LENGTH * SWORD_UP)
-    faces += [(4 + i, 4 + (i + 1) % 4, tip) for i in range(4)]
-    part('blade', verts, faces, M['blade'], inside=nearest_on_polyline([guard, verts[tip]]))
+    face_mats = [1 if k % 6 in (1, 4) else 0 for k in range(len(faces))]
+    tip = guard + BLADE_LENGTH * up
+    verts.append(tip)
+    last = (len(rings) - 1) * 6
+    faces += [(last + i, last + (i + 1) % 6, len(verts) - 1) for i in range(6)]
+    face_mats += [0] * 6
+    part('blade', verts, faces, [M['blade'], M['fuller']], face_mats,
+         inside=lambda c: guard + (c - guard).dot(up) * up)
 
-    pommel = guard - GRIP_LENGTH * SWORD_UP
-    tube('grip', pommel, guard, [(0, 0.016), (1, 0.016)], M['leather'], n=4, phase=45)
-    verts = [pommel + 0.026 * d for d in (width, thick, -width, -thick)]
-    verts += [pommel + 0.02 * SWORD_UP, pommel - 0.03 * SWORD_UP]
-    faces = [(i, (i + 1) % 4, 4) for i in range(4)] + [(i, (i + 1) % 4, 5) for i in range(4)]
-    part('pommel', verts, faces, M['trim'], inside=pommel)
+    gandalf.guard(guard, -up, across, thick)
+    pommel = guard - GRIP_LENGTH * up
+    tube('grip', pommel, guard, [(0, 0.016), (1, 0.017)], M['leather'], n=5)
+    gandalf.pommel(pommel - 0.006 * up, -up)
+
+
+def drawn(fist):
+    glamdring(fist)
 
 
 def main():
-    rig = gandalf.build(sword=drawn)
+    rig = gandalf.build(sword=drawn, grip=SWORD_UP)
     finish('gandalf-2', budget=GEAR_BUDGET, rig=rig.geared())
 
 
