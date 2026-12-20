@@ -120,12 +120,12 @@ Triangles, Budget and Rig are the 1★ model's; 2★ and 3★ are the triangles 
 | Merry | Hobbit | `units/merry.py` | 800 | 1,600 | 17 bones, 7 clips | 894, rigged | 996 |
 | Pippin | Hobbit | `units/pippin.py` | 754 | 1,600 | 17 bones, 7 clips | 802, rigged | 936 |
 | Sam | Hobbit | `units/sam.py` | 792 | 1,600 | 16 bones, 7 clips | 870, rigged | 807 |
-| Bandobras | Hobbit | `units/bandobras.py` | 1,190 | 2,400 | 33 bones, 7 clips | 1,242, rigged | 1,216 |
+| Bandobras | Hobbit | `units/bandobras.py` | 1,723 | 2,400 | 33 bones, 7 clips | 1,775, rigged | 1,745 |
 | Elrond | Elf | `units/elrond.py` | 692 | 1,600 | 17 bones, 7 clips | 816, rigged | 892 |
 | Galadriel | Elf | `units/galadriel.py` | 725 | 1,600 | 17 bones, 7 clips | 850, rigged | 970 |
 | Haldir | Elf | `units/haldir.py` | 758 | 1,600 | 19 bones, 7 clips | 872, rigged | 945 |
 | Legolas | Elf | `units/legolas.py` | 1,571 | 1,600 | 18 bones, 7 clips | 1,695, rigged | 1,711 |
-| Arwen | Elf | `units/arwen.py` | 1,138 | 2,400 | 34 bones, 7 clips | 1,186, rigged | 1,185 |
+| Arwen | Elf | `units/arwen.py` | 1,659 | 2,400 | 34 bones, 7 clips | 1,707, rigged | 1,702 |
 | Balin | Dwarf | `units/balin.py` | 777 | 1,600 | 17 bones, 7 clips | 817, rigged | 994 |
 | Dáin | Dwarf | `units/dain.py` | 792 | 1,600 | 17 bones, 7 clips | 864, rigged | 927 |
 | Gimli | Dwarf | `units/gimli.py` | 1,594 | 1,600 | 17 bones, 7 clips | 1,736, rigged | 1,742 |
@@ -134,11 +134,11 @@ Triangles, Budget and Rig are the 1★ model's; 2★ and 3★ are the triangles 
 | Beregond | Gondor | `units/beregond.py` | 1,559 | 1,600 | 17 bones, 7 clips | 1,679, rigged | 1,734 |
 | Boromir | Gondor | `units/boromir.py` | 1,578 | 1,600 | 17 bones, 7 clips | 1,720, rigged | 1,724 |
 | Faramir | Gondor | `units/faramir.py` | 1,584 | 1,600 | 18 bones, 7 clips | 1,772, rigged | 1,634 |
-| Éomer | Rohan | `units/eomer.py` | 1,199 | 2,400 | 33 bones, 7 clips | 1,293, rigged | 1,293 |
+| Éomer | Rohan | `units/eomer.py` | 2,363 | 2,400 | 33 bones, 7 clips | 2,585, rigged | 2,475 |
 | Éowyn | Rohan | `units/eowyn.py` | 800 | 1,600 | 16 bones, 7 clips | 848, rigged | 805 |
-| Gamling | Rohan | `units/gamling.py` | 1,191 | 2,400 | 35 bones, 7 clips | 1,261, rigged | 1,329 |
+| Gamling | Rohan | `units/gamling.py` | 1,712 | 2,400 | 35 bones, 7 clips | 1,782, rigged | 1,690 |
 | Háma | Rohan | `units/hama.py` | 798 | 1,600 | 17 bones, 7 clips | 894, rigged | 938 |
-| Théoden | Rohan | `units/theoden.py` | 1,193 | 2,400 | 35 bones, 7 clips | 1,229, rigged | 1,317 |
+| Théoden | Rohan | `units/theoden.py` | 1,714 | 2,400 | 35 bones, 7 clips | 1,750, rigged | 1,612 |
 | Gandalf | Istari | `units/gandalf.py` | 1,571 | 1,600 | 18 bones, 7 clips | 1,601, rigged | 1,373 |
 | Radagast | Istari | `units/radagast.py` | 800 | 1,600 | 18 bones, 7 clips | 898, rigged | 888 |
 | Saruman | Istari | `units/saruman.py` | 785 | 1,600 | 18 bones, 7 clips | 845, rigged | 917 |
@@ -152,9 +152,9 @@ Triangles, Budget and Rig are the 1★ model's; 2★ and 3★ are the triangles 
 | Uglúk | Orc | `units/ugluk.py` | 799 | 1,600 | 18 bones, 7 clips | 891, rigged | 999 |
 | Gríma | Man | `units/grima.py` | 1,552 | 1,600 | 18 bones, 7 clips | 1,708, rigged | 1,816 |
 | Mouth of Sauron | Man | `units/mouth-of-sauron.py` | 1,568 | 1,600 | 17 bones, 7 clips | 1,576, rigged | 1,719 |
-| Khamûl | Nazgûl | `units/khamul.py` | 1,144 | 2,400 | 32 bones, 7 clips | 1,150, rigged | 1,223 |
+| Khamûl | Nazgûl | `units/khamul.py` | 1,643 | 2,400 | 32 bones, 7 clips | 1,662, rigged | 1,690 |
 | Ringwraith | Nazgûl | `units/ringwraith.py` | 1,468 | 1,600 | 17 bones, 7 clips | 1,514, rigged | 1,746 |
-| Witch-king | Nazgûl | `units/witch-king.py` | 1,194 | 2,400 | 32 bones, 7 clips | 1,326, rigged | 1,178 |
+| Witch-king | Nazgûl | `units/witch-king.py` | 1,693 | 2,400 | 32 bones, 7 clips | 1,825, rigged | 1,673 |
 | Treebeard | Ent | `units/treebeard.py` | 1,850 | 4,000 | 19 bones, 7 clips | 2,044, rigged | 1,967 |
 | Sauron | Dark Lord | `units/sauron.py` | 1,262 | 4,000 | 16 bones, 7 clips | 1,370, rigged | 1,390 |
 | Olog-hai | Troll | `units/olog-hai.py` | 843 | 4,000 | 16 bones, 7 clips | 863, rigged | 911 |
@@ -318,7 +318,7 @@ finish('eomer', budget=MOUNTED_BUDGET, rig=Rig(kind='mounted', mount=mount.rig, 
 
 - **The horse.** `horse(..., rigged=True)` (`mounts.py`) binds each part to the mount bone it moves with. It builds the legs standing, each in three parts on three bones (`jointed_leg()`), each part carrying the unrigged leg's rings on along its bands to overlap the next, so the bands, and the triangles, are the same. A `raised` foreleg is a pose the clips give it (`Mount.raised`) rather than built. `scale` builds it smaller, every part and joint and its seat, stirrups and bits scaled about its origin, for a smaller rider: Bandobras's is 0.82 of the Men's horse.
 - **Sharku's warg** (`warg()` in `units/sharku.py`) is built the same way, with a `mount_jaw` for its bite. It is then drawn 1.06 times broader and 1.12 times taller, but no longer, so it stays in the hex (`big()`). Its legs bend the other way (`Mount.bends`): a warg's elbow back and stifle forward, a horse's knee forward and hock back.
-- **The rider.** Its parts bind to the 16 bones as on foot, split at rings they already have, at the knee and inside the belt, so the rig costs no triangles. Reins run from the bit (`mount_head`) past the neck (`mount_neck`) to the hand, `bone('mount_neck', follows=...)` putting each end on what holds it. A rider's own frame is its mount's body, so its hands' paths drawn in the model's frame (`hand_r_world`) go with the mount.
+- **The rider.** Its parts bind to the 16 bones as on foot, split at rings they already have or overlapping, at the knee and the belt, so the rig costs no triangles. Reins run from the bit (`mount_head`) past the neck (`mount_neck`) to the hand, `bone('mount_neck', follows=...)` putting each end on what holds it. A rider's own frame is its mount's body, so its hands' paths drawn in the model's frame (`hand_r_world`) go with the mount.
 - **Clips.** The library's mounted styles move both, with `Steed` doing for the mount what `Body` does for a figure on foot. `seated()` is a mounted one-shot clip's first and last key. The rider's legs hang as built, so they have no tracks, and a clip that doesn't move the mount's body leaves its standing legs unposed, so they have none either. That keeps a rider within its size limit.
 
 | Clip | Mounted styles |
@@ -335,7 +335,7 @@ finish('eomer', budget=MOUNTED_BUDGET, rig=Rig(kind='mounted', mount=mount.rig, 
 
 Gamling, Théoden, Khamûl and the Witch-king ride the shared horse as Éomer does: `horse(..., rigged=True)` with their own arguments, the rider's parts bound to the 16 bones. Khamûl and the Witch-king take the Ringwraith's look on it.
 
-- **They bend at rings they had,** at the knee (as Éomer's `rider_legs()` do) and inside the belt or waist (`WAIST_INSIDE`). The pelvis is at the lean's pivot, and every torso and arm joint is marked before the lean.
+- **They bend at rings they had,** at the knee and inside the belt or waist (`WAIST_INSIDE`). The pelvis is at the lean's pivot, and every torso and arm joint is marked before the lean.
 - **The Nazgûl** are rigged as the Ringwraith is (The Nazgûl below), but their skirts, over the thighs and the horse's back, ride `hips`: mounted clips give a rider's legs no tracks and turn the hips only a few degrees, so they need no `robed()`. The Witch-king's thighs are built only for the skirts to clear and then removed, so his `thigh_*` bones carry nothing and his boots ride `shin_*`.
 - **Long beards and hair hang** from `head` on bones of their own, `beard` and `hair`, each turned by `hanging()`: `hanging(hanging(fit({...})), bone='hair')`. Left on `head`, the hair swung up off the back as the head bowed in `reel` and `fall`.
 - **Gamling's horn.** His `mouth` is marked just in front of his moustache, so the mouthpiece doesn't sink into his face in `sound`. He holds it up in `rear` with `out` 0.35, since its mouthpiece points in at his helm.
@@ -427,7 +427,7 @@ The Ringwraith (`units/ringwraith.py`) is the Nazgûl's reference rig. Khamûl a
 
 ### Rohan on foot
 
-Éowyn and Háma follow Éomer, Rohan's reference rider, in look. They run as Men do, with Aragorn's run (`heavy` 0.3, `lean` 10), and hold the shield up as they run (`off='high'`), as Beregond does. Their boots bend at the ring round the ankle and their mail at the belt, at rings they already had.
+Éowyn and Háma follow Éomer's look from before his remake. They run as Men do, with Aragorn's run (`heavy` 0.3, `lean` 10), and hold the shield up as they run (`off='high'`), as Beregond does. Their boots bend at the ring round the ankle and their mail at the belt, at rings they already had.
 
 - **Éowyn** (`units/eowyn.py`), 16 bones. Her thighs, which the kirtle hid, are added as green hose from the hip down into the boot, so a stride or a kneel shows legs. Her hair, side locks and short cloak ride her spine, so her head turns within her hair.
 - **Háma** (`units/hama.py`), 17 bones with a `cape`. His knee is at the top of his boot's cuff, where his leg already went into it, so his rig costs no triangles. His hair and braids ride his spine. His spear is a pole planted beside him, as Aragorn's standard is: `fit(pole='r', free=('attack', 'victory'))`. A spear 1.93 long held by its middle can't be thrust level in a hex 1.88 across. So `thrust`'s `rise` (55) points it up over the shield, `out` (35) turns it to his right so the blow shows from in front and from behind, and `wide` (0.15) draws the wind-up clear of his chest.
