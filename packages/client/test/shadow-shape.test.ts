@@ -10,6 +10,8 @@ describe('unit shadows (viewer-spec section 3, Arena, Shadows)', () => {
   });
 
   it("are wider under a Large unit and narrower under a summon's shrunk pawn (section 4, Models), but not under its model", () => {
+    expect(shape(0, true).radius).toBeGreaterThan(shape(0).radius);
+    expect(shape(0, false, true).radius).toBeLessThan(shape(0).radius);
     expect(shape(0, true).radius).toBe(UNIT_SHADOWS.radius * UNIT_SHADOWS.large);
     expect(shape(0, false, true).radius).toBe(UNIT_SHADOWS.radius * UNIT_SHADOWS.minor);
   });
