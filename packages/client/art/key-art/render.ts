@@ -2,10 +2,10 @@ import * as THREE from 'three';
 import type { UnitState } from '@lotr-tactics/sim';
 import { copyModel, loadModels } from '../../src/models.js';
 
-type Figure = { readonly id: UnitState['unitId']; readonly star: 1 | 2 | 3; readonly at: readonly [number, number]; readonly turn?: number; readonly scale?: number };
+type Figure = { readonly id: UnitState['unitId']; readonly star: 1 | 2 | 3; readonly at: readonly [number, number]; readonly turn?: number; readonly scale?: number; readonly lean?: number };
 
 const FIGURES: readonly Figure[] = [
-  { id: 'balrog', star: 1, at: [0.2, -5], scale: 1.7 },
+  { id: 'balrog', star: 1, at: [0.2, -5], scale: 1.7, lean: 0 },
   { id: 'gandalf', star: 3, at: [0, 0.6] },
   { id: 'aragorn', star: 3, at: [-2.25, 0], turn: 0.35 },
   { id: 'legolas', star: 3, at: [1.9, -0.1], turn: -0.3 },
@@ -17,6 +17,7 @@ const FIGURES: readonly Figure[] = [
 const WIDTH = 3200;
 const HEIGHT = 1800;
 const MARGIN = 32;
+const LEAN = -0.11;
 
 const canvas = document.getElementById('key-art') as HTMLCanvasElement;
 const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true, preserveDrawingBuffer: true });
@@ -47,6 +48,9 @@ function lights(scene: THREE.Scene): void {
   const glow = new THREE.PointLight(0xff6a20, 40, 12, 2);
   glow.position.set(0, 2.5, -3.5);
   scene.add(glow);
+  const face = new THREE.DirectionalLight(0xffe2bc, 1.05);
+  face.position.set(-1, 2.2, 10);
+  scene.add(face);
   const crown = new THREE.PointLight(0xffb060, 25, 8, 2);
   crown.position.set(0.2, 5.5, -3.8);
   scene.add(crown);
@@ -72,7 +76,7 @@ async function keyArt(quality: number): Promise<string> {
   scene.add(floor);
   for (const { figure, copy } of copies) {
     copy.object.position.set(figure.at[0], 0, figure.at[1]);
-    copy.model.rotation.y = figure.turn ?? 0;
+    copy.model.rotation.set(figure.lean ?? LEAN, figure.turn ?? 0, 0, 'YXZ');
     copy.object.scale.setScalar(figure.scale ?? 1);
     copy.object.traverse((part) => {
       if ((part as THREE.Mesh).isMesh) part.castShadow = part.receiveShadow = true;
