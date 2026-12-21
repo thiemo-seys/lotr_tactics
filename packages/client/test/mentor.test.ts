@@ -4,7 +4,7 @@ import { isCaptain } from '../src/captain-file.js';
 import { bookEntryName, bookRules } from '../src/compendium.js';
 import { LESSON_IDS, type CardId, type LessonSubject } from '../src/lessons.js';
 
-const CARD_IDS: readonly CardId[] = [...LESSON_IDS, 'reminder'];
+const CARD_IDS: readonly CardId[] = [...LESSON_IDS, 'reminder', 'stop'];
 import { LESSON_LINES, LINE_LIMITS, MENTOR_UNIT, fillLine, lessonLine, mentorName, sentencesOf } from '../src/mentor.js';
 import { portraitUrl } from '../src/portraits.js';
 import MENTOR from '../src/mentor.json';
@@ -23,7 +23,7 @@ describe('the mentor (game-spec 12.19, ip-swap.md The mentor)', () => {
     expect(portraitUrl(MENTOR_UNIT)).not.toBeNull();
   });
 
-  it('has a line for each lesson and the Ready reminder (game-spec 12.19), and no other', () => {
+  it('has a line for each lesson, the Ready reminder and No more lessons\' question (game-spec 12.19), and no other', () => {
     expect(Object.keys(LESSON_LINES).sort()).toEqual([...CARD_IDS].sort());
   });
 

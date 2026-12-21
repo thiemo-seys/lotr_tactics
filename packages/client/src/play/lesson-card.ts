@@ -1,7 +1,7 @@
 import type { MatchView } from '@lotr-tactics/server';
 import type { Place } from '@lotr-tactics/sim';
 import { bookEntryName } from '../compendium.js';
-import { FRESH_MEMORY, Lessons, REMINDER_CARD, restoredMemory, type Lesson, type LessonMemory, type MentorCard, type PagePart, type Pointer } from '../lessons.js';
+import { FRESH_MEMORY, Lessons, REMINDER_CARD, STOP_CARD, restoredMemory, type LessonMemory, type MentorCard, type PagePart, type Pointer } from '../lessons.js';
 import { FRESH_REMINDER, ReadyReminder, restoredReminder, type ReminderMemory } from '../ready-reminder.js';
 import { MENTOR_UNIT, lessonLine, mentorName } from '../mentor.js';
 import { clampFrame, dockCard, docksOf, protectedOf, type CardShape } from '../lesson-dock.js';
@@ -16,6 +16,7 @@ import '../styles/first-game.css';
 const STORE_KEY = 'lotr-tactics-lessons';
 
 const PARTS: Readonly<Record<PagePart, readonly string[]>> = {
+  mentor: ['#mentor-open'],
   ready: ['#timer'],
   'board-count': ['#stat-board'],
   shop: ['#shop'],
@@ -40,7 +41,11 @@ export class LessonCard {
   private seat = '';
   private saved: LessonMemory | null = null;
   private savedReminder: ReminderMemory | null = null;
-  private shownLesson: Lesson | null = null;
+  private shownCard: MentorCard | null = null;
+  private asking = false;
+  private readonly gotIt = el('button', 'btn btn-primary btn-sm lesson-ok', icon('ready'), el('span', 'label', 'Got it'));
+  private readonly off = el('button', 'btn btn-ghost btn-sm lesson-off', 'No more lessons');
+  private readonly callButton = document.getElementById('mentor-open') as HTMLButtonElement | null;
   private drawn: MentorCard | null = null;
   private readonly card = el('aside', 'lesson');
   private readonly line = el('p', 'lesson-line');
@@ -61,8 +66,7 @@ export class LessonCard {
     private readonly compendium: Compendium,
   ) {
     const name = mentorName();
-    const gotIt = el('button', 'btn btn-primary btn-sm lesson-ok', icon('ready'), 'Got it');
-    const off = el('button', 'btn btn-ghost btn-sm lesson-off', 'No more lessons');
+    const { gotIt, off } = this;
     this.book.append(icon('book'), this.bookName);
     for (const b of [gotIt, off, this.book]) b.type = 'button';
     this.card.append(
@@ -72,8 +76,13 @@ export class LessonCard {
     this.card.setAttribute('aria-label', `${name}'s lesson`);
     this.card.setAttribute('aria-live', 'polite');
     this.card.hidden = true;
-    gotIt.addEventListener('click', () => this.answer(gotIt, (lessons) => (this.drawn?.id === 'reminder' ? this.reminder?.dismiss() : lessons.gotIt())));
-    off.addEventListener('click', () => this.answer(off, (lessons) => lessons.stop()));
+    gotIt.addEventListener('click', () => this.answer(gotIt, (lessons) => this.gotItOn(lessons)));
+    off.addEventListener('click', () => this.answer(off, (lessons) => this.offOn(lessons)));
+    this.callButton?.setAttribute('aria-label', `${name}'s last lesson`);
+    this.callButton?.addEventListener('click', () => this.answer(this.callButton!, (lessons) => {
+      this.asking = false;
+      lessons.callBack();
+    }));
     this.book.addEventListener('click', () => {
       if (this.drawn?.book != null) this.compendium.openAt(this.drawn.book);
     });
@@ -88,6 +97,7 @@ export class LessonCard {
     if (view === null || !view.firstGame) {
       this.lessons = null;
       this.reminder = null;
+      this.asking = false;
       return;
     }
     if (this.lessons === null || this.reminder === null || seat !== this.seat) {
@@ -109,11 +119,12 @@ export class LessonCard {
 
   render(hidden: boolean): void {
     const now = performance.now();
-    const current = this.lessons?.current ?? null;
-    if (this.shownLesson !== null && current === null) this.reminder?.heard(now);
-    this.shownLesson = current;
+    const current = this.asking ? STOP_CARD : (this.lessons?.card ?? null);
+    if (this.shownCard !== null && current === null) this.reminder?.heard(now);
+    this.shownCard = current;
     this.reminder?.tick(now, current !== null);
     this.save();
+    this.showCallButton(current);
     const speaks = this.reminder?.speaking === true && this.lessons?.remembered.off === false;
     const lesson = hidden ? null : (current ?? (speaks ? REMINDER_CARD : null));
     if (lesson !== this.drawn) this.draw(lesson);
@@ -139,6 +150,25 @@ export class LessonCard {
     this.place(lesson, view);
   }
 
+  private gotItOn(lessons: Lessons): void {
+    if (this.asking) this.asking = false;
+    else if (this.drawn?.id === 'reminder') this.reminder?.dismiss();
+    else lessons.gotIt();
+  }
+
+  private offOn(lessons: Lessons): void {
+    if (this.asking) lessons.stop();
+    this.asking = !this.asking;
+  }
+
+  private showCallButton(card: MentorCard | null): void {
+    const button = this.callButton;
+    if (button === null) return;
+    show(button, this.lessons !== null && this.lessons.canCallBack);
+    const open = card !== null && card === this.lessons?.card && this.lessons.current === null;
+    if (button.getAttribute('aria-pressed') !== String(open)) button.setAttribute('aria-pressed', String(open));
+  }
+
   private answer(button: HTMLButtonElement, act: (lessons: Lessons) => void): void {
     button.blur();
     if (this.lessons === null) return;
@@ -155,6 +185,9 @@ export class LessonCard {
       return;
     }
     this.card.dataset.lesson = lesson.id;
+    const asking = lesson.id === 'stop';
+    setText(this.gotIt.querySelector('.label')!, asking ? 'Keep lessons' : 'Got it');
+    setText(this.off, asking ? 'Carry on alone' : 'No more lessons');
     this.heights.clear();
     setText(this.line, lessonLine(lesson.id, lesson.subject));
     show(this.book, lesson.book !== null);
