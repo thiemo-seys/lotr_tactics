@@ -1,0 +1,47 @@
+@media (max-height: 860px) {
+  #players .player-list {
+    gap: 3px;
+  }
+
+  #players .gift-chip {
+    padding-block: 5px;
+  }
+
+  #players .gift-chip-name {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
+@media (max-height: 760px) {
+  #players .player-row {
+    --medal: 39px;
+  }
+
+  #players .gift-chip {
+    padding-block: 4px;
+  }
+}
+
+@media (max-height: 700px) {
+  #players .player-row {
+    --medal: 38px;
+  }
+
+  #players .gift-list {
+    flex-direction: row;
+  }
+
+  #players .gift-chip {
+    flex: 1;
+    gap: 3px;
+    justify-content: center;
+    padding-inline: 3px;
+  }
+
+  #players .gift-chip-name {
+    display: none;
+  }
+}

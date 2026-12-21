@@ -9,6 +9,7 @@ import { TRAIT_COLOURS, crestNeeds, fedNote, fedUnit, forgeProgress, huntNote, p
 import { traitBadge } from '../ui/chips.js';
 import { el, icon, rebuild } from '../ui/dom.js';
 import { setTip } from '../ui/tooltip.js';
+import '../styles/side-panels-short.css';
 
 export interface TrackerOwner {
   readonly owner?: string | null;
