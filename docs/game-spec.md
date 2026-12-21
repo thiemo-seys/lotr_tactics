@@ -573,7 +573,7 @@ function createGame(config: GameConfig): Game;   // throws on an invalid config
 
 ## 12. Client: playing against bots
 
-The play page, `play.html` in `packages/client`. Out of a game, its top bar's menu links to the fight viewer (`viewer-spec.md`), a tool for tuning, which links back. `server-spec.md` section 10 covers the menu, lobbies and how the page follows the server.
+The play page, `play.html` in `packages/client`. Out of a game, its Settings link to the fight viewer (`viewer-spec.md`), a tool for tuning, which links back. `server-spec.md` section 10 covers the menu, lobbies and how the page follows the server.
 
 - **Running the game:** every game runs on the game server's match runner, one against bots too. Play against bots makes a lobby with the person alone in seat 0 and starts it at once, so bots take the other seats. How bots pace their picks and plans, and finish a game the person is out of, is in `server-spec.md` section 5.1.
 - **Timers:** 30 seconds of planning (`design.md` section 9), or 45 with a Gift offer, ended early by Ready. 15 seconds for the person's Council pick, after which they get a random option. The match runner keeps them.
@@ -584,9 +584,9 @@ The play page, `play.html` in `packages/client`. Out of a game, its top bar's me
 
 The planning view is the person's half of the board and their bench, from the same camera as fights, with the HUD over it.
 
-- **Top bar:** on the left, HP; a count of the units waiting for a bench slot (7.2), whose tooltip names them; the streak, with an icon for wins and another for losses; and the One Ring's status for its holder. In the middle, the stage tracker. On the right, the Compendium's button in a game (12.12), the sound button (12.14) and the menu.
+- **Top bar:** on the left, HP; a count of the units waiting for a bench slot (7.2), whose tooltip names them; the streak, with an icon for wins and another for losses; and the One Ring's status for its holder. In the middle, the stage tracker. On the right, the Compendium's button in a game (12.12), the speaker (12.14) and Settings.
 - **Stage tracker:** the stage's rounds, each with its type's icon. Once its results have been shown, a round carries the person's result, a tick or a cross. The round on screen is larger, with its number and type. Hovering a round names its type and result.
-- **Menu:** Leave game, in a game; Copy fight link, in the person's fight and its results; the fight viewer's link, out of a game; 30 fps; Free camera (`viewer-spec.md` section 3, Camera) and Performance stats (`viewer-spec.md` section 6), both off until turned on; Arena and Ambience (`viewer-spec.md` section 3); and the Compendium's look. The browser remembers Free camera, Performance stats, the arena and the look. Escape closes the menu, and does nothing else then.
+- **Settings:** three tabs, with Leave game under each in a game. **Sound** (12.14). **Display:** Arena and Ambience (`viewer-spec.md` section 3), and 30 fps. **Game:** Copy fight link, in the person's fight and its results; the fight viewer's link, out of a game; the Compendium's look; and, under Advanced, Free camera (`viewer-spec.md` section 3, Camera) and Performance stats (`viewer-spec.md` section 6), both off until turned on. The browser remembers every choice. Escape closes the panel, and does nothing else then.
 - **Copy fight link** copies a fight link for a bug report (`viewer-spec.md` section 6, Fight links), and says so. Without the clipboard, the browser shows the link to copy by hand.
 - **Bottom tiles,** above the shop bar, in planning and in fights: the level with its XP, and the board count, such as "3/4"; gold; and the timer, which drains with the match step's time and is marked in its last 5 seconds. In planning, while the board has room, the board count says how many more units fit, such as "+1 free", whether or not the bench can fill them.
 - **Ready:** in planning the timer is also the Ready button, with its key, Space. Once the person is Ready, it says how many others are still planning ("Waiting for 2").
@@ -715,7 +715,7 @@ The game's book of reference, a drawer on the right, over every screen. In a gam
 
 - **Tabs:** Units, cheapest first, with each one's ability at every star level and its stats at the star level chosen. Traits, origins first, with each one's rule and breakpoints. Items, as the recipe grid and the Rings of Power, with a Ring of Power's bonus on its kin. Statuses, each with the units whose ability gives it. Rules in short: the rounds and losing, gold, levels and the shop's odds, units and merging, and fights; then the keys. A unit's traits open the trait, and a trait's units the unit.
 - **Search:** over units, traits, items and statuses, ignoring accents, so "eowyn" finds Éowyn. Names first, then mentions. A result opens in its tab. Escape clears the field, then closes the book.
-- **Looks:** the **codex**, the default, and **Lórien**, chosen in the menu and remembered. Neither shows a cost or choice by colour alone: costs are numbers, and the chosen tab, star level, filter and card each have a mark.
+- **Looks:** the **codex**, the default, and **Lórien**, chosen in the Settings and remembered. Neither shows a cost or choice by colour alone: costs are numbers, and the chosen tab, star level, filter and card each have a mark.
 
 ### 12.13 Keys and colour
 
@@ -744,7 +744,7 @@ On the play page only (`viewer-spec.md` section 1). Sound starts with the person
   - **Victory and Defeat** each have music, played once in place of the sting over the faded battle music, which then comes back where it got to. A track change waits for it to end. It plays louder than the tracks, with the Music volume. A Draw always has its sting.
   - With the music at 0, or no file, the interface's horn plays for the call to arms and the sting for a Victory or Defeat.
   - Other changes of track crossfade at an even loudness, and so does the call to arms when the person leaves a fight during it. The victory, defeat and end stings lower the music.
-- **Settings:** the sound button opens a mute switch, Music and Effects volumes from 0 to 100, and the battle music, Clash or Gallop, all remembered in the browser. Effects covers the interface's, the ability and the attack sounds. They start unmuted, at 80, with Clash. A volume sets a gain by its square, so the middle sounds about half as loud. The balance between kinds of sound is set in the page, not by the volumes; volumes saved before it are dropped for the defaults, and the mute and the battle music are kept.
+- **Settings:** the speaker mutes and unmutes, and shows by its waves whether Master is at 0, below 50 or higher, or a cross when muted; hovering or focusing it shows a Master slider. The Settings' Sound tab has Master, Music and Effects volumes from 0 to 100, and the battle music, Clash or Gallop. All are remembered in the browser. Master scales everything, and moving it unmutes. Effects covers the interface's, the ability and the attack sounds. They start unmuted, Master at 100 and the others at 80, with Clash. A volume sets a gain by its square, so the middle sounds about half as loud. The balance between kinds of sound is set in the page, not by the volumes; volumes saved before it are dropped for the defaults, and the mute and the battle music are kept.
 
 ### 12.15 Loading
 

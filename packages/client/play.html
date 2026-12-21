@@ -25,19 +25,32 @@
           <button id="speed" class="hud-tile hud-button" hidden><span data-icon="speed"></span><span class="label">1×</span></button>
           <button id="skip" class="hud-tile hud-button" hidden><span data-icon="skip"></span><span class="label">Skip fight</span></button>
           <button id="compendium-open" class="hud-tile hud-button hud-icon" aria-label="The Compendium" aria-expanded="false" aria-controls="compendium" hidden><span data-icon="book"></span></button>
-          <div class="hud-menu">
-            <button id="sound" class="hud-tile hud-button hud-icon" aria-label="Sound" aria-expanded="false" aria-controls="sound-panel"><span data-icon="sound" class="sound-on"></span><span data-icon="muted" class="sound-off"></span></button>
-            <div id="sound-panel" class="hud-menu-list sound-panel" role="group" aria-label="Sound" hidden></div>
+          <div class="sound-quick">
+            <button id="sound" class="hud-tile hud-button hud-icon" aria-label="Mute"><span data-icon="sound"></span></button>
+            <div id="sound-quick" class="hud-menu-list sound-quick-panel"></div>
           </div>
           <div class="hud-menu">
-            <button id="hud-menu" class="hud-tile hud-button hud-icon" aria-expanded="false" aria-controls="hud-menu-list" aria-label="Menu"><span data-icon="menu"></span></button>
-            <div id="hud-menu-list" class="hud-menu-list" hidden>
-              <button id="leave-game" class="hud-menu-item" hidden><span data-icon="leave"></span>Leave game</button>
-              <button id="copy-fight" class="hud-menu-item" data-stay hidden><span data-icon="link"></span><span class="label">Copy fight link</span></button>
-              <a id="to-viewer" href="./index.html" class="hud-menu-item"><span data-icon="viewer"></span>Fight viewer</a>
-              <button id="frame-cap" class="hud-menu-item" aria-pressed="false"><span data-icon="gauge"></span>Cap at 30 fps<span class="check" aria-hidden="true"></span></button>
-              <button id="free-camera" class="hud-menu-item" aria-pressed="false"><span data-icon="camera"></span>Free camera<span class="check" aria-hidden="true"></span></button>
-              <button id="perf-stats" class="hud-menu-item" aria-pressed="false"><span data-icon="pulse"></span>Performance stats<span class="check" aria-hidden="true"></span></button>
+            <button id="settings" class="hud-tile hud-button hud-icon" aria-expanded="false" aria-controls="settings-panel" aria-label="Settings"><span data-icon="settings"></span></button>
+            <div id="settings-panel" class="hud-menu-list settings-panel" role="group" aria-label="Settings" hidden>
+              <div class="settings-tabs" role="tablist" aria-label="Settings">
+                <button id="sound-tab" class="settings-tab" role="tab" aria-controls="sound-settings" data-stay>Sound</button>
+                <button id="display-tab" class="settings-tab" role="tab" aria-controls="display-settings" data-stay>Display</button>
+                <button id="game-tab" class="settings-tab" role="tab" aria-controls="game-settings" data-stay>Game</button>
+              </div>
+              <div id="sound-settings" class="settings-page" role="tabpanel" aria-labelledby="sound-tab"></div>
+              <div id="display-settings" class="settings-page" role="tabpanel" aria-labelledby="display-tab">
+                <div id="arena-settings" class="settings-section"></div>
+                <button id="frame-cap" class="hud-menu-item" aria-pressed="false"><span data-icon="gauge"></span>Cap at 30 fps<span class="check" aria-hidden="true"></span></button>
+              </div>
+              <div id="game-settings" class="settings-page" role="tabpanel" aria-labelledby="game-tab">
+                <button id="copy-fight" class="hud-menu-item" data-stay hidden><span data-icon="link"></span><span class="label">Copy fight link</span></button>
+                <a id="to-viewer" href="./index.html" class="hud-menu-item"><span data-icon="viewer"></span>Fight viewer</a>
+                <div id="book-settings" class="settings-section"></div>
+                <span class="hud-menu-heading">Advanced</span>
+                <button id="free-camera" class="hud-menu-item" aria-pressed="false"><span data-icon="camera"></span>Free camera<span class="check" aria-hidden="true"></span></button>
+                <button id="perf-stats" class="hud-menu-item" aria-pressed="false"><span data-icon="pulse"></span>Performance stats<span class="check" aria-hidden="true"></span></button>
+              </div>
+              <button id="leave-game" class="hud-menu-item settings-leave" hidden><span data-icon="leave"></span>Leave game</button>
             </div>
           </div>
         </div>

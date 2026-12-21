@@ -18,6 +18,7 @@ import {
   cue,
   cueLength,
   fadeGain,
+  heard,
   callToArmsFor,
   listen,
   musicFile,
@@ -25,7 +26,9 @@ import {
   note,
   readSettings,
   resumes,
+  soundLevel,
   volumeGain,
+  withVolume,
   type Cue,
   type Hearing,
 } from '../src/sound.js';
@@ -309,19 +312,19 @@ describe('the sounds that follow the game', () => {
 });
 
 describe('sound settings', () => {
-  it('start unmuted, with both volumes at 80 and Clash in fights', () => {
-    expect(readSettings(null)).toEqual({ muted: false, music: 80, effects: 80, battle: 'clash' });
+  it('start unmuted, with Master at 100, Music and Effects at 80, and Clash in fights', () => {
+    expect(readSettings(null)).toEqual({ muted: false, master: 100, music: 80, effects: 80, battle: 'clash' });
     expect(DEFAULT_SOUND).toEqual(readSettings(null));
   });
 
   it('read back what was saved, and the defaults for anything unreadable or out of range', () => {
     const v = SETTINGS_VERSION;
-    expect(readSettings(JSON.stringify({ version: v, muted: true, music: 20, effects: 100, battle: 'gallop' }))).toEqual({ muted: true, music: 20, effects: 100, battle: 'gallop' });
+    expect(readSettings(JSON.stringify({ version: v, muted: true, master: 40, music: 20, effects: 100, battle: 'gallop' }))).toEqual({ muted: true, master: 40, music: 20, effects: 100, battle: 'gallop' });
     expect(readSettings(JSON.stringify({ version: v, battle: 'march' }))).toEqual(DEFAULT_SOUND);
-    expect(readSettings(JSON.stringify({ version: v, muted: true, music: 20, effects: 100 }))).toEqual({ muted: true, music: 20, effects: 100, battle: 'clash' });
+    expect(readSettings(JSON.stringify({ version: v, muted: true, music: 20, effects: 100 }))).toEqual({ muted: true, master: 100, music: 20, effects: 100, battle: 'clash' });
     expect(readSettings('not json')).toEqual(DEFAULT_SOUND);
     expect(readSettings('null')).toEqual(DEFAULT_SOUND);
-    expect(readSettings(JSON.stringify({ version: v, muted: 'yes', music: 250, effects: -3 }))).toEqual({ muted: false, music: 100, effects: 0, battle: 'clash' });
+    expect(readSettings(JSON.stringify({ version: v, muted: 'yes', master: 250, music: 250, effects: -3 }))).toEqual({ muted: false, master: 100, music: 100, effects: 0, battle: 'clash' });
     expect(readSettings(JSON.stringify({ version: v, music: 33.4 }))).toEqual({ ...DEFAULT_SOUND, music: 33 });
   });
 
@@ -336,6 +339,30 @@ describe('sound settings', () => {
 
   it('play basic attacks at 70% of the interface sounds, the level they were picked at', () => {
     expect(MIX.attacks).toBeCloseTo((MIX.effects * 70) / 100, 2);
+  });
+
+  it('are heard only unmuted, with neither Master nor their own volume at 0 (game-spec.md section 12.14)', () => {
+    expect([heard(DEFAULT_SOUND, 'music'), heard(DEFAULT_SOUND, 'effects')]).toEqual([true, true]);
+    for (const silent of [{ muted: true }, { master: 0 }]) {
+      const settings = { ...DEFAULT_SOUND, ...silent };
+      expect([heard(settings, 'music'), heard(settings, 'effects')]).toEqual([false, false]);
+      expect(outcomeOrSting('victory', settings, () => 'ready')).toBe('none');
+    }
+    expect([heard({ ...DEFAULT_SOUND, music: 0 }, 'music'), heard({ ...DEFAULT_SOUND, music: 0 }, 'effects')]).toEqual([false, true]);
+  });
+
+  it('unmute when Master moves, and stay muted when Music or Effects does (game-spec.md section 12.14)', () => {
+    const muted = { ...DEFAULT_SOUND, muted: true };
+    expect(withVolume(muted, 'master', 30)).toEqual({ ...DEFAULT_SOUND, master: 30 });
+    expect(withVolume(muted, 'music', 30)).toEqual({ ...muted, music: 30 });
+    expect(withVolume(muted, 'effects', 30)).toEqual({ ...muted, effects: 30 });
+    expect(withVolume(DEFAULT_SOUND, 'music', 30)).toEqual({ ...DEFAULT_SOUND, music: 30 });
+  });
+
+  it('show on the speaker as muted, or by the Master volume as off, low or high (game-spec.md section 12.14)', () => {
+    expect([0, 1, 49, 50, 100].map((master) => soundLevel({ ...DEFAULT_SOUND, master }))).toEqual(['off', 'low', 'low', 'high', 'high']);
+    expect(soundLevel({ ...DEFAULT_SOUND, muted: true })).toBe('muted');
+    expect(soundLevel({ ...DEFAULT_SOUND, muted: true, master: 0 })).toBe('muted');
   });
 
   it('turn a volume into a gain by its square, and nothing when muted', () => {

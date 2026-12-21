@@ -37,6 +37,11 @@ export const ICONS = {
   log: '<path d="M9 6.5h11M9 12h11M9 17.5h11"/><circle class="s" cx="4.8" cy="6.5" r="1.1"/><circle class="s" cx="4.8" cy="12" r="1.1"/><circle class="s" cx="4.8" cy="17.5" r="1.1"/>',
   viewer: `<path d="${EYE}"/><circle class="f" cx="12" cy="12" r="3"/>`,
   sound: '<path class="f" d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/>',
+  'sound-low': '<path class="f" d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6"/>',
+  'sound-off': '<path class="f" d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/>',
+  music: '<path d="M9 17.5V5.5l10-2v12"/><circle class="f" cx="6.5" cy="17.5" r="2.5"/><circle class="f" cx="16.5" cy="15.5" r="2.5"/>',
+  settings:
+    '<path class="f" d="M10 5.1L10 2.4L14 2.4L14 5.1L17 6.8L19.3 5.4L21.3 9L19 10.3L19 13.7L21.3 15L19.3 18.6L17 17.2L14 18.9L14 21.6L10 21.6L10 18.9L7 17.2L4.7 18.6L2.7 15L5 13.7L5 10.3L2.7 9L4.7 5.4L7 6.8z"/><path d="M12 8.6l2.95 1.7v3.4L12 15.4l-2.95-1.7v-3.4z"/>',
   muted: '<path class="f" d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9.5l5 5M20.5 9.5l-5 5"/>',
   gauge: '<path class="f" d="M3.5 17.5a8.5 8.5 0 0 1 17 0z"/><path d="M12 17.5l4-5.5M6.5 13.5l1 .6M12 9v1.2M17.5 13.5l-1 .6"/><circle class="s" cx="12" cy="17.5" r="1.4"/>',
   pulse: '<path d="M2.5 12.5h4l2.5-6.5 4.5 12 2.5-5.5h5.5"/>',

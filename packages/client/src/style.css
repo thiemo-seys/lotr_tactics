@@ -24,6 +24,7 @@
 @import './styles/recipe-panel.css';
 @import './styles/see-board.css';
 @import './styles/result-notes.css';
+@import './styles/settings.css';
 
 :root {
   --side-width: 214px;
@@ -810,7 +811,7 @@ kbd {
   position: relative;
 }
 
-.topbar:has(.hud-menu-list:not([hidden])) {
+.topbar:has(.hud-menu-list:not([hidden], .sound-quick-panel)) {
   z-index: var(--z-dropdown);
 }
 
@@ -879,7 +880,7 @@ kbd {
   height: 8px;
   margin-top: -2px;
   content: '';
-  border: solid var(--leather-edge);
+  border: solid var(--gold-ink);
   border-width: 0 2px 2px 0;
   transform: rotate(45deg);
 }
@@ -920,7 +921,7 @@ kbd {
   width: 5px;
   height: 5px;
   margin-top: 0;
-  background: var(--leather-edge);
+  background: var(--gold-ink);
   border: 0;
   border-radius: 50%;
   transform: none;
@@ -6167,94 +6168,6 @@ body.play .meter {
 
 .tip-unit.missing :is(img, .emblem, .tip-unit-cost) {
   filter: grayscale(1) brightness(0.65);
-}
-
-#sound .icon.sound-off,
-#sound[data-muted='true'] .icon.sound-on {
-  display: none;
-}
-
-#sound[data-muted='true'] .icon.sound-off {
-  display: inline-block;
-}
-
-.sound-panel {
-  gap: 4px;
-  min-width: 240px;
-}
-
-.sound-field {
-  display: grid;
-  grid-template-columns: 58px 1fr 26px;
-  gap: 10px;
-  align-items: center;
-  height: 36px;
-  padding: 0 12px;
-  font: 700 13.5px/1 var(--font-display);
-  color: var(--parchment-light);
-}
-
-.sound-value {
-  font: 600 12px/1 var(--font-mono);
-  color: var(--brass);
-  text-align: right;
-}
-
-.sound-panel.is-muted .sound-field {
-  opacity: 0.45;
-}
-
-.sound-slider {
-  width: 100%;
-  height: 18px;
-  margin: 0;
-  accent-color: var(--brass);
-  cursor: pointer;
-  background: transparent;
-}
-
-.sound-slider:focus-visible {
-  outline: none;
-  border-radius: var(--radius-xs);
-  box-shadow: var(--focus);
-}
-
-.sound-choice {
-  grid-template-columns: 58px 1fr;
-}
-
-.sound-options {
-  display: grid;
-  grid-auto-columns: 1fr;
-  grid-auto-flow: column;
-  padding: 2px;
-  border: 1.5px solid var(--leather-edge);
-  border-radius: 6px;
-}
-
-.sound-option {
-  height: 26px;
-  padding: 0 8px;
-  font: 700 12.5px/1 var(--font-display);
-  color: var(--parchment-light);
-  cursor: pointer;
-  background: none;
-  border: 0;
-  border-radius: 4px;
-}
-
-.sound-option:hover {
-  background: rgba(255, 220, 170, 0.1);
-}
-
-.sound-option[aria-pressed='true'] {
-  color: var(--leather-edge);
-  background: var(--brass);
-}
-
-.sound-option:focus-visible {
-  outline: none;
-  box-shadow: var(--focus);
 }
 
 html:has(> body.play) {

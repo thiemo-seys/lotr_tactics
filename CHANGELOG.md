@@ -102,6 +102,9 @@ What changes in the game for the people who play it: new content, changed rules 
 
 ### Interface
 
+- **Changed** Settings, a gear in place of the top bar's ☰, opens a panel with Sound, Display and Game tabs, and Leave game under each in a game. Free camera and Performance stats are under Advanced in the Game tab.
+- **Changed** The top bar's buttons look the same on the menu as in a game.
+- **Fix** Ticks in the settings and the name of the chosen battle music can be read in a game again.
 - **Changed** Gifts have metallic frames in their tier colour. Gift choices, the Codex, damage meter and About screen share the shop’s dark panels and fine borders. Both Compendium looks use the same headings and search controls. Lórien keeps its light pages.
 - **Changed** The round tracker, player list, traits, level, gold, timer and tooltips now match the shop. A gold rim marks the current round.
 - **Changed** The lobby and shop now share the Council’s lighting. Shop cards have thinner frames and more room for long names, and the item tray and recipes use matching dark panels.
@@ -112,11 +115,11 @@ What changes in the game for the people who play it: new content, changed rules 
 - **New** See the board on the Council puts it away so your board shows, and Back to the Council brings it back; it also comes back when your turn starts or ends. The B key does the same there and on the Gift offer, and both show it.
 - **New** A Recipes button beside your items opens a grid of what every pair of components makes, ticking the items you can make now and counting them on the button.
 - **New** The menu has a News panel: posts on each version and other news, the newest open, with some of a version's new units, each its portrait, cost and traits, and a link to the full changelog; not in small windows.
-- **New** The Compendium: a book button in the top bar, or H, opens a drawer of every unit, with its stats and ability at each star level, every trait, the recipe grid and every item, the statuses and who gives them, and the rules and keys in short, with a search. It doesn't pause the game. Its look, the dark codex or Lórien's light pages, is chosen under Compendium in the menu.
+- **New** The Compendium: a book button in the top bar, or H, opens a drawer of every unit, with its stats and ability at each star level, every trait, the recipe grid and every item, the statuses and who gives them, and the rules and keys in short, with a search. It doesn't pause the game. Its look, the dark codex or Lórien's light pages, is chosen under Compendium in the Settings.
 - **New** The menu shows the protocol version beside the game's version, as `v0.1.0 · protocol 1`.
-- **New** Copy fight link, in the top bar's menu while your fight plays and in its results, copies a link that plays the fight again in the fight viewer, for a bug report.
+- **New** Copy fight link, in the Settings while your fight plays and in its results, copies a link that plays the fight again in the fight viewer, for a bug report.
 - **New** The fight viewer plays a fight from a link, with a note saying it came from a game, from another version's game, which may play out differently, or that the link is broken and why.
-- **New** Performance stats, a switch in the top bar's menu and beside the fight viewer's clock, shows a panel with the frame rate, frame times and a graph of them, how long the graphics card takes where the browser can tell, what is drawn, where each frame's time goes, and in a game the connection's round trip and traffic. Copy stats copies it all for a bug report. It is off until you turn it on, and remembered.
+- **New** Performance stats, a switch in the Settings and beside the fight viewer's clock, shows a panel with the frame rate, frame times and a graph of them, how long the graphics card takes where the browser can tell, what is drawn, where each frame's time goes, and in a game the connection's round trip and traffic. Copy stats copies it all for a bug report. It is off until you turn it on, and remembered.
 - **Changed** Shop cards show each trait as a hexagon badge in the trait's own colour, icons only, beside the unit's name on the strip along the bottom; hovering a card still names its traits.
 - **Changed** In fights, the far side's health bars end in a forked swallowtail and the near side's stay square, so the sides can be told apart without telling green from red.
 - **Changed** A unit card's raised and lowered stats, and a trait count that reaches a new level, have a small triangle pointing up or down as well as their green or red.
@@ -139,7 +142,7 @@ What changes in the game for the people who play it: new content, changed rules 
 - **Changed** Browsers keep the game's models, arenas, portraits, item art and music between visits, and download them again only when they change, so the game starts much sooner the second time.
 - **Changed** Smith's Tongs are no longer in the item tray, where they looked like an item: they hang on an iron rack of their own beside it, under "Take off items", and the rack keeps their empty place, which says you have none, once they are used. Another player's are set apart after their items in the bar over their board.
 - **Changed** The board count moves from the top-left corner into the level's tile above the shop, beside your XP. While your board has room for more units in planning it turns red, pulses and says how many, such as "+1 free", even with nothing on the bench to fill them.
-- **Changed** The camera on the play page stays where it starts, behind your back row. A Free camera switch in the top bar's menu lets the mouse turn, pan and zoom it as before, and locking it again puts it back.
+- **Changed** The camera on the play page stays where it starts, behind your back row. A Free camera switch in the Settings lets the mouse turn, pan and zoom it as before, and locking it again puts it back.
 - **Removed** The play page no longer supports phones and tablets: the compact layout, touch controls, the cover asking to turn the device to landscape, the Full screen switch and adding the game to the home screen are gone. Phones and tablets are to get apps of their own later.
 - **Removed** The play page's fight speed button and Skip fight: your fight plays at normal speed to its end. The fight viewer keeps its speed control, pause and single steps.
 - **Fix** Fights and planning run much more smoothly: a frame of a fight takes about 40% of the time it did, and the first ability of each kind no longer freezes the fight for most of a second.
@@ -183,7 +186,7 @@ What changes in the game for the people who play it: new content, changed rules 
 - **Changed** Mordor is the high-poly arena that was Mordor 2b, and Mordor 2 and Mordor 2b leave the arena list; a browser that had either picked shows Mordor.
 - **New** Fights show Grace: a pale gem in a crescent glints at the chest of a unit with Grace, arriving on a fall of light; when Grace saves the unit, its health bar stops at a sliver, the gem bursts into rays of white light and the fight holds on it a moment, then the bar fills with the heal. Alatar's Blue fire is a sea-blue bolt.
 - **New** Fights show the poison: drops of venom gather at a poisoned unit's chest and fall to the ground, leaving small rings, until the poison ends or the unit dies, or a still bead under reduced motion. A poison's tick doesn't jolt the unit as a blow does.
-- **New** Mordor moves: embers rise off its rivers of fire and its cracks, ash falls, the fire breathes and lights its banks, the air shimmers over it, and smoke and steam drift on the wind from Mount Doom, all kept clear of the board. Under reduced motion it holds still, and an Ambience switch, after the arenas in the play page's menu and beside the Arena select in the viewer, holds it still for good, sparing the graphics card.
+- **New** Mordor moves: embers rise off its rivers of fire and its cracks, ash falls, the fire breathes and lights its banks, the air shimmers over it, and smoke and steam drift on the wind from Mount Doom, all kept clear of the board. Under reduced motion it holds still, and an Ambience switch, after the arenas in the play page's Settings and beside the Arena select in the viewer, holds it still for good, sparing the graphics card.
 - **New** Fights show the new units' effects: the Olog-hai's chain dragging a unit to him, or reaching it and snapping back when it can't be moved; the mana Gríma drains as a pale chunk off the bar and a wisp flying to him; a broken circlet hanging over a unit in Despair; and a thread of light from each Sage to the unit it feeds, with the mana gained glowing on its bar, fainter and without the glow when the mana is wasted.
 
 - **New** An About link on the menu opens a panel saying the game is an unofficial, non-commercial fan project, not affiliated with or endorsed by the owners of The Lord of the Rings, with links to its source code, licence and credits.
@@ -191,6 +194,7 @@ What changes in the game for the people who play it: new content, changed rules 
 
 ### Sound and music
 
+- **New** A Master volume for all sound. Click the speaker in the top bar to mute, or hover over it to change Master; its waves show how loud it is.
 - **New** Basic attacks have sounds in your fight, by kind of weapon: blades, heavy weapons, spears, beasts' claws and fangs, Treebeard's wood, and arrows, sling stones and bolts as they leave and land. Crits, dodges and hits a shield takes all of each sound different. Your own team's attacks lead; the other team's are quieter. The Effects volume covers them.
 - **New** Gríma, Shagrat, the Olog-hai and the Mouth of Sauron have ability sounds of their own, in place of ones borrowed from other units.
 - **New** Glóin, Alatar, Bandobras, Arwen and Shelob have ability sounds of their own, in place of ones borrowed from other units.
