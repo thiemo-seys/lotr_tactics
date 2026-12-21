@@ -181,6 +181,7 @@ export class HudBar {
           icon(ROUND_ICONS[type]),
           ROUND_SHORT[type],
         ),
+        el("span", "round-banner", el("b", "", `${stage}-${round}`), ` · ${ROUND_BANNERS[type]}`),
       ]);
     }
 
@@ -288,14 +289,6 @@ function roundNode(stage: number, node: StageNode): HTMLElement {
     node.outcome === null || node.state === "current"
       ? null
       : el("span", "round-result", icon(OUTCOME_ICONS[node.outcome])),
-    node.state === "current"
-      ? el(
-          "span",
-          "round-banner",
-          el("b", "", `${stage}-${node.round}`),
-          ` · ${ROUND_BANNERS[node.type]}`,
-        )
-      : null,
   );
   item.tabIndex = 0;
   const when =

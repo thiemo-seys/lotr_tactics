@@ -70,6 +70,7 @@ const FRAME_FRAGMENT = `
   uniform sampler2D tColour;
   uniform sampler2D tBlurred;
   /** How much of the blurred copy shows for each share of the blur: all of it once the blur spreads over more than the copy's own pixels. */
+  uniform bool painted;
   uniform float sharpness;
   uniform vec3 warmth;
   uniform float saturation;
@@ -105,7 +106,7 @@ const FRAME_FRAGMENT = `
       uv += w * m * amount / css;
     }
     #endif
-    float blur = blurAt(uv);
+    float blur = painted ? 0.0 : blurAt(uv);
     vec3 scene = texture2D(tColour, uv).rgb;
     if (blur > 0.0) scene = mix(scene, texture2D(tBlurred, uv).rgb, min(1.0, blur * sharpness));
     vec3 colour = toDisplay(scene);
@@ -115,7 +116,7 @@ const FRAME_FRAGMENT = `
     graded = (graded - 0.5) * contrast + 0.5;
     colour = mix(colour, graded, mix(centre, 1.0, blur));
     vec2 p = (uv - 0.5) * vec2(aspect, 1.0);
-    colour *= mix(1.0 - vignette, 1.0, 1.0 - smoothstep(vignetteInner, vignetteOuter, length(p)));
+    colour *= mix(1.0 - vignette * (painted ? 0.35 : 1.0), 1.0, 1.0 - smoothstep(vignetteInner, vignetteOuter, length(p)));
     gl_FragColor = vec4(clamp(colour, 0.0, 1.0), 1.0);
   }
 `;
@@ -158,6 +159,7 @@ export class Post {
     const look = {
       tColour: { value: this.scene.texture },
       tBlurred: { value: this.small.texture },
+      painted: { value: false },
       sharpness: { value: 1 },
       warmth: { value: new THREE.Vector3() },
       saturation: { value: 1 },
@@ -213,6 +215,11 @@ export class Post {
     renderer.render(scene, camera);
     (where.cameraWorld!.value as THREE.Matrix4).copy(camera.matrixWorld);
 
+    where.painted!.value = scene.background instanceof THREE.Texture;
+    if (where.painted!.value) {
+      this.draw(renderer, this.frame, null);
+      return;
+    }
     const { width, height } = this.scene;
     const spread = (BLUR.maxRadius * this.pixelRatio) / 4;
     const direction = this.blur.uniforms.direction!.value as THREE.Vector2;

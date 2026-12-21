@@ -5,7 +5,7 @@ export type Vec3 = readonly [number, number, number];
 
 export const CAMERA = {
   board: { position: [0, 12.5, 12.5], target: [0, 0, -0.4] },
-  bench: { position: [0, 14, 13], target: [0, 0, 2.4] },
+  bench: { position: [0, 16.8, 17.4], target: [0, 0, 1.1] },
 } as const satisfies Record<string, { position: Vec3; target: Vec3 }>;
 
 export type Framing = keyof typeof CAMERA;

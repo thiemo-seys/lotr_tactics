@@ -79,3 +79,16 @@ describe("the arena's lights", () => {
     expect(backLightOf()).toEqual(new THREE.Color(ARENAS.ruins.lights.back).multiplyScalar(ARENAS.ruins.lights.backStrength));
   });
 });
+
+it('restores the 3D arena and sky colour when leaving painted scenery', async () => {
+  const { scene, stage } = await staged(false);
+  const model = scene.getObjectByName('arena:mordor')!;
+  const sky = scene.background;
+  const painting = new THREE.Texture();
+  stage.backdrop(painting);
+  expect(scene.background).toBe(painting);
+  expect(model.visible).toBe(false);
+  stage.backdrop(null);
+  expect(scene.background).toBe(sky);
+  expect(model.visible).toBe(true);
+});

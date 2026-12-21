@@ -55,7 +55,7 @@ export const AMBIENCE: Partial<Record<ArenaId, AmbientLook>> = {
     cracks: ['crack'],
     area: { x: [-34, 34], z: [-34, 26] },
     embers: { count: 600, rise: 1.1, life: 4.5, size: 0.13, bright: 500, crackShare: 6 },
-    ash: { count: 2000, fall: 0.55, size: 0.088, opacity: 95, overBoard: 10 },
+    ash: { count: 2000, fall: 0.55, size: 0.064, opacity: 48, overBoard: 10 },
     lava: { glow: 60, shimmer: 1, firelightReach: 8.5, firelight: 100, firelightPoints: 6 },
     smoke: { count: 75, size: 5.5, opacity: 70 },
   },
