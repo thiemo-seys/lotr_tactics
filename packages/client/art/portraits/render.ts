@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { UNITS, type UnitId } from '@lotr-tactics/sim';
-import { copyModel, loadModels, modelsLoaded } from '../../src/models.js';
+import { copyModel, loadModels, modelShader } from '../../src/models.js';
 import { PORTRAIT_FRAMING } from './framing.js';
 
 const TURN = 0.45;
@@ -58,7 +58,8 @@ function portrait(id: UnitId, size: number, quality: number): string | null {
 }
 
 async function portraits(size: number, quality: number): Promise<Record<string, string>> {
-  for (let i = 0; i < 600 && modelsLoaded() < ids.length; i++) await new Promise((resolve) => setTimeout(resolve, 100));
+  const waiting = () => ids.some((id) => modelShader(id, 1) === null);
+  for (let i = 0; i < 600 && waiting(); i++) await new Promise((resolve) => setTimeout(resolve, 100));
   const out: Record<string, string> = {};
   for (const id of ids) {
     const url = portrait(id, size, quality);
