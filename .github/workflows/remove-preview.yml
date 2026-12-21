@@ -1,0 +1,39 @@
+name: Remove preview
+
+on:
+  delete:
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: The preview's name, or the branch it was deployed from
+        required: true
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  remove:
+    if: vars.DEPLOY_HOST != '' && (github.event_name == 'workflow_dispatch' || github.event.ref_type == 'branch')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+      - id: name
+        env:
+          ENVIRONMENT: ${{ inputs.environment || github.event.ref }}
+        run: echo "environment=$(deploy/environment.sh name "$ENVIRONMENT")" >> "$GITHUB_OUTPUT"
+      - if: github.event_name == 'workflow_dispatch' || !contains(fromJSON('["production", "staging"]'), steps.name.outputs.environment)
+        name: Remove the preview
+        env:
+          SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          KNOWN_HOSTS: ${{ vars.DEPLOY_KNOWN_HOSTS }}
+          HOST: ${{ vars.DEPLOY_HOST }}
+          NAME: ${{ steps.name.outputs.environment }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+          printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+          ssh "$HOST" "lotr/environment.sh down $(printf '%q' "$NAME")"

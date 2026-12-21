@@ -20,7 +20,7 @@ The rest, the concept names written into the interface's sentences and the docs,
 
 | What | Where | Carries |
 |---|---|---|
-| The game's name | `packages/client/src/brand.json` (`name`), into both pages' titles, the menu, the loading screen and the top bar; the server's start-up line in `packages/server/src/main.ts`; `README.md`, `CLAUDE.md`, `LICENSE`'s copyright line, `NOTICE.md` and the docs; the npm scope `@lotr-tactics/*`, the Docker image tag `lotr-tactics` and the browser's storage keys `lotr-tactics-*` (`packages/client/src`), which players don't see | "LOTR", an abbreviation of the books' title |
+| The game's name | `packages/client/src/brand.json` (`name`), into both pages' titles, the menu, the loading screen and the top bar; the server's start-up line in `packages/server/src/main.ts`; `README.md`, `CLAUDE.md`, `LICENSE`'s copyright line, `NOTICE.md` and the docs; the npm scope `@lotr-tactics/*`, the Docker image tag `lotr-tactics`, the server's containers `lotr-<environment>`, its Docker network and Compose project `lotr` and its folder `~/lotr` (`deploy/`), and the browser's storage keys `lotr-tactics-*` (`packages/client/src`), which players don't see | "LOTR", an abbreviation of the books' title |
 | The tagline | `brand.json` (`tagline`), into the menu and the loading screen | "Middle-earth" |
 | The notice | `brand.json` (`notice`), into the About panel; `README.md`, `NOTICE.md` | the owners' names |
 | Display names | `packages/sim/src/data/names.ts`: the 45 units and their abilities, the 2 summons, the 7 PvE monsters and their abilities, the 18 traits, the 32 items and Rings of Power, and the 41 Gifts | characters, places, peoples, items and events |

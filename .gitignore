@@ -6,3 +6,4 @@ __pycache__/
 .env
 packages/client/art/items/gallery.html
 .ruff_cache/
+deploy/caddy/sites/

@@ -36,7 +36,7 @@ Installed in the server's image (`Dockerfile`) as its production dependencies.
 | [tsx](https://tsx.hirok.io), which runs the server's TypeScript | 4.23.15 | Hiroki Osame | MIT |
 | [esbuild](https://esbuild.github.io), which tsx uses, with its binary for the platform (`@esbuild/linux-x64` and the like) | 0.28.2 | Evan Wallace | MIT |
 
-The image is built on the official `node:26-slim` image: Node.js (MIT, with the licences of what it bundles in its `LICENSE`) on Debian, whose packages keep their own licences. `compose.yaml` runs Caddy from the official `caddy:2` image (Apache 2.0) in front of it; Caddy isn't part of this repository.
+The image is built on the official `node:26-slim` image: Node.js (MIT, with the licences of what it bundles in its `LICENSE`) on Debian, whose packages keep their own licences. `deploy/compose.yaml` runs Caddy from the official `caddy:2` image (Apache 2.0) in front of it; Caddy isn't part of this repository.
 
 ## Music
 
