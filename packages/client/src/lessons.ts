@@ -1,4 +1,4 @@
-import { checkAction, isComponent, ownedUnits, UNITS, type Place, type PlayerView, type TraitId, type UnitId } from '@lotr-tactics/sim';
+import { checkAction, isComponent, ownedUnits, TRAITS, UNITS, type Place, type PlayerView, type TraitId, type UnitId } from '@lotr-tactics/sim';
 import type { MatchView } from '@lotr-tactics/server';
 import { isCaptain } from './captain-file.js';
 import type { BookEntry } from './compendium.js';
@@ -9,9 +9,9 @@ export const LESSON_IDS = ['board', 'items', 'welcome', 'shop', 'merging', 'trai
 
 export type LessonId = (typeof LESSON_IDS)[number];
 
-export type CardId = LessonId | 'reminder';
+export type CardId = LessonId | 'reminder' | 'stop';
 
-export type PagePart = 'ready' | 'board-count' | 'shop' | 'items' | 'hp' | 'gift-offer' | 'buy-xp' | 'gold' | 'shop-bar' | 'council-options' | 'ring-option';
+export type PagePart = 'mentor' | 'ready' | 'board-count' | 'shop' | 'items' | 'hp' | 'gift-offer' | 'buy-xp' | 'gold' | 'shop-bar' | 'council-options' | 'ring-option';
 
 export interface PointedUnit {
   readonly id: number;
@@ -42,6 +42,8 @@ export interface Lesson extends MentorCard {
 
 export const REMINDER_CARD: MentorCard = { id: 'reminder', points: [{ kind: 'page', part: 'ready' }], subject: {}, book: null };
 
+export const STOP_CARD: MentorCard = { id: 'stop', points: [{ kind: 'page', part: 'mentor' }], subject: {}, book: null };
+
 export interface LessonMemory {
   readonly shown: readonly LessonId[];
   readonly off: boolean;
@@ -51,9 +53,10 @@ export interface LessonMemory {
   readonly boughtXp: boolean;
   readonly planningHp: { readonly round: string; readonly hp: number } | null;
   readonly hurtIn: string | null;
+  readonly recall: { readonly id: LessonId; readonly subject: LessonSubject; readonly book: BookEntry | null } | null;
 }
 
-export const FRESH_MEMORY: LessonMemory = { shown: [], off: false, firstPlanning: null, firstCouncil: null, boughtIn: null, boughtXp: false, planningHp: null, hurtIn: null };
+export const FRESH_MEMORY: LessonMemory = { shown: [], off: false, firstPlanning: null, firstCouncil: null, boughtIn: null, boughtXp: false, planningHp: null, hurtIn: null, recall: null };
 
 type Moment = Omit<Lesson, 'id'> | null;
 
@@ -98,6 +101,7 @@ export class Lessons {
   private memory: LessonMemory;
   private last: MatchView | null = null;
   private showing: Lesson | null = null;
+  private recalled: MentorCard | null = null;
 
   constructor(memory: LessonMemory = FRESH_MEMORY) {
     this.memory = memory;
@@ -105,6 +109,14 @@ export class Lessons {
 
   get current(): Lesson | null {
     return this.showing;
+  }
+
+  get card(): MentorCard | null {
+    return this.showing ?? this.recalled;
+  }
+
+  get canCallBack(): boolean {
+    return this.memory.off || this.memory.recall !== null;
   }
 
   get remembered(): LessonMemory {
@@ -115,9 +127,14 @@ export class Lessons {
     this.learn(view);
     this.last = view;
     this.choose();
+    if (this.recalled !== null) this.recalled = this.recalling();
   }
 
   gotIt(): void {
+    if (this.showing === null) {
+      this.recalled = null;
+      return;
+    }
     this.showing = null;
     this.choose();
   }
@@ -125,6 +142,25 @@ export class Lessons {
   stop(): void {
     this.memory = { ...this.memory, off: true };
     this.showing = null;
+    this.recalled = null;
+  }
+
+  callBack(): void {
+    if (this.showing !== null) return;
+    if (this.recalled !== null) {
+      this.recalled = null;
+      return;
+    }
+    if (this.memory.off) this.memory = { ...this.memory, off: false };
+    this.recalled = this.recalling();
+    this.choose();
+  }
+
+  private recalling(): MentorCard | null {
+    const recall = this.memory.recall;
+    if (recall === null) return null;
+    const now = this.last === null ? null : lessonAt(recall.id, this.last, { ...this.memory, shown: [] });
+    return { id: recall.id, subject: recall.subject, book: recall.book, points: now?.points ?? [] };
   }
 
   private choose(): void {
@@ -135,7 +171,8 @@ export class Lessons {
       if (this.memory.shown.includes(id)) continue;
       this.showing = lessonAt(id, view, this.memory);
       if (this.showing === null) continue;
-      this.memory = { ...this.memory, shown: [...this.memory.shown, id] };
+      this.memory = { ...this.memory, shown: [...this.memory.shown, id], recall: { id, subject: this.showing.subject, book: this.showing.book } };
+      this.recalled = null;
       return;
     }
   }
@@ -207,6 +244,17 @@ export function restoredMemory(saved: unknown): LessonMemory | null {
   const hp = m.planningHp;
   const hpOk = hp === null || (typeof hp === 'object' && hp !== null && typeof (hp as { round: unknown }).round === 'string' && typeof (hp as { hp: unknown }).hp === 'number');
   if (!Array.isArray(m.shown) || !m.shown.every((id) => (LESSON_IDS as readonly unknown[]).includes(id))) return null;
-  if (typeof m.off !== 'boolean' || typeof m.boughtXp !== 'boolean' || !key(m.boughtIn) || !key(m.firstPlanning) || !key(m.firstCouncil) || !key(m.hurtIn) || !hpOk) return null;
+  if (typeof m.off !== 'boolean' || typeof m.boughtXp !== 'boolean' || !key(m.boughtIn) || !key(m.firstPlanning) || !key(m.firstCouncil) || !key(m.hurtIn) || !hpOk || !isRecall(m.recall)) return null;
   return m as unknown as LessonMemory;
+}
+
+function isRecall(recall: unknown): boolean {
+  if (recall === null) return true;
+  if (typeof recall !== 'object' || recall === undefined) return false;
+  const r = recall as { id?: unknown; subject?: unknown; book?: unknown };
+  const subject = r.subject as { unit?: unknown; trait?: unknown } | null;
+  const book = r.book as { tab?: unknown; id?: unknown } | null;
+  const subjectOk = typeof subject === 'object' && subject !== null && (subject.unit === undefined || (typeof subject.unit === 'string' && Object.hasOwn(UNITS, subject.unit))) && (subject.trait === undefined || (typeof subject.trait === 'string' && Object.hasOwn(TRAITS, subject.trait)));
+  const bookOk = book === null || (typeof book === 'object' && typeof book.tab === 'string' && typeof book.id === 'string');
+  return (LESSON_IDS as readonly unknown[]).includes(r.id) && subjectOk && bookOk;
 }

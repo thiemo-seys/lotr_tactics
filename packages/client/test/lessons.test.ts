@@ -287,6 +287,52 @@ describe('the first game: lessons from a run of views (game-spec 12.19, 13)', ()
     expect(reloaded.current === null || !shown.includes(reloaded.current.id)).toBe(true);
     expect(restoredMemory({ ...lessons.remembered, shown: ['nope'] })).toBeNull();
     expect(restoredMemory('{}')).toBeNull();
+    expect(kept!.recall?.id).toBe(shown.at(-1));
+    for (const recall of [{ id: 'nope', subject: {}, book: null }, { id: 'board', subject: { unit: 'nope' }, book: null }, { id: 'board', subject: {}, book: 'Items' }]) {
+      expect(restoredMemory({ ...lessons.remembered, recall })).toBeNull();
+    }
+  });
+
+  it('call the last lesson back with the mentor\'s button, pointing while its moment holds, and turn lessons back on after Carry on alone', () => {
+    const base = quiet(firstView());
+    const lessons = new Lessons(shownAll(['board']));
+    expect(lessons.canCallBack).toBe(false);
+    const free = withMe(base, { bench: onBench(base, unit('sam')), level: 1 });
+    lessons.see(free);
+    expect(lessons.current?.id).toBe('board');
+    lessons.gotIt();
+    expect([lessons.current, lessons.card, lessons.canCallBack]).toEqual([null, null, true]);
+
+    lessons.callBack();
+    expect(lessons.card).toEqual({ id: 'board', subject: {}, book: null, points: [{ kind: 'page', part: 'board-count' }] });
+    expect(lessons.current).toBeNull();
+    lessons.see(withMe(free, { bench: base.me.bench }));
+    expect(lessons.card).toEqual({ id: 'board', subject: {}, book: null, points: [] });
+    lessons.callBack();
+    expect(lessons.card).toBeNull();
+    lessons.callBack();
+    lessons.gotIt();
+    expect(lessons.card).toBeNull();
+
+    lessons.stop();
+    expect([lessons.remembered.off, lessons.canCallBack]).toEqual([true, true]);
+    lessons.see(free);
+    expect(lessons.card).toBeNull();
+    lessons.callBack();
+    expect([lessons.remembered.off, lessons.card?.id]).toEqual([false, 'board']);
+  });
+
+  it('let a lesson whose moment comes take the place of one called back', () => {
+    const base = quiet(firstView());
+    const lessons = new Lessons(shownAll(['board', 'items']));
+    const free = withMe(base, { bench: onBench(base, unit('sam')), level: 1 });
+    lessons.see(free);
+    lessons.gotIt();
+    lessons.callBack();
+    expect(lessons.card?.id).toBe('board');
+    lessons.see(withMe(free, { items: ['bow'] }));
+    expect([lessons.current?.id, lessons.card?.id]).toEqual(['items', 'items']);
+    expect(lessons.remembered.recall?.id).toBe('items');
   });
 
   it('learn from the run of views that something was bought, and that a round cost HP', () => {

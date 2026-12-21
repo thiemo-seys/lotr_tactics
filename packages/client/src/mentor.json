@@ -2,7 +2,7 @@
   "unit": "gandalf",
   "lessons": {
     "welcome": "Nothing moves on until you press Ready, so decide what to do with the time that is given us. The fights play themselves; your part is between them.",
-    "board": "Only units on the board will fight, as many as your level. Those on the bench must wait, patiently or otherwise.",
+    "board": "Only units on the board fight, as many as your level. Leave room and the bench steps in before the fight, but placing them is wiser.",
     "shop": "Gold buys units here, and each round brings more gold and a fresh shop. Spend it wisely, but do spend it.",
     "items": "Drag an item onto a unit to arm it; two components on one unit make a combined item. Even a wizard needs a staff.",
     "merging": "{merge} copies of {unit} make one 2★, and a shop card glows when buying it would. Keep your eyes open.",
@@ -14,6 +14,7 @@
     "council": "Lowest HP picks first here, {councilGroup} at a time. Each unit brings an item, and some bring a Ring of Power.",
     "captains": "{unit} is a {trait:captain}: allies in a straight line ahead of and behind {unit} hit harder. Point at {unit}, and the line lights up.",
     "one-ring": "The One Ring grows stronger each round it is worn, and so do its drawbacks. Nobody has to take it; I would not.",
-    "reminder": "When you are ready, press Ready, and the fight begins. Take your time; the others will wait for you."
+    "reminder": "When you are ready, press Ready, and the fight begins. Take your time; the others will wait for you.",
+    "stop": "Carry on alone, then? My rune at the top right calls me back, should you want me."
   }
 }
