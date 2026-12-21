@@ -13,6 +13,7 @@
     "selling": "A full bench helps nobody. Drop a unit on the shop, and it sells for all it cost.",
     "council": "Lowest HP picks first here, {councilGroup} at a time. Each unit brings an item, and some bring a Ring of Power.",
     "captains": "{unit} is a {trait:captain}: allies in a straight line ahead of and behind {unit} hit harder. Point at {unit}, and the line lights up.",
-    "one-ring": "The One Ring grows stronger each round it is worn, and so do its drawbacks. Nobody has to take it; I would not."
+    "one-ring": "The One Ring grows stronger each round it is worn, and so do its drawbacks. Nobody has to take it; I would not.",
+    "reminder": "When you are ready, press Ready, and the fight begins. Take your time; the others will wait for you."
   }
 }

@@ -5,9 +5,11 @@ import type { BookEntry } from './compendium.js';
 import { hudStats } from './hud.js';
 import { traitRows } from './traits.js';
 
-export const LESSON_IDS = ['welcome', 'board', 'shop', 'items', 'merging', 'traits', 'hp', 'gifts', 'levels', 'selling', 'council', 'captains', 'one-ring'] as const;
+export const LESSON_IDS = ['board', 'items', 'welcome', 'shop', 'merging', 'traits', 'hp', 'gifts', 'levels', 'selling', 'council', 'captains', 'one-ring'] as const;
 
 export type LessonId = (typeof LESSON_IDS)[number];
+
+export type CardId = LessonId | 'reminder';
 
 export type PagePart = 'ready' | 'board-count' | 'shop' | 'items' | 'hp' | 'gift-offer' | 'buy-xp' | 'gold' | 'shop-bar' | 'council-options' | 'ring-option';
 
@@ -27,12 +29,18 @@ export interface LessonSubject {
   readonly trait?: TraitId;
 }
 
-export interface Lesson {
-  readonly id: LessonId;
+export interface MentorCard {
+  readonly id: CardId;
   readonly points: readonly Pointer[];
   readonly subject: LessonSubject;
   readonly book: BookEntry | null;
 }
+
+export interface Lesson extends MentorCard {
+  readonly id: LessonId;
+}
+
+export const REMINDER_CARD: MentorCard = { id: 'reminder', points: [{ kind: 'page', part: 'ready' }], subject: {}, book: null };
 
 export interface LessonMemory {
   readonly shown: readonly LessonId[];
@@ -55,7 +63,7 @@ const lesson = (points: readonly Pointer[], book: BookEntry | null = null, subje
 const MOMENTS: Readonly<Record<LessonId, (view: MatchView, memory: LessonMemory) => Moment>> = {
   welcome: (view, memory) => (planning(view) && roundOf(view) === memory.firstPlanning ? lesson(page('ready')) : null),
   board: ({ me, step }) => (step.kind === 'planning' && me.bench.some((u) => u !== null) && hudStats(me).board.free > 0 ? lesson(page('board-count')) : null),
-  shop: (view, memory) => (planning(view) && memory.boughtIn !== roundOf(view) && view.me.shop.some((u) => u !== null && UNITS[u].cost <= view.me.gold) ? lesson(page('shop')) : null),
+  shop: (view, memory) => (planning(view) && roundOf(view) !== memory.firstPlanning && memory.boughtIn !== roundOf(view) && view.me.shop.some((u) => u !== null && UNITS[u].cost <= view.me.gold) ? lesson(page('shop')) : null),
   items: ({ me, step }) => {
     const component = me.items.find(isComponent);
     return step.kind !== 'planning' || component === undefined ? null : lesson(page('items'), { tab: 'items', id: component });

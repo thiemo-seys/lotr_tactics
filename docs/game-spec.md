@@ -788,13 +788,14 @@ A game against bots that teaches a new player (`design.md` section 9, The first 
 - **The mentor's mark** points: a dashed frame round an element of the page, kept inside the window, or a dashed ring on the ground under a unit, with the mentor's rune at its edge. Dashed and pale, it isn't read as a drop's marker or a trait's sigil, and it holds still under reduced motion.
 - **When:** in planning and Councils only, one at a time. As each view comes, the page shows the first lesson below, in order, that it hasn't shown and whose moment holds in the person's own view (`server-spec.md` section 6), never in anything the view hides; what it lacks comes from earlier views: the first planning and Council are the first the page saw, a round cost HP if planning's HP fell, buying is a shop card gone as gold fell, and buying XP is XP or a level gained as gold fell. Items, Merging, Traits and Captains hold in planning only, the last three not while a Gift offer covers the board. A lesson closes on Got it, or when its moment no longer holds; either way it isn't shown again in that game. No more lessons closes it and shows none for the rest of the game, which stays a first game.
 - **Kept:** the lessons shown, and No more lessons, are kept in session storage with the seat, so a reload or a rejoin doesn't show them again. Each first game shows them afresh.
+- **The Ready reminder:** in planning while it waits for the person, not Ready and with no Gift offer, 15 seconds *(placeholder)* after planning began, a lesson closed or their last message, the Ready tile pulses gold (a still gold rim under reduced motion), and with lessons on and none showing, the mentor says to press it; Got it closes that until the next planning. It can come every planning until the person has pressed Ready before it in 3; it is kept with the lessons.
 
 | Lesson | Its moment | Points at | Compendium |
 |---|---|---|---|
-| Welcome | The game's first planning | Ready | — |
 | The board | Planning, with a unit on the bench and room on the board | The board count | — |
-| The shop | Planning, with gold for a shop card, and nothing bought yet this round | The shop | — |
 | Items | A component in the person's items | The item tray | Items |
+| Welcome | The game's first planning | Ready | — |
+| The shop | Planning but the first, with gold for a shop card, and nothing bought yet this round | The shop | — |
 | Merging | Two 1★ copies of a unit owned | Both copies | Rules, Units |
 | Traits | A trait active on the person's board | Its line in the trait tracker | The trait |
 | HP | Planning after a round that cost the person HP | HP | Rules, Rounds |

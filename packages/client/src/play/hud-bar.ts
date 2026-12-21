@@ -139,7 +139,7 @@ export class HudBar {
     );
   }
 
-  render(now: number): void {
+  render(now: number, nudging = false): void {
     const { flow } = this;
     show(this.stats, flow.inGame);
     show(this.playerBar, flow.inGame);
@@ -189,6 +189,7 @@ export class HudBar {
     const untimed = timer === null && flow.show.kind === "planning" && flow.state!.step.ms === null;
     show(this.timer, timer !== null || untimed);
     toggle(this.timer, "untimed", untimed);
+    toggle(this.timer, "nudge", untimed && nudging);
     if (timer !== null) {
       setText(this.seconds, `${timer.seconds}`);
       toggle(this.timer, "urgent", timer.urgent);

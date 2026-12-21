@@ -4,12 +4,13 @@
 
 .stat.bench-queue,
 .timer.urgent,
+.timer.nudge,
 .board-count.has-free,
 .round-node.current .round-icon {
   position: relative;
 }
 
-:is(.stat.bench-queue, .timer.urgent, .board-count.has-free, .round-node.current .round-icon, .unit-label .prey)::after {
+:is(.stat.bench-queue, .timer.urgent, .timer.nudge, .board-count.has-free, .round-node.current .round-icon, .unit-label .prey)::after {
   position: absolute;
   inset: calc(-1 * var(--pulse-edge, 0px));
   pointer-events: none;

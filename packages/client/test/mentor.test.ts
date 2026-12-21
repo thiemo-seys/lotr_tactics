@@ -2,12 +2,14 @@ import { TRAITS, UNITS, UNIT_IDS, type TraitId } from '@lotr-tactics/sim';
 import { describe, expect, it } from 'vitest';
 import { isCaptain } from '../src/captain-file.js';
 import { bookEntryName, bookRules } from '../src/compendium.js';
-import { LESSON_IDS, type LessonId, type LessonSubject } from '../src/lessons.js';
+import { LESSON_IDS, type CardId, type LessonSubject } from '../src/lessons.js';
+
+const CARD_IDS: readonly CardId[] = [...LESSON_IDS, 'reminder'];
 import { LESSON_LINES, LINE_LIMITS, MENTOR_UNIT, fillLine, lessonLine, mentorName, sentencesOf } from '../src/mentor.js';
 import { portraitUrl } from '../src/portraits.js';
 import MENTOR from '../src/mentor.json';
 
-const SUBJECTS: Readonly<Partial<Record<LessonId, readonly LessonSubject[]>>> = {
+const SUBJECTS: Readonly<Partial<Record<CardId, readonly LessonSubject[]>>> = {
   merging: UNIT_IDS.map((unit) => ({ unit })),
   traits: (Object.keys(TRAITS) as TraitId[]).map((trait) => ({ trait })),
   captains: UNIT_IDS.filter(isCaptain).map((unit) => ({ unit, trait: 'captain' as const })),
@@ -21,12 +23,12 @@ describe('the mentor (game-spec 12.19, ip-swap.md The mentor)', () => {
     expect(portraitUrl(MENTOR_UNIT)).not.toBeNull();
   });
 
-  it('has a line for each lesson and no other', () => {
-    expect(Object.keys(LESSON_LINES).sort()).toEqual([...LESSON_IDS].sort());
+  it('has a line for each lesson and the Ready reminder (game-spec 12.19), and no other', () => {
+    expect(Object.keys(LESSON_LINES).sort()).toEqual([...CARD_IDS].sort());
   });
 
   it(`keeps every line to ${LINE_LIMITS.sentences} sentences and ${LINE_LIMITS.characters} characters, with every placeholder filled, for every subject it can have`, () => {
-    for (const id of LESSON_IDS) {
+    for (const id of CARD_IDS) {
       for (const subject of SUBJECTS[id] ?? [{}]) {
         const line = lessonLine(id, subject);
         expect(line, `${id}: ${line}`).not.toMatch(/[{}]/);

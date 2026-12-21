@@ -87,17 +87,21 @@ function activeTrait(): { trait: TraitId; units: UnitId[] } {
 }
 
 describe('the first game: lessons from a run of views (game-spec 12.19, 13)', () => {
-  it('show Welcome at the first planning and, on Got it, the first lesson in table order whose moment holds', () => {
+  it('teach the first planning in table order, the board and items before Welcome, so Ready is said last, and keep the shop for the next planning', () => {
     const lessons = new Lessons();
     const view = firstView();
     expect(view.firstGame).toBe(true);
     lessons.see(view);
-    expect(lessons.current?.id).toBe('welcome');
-    expect(lessons.current?.points).toEqual([{ kind: 'page', part: 'ready' }]);
-    lessons.gotIt();
-    const next = LESSON_IDS.find((id) => id !== 'welcome' && lessonAt(id, view, lessons.remembered) !== null);
-    expect(lessons.current?.id).toBe(next);
-    expect(lessons.remembered.shown).toEqual(['welcome', next]);
+    const seen: LessonId[] = [];
+    while (lessons.current !== null && seen.length < LESSON_IDS.length) {
+      seen.push(lessons.current.id);
+      if (lessons.current.id === 'welcome') expect(lessons.current.points).toEqual([{ kind: 'page', part: 'ready' }]);
+      lessons.gotIt();
+    }
+    expect(seen).toEqual(LESSON_IDS.filter((id) => seen.includes(id)));
+    expect(seen.slice(0, 3)).toEqual(['board', 'items', 'welcome']);
+    expect(lessonAt('shop', view, { ...lessons.remembered, firstPlanning: '0-0', shown: [] })?.id).toBe('shop');
+    expect(seen).not.toContain('shop');
   });
 
   it('show each lesson at its moment, as the table writes it', () => {
@@ -112,10 +116,12 @@ describe('the first game: lessons from a run of views (game-spec 12.19, 13)', ()
     expect(show('board', withMe(free, { board: onBoard(base, unit('merry')) }))).toBeNull();
 
     const cheapest = base.me.shop.filter((u) => u !== null).map((u) => UNITS[u].cost).sort((a, b) => a - b)[0]!;
-    expect(show('shop', withMe(base, { gold: cheapest }))?.points).toEqual([{ kind: 'page', part: 'shop' }]);
-    expect(show('shop', withMe(base, { gold: cheapest - 1 }))).toBeNull();
-    expect(show('shop', withMe(base, { gold: cheapest }), { ...shownAll(['shop']), boughtIn: roundOf(base) })).toBeNull();
-    expect(show('shop', withMe(base, { gold: cheapest }), { ...shownAll(['shop']), boughtIn: `${base.stage}-${base.round - 1}` })?.id).toBe('shop');
+    const notFirst = { ...shownAll(['shop']), firstPlanning: '0-0' };
+    expect(show('shop', withMe(base, { gold: cheapest }), notFirst)?.points).toEqual([{ kind: 'page', part: 'shop' }]);
+    expect(show('shop', withMe(base, { gold: cheapest }))).toBeNull();
+    expect(show('shop', withMe(base, { gold: cheapest - 1 }), notFirst)).toBeNull();
+    expect(show('shop', withMe(base, { gold: cheapest }), { ...notFirst, boughtIn: roundOf(base) })).toBeNull();
+    expect(show('shop', withMe(base, { gold: cheapest }), { ...notFirst, boughtIn: `${base.stage}-${base.round - 1}` })?.id).toBe('shop');
 
     expect(show('items', withMe(base, { items: ['bow'] }))?.book).toEqual({ tab: 'items', id: 'bow' });
     expect(isComponent('bow')).toBe(true);
@@ -246,11 +252,12 @@ describe('the first game: lessons from a run of views (game-spec 12.19, 13)', ()
     lessons.see(atStep(view, 'fight'));
     expect(lessons.current).toBeNull();
     lessons.see(view);
-    expect(lessons.current?.id).toBe('welcome');
+    const first = lessons.current?.id;
+    expect(first).toBe('board');
     lessons.see(atStep(view, 'fight'));
     expect(lessons.current).toBeNull();
     lessons.see(view);
-    expect(lessons.current?.id).not.toBe('welcome');
+    expect(lessons.current?.id).not.toBe(first);
   });
 
   it('show none after No more lessons, nor outside a first game', () => {
@@ -334,7 +341,8 @@ describe('the first game: lessons from a run of views (game-spec 12.19, 13)', ()
         (id) => id !== 'levels',
       );
       expect(views).toBeGreaterThan(50);
-      expect(order[0]).toBe('welcome');
+      expect(order.slice(0, 3)).toEqual(['board', 'items', 'welcome']);
+      expect(order.indexOf('shop')).toBeGreaterThan(order.indexOf('welcome'));
       expect(order).toEqual(lessons.remembered.shown);
       expect(order.length).toBeGreaterThanOrEqual(10);
       expect(order).toEqual(expect.arrayContaining(['board', 'items', 'traits', 'council']));
