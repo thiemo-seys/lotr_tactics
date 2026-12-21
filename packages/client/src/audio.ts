@@ -19,6 +19,7 @@ import {
   musicFile,
   musicFor,
   resumes,
+  heard,
   volumeGain,
   type Cue,
   type MusicFile,
@@ -100,7 +101,7 @@ export class SoundSystem {
       this.follow();
     }
     const now = this.context.currentTime;
-    this.master.gain.setTargetAtTime(settings.muted ? 0 : 1, now, 0.03);
+    this.master.gain.setTargetAtTime(volumeGain(settings.master, settings.muted), now, 0.03);
     this.effects.gain.setTargetAtTime(MIX.effects * volumeGain(settings.effects), now, 0.03);
     this.abilities.gain.setTargetAtTime(MIX.abilities * volumeGain(settings.effects), now, 0.03);
     this.attacks.gain.setTargetAtTime(MIX.attacks * volumeGain(settings.effects), now, 0.03);
@@ -154,7 +155,7 @@ export class SoundSystem {
       voice.gain.gain.linearRampToValueAtTime(0, now + ABILITY_FADE);
       setTimeout(() => voice.gain.disconnect(), (ABILITY_FADE + 0.1) * 1000);
     }
-    const silent = context.state !== 'running' || this.settings.muted || this.settings.effects === 0;
+    const silent = context.state !== 'running' || !heard(this.settings, 'effects');
     for (const part of hearing.play) {
       if (silent) continue;
       let voice = this.voices.get(part.cast);
@@ -177,7 +178,7 @@ export class SoundSystem {
 
   hearAttacks(parts: readonly AttackPart[]): void {
     const context = this.context;
-    if (context === null || context.state !== 'running' || this.settings.muted || this.settings.effects === 0) return;
+    if (context === null || context.state !== 'running' || !heard(this.settings, 'effects')) return;
     const now = context.currentTime;
     for (const part of parts) {
       const gain = context.createGain();
@@ -221,7 +222,7 @@ export class SoundSystem {
     const context = this.context;
     if (context === null || context.state !== 'running') return;
     const loaded = this.files.get(CALL_TO_ARMS);
-    if (this.settings.muted || this.settings.music === 0 || loaded?.state !== 'ready') {
+    if (!heard(this.settings, 'music') || loaded?.state !== 'ready') {
       this.play('fightStart');
       return;
     }

@@ -406,12 +406,13 @@ export class SoundWatch {
 
 export interface SoundSettings {
   readonly muted: boolean;
+  readonly master: number;
   readonly music: number;
   readonly effects: number;
   readonly battle: BattleMusic;
 }
 
-export const DEFAULT_SOUND: SoundSettings = { muted: false, music: 80, effects: 80, battle: 'clash' };
+export const DEFAULT_SOUND: SoundSettings = { muted: false, master: 100, music: 80, effects: 80, battle: 'clash' };
 
 export const MIX = { music: 0.39, effects: 0.77, abilities: 1.5, attacks: 0.54 } as const;
 
@@ -427,10 +428,29 @@ export function readSettings(saved: string | null): SoundSettings {
   const volume = (value: unknown, fallback: number) => (current && typeof value === 'number' && Number.isFinite(value) ? Math.round(Math.min(100, Math.max(0, value))) : fallback);
   return {
     muted: typeof raw.muted === 'boolean' ? raw.muted : DEFAULT_SOUND.muted,
+    master: volume(raw.master, DEFAULT_SOUND.master),
     music: volume(raw.music, DEFAULT_SOUND.music),
     effects: volume(raw.effects, DEFAULT_SOUND.effects),
     battle: BATTLE_MUSIC.find((m) => m.id === raw.battle)?.id ?? DEFAULT_SOUND.battle,
   };
+}
+
+export function heard(settings: SoundSettings, kind: 'music' | 'effects'): boolean {
+  return !settings.muted && settings.master > 0 && settings[kind] > 0;
+}
+
+export type Volume = 'master' | 'music' | 'effects';
+
+export function withVolume(settings: SoundSettings, volume: Volume, percent: number): SoundSettings {
+  return { ...settings, [volume]: percent, muted: settings.muted && volume !== 'master' };
+}
+
+export type SoundLevel = 'muted' | 'off' | 'low' | 'high';
+
+export function soundLevel({ muted, master }: SoundSettings): SoundLevel {
+  if (muted) return 'muted';
+  if (master === 0) return 'off';
+  return master < 50 ? 'low' : 'high';
 }
 
 export function volumeGain(percent: number, muted = false): number {

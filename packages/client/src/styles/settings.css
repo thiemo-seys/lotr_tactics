@@ -1,0 +1,234 @@
+.hud-menu-list.settings-panel {
+  gap: 0;
+  width: 400px;
+  max-width: calc(100vw - 28px);
+  padding: 0;
+}
+
+.settings-tabs {
+  display: flex;
+  flex: none;
+  border-bottom: 1px solid var(--panel-edge);
+}
+
+.settings-tab {
+  flex: 1;
+  height: 44px;
+  font: 700 13.5px/1 var(--font-display);
+  color: var(--text-muted);
+  cursor: pointer;
+  background: none;
+  border: 0;
+}
+
+.settings-tab:hover {
+  color: var(--parchment-light);
+}
+
+.settings-tab[aria-selected='true'] {
+  color: var(--gold-bright);
+  background: rgba(255, 220, 170, 0.07);
+  box-shadow: inset 0 -3px var(--gold-bright);
+}
+
+.settings-tab:focus-visible,
+.settings-panel .hud-menu-item:focus-visible {
+  outline: 2px solid var(--gold-bright);
+  outline-offset: -4px;
+}
+
+.settings-page {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 9px;
+}
+
+.settings-page[hidden] {
+  display: none;
+}
+
+.settings-section {
+  display: contents;
+}
+
+.settings-panel .hud-menu-group {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+
+#display-settings .hud-menu-heading,
+#to-viewer[hidden]:is([hidden] + *) + #book-settings .hud-menu-heading {
+  margin-top: 0;
+  border-top: 0;
+}
+
+.settings-panel .settings-leave {
+  flex: none;
+  height: 46px;
+  padding: 0 21px;
+  border-top: 1px solid var(--panel-edge);
+  border-radius: 0;
+}
+
+.sound-quick {
+  position: relative;
+}
+
+.hud-menu-list.sound-quick-panel {
+  right: 50%;
+  gap: 10px;
+  align-items: center;
+  width: 46px;
+  min-width: 0;
+  padding: 12px 0;
+  overflow: visible;
+  visibility: hidden;
+  transform: translateX(50%);
+}
+
+.sound-quick-panel::before {
+  position: absolute;
+  right: 0;
+  bottom: 100%;
+  left: 0;
+  height: 10px;
+  content: '';
+}
+
+.sound-quick:has(:focus-visible) .sound-quick-panel,
+.sound-quick:active .sound-quick-panel {
+  visibility: visible;
+}
+
+@media (hover: hover) {
+  .sound-quick:hover .sound-quick-panel {
+    visibility: visible;
+  }
+}
+
+@media (hover: none) {
+  .sound-quick:active .sound-quick-panel {
+    visibility: hidden;
+  }
+}
+
+.hud-group:has(#settings-panel:not([hidden])) .sound-quick-panel {
+  display: none;
+}
+
+.topbar:has(.sound-quick:is(:hover, :active, :focus-within)) {
+  z-index: var(--z-dropdown);
+}
+
+.sound-field {
+  display: grid;
+  grid-template-columns: 18px 66px 1fr 26px;
+  gap: 10px;
+  align-items: center;
+  height: 38px;
+  padding: 0 12px;
+  font: 700 13.5px/1 var(--font-display);
+  color: var(--parchment-light);
+}
+
+.sound-field .icon {
+  width: 18px;
+  height: 18px;
+  color: var(--brass);
+}
+
+.sound-value {
+  font: 600 12px/1 var(--font-mono);
+  color: var(--brass);
+  text-align: right;
+}
+
+.is-muted :is(.sound-slider, .sound-value) {
+  opacity: 0.45;
+}
+
+.sound-slider {
+  --fill: calc(7px + (100% - 14px) * var(--value) / 100);
+  --towards: to right;
+  width: 100%;
+  height: 18px;
+  margin: 0;
+  appearance: none;
+  cursor: pointer;
+  background: linear-gradient(var(--towards), var(--gold-deep), var(--gold-bright) var(--fill), #0b0f15 var(--fill)) center / 100% 6px no-repeat;
+  border-radius: 3px;
+}
+
+.sound-quick-panel .sound-slider {
+  --towards: to top;
+  width: 18px;
+  height: 112px;
+  writing-mode: vertical-lr;
+  direction: rtl;
+  background-size: 6px 100%;
+}
+
+.sound-slider::-webkit-slider-thumb {
+  box-sizing: border-box;
+  width: 14px;
+  height: 14px;
+  appearance: none;
+  background: var(--gold-bright);
+  border: 2px solid var(--gold-ink);
+  border-radius: 2px;
+  transform: rotate(45deg);
+}
+
+.sound-slider::-moz-range-thumb {
+  box-sizing: border-box;
+  width: 14px;
+  height: 14px;
+  background: var(--gold-bright);
+  border: 2px solid var(--gold-ink);
+  border-radius: 2px;
+  transform: rotate(45deg);
+}
+
+.sound-slider:focus-visible {
+  outline: none;
+  box-shadow: var(--focus);
+}
+
+.sound-choice {
+  grid-template-columns: 1fr auto;
+}
+
+.sound-options {
+  display: grid;
+  grid-auto-columns: 1fr;
+  grid-auto-flow: column;
+  padding: 2px;
+  border: 1px solid var(--border-strong);
+  border-radius: 6px;
+}
+
+.sound-option {
+  height: 26px;
+  padding: 0 12px;
+  font: 700 12.5px/1 var(--font-display);
+  color: var(--parchment-light);
+  cursor: pointer;
+  background: none;
+  border: 0;
+  border-radius: 4px;
+}
+
+.sound-option:hover {
+  background: rgba(255, 220, 170, 0.1);
+}
+
+.sound-option[aria-pressed='true'] {
+  color: var(--gold-ink);
+  background: var(--brass);
+}
+
+.sound-option:focus-visible {
+  outline: none;
+  box-shadow: var(--focus);
+}

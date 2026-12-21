@@ -1,4 +1,4 @@
-import { CROSSFADE, type Cue, type MusicFile, type SoundSettings } from './sound.js';
+import { CROSSFADE, heard, type Cue, type MusicFile, type SoundSettings } from './sound.js';
 
 export const OUTCOME_MUSIC: Readonly<Partial<Record<Cue, MusicFile>>> = { victory: 'victory', defeat: 'defeat' };
 
@@ -8,7 +8,7 @@ export const OUTCOME_LEVEL = 140;
 
 export function outcomeMusic(name: Cue, settings: SoundSettings): MusicFile | null {
   const file = OUTCOME_MUSIC[name];
-  return file === undefined || settings.muted || settings.music === 0 ? null : file;
+  return file === undefined || !heard(settings, 'music') ? null : file;
 }
 
 export type FileState = 'ready' | 'loading' | 'missing' | null;
@@ -16,7 +16,7 @@ export type FileState = 'ready' | 'loading' | 'missing' | null;
 export function outcomeOrSting(name: Cue, settings: SoundSettings, state: (file: MusicFile) => FileState): MusicFile | 'sting' | 'none' {
   const file = outcomeMusic(name, settings);
   if (file !== null && state(file) === 'ready') return file;
-  return settings.muted || settings.effects === 0 ? 'none' : 'sting';
+  return !heard(settings, 'effects') ? 'none' : 'sting';
 }
 
 export const DECLICK = 0.02;
