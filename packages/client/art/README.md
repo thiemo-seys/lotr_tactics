@@ -158,7 +158,7 @@ Triangles, Budget and Rig are the 1★ model's; 2★ and 3★ are the triangles 
 | Treebeard | Ent | `units/treebeard.py` | 3,849 | 4,000 | 19 bones, 7 clips | 4,153, rigged | 3,972 |
 | Sauron | Dark Lord | `units/sauron.py` | 3,774 | 4,000 | 16 bones, 7 clips | 4,052, rigged | 4,112 |
 | Olog-hai | Troll | `units/olog-hai.py` | 843 | 4,000 | 16 bones, 7 clips | 863, rigged | 911 |
-| Shelob | Spider | `units/shelob.py` | 1,225 | 4,000 | 30 bones, 7 clips | 1,588, rigged | 1,672 |
+| Shelob | Spider | `units/shelob.py` | 3,812 | 4,000 | 30 bones, 7 clips | 4,399, rigged | 4,776 |
 
 
 ## Monsters and summons
