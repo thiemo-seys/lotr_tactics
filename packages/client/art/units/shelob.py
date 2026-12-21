@@ -10,12 +10,12 @@ from footwork import stride_length
 from kit import (
     LARGE_BUDGET,
     V,
-    bent_tube,
     bone,
     cone,
     finish,
     loft,
     material,
+    mirror,
     nearest_on_polyline,
     part,
     reset,
@@ -53,26 +53,88 @@ def make_materials():
     )
 
 
-def ring(y, rx, rz, cz, n, phase=0.0):
-    return [V(rx * math.cos(a), y, cz + rz * math.sin(a))
-            for a in (math.radians(phase) + math.tau * i / n for i in range(n))]
+def hermite(rows, y):
+    ys = [r[0] for r in rows]
+    y = min(max(y, ys[0]), ys[-1])
+    i = 0
+    while i < len(rows) - 2 and y > ys[i + 1]:
+        i += 1
+
+    def slope(j):
+        a, b = max(j - 1, 0), min(j + 1, len(rows) - 1)
+        return [(q - p) / (ys[b] - ys[a]) for p, q in zip(rows[a][1:], rows[b][1:])]
+
+    h = ys[i + 1] - ys[i]
+    u = (y - ys[i]) / h
+    weights = (2 * u**3 - 3 * u**2 + 1, (u**3 - 2 * u**2 + u) * h, -2 * u**3 + 3 * u**2, (u**3 - u**2) * h)
+    return tuple(sum(w * x for w, x in zip(weights, values))
+                 for values in zip(rows[i][1:], slope(i), rows[i + 1][1:], slope(i + 1)))
 
 
-def hull(name, rows, front, back, mats, paint=None, n=8, phase=0.0):
-    rings = [ring(y, rx, rz, cz, n, phase) for y, rx, rz, cz in rows]
+def through(points):
+    points = [Vector(p) for p in points]
+    k = len(points) - 1
+
+    def at(t):
+        s = min(max(t, 0.0), 1.0) * k
+        i = min(int(s), k - 1)
+        u = s - i
+        p0, p1, p2, p3 = points[max(i - 1, 0)], points[i], points[i + 1], points[min(i + 2, k)]
+        m1, m2 = 0.5 * (p2 - p0), 0.5 * (p3 - p1)
+        return ((2 * u**3 - 3 * u**2 + 1) * p1 + (u**3 - 2 * u**2 + u) * m1
+                + (-2 * u**3 + 3 * u**2) * p2 + (u**3 - u**2) * m2)
+
+    return at
+
+
+def shell(name, rings, mats, paint=None, start=None, end=None):
+    n = len(rings[0])
     verts, faces, bands = loft(rings)
     face_mats = [paint(b, k % n) if paint else 0 for k, b in enumerate(bands)]
-    first, last = len(verts), len(verts) + 1
-    verts += [Vector(front), Vector(back)]
-    end = (len(rows) - 1) * n
-    for i in range(n):
-        faces.append((i, (i + 1) % n, first))
-        face_mats.append(paint(-1, i) if paint else 0)
-        faces.append((end + i, end + (i + 1) % n, last))
-        face_mats.append(paint(len(rows) - 1, i) if paint else 0)
-    axis = nearest_on_polyline([Vector(front)] + [V(0, y, cz) for y, _, _, cz in rows] + [Vector(back)])
-    faces = wind(verts, faces, inside=axis)
-    return part(name, verts, faces, mats, face_mats)
+    centres = [sum(ring, Vector()) / n for ring in rings]
+    for close, first, band in ((start, 0, -1), (end, (len(rings) - 1) * n, len(rings) - 1)):
+        if close is None:
+            continue
+        verts.append(Vector(close))
+        faces += [(first + i, first + (i + 1) % n, len(verts) - 1) for i in range(n)]
+        face_mats += [paint(band, i) if paint else 0 for i in range(n)]
+    axis = [Vector(p) for p in (start,) if p is not None] + centres + [Vector(p) for p in (end,) if p is not None]
+    return part(name, verts, wind(verts, faces, inside=nearest_on_polyline(axis)), mats, face_mats)
+
+
+KEEL = ((0, 1.16), (60, 1.0), (122, 0.94), (180, 0.84), (238, 0.94), (300, 1.0))
+SHIN = ((0, 1.08), (60, 1.0), (122, 0.94), (180, 0.86), (238, 0.94), (300, 1.0))
+SWELL = ((0, 1.08), (60, 1.0), (120, 0.96), (180, 0.92), (240, 0.96), (300, 1.0))
+
+
+def axis_of(path, t):
+    return (path(t + 0.01) - path(t - 0.01)).normalized()
+
+
+def limb_rings(path, stations, dorsal, profile=KEEL):
+    rings = []
+    for t, w, d in stations:
+        p, axis = path(t), axis_of(path, t)
+        up = (dorsal - dorsal.dot(axis) * axis).normalized()
+        side = axis.cross(up)
+        rings.append([p + f * (w * math.sin(math.radians(a)) * side + d * math.cos(math.radians(a)) * up)
+                      for a, f in profile])
+    return rings
+
+
+def limb(name, path, stations, dorsal, mats, band_mats, start=None, end=None, profile=KEEL):
+    def paint(band, _):
+        return band_mats[min(max(band, 0), len(band_mats) - 1)]
+
+    return shell(name, limb_rings(path, stations, dorsal, profile), mats, paint, start, end)
+
+
+def spine(name, path, t, dorsal, reach, lean, mat, radius=0.012, length=0.08, sink=0.03):
+    p, axis = path(t), axis_of(path, t)
+    up = (dorsal - dorsal.dot(axis) * axis).normalized()
+    out = (reach * axis.cross(up) + lean * up).normalized()
+    base = p + sink * out
+    cone(name, base, base + length * (out + 0.5 * axis).normalized(), radius, mat, n=3, back=None)
 
 
 BODY = [
@@ -86,45 +148,98 @@ BODY = [
 BODY_FRONT, BODY_BACK = V(0, -0.555, 0.585), V(0, 0.065, 0.54)
 THORAX = V(0, 0.0, 0.55)
 BROW = V(0, -0.5, 0.63)
+CARAPACE_SIDE = ((58, 1.0), (26, 1.0), (6, 1.05), (-14, 0.9), (-50, 0.97))
+CARAPACE_ROWS = ((-0.53, 1.0), (-0.49, 1.02), (-0.43, 1.04), (-0.36, 1.0), (-0.28, 0.94), (-0.19, 1.0),
+                 (-0.1, 0.99), (-0.03, 0.97), (0.035, 1.0))
+
+
+def carapace_profile():
+    side = list(CARAPACE_SIDE)
+    return [(90, 1.0)] + side + [(-90, 1.0)] + [(180 - a, f) for a, f in reversed(side)]
+
+
+def carapace_ring(y, top):
+    rx, rz, cz = hermite(BODY, y)
+    ring = []
+    for a, f in carapace_profile():
+        r = math.radians(a)
+        lift = top if math.sin(r) > 0.5 else 1.0
+        ring.append(V(f * rx * math.cos(r), y, cz + f * lift * rz * math.sin(r)))
+    return ring
+
+
+def carapace():
+    upper = [math.sin(math.radians(a)) > 0.09 for a, _ in carapace_profile()]
+    n = len(upper)
+
+    def paint(_, i):
+        return 0 if upper[i] and upper[(i + 1) % n] else 1
+
+    rings = [carapace_ring(y, top) for y, top in CARAPACE_ROWS]
+    shell('fore-body', rings, [M['chitin'], M['hide']], paint, BODY_FRONT, BODY_BACK)
+
 
 EYES = [
-    (V(0.048, -0.538, 0.612), V(0.35, -1, 0.35), 0.03, 4),
-    (V(0.105, -0.49, 0.648), V(0.9, -0.8, 0.5), 0.018, 3),
-    (V(0.038, -0.505, 0.672), V(0.15, -0.7, 0.9), 0.019, 3),
-    (V(0.098, -0.43, 0.69), V(0.5, -0.4, 1), 0.016, 3),
+    (V(0.048, -0.538, 0.612), V(0.35, -1, 0.35), 0.03, 8),
+    (V(0.105, -0.49, 0.648), V(0.9, -0.8, 0.5), 0.018, 6),
+    (V(0.038, -0.505, 0.672), V(0.15, -0.7, 0.9), 0.019, 6),
+    (V(0.098, -0.43, 0.69), V(0.5, -0.4, 1), 0.016, 6),
 ]
 
 
-def fore_body():
-    hull('fore-body', BODY, BODY_FRONT, BODY_BACK, [M['chitin']])
+def circle(centre, nrm, radius, height, k):
+    u = nrm.orthogonal().normalized()
+    w = nrm.cross(u)
+    return [centre + height * nrm + radius * (math.cos(a) * u + math.sin(a) * w)
+            for a in (math.tau * j / k for j in range(k))]
+
+
+def sided(p, s):
+    return p if s > 0 else mirror(p)
+
+
+def eyes():
     for i, (c, look, r, k) in enumerate(EYES):
+        nrm = look.normalized()
+        dome = [circle(c, nrm, r, -0.004, k), circle(c, nrm, 0.82 * r, 0.32 * r, k)]
+        apex = c + 0.62 * r * nrm
+        rim = [circle(c, nrm, 1.5 * r, -0.01, k), circle(c, nrm, 1.12 * r, 0.01, k)] if i == 0 else None
         for s in (1, -1):
-            centre = V(s * c.x, c.y, c.z)
-            nrm = V(s * look.x, look.y, look.z).normalized()
-            u = nrm.orthogonal().normalized()
-            w = nrm.cross(u)
-            base = [centre - 0.004 * nrm + r * (math.cos(a) * u + math.sin(a) * w)
-                    for a in (math.tau * j / k for j in range(k))]
-            apex = centre + 0.55 * r * nrm
-            part(f'eye-{i}-{s}', base + [apex], [(j, (j + 1) % k, k) for j in range(k)], M['eyes'],
-                 inside=centre - 0.05 * nrm)
+            shell(f'eye-{i}-{s}', [[sided(p, s) for p in ring] for ring in dome], M['eyes'], end=sided(apex, s))
+            if rim:
+                verts, faces, _ = loft([[sided(p, s) for p in ring] for ring in rim])
+                part(f'eye-rim-{s}', verts, faces, M['chitin'], inside=sided(c - 0.05 * nrm, s))
+
+
+def fore_body():
+    carapace()
+    eyes()
     joint('thorax', THORAX)
     joint('brow', BROW)
 
 
 FANGS = [V(0.055, -0.50, 0.50), V(0.066, -0.585, 0.42), V(0.042, -0.595, 0.31)]
 FANG_TIP = V(0.022, -0.565, 0.235)
+FANG_LINE = [FANGS[0], V(0.064, -0.553, 0.473), FANGS[1], V(0.06, -0.6, 0.365), FANGS[2], V(0.03, -0.585, 0.268),
+             FANG_TIP]
+FANG_STATIONS = ((0.0, 0.046, 0.046), (0.07, 0.055, 0.057), (0.15, 0.06, 0.063), (0.24, 0.053, 0.055),
+                 (0.31, 0.042, 0.043), (0.36, 0.034, 0.035), (0.5, 0.032, 0.033), (0.67, 0.025, 0.026),
+                 (0.84, 0.016, 0.017))
+FANG_BANDS = (0, 0, 0, 0, 1, 2, 2, 2)
+CHELICERA_BRISTLES = ((0.1, 0.8, 0.6), (0.18, -0.7, 0.7), (0.24, 0.2, 1.0))
 
 
 def fangs():
     for s, side in ((1, 'l'), (-1, 'r')):
-        points = [V(s * p.x, p.y, p.z) for p in FANGS]
-        tip = V(s * FANG_TIP.x, FANG_TIP.y, FANG_TIP.z)
+        path = through([V(s * p.x, p.y, p.z) for p in FANG_LINE])
+        front = V(0.3 * s, -1, 0.2)
         with bone(f'fang_{side}'):
-            bent_tube(f'fang-{side}', points, [0.05, 0.036, 0.022], [M['chitin'], M['fang']], band_mats=[0, 1],
-                      n=5, end=tip)
-        joint(f'fang_base_{side}', points[0])
-        joint(f'fang_tip_{side}', tip)
+            limb(f'fang-{side}', path, FANG_STATIONS, front, [M['chitin'], M['hide'], M['fang']], FANG_BANDS,
+                 start=path(0) - 0.03 * axis_of(path, 0), end=path(1), profile=SWELL)
+            for k, (t, reach, lean) in enumerate(CHELICERA_BRISTLES):
+                spine(f'bristle-{side}-{k}', path, t, front, s * reach, lean, M['leg'], radius=0.009, length=0.05)
+        joint(f'fang_base_{side}', path(0))
+        joint(f'fang_tip_{side}', path(1))
 
 
 ABDOMEN = [
@@ -137,33 +252,147 @@ ABDOMEN = [
     (0.69, 0.15, 0.12, 0.55),
 ]
 ABDOMEN_FRONT, ABDOMEN_TIP = V(0, -0.02, 0.57), V(0, 0.73, 0.53)
-ABDOMEN_SIDES = 10
-ABDOMEN_PHASE = 72
+ABDOMEN_ROWS = (0.02, 0.06, 0.11, 0.17, 0.24, 0.31, 0.38, 0.45, 0.52, 0.575, 0.625, 0.665, 0.69)
+ABDOMEN_FOLDS = (1, 1, 1, 0.975, 1, 0.975, 1, 0.975, 1, 0.975, 1, 1, 1)
+ABDOMEN_END = (0.712, 0.085, 0.07, 0.546)
+ABDOMEN_SIDES = 16
+ABDOMEN_SCALE = 0.975
+ABDOMEN_RIDGE = 1.03
 PEDICEL = V(0, 0.03, 0.6)
-MARKS = {
-    'team': {(1, 9), (1, 1), (2, 0), (3, 9), (3, 0), (3, 1), (4, 0)},
-    'livid': {(1, 0), (2, 2), (2, 8), (3, 3), (3, 7), (4, 2), (4, 8), (5, 0), (2, 4), (4, 6)},
-}
+BLOTCHES = [
+    (0.17, 90, 0.05, 0), (0.3, 18, 0.075, 1), (0.28, 164, 0.07, 2), (0.45, 204, 0.07, 3), (0.46, 336, 0.072, 4),
+    (0.585, 150, 0.055, 5), (0.58, 30, 0.06, 6), (0.665, 90, 0.04, 0), (0.33, 240, 0.06, 1),
+    (0.57, 300, 0.06, 2), (0.17, 304, 0.05, 3), (0.37, 128, 0.035, 4), (0.36, 52, 0.035, 5), (0.15, 214, 0.045, 6),
+]
+JITTER = (0.0, 0.22, -0.12, 0.16, -0.18, 0.1, -0.06)
+BRISTLES = [(0.64, 30, 0.07), (0.6, 62, 0.07), (0.67, 340, 0.06), (0.6, 300, 0.07), (0.26, 300, 0.07),
+            (0.42, 286, 0.07)]
+CHEVRON = [(0.15 + 0.125 * (1 - abs(k - 4) / 4), 54 + 9 * k) for k in range(9)]
+BAR = [(0.45, 34 + 14 * k) for k in range(9)]
+TAIL = [(0.525, 90), (0.575, 90), (0.63, 90)]
 STING_LINE = [V(0, 0.62, 0.56), V(0, 0.72, 0.51), V(0, 0.775, 0.43)]
 STING_POINT = V(0, 0.775, 0.34)
 
 
-def abdomen():
-    def paint(band, face):
-        for k, name in enumerate(('team', 'livid'), 1):
-            if (band, face) in MARKS[name]:
-                return k
-        return 0
+def abdomen_ring(y, rx, rz, cz, fold=1.0):
+    rx, rz = ABDOMEN_SCALE * rx, ABDOMEN_SCALE * rz
+    ring = []
+    for i in range(ABDOMEN_SIDES):
+        a = math.radians(90 + 360 * i / ABDOMEN_SIDES)
+        f = (ABDOMEN_RIDGE if i == 0 else 1.0) * (1 - (1 - fold) * max(0.0, math.sin(a)))
+        ring.append(V(f * rx * math.cos(a), y, cz + f * rz * math.sin(a)))
+    return ring
 
-    hull('abdomen', ABDOMEN, ABDOMEN_FRONT, ABDOMEN_TIP, [M['hide'], M['team'], M['livid']], paint,
-         n=ABDOMEN_SIDES, phase=ABDOMEN_PHASE)
+
+def abdomen_rings():
+    rings = [abdomen_ring(y, *hermite(ABDOMEN, y), fold) for y, fold in zip(ABDOMEN_ROWS, ABDOMEN_FOLDS)]
+    return rings + [abdomen_ring(*ABDOMEN_END)]
+
+
+def angle_on_abdomen(p):
+    rx, rz, cz = hermite(ABDOMEN, p.y)
+    return math.degrees(math.atan2((p.z - cz) / rz, p.x / rx)) % 360
+
+
+def on_hull(rings, y, degrees):
+    ys = ABDOMEN_ROWS
+    j = 0
+    while j < len(ys) - 2 and y > ys[j + 1]:
+        j += 1
+    v = (y - ys[j]) / (ys[j + 1] - ys[j])
+    u = ((degrees - 90) % 360) / (360 / ABDOMEN_SIDES)
+    i0 = int(u) % ABDOMEN_SIDES
+    i1 = (i0 + 1) % ABDOMEN_SIDES
+    f = u - int(u)
+    near = rings[j][i0].lerp(rings[j][i1], f)
+    far = rings[j + 1][i0].lerp(rings[j + 1][i1], f)
+    return near.lerp(far, v)
+
+
+def abdomen_axis(p):
+    return V(0, p.y, hermite(ABDOMEN, p.y)[2])
+
+
+def hull_normal(rings, y, degrees):
+    along = on_hull(rings, y + 0.004, degrees) - on_hull(rings, y - 0.004, degrees)
+    round_ = on_hull(rings, y, degrees + 1) - on_hull(rings, y, degrees - 1)
+    n = along.cross(round_).normalized()
+    p = on_hull(rings, y, degrees)
+    return n if n.dot(p - abdomen_axis(p)) > 0 else -n
+
+
+def abdomen_at(y, degrees, out=1.0):
+    p = on_hull(abdomen_rings(), y, degrees)
+    centre = abdomen_axis(p)
+    return centre + out * (p - centre)
+
+
+def blotch(name, rings, y, a, size, turn, mat, edge=-0.003, crest=0.006):
+    rx, rz, _ = hermite(ABDOMEN, y)
+    reach = math.sqrt((rx * math.cos(math.radians(a))) ** 2 + (rz * math.sin(math.radians(a))) ** 2)
+    k = len(JITTER)
+    edge_points = []
+    for j in range(k):
+        b = math.tau * j / k
+        r = size * (1 + JITTER[(j + turn) % k])
+        at_y, at_a = y + r * math.sin(b), a + math.degrees(r * math.cos(b) / reach)
+        edge_points.append(on_hull(rings, at_y, at_a) + edge * hull_normal(rings, at_y, at_a))
+    centre = on_hull(rings, y, a) + crest * hull_normal(rings, y, a)
+    verts = edge_points + [centre]
+    part(name, verts, [(j, (j + 1) % k, k) for j in range(k)], mat, inside=abdomen_axis)
+
+
+def mark(name, rings, path, half, mat, edge=0.003, crest=0.013):
+    centres = [on_hull(rings, y, a) for y, a in path]
+    normals = [hull_normal(rings, y, a) for y, a in path]
+    rows = []
+    for k, (p, n) in enumerate(zip(centres, normals)):
+        ways = [(centres[j + 1] - centres[j]).normalized() for j in (k - 1, k) if 0 <= j < len(centres) - 1]
+        sides = [n.cross(w).normalized() for w in ways]
+        side = sum(sides, Vector()).normalized()
+        side *= 1 / max(0.5, side.dot(sides[0]))
+        row = []
+        for q in (p + half * side, p - half * side):
+            y = q.y
+            a = angle_on_abdomen(q)
+            row.append(on_hull(rings, y, a) + edge * hull_normal(rings, y, a))
+        rows.append([row[0], p + crest * n, row[1]])
+    verts = [q for row in rows for q in row]
+    faces = []
+    for k in range(len(rows) - 1):
+        a, b = 3 * k, 3 * (k + 1)
+        faces += [(a, a + 1, b + 1, b), (a + 1, a + 2, b + 2, b + 1)]
+    part(name, verts, faces, mat, inside=abdomen_axis)
+
+
+def abdomen():
+    rings = abdomen_rings()
+
+    shell('abdomen', rings, M['hide'], start=ABDOMEN_FRONT, end=ABDOMEN_TIP)
+    for k, (y, a, size, turn) in enumerate(BLOTCHES):
+        blotch(f'blotch-{k}', rings, y, a, size, turn, M['livid'])
+    for k, (y, a, length) in enumerate(BRISTLES):
+        for s in (1, -1):
+            at = a if s > 0 else 180 - a
+            n = hull_normal(rings, y, at)
+            base = on_hull(rings, y, at) - 0.01 * n
+            cone(f'abdomen-bristle-{k}-{s}', base, base + length * (n + V(0, 0.6, 0.15)).normalized(), 0.011,
+                 M['leg'], n=3, back=None)
+    mark('chevron', rings, CHEVRON, 0.075, M['team'])
+    mark('bar', rings, BAR, 0.078, M['team'])
+    mark('bar-tail', rings, TAIL, 0.058, M['team'])
     joint('pedicel', PEDICEL)
     joint('sting_base', STING_LINE[0])
 
 
+STING_STATIONS = ((0.0, 0.064, 0.064), (0.22, 0.058, 0.06), (0.36, 0.044, 0.045), (0.47, 0.048, 0.05),
+                  (0.6, 0.036, 0.037), (0.78, 0.025, 0.026))
+STING_BANDS = (0, 0, 0, 0, 1)
+
+
 def sting():
-    bent_tube('sting', STING_LINE, [0.06, 0.045, 0.03], [M['sting'], M['fang']], band_mats=[0, 1], n=5,
-              end=STING_POINT)
+    path = through(STING_LINE + [STING_POINT])
+    limb('sting', path, STING_STATIONS, V(0, 1, 0.3), [M['sting'], M['fang']], STING_BANDS, end=path(1))
     joint('sting_tip', STING_POINT)
 
 
@@ -175,7 +404,18 @@ LEGS = {
 }
 KNEE, ANKLE = 0.56, 0.9
 SIDES = (('l', 1), ('r', -1))
-LEG_SIDES = 5
+FEMUR = ((0.02, 0.05, 0.05), (0.11, 0.055, 0.055), (0.19, 0.043, 0.044), (0.3, 0.056, 0.058), (0.58, 0.047, 0.049),
+         (0.8, 0.05, 0.052), (0.87, 0.064, 0.066), (0.94, 0.08, 0.082), (0.99, 0.077, 0.079))
+FEMUR_BANDS = (1, 1, 3, 0, 0, 0, 2, 2)
+TIBIA = ((0.0, 0.05, 0.05), (0.06, 0.055, 0.055), (0.12, 0.061, 0.061), (0.17, 0.043, 0.045), (0.22, 0.052, 0.054),
+         (0.5, 0.044, 0.046), (0.86, 0.037, 0.039), (0.93, 0.048, 0.05), (1.0, 0.045, 0.046))
+TIBIA_BANDS = (1, 1, 1, 3, 0, 0, 1, 1)
+FOOT = ((0.0, 0.038, 0.038), (0.45, 0.031, 0.032), (0.63, 0.022, 0.023), (0.69, 0.027, 0.028), (0.88, 0.019, 0.02))
+FOOT_BANDS = (0, 0, 3, 0)
+SPINED_FEMURS = (1, 2, 3)
+FEMUR_SPINES = ((0.4, 0.6, -0.8), (0.52, -0.6, -0.8), (0.66, 0.6, -0.8))
+TIBIA_SPINES = ((0.27, 1, 0), (0.4, -1, 0), (0.53, 1, 0), (0.68, -1, 0))
+HIND_TIBIA_SPINES = ((0.27, 0.35, 1), (0.4, -0.35, 1), (0.53, 0.35, 1), (0.68, -0.35, 1))
 
 
 def leg_joints(n, s):
@@ -189,33 +429,43 @@ def leg_joints(n, s):
     return hip, knee, ankle, claw
 
 
+def femur_path(n, s):
+    hip, knee, _, claw = leg_joints(n, s)
+    out = V(claw.x - hip.x, claw.y - hip.y, 0).normalized()
+    bow = -0.03 * out + V(0, 0, 0.03)
+    return lambda t: hip.lerp(knee, t) + math.sin(math.pi * t) * bow
+
+
 def leg(n, side, s):
     hip, knee, ankle, claw = leg_joints(n, s)
     out = V(claw.x - hip.x, claw.y - hip.y, 0).normalized()
+    dorsal = knee - hip.lerp(ankle, 0.5)
+    femur = femur_path(n, s)
+
+    def tibia(t):
+        return knee.lerp(ankle, t) + math.sin(math.pi * t) * 0.06 * out
+
+    def foot(t):
+        return ankle.lerp(claw, t)
+
+    mats = [M['leg'], M['knob'], M['team'], M['chitin']]
     with bone(f'leg_{n}_1_{side}'):
-        points = [hip, hip.lerp(knee, 0.5) - 0.03 * out + V(0, 0, 0.03), hip.lerp(knee, 0.86), knee]
-        peak = knee + 0.07 * (knee - points[2]).normalized() + V(0, 0, 0.03)
-        bent_tube(f'femur-{n}-{side}', points, [0.05, 0.046, 0.064, 0.078], [M['leg'], M['team']],
-                  band_mats=[0, 0, 1], n=LEG_SIDES, phase=18 * s, end=peak)
+        peak = knee + 0.07 * axis_of(femur, 0.97) + V(0, 0, 0.03)
+        limb(f'femur-{n}-{side}', femur, FEMUR, dorsal, mats, FEMUR_BANDS,
+             start=hip - 0.03 * axis_of(femur, 0), end=peak)
+        for k, (t, reach, lean) in enumerate(FEMUR_SPINES if n in SPINED_FEMURS else ()):
+            spine(f'spine-{n}-{side}-f{k}', femur, t, dorsal, s * reach, lean, M['knob'])
     with bone(f'leg_{n}_2_{side}'):
-        points = [knee, knee.lerp(ankle, 0.1), knee.lerp(ankle, 0.5) + 0.06 * out, knee.lerp(ankle, 0.92), ankle]
-        bent_tube(f'tibia-{n}-{side}', points, [0.06, 0.054, 0.04, 0.048, 0.05],
-                  [M['knob'], M['leg']], band_mats=[0, 1, 1, 0], n=LEG_SIDES, phase=18 * s,
-                  start=knee + 0.015 * (knee - points[1]).normalized())
-        way = (ankle - knee).normalized()
-        across = way.cross(V(0, 0, 1)).normalized() * s
-        if across.dot(out) < 0:
-            across = -across
-        for k, t in enumerate((0.3, 0.62)):
-            base = knee.lerp(ankle, t) + 0.06 * out * (1 - abs(t - 0.5) / 0.5)
-            tip = base + 0.075 * (0.8 * across + 0.2 * way + V(0, 0, 0.25)).normalized()
-            cone(f'spine-{n}-{side}-{k}', base - 0.012 * across, tip, 0.016, M['leg'], n=3, back=None)
+        limb(f'tibia-{n}-{side}', tibia, TIBIA, dorsal, mats, TIBIA_BANDS,
+             start=knee + 0.02 * (knee - tibia(0.1)).normalized(), end=ankle + 0.02 * axis_of(tibia, 1), profile=SHIN)
+        for k, (t, reach, lean) in enumerate(HIND_TIBIA_SPINES if n == max(LEGS) else TIBIA_SPINES):
+            spine(f'spine-{n}-{side}-t{k}', tibia, t, dorsal, s * reach, lean, M['knob'])
     with bone(f'leg_{n}_3_{side}'):
-        points = [ankle, ankle.lerp(claw, 0.55), ankle.lerp(claw, 0.84)]
-        bent_tube(f'foot-{n}-{side}', points, [0.048, 0.034, 0.026], M['leg'], n=LEG_SIDES, phase=18 * s)
-        bend = 0.03 * out
-        cone(f'claw-{n}-{side}', points[-1], claw + bend * 0.3, 0.027, M['trim'], n=LEG_SIDES, phase=18 * s,
-             back=None)
+        limb(f'foot-{n}-{side}', foot, FOOT, dorsal, mats, FOOT_BANDS,
+             start=ankle - 0.015 * axis_of(foot, 0), end=foot(0.93), profile=SHIN)
+        hook = foot(0.95) + 0.006 * out + V(0, 0, 0.004)
+        shell(f'claw-{n}-{side}', limb_rings(through([foot(0.86), hook, claw]), ((0.0, 0.021, 0.021),
+              (0.5, 0.015, 0.015)), dorsal, ((0, 1), (90, 1), (180, 1), (270, 1))), M['trim'], end=claw)
     for k, at in enumerate((hip, knee, ankle, claw)):
         joint(f'leg_{n}_{side}_{k}', at)
 
