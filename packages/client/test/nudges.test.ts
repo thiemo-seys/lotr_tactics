@@ -68,6 +68,21 @@ describe('the mentor\'s nudges (game-spec 12.19)', () => {
     expect([place.card, place.pulsing]).toEqual([null, true]);
   });
 
+  it('never pulse Ready in a Council turn or while a Gift offer waits, even with lessons off', () => {
+    const view = quiet(planningView());
+    const council: MatchView = { ...at(view, 'council'), council: { options: [{ unitId: 'sam', item: 'bow', ring: false, pickedBy: null }], groups: [[view.you, 3]], group: 0 } };
+    const pulses = (waiting: MatchView) => {
+      const nudges = new Nudges();
+      nudges.see(waiting, 0);
+      nudges.tick(QUIET_MS, false, true);
+      return nudges.pulsing;
+    };
+    expect([idOf(council), pulses(council)]).toEqual(['pick', false]);
+    const offered = withMe(view, { giftOffer: ['shire-folk'] });
+    expect([idOf(offered), pulses(offered)]).toEqual(['choose-gift', false]);
+    expect(pulses(view)).toBe(true);
+  });
+
   it('count the quiet again from the person\'s last message or a lesson closing, and wait while a lesson is up', () => {
     const nudges = new Nudges();
     nudges.see(planningView(), 0);
@@ -139,6 +154,17 @@ describe('the mentor\'s nudges (game-spec 12.19)', () => {
       next(fine, QUIET_MS * 3);
       expect([nudges.remembered.short, nudges.card]).toEqual([false, null]);
     }
+  });
+
+  it('that come back at once stop when the board is no longer short, and never point at a Gift offer', () => {
+    const view = planningView();
+    const memory = { ...FRESH_NUDGES, unprompted: NUDGE.unpromptedReadies, short: true };
+    expect(nudgeAt(view, memory)?.id).toBe('place');
+    expect(nudgeAt(withMe(view, { giftOffer: ['shire-folk'] }), memory)).toBeNull();
+    const unit = view.me.bench.find((u) => u !== null)!;
+    const filled = withMe(view, { bench: view.me.bench.map(() => null), board: view.me.board.map((_, i) => (i < view.me.level ? unit : null)) });
+    expect(idOf(filled)).toBe('buy');
+    expect(nudgeAt(filled, memory)).toBeNull();
   });
 
   it('are kept with the lessons, and a saved memory that isn\'t one starts afresh', () => {
