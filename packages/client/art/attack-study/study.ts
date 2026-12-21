@@ -154,7 +154,7 @@ function busesFor(c: AudioContext): Buses {
 }
 
 function level(): number {
-  return (MIX.effects * Number($<HTMLInputElement>('level').value)) / 100;
+  return (MIX.attacks * Number($<HTMLInputElement>('level').value)) / 100;
 }
 
 function show(): void {

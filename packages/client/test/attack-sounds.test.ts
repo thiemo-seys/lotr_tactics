@@ -2,10 +2,11 @@ import { MONSTERS, SUMMONS, TICKS_PER_SECOND, UNITS, fromOffset, type CombatEven
 import { describe, expect, it } from 'vitest';
 import { STUDY_SECONDS, stage } from '../art/attack-study/staging.js';
 import { STUDY } from '../art/attack-study/takes.js';
+import { ATTACK_SOUNDS } from '../src/attack-sounds.js';
 import { ATTACK_FAMILIES, MELEE_FAMILIES, attackFamily, byFamily, type AttackFamily } from '../src/attack-families.js';
 import { ATTACK_RULES, AttackWatch, type AttackFight, type AttackSounds } from '../src/attack-watch.js';
 import { SHOT_LOOKS } from '../src/look.js';
-import { SHOT_DELAY_TICKS } from '../src/playback.js';
+import { Playback, SHOT_DELAY_TICKS } from '../src/playback.js';
 import type { Tone } from '../src/sound.js';
 
 const FIGHTERS = [...Object.keys(UNITS), ...Object.keys(MONSTERS), ...Object.keys(SUMMONS)];
@@ -62,7 +63,7 @@ const damage = (tick: number, source: number, target: number, over: Partial<Extr
   ...over,
 });
 
-describe('attack sounds: families (art/attack-study/README.md, Families and cues)', () => {
+describe('attack sounds: families (game-spec section 12.14)', () => {
   it('give every unit, monster and summon a family, a ranged one from its shot look', () => {
     for (const id of FIGHTERS) expect(ATTACK_FAMILIES).toContain(attackFamily(id as never));
     for (const [id, look] of Object.entries(SHOT_LOOKS)) expect(attackFamily(id as never)).toBe(look.kind);
@@ -71,7 +72,7 @@ describe('attack sounds: families (art/attack-study/README.md, Families and cues
   });
 });
 
-describe('attack sounds: what sounds (art/attack-study/README.md, Families and cues)', () => {
+describe('attack sounds: what sounds (game-spec section 12.14)', () => {
   it('sounds a shot as it leaves, from its archer, and each hit as it lands', () => {
     const watch = new AttackWatch(SOUNDS);
     const parts = watch.hear(
@@ -113,7 +114,7 @@ describe('attack sounds: what sounds (art/attack-study/README.md, Families and c
   });
 });
 
-describe('attack sounds: the mix (art/attack-study/README.md, The rules)', () => {
+describe('attack sounds: the mix (game-spec section 12.14)', () => {
   it('merges hits of one family in one tick into one louder sound', () => {
     const parts = new AttackWatch(SOUNDS).hear(fight(10), [damage(10, 0, 2), damage(10, 0, 3), damage(10, 0, 2)], 'A');
     expect(parts).toHaveLength(1);
@@ -203,5 +204,42 @@ describe('attack-sound study (art/attack-study/README.md, How it plays)', () => 
       expect(combat.isOver()).toBe(false);
       if (tab.kind === 'cue') expect(kinds).toContain(tab.id);
     }
+  });
+});
+
+describe('attack sounds in the game (game-spec section 12.14)', () => {
+  it('are the takes chosen in the attack-sound study', () => {
+    const picks = ['Soft cut', 'Dull crunch', 'Low jab', 'Claw rake', 'Knot and bark', 'Whistle and thunk', 'Sling and thud', 'Glass chime', 'Doubled', 'Whiff', 'Dampened'];
+    expect(STUDY.map((tab) => tab.takes[tab.chosen!]?.name)).toEqual(picks);
+    const impact = [tone(300), { ...tone(2000), wave: 'noise' as const, q: 1 }];
+    for (const tab of STUDY) {
+      for (let k = 0; k < 5; k++) {
+        if (tab.kind === 'family') {
+          const take = tab.takes[tab.chosen!]!;
+          const sound = ATTACK_SOUNDS.families[tab.id];
+          expect(sound.impact(k), tab.id).toEqual(take.impact(k));
+          expect(sound.release?.(k), tab.id).toEqual(take.release?.(k));
+        } else {
+          expect(ATTACK_SOUNDS[tab.id](k, impact), tab.id).toEqual(tab.takes[tab.chosen!]!.play(k, impact));
+        }
+      }
+    }
+  });
+
+  it("sound through a fight's playback, both teams, each part as display time reaches it", () => {
+    const tab = STUDY.find((t) => t.id === 'arrow')!;
+    const playback = new Playback(stage(tab.staging));
+    const watch = new AttackWatch(ATTACK_SOUNDS);
+    const heard = new Set<string>();
+    for (let frame = 0; frame < 4 * 60; frame++) {
+      for (const part of watch.hear(playback, playback.advance(1 / 60), 'A')) {
+        heard.add(`${part.kind}|${part.family}`);
+        expect(part.delay).toBeLessThanOrEqual(SHOT_DELAY_TICKS / TICKS_PER_SECOND + 1e-9);
+      }
+      expect(watch.sounding).toBeLessThanOrEqual(ATTACK_RULES.voices);
+    }
+    expect(heard).toContain('release|arrow');
+    expect(heard).toContain('impact|arrow');
+    expect([...heard].some((h) => h.endsWith('|beast'))).toBe(true);
   });
 });

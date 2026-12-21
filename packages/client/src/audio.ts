@@ -1,5 +1,6 @@
 import musicFiles from 'virtual:music';
 import { ABILITY_FADE, type AbilityHearing } from './ability-watch.js';
+import type { AttackPart } from './attack-watch.js';
 import { assetUrl } from './assets.js';
 import { OUTCOME_FADE, OUTCOME_LEVEL, OUTCOME_MUSIC, outcomeOrSting, trackEntry } from './outcome-music.js';
 import {
@@ -53,6 +54,8 @@ const FADE_STEPS = 16;
 
 const ABILITY_SPREAD = 0.04;
 
+const ATTACK_SPREAD = 0.04;
+
 interface Voice {
   readonly gain: GainNode;
   readonly pitch: number;
@@ -64,6 +67,7 @@ export class SoundSystem {
   private master!: GainNode;
   private effects!: GainNode;
   private abilities!: GainNode;
+  private attacks!: GainNode;
   private music!: GainNode;
   private duck!: GainNode;
   private noise!: AudioBuffer;
@@ -99,6 +103,7 @@ export class SoundSystem {
     this.master.gain.setTargetAtTime(settings.muted ? 0 : 1, now, 0.03);
     this.effects.gain.setTargetAtTime(MIX.effects * volumeGain(settings.effects), now, 0.03);
     this.abilities.gain.setTargetAtTime(MIX.abilities * volumeGain(settings.effects), now, 0.03);
+    this.attacks.gain.setTargetAtTime(MIX.attacks * volumeGain(settings.effects), now, 0.03);
     this.music.gain.setTargetAtTime(MIX.music * volumeGain(settings.music), now, 0.03);
   }
 
@@ -170,6 +175,22 @@ export class SoundSystem {
     }
   }
 
+  hearAttacks(parts: readonly AttackPart[]): void {
+    const context = this.context;
+    if (context === null || context.state !== 'running' || this.settings.muted || this.settings.effects === 0) return;
+    const now = context.currentTime;
+    for (const part of parts) {
+      const gain = context.createGain();
+      gain.gain.value = part.gain / 100;
+      const pan = context.createStereoPanner();
+      pan.pan.value = part.pan / 100;
+      gain.connect(pan).connect(this.attacks);
+      const pitch = (part.pitch / 100) * (1 + (Math.random() * 2 - 1) * ATTACK_SPREAD);
+      for (const tone of part.tones) playTone(context, gain, this.noise, tone, now + part.delay, pitch);
+      setTimeout(() => pan.disconnect(), (part.delay + cueLength({ tones: part.tones }) + 0.3) * 1000);
+    }
+  }
+
   private start(): void {
     if (this.context !== null) {
       if (this.context.state === 'suspended' && !document.hidden) void this.context.resume();
@@ -183,6 +204,8 @@ export class SoundSystem {
     this.effects.connect(this.master);
     this.abilities = context.createGain();
     this.abilities.connect(this.master);
+    this.attacks = context.createGain();
+    this.attacks.connect(this.master);
     this.music = context.createGain();
     this.duck = context.createGain();
     this.music.connect(this.duck).connect(this.master);

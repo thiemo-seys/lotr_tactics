@@ -6,6 +6,8 @@ import { LastBoards, LastFight } from './end.js';
 import { fightHash, fightLink } from './fight-link.js';
 import { PlayFlow, outcomeText } from './flow.js';
 import { AbilityWatch } from './ability-watch.js';
+import { ATTACK_SOUNDS } from './attack-sounds.js';
+import { AttackWatch } from './attack-watch.js';
 import { SoundSystem } from './audio.js';
 import { yourTeam } from './fights.js';
 import { LoadingGate, addProgress } from './loading.js';
@@ -73,6 +75,7 @@ const sound = new SoundSystem(DEFAULT_SOUND);
 soundControls(element('sound'), element('sound-panel'), sound);
 const soundWatch = new SoundWatch();
 const abilityWatch = new AbilityWatch();
+const attackWatch = new AttackWatch(ATTACK_SOUNDS);
 
 const scene = new FightScene(view, 'bench', savedArena());
 arenaMenu(element('hud-menu-list'), scene);
@@ -243,7 +246,9 @@ requestAnimationFrame(function frame(now) {
   if (test.on && flow.show.kind === 'fight') flow.show.playback.speed = test.speed;
   flow.update(seconds, now);
   for (const name of soundWatch.hear(hearing(now))) cue(name);
-  sound.hearAbilities(abilityWatch.hear(flow.show.kind === 'fight' ? flow.show.playback : null, flow.fightEvents));
+  const shown = flow.show.kind === 'fight' ? flow.show : null;
+  sound.hearAbilities(abilityWatch.hear(shown?.playback ?? null, flow.fightEvents));
+  sound.hearAttacks(attackWatch.hear(shown?.playback ?? null, flow.fightEvents, shown === null ? 'A' : yourTeam(shown.fight, flow.you)));
   sound.want(flow.show.kind);
   perf.lap('Game');
   render(now);

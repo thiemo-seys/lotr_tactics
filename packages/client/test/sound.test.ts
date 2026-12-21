@@ -334,6 +334,10 @@ describe('sound settings', () => {
     expect(MIX.effects * volumeGain(DEFAULT_SOUND.effects)).toBeCloseTo(volumeGain(70), 2);
   });
 
+  it('play basic attacks at 70% of the interface sounds, the level they were picked at', () => {
+    expect(MIX.attacks).toBeCloseTo((MIX.effects * 70) / 100, 2);
+  });
+
   it('turn a volume into a gain by its square, and nothing when muted', () => {
     expect([volumeGain(0), volumeGain(50), volumeGain(100), volumeGain(100, true)]).toEqual([0, 0.25, 1, 0]);
   });

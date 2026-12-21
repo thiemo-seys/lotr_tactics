@@ -190,6 +190,7 @@ What changes in the game for the people who play it: new content, changed rules 
 
 ### Sound and music
 
+- **New** Basic attacks have sounds in your fight, by kind of weapon: blades, heavy weapons, spears, beasts' claws and fangs, Treebeard's wood, and arrows, sling stones and bolts as they leave and land. Crits, dodges and hits a shield takes all of each sound different. Your own team's attacks lead; the other team's are quieter. The Effects volume covers them.
 - **New** Gríma, Shagrat, the Olog-hai and the Mouth of Sauron have ability sounds of their own, in place of ones borrowed from other units.
 - **New** Glóin, Alatar, Bandobras, Arwen and Shelob have ability sounds of their own, in place of ones borrowed from other units.
 - **New** Winning or losing your fight plays music in place of the short sting: the call to arms answered in brass and choir for a Victory, broken off onto a tolling bell for a Defeat. The battle music fades out under it and comes back after. With the music off, the stings play as before; a Draw keeps its sting.

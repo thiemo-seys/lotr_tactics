@@ -1,4 +1,4 @@
-import type { Tone } from '../../src/sound.js';
+import type { Tone } from './sound.js';
 
 type Wave = Tone['wave'];
 
