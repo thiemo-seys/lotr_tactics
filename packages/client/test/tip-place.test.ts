@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { TIP_GAP, placeTip, type Box } from '../src/tip-place.js';
+import { TIP_GAP, besideCard, placeTip, type Box } from '../src/tip-place.js';
 
 const view = { width: 1600, height: 900 };
 const card = { width: 300, height: 400 };
@@ -36,5 +36,24 @@ describe('placeTip', () => {
   it('stays where it would go when that already keeps clear', () => {
     const label = box(700, 500, 800, 540);
     expect(placeTip(label, card, view, box(650, 560, 850, 700))).toEqual(placeTip(label, card, view));
+  });
+});
+
+describe('besideCard: a tooltip and the mentor\'s card (game-spec 12.19)', () => {
+  const lesson = box(12, 420, 272, 612);
+
+  it('slides a tooltip that would cover the card sideways, to the nearer side with room, at the same height', () => {
+    const wide = { width: 300, height: 288 };
+    const over = placeTip(box(192, 638, 324, 782), wide, view);
+    expect(over.left).toBe(258 - 150);
+    expect(besideCard(over, wide, view, lesson)).toEqual({ left: 272 + TIP_GAP, top: over.top });
+    expect(besideCard({ left: 1180, top: 500 }, wide, view, box(1300, 420, 1588, 612))).toEqual({ left: 1300 - TIP_GAP - 300, top: 500 });
+  });
+
+  it('leaves one that keeps clear, or with no card or no room, where it is', () => {
+    const at = { left: 500, top: 500 };
+    expect(besideCard(at, card, view, lesson)).toEqual(at);
+    expect(besideCard({ left: 100, top: 450 }, card, view, null)).toEqual({ left: 100, top: 450 });
+    expect(besideCard({ left: 100, top: 450 }, card, { width: 560 }, lesson)).toEqual({ left: 100, top: 450 });
   });
 });

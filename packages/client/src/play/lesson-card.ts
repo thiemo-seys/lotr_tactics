@@ -17,13 +17,14 @@ const STORE_KEY = 'lotr-tactics-lessons';
 
 const PARTS: Readonly<Record<PagePart, readonly string[]>> = {
   mentor: ['#mentor-open'],
+  players: ['#players'],
   ready: ['#timer'],
-  'board-count': ['#stat-board'],
   shop: ['#shop'],
   items: ['#items'],
   hp: ['#stat-hp'],
   'gift-offer': ['#gift-options', '#show-gifts'],
   'buy-xp': ['#buy-xp'],
+  reroll: ['#reroll'],
   gold: ['#stat-gold'],
   'shop-bar': ['#shop-bar'],
   'council-options': ['#options', '#show-council'],
@@ -89,6 +90,16 @@ export class LessonCard {
     document.body.append(this.card);
   }
 
+  boxInto(out: Box): boolean {
+    if (!this.card.checkVisibility({ visibilityProperty: true })) return false;
+    const { left, top, right, bottom } = this.card.getBoundingClientRect();
+    out.left = left;
+    out.top = top;
+    out.right = right;
+    out.bottom = bottom;
+    return true;
+  }
+
   get nudging(): boolean {
     return this.nudges?.pulsing ?? false;
   }
@@ -137,6 +148,10 @@ export class LessonCard {
     for (const pointer of lesson.points) {
       if (pointer.kind === 'units') {
         for (const unit of pointer.units) this.places.push(unit.place);
+        continue;
+      }
+      if (pointer.kind === 'hex') {
+        this.places.push(pointer.place);
         continue;
       }
       const found = targetOf(pointer);
@@ -265,7 +280,7 @@ export class LessonCard {
   }
 }
 
-function targetOf(pointer: Exclude<Pointer, { kind: 'units' }>): { selector: string; rect: Box } | null {
+function targetOf(pointer: Exclude<Pointer, { kind: 'units' | 'hex' }>): { selector: string; rect: Box } | null {
   const selectors = pointer.kind === 'trait' ? [`#traits .trait-row[data-trait="${pointer.trait}"]`] : pointer.kind === 'seal' ? [`#council-order .seal-seat[data-seat="${pointer.seat}"] .seal`] : PARTS[pointer.part];
   for (const selector of selectors) {
     const element = document.querySelector(selector);

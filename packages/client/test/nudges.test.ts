@@ -28,7 +28,7 @@ describe('the mentor\'s nudges (game-spec 12.19)', () => {
     expect(nudges.card).toBeNull();
     nudges.tick(1000 + QUIET_MS, false, false);
     const unit = view.me.bench[bench]!;
-    expect(nudges.card).toEqual({ id: 'place', subject: { unit: unit.unitId }, book: null, points: [{ kind: 'units', units: [{ id: unit.id, place: { bench } }] }, { kind: 'page', part: 'board-count' }] });
+    expect(nudges.card).toEqual({ id: 'place', subject: { unit: unit.unitId }, book: null, points: [{ kind: 'units', units: [{ id: unit.id, place: { bench } }] }, { kind: 'hex', place: { col: 3, row: 3 } }] });
     expect(nudges.pulsing).toBe(false);
   });
 
@@ -115,10 +115,36 @@ describe('the mentor\'s nudges (game-spec 12.19)', () => {
     expect([nudges.card, nudges.pulsing]).toEqual([null, false]);
   });
 
+  it('come back at once, however quickly the person presses Ready, after a fight with room on the board they had the gold to fill', () => {
+    const view = planningView();
+    const benched = view.me.bench.filter((u) => u !== null).length;
+    const nudges = new Nudges({ ...FRESH_NUDGES, unprompted: NUDGE.unpromptedReadies });
+    const next = (from: MatchView, now: number) => {
+      nudges.see(from, now);
+      nudges.see(at(from, 'fight'), now + 1);
+      nudges.see(at(from, 'planning', from.round + 1), now + 2);
+      nudges.tick(now + 2, false, false);
+    };
+    expect(view.me.level - benched).toBeGreaterThan(0);
+    next(view, 0);
+    expect([nudges.remembered.short, nudges.card?.id, nudges.pulsing]).toEqual([true, 'place', false]);
+    nudges.tick(QUIET_MS * 2, false, true);
+    expect([nudges.card, nudges.pulsing]).toEqual([null, false]);
+    nudges.tick(QUIET_MS * 2, false, false);
+    nudges.dismiss();
+    expect(nudges.card).toBeNull();
+
+    const willFill = withMe(view, { bench: view.me.bench.map((_, i) => (i < view.me.level ? view.me.bench.find((u) => u !== null)! : null)) });
+    for (const fine of [withMe(view, { gold: 0 }), willFill]) {
+      next(fine, QUIET_MS * 3);
+      expect([nudges.remembered.short, nudges.card]).toEqual([false, null]);
+    }
+  });
+
   it('are kept with the lessons, and a saved memory that isn\'t one starts afresh', () => {
-    const saved = JSON.parse(JSON.stringify({ unprompted: 2, nudgedIn: '1-2', dismissedIn: null })) as unknown;
-    expect(restoredNudges(saved)).toEqual({ unprompted: 2, nudgedIn: '1-2', dismissedIn: null });
-    for (const broken of [null, {}, { unprompted: '2', nudgedIn: null, dismissedIn: null }, { unprompted: 1.5, nudgedIn: null, dismissedIn: null }, { unprompted: 0, nudgedIn: 3, dismissedIn: null }]) {
+    const saved = JSON.parse(JSON.stringify({ unprompted: 2, nudgedIn: '1-2', dismissedIn: null, short: false })) as unknown;
+    expect(restoredNudges(saved)).toEqual({ unprompted: 2, nudgedIn: '1-2', dismissedIn: null, short: false });
+    for (const broken of [null, {}, { unprompted: '2', nudgedIn: null, dismissedIn: null }, { unprompted: 1.5, nudgedIn: null, dismissedIn: null }, { unprompted: 0, nudgedIn: 3, dismissedIn: null, short: false }, { unprompted: 0, nudgedIn: null, dismissedIn: null }]) {
       expect(restoredNudges(broken)).toBeNull();
     }
   });

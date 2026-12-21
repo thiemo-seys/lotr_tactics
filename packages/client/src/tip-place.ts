@@ -31,6 +31,19 @@ export function placeTip(
   return overOf(anchor, card, view);
 }
 
+export function besideCard(
+  placed: { readonly left: number; readonly top: number },
+  card: { readonly width: number; readonly height: number },
+  view: { readonly width: number },
+  keep: Box | null,
+): { left: number; top: number } {
+  const { left, top } = placed;
+  if (keep === null || !overlaps(left, top, card.width, card.height, keep)) return { left, top };
+  const spots = [keep.left - TIP_GAP - card.width, keep.right + TIP_GAP].filter((x) => x >= TIP_GAP && x + card.width <= view.width - TIP_GAP);
+  const nearest = spots.sort((a, b) => Math.abs(a - left) - Math.abs(b - left))[0];
+  return { left: nearest ?? left, top };
+}
+
 function overOf(anchor: Box, { width, height }: { readonly width: number; readonly height: number }, view: { readonly width: number; readonly height: number }): { left: number; top: number } {
   const left = clamp((anchor.left + anchor.right) / 2 - width / 2, TIP_GAP, view.width - width - TIP_GAP);
   const above = anchor.top - height - TIP_GAP;
