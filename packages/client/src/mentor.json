@@ -14,7 +14,11 @@
     "council": "Lowest HP picks first here, {councilGroup} at a time. Each unit brings an item, and some bring a Ring of Power.",
     "captains": "{unit} is a {trait:captain}: allies in a straight line ahead of and behind {unit} hit harder. Point at {unit}, and the line lights up.",
     "one-ring": "The One Ring grows stronger each round it is worn, and so do its drawbacks. Nobody has to take it; I would not.",
-    "reminder": "When you are ready, press Ready, and the fight begins. Take your time; the others will wait for you.",
+    "choose-gift": "Choose one of these Gifts to go on. Press Ready first, and one is chosen for you.",
+    "place": "{unit} waits on the bench. Drag it onto the board, and it will fight for you.",
+    "buy": "You have gold to spend. Click a unit in the shop to buy it, and it joins your bench.",
+    "ready": "When you are ready, press Ready, and the fight begins. Take your time; the others will wait for you.",
+    "pick": "It is your turn to choose. Click a unit to take it, and its item comes with it.",
     "stop": "Carry on alone, then? My rune at the top right calls me back, should you want me."
   }
 }

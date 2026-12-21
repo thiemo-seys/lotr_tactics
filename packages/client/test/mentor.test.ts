@@ -3,14 +3,16 @@ import { describe, expect, it } from 'vitest';
 import { isCaptain } from '../src/captain-file.js';
 import { bookEntryName, bookRules } from '../src/compendium.js';
 import { LESSON_IDS, type CardId, type LessonSubject } from '../src/lessons.js';
+import { NUDGE_IDS } from '../src/nudges.js';
 
-const CARD_IDS: readonly CardId[] = [...LESSON_IDS, 'reminder', 'stop'];
+const CARD_IDS: readonly CardId[] = [...LESSON_IDS, ...NUDGE_IDS, 'stop'];
 import { LESSON_LINES, LINE_LIMITS, MENTOR_UNIT, fillLine, lessonLine, mentorName, sentencesOf } from '../src/mentor.js';
 import { portraitUrl } from '../src/portraits.js';
 import MENTOR from '../src/mentor.json';
 
 const SUBJECTS: Readonly<Partial<Record<CardId, readonly LessonSubject[]>>> = {
   merging: UNIT_IDS.map((unit) => ({ unit })),
+  place: UNIT_IDS.map((unit) => ({ unit })),
   traits: (Object.keys(TRAITS) as TraitId[]).map((trait) => ({ trait })),
   captains: UNIT_IDS.filter(isCaptain).map((unit) => ({ unit, trait: 'captain' as const })),
 };
@@ -23,7 +25,7 @@ describe('the mentor (game-spec 12.19, ip-swap.md The mentor)', () => {
     expect(portraitUrl(MENTOR_UNIT)).not.toBeNull();
   });
 
-  it('has a line for each lesson, the Ready reminder and No more lessons\' question (game-spec 12.19), and no other', () => {
+  it('has a line for each lesson, each nudge and No more lessons\' question (game-spec 12.19), and no other', () => {
     expect(Object.keys(LESSON_LINES).sort()).toEqual([...CARD_IDS].sort());
   });
 
