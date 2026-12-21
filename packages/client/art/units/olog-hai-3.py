@@ -3,6 +3,8 @@ import math
 import os
 import sys
 
+import bpy
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [os.path.join(HERE, '..'), HERE]
 from kit import LARGE_BOOK_BUDGET, MAIL, V, finish, loft, material, part, unbound
@@ -11,25 +13,47 @@ olog = importlib.import_module('olog-hai')
 gear = importlib.import_module('olog-hai-2')
 M = olog.M
 
-SKIRT = [(1.02, 0.44, 0.33, -0.01), (0.86, 0.45, 0.33, 0.0), (0.66, 0.47, 0.34, 0.01)]
-HOOD_TOP = [(0.17, 0.0, 0.25), (0.13, 0.12, 0.25), (0.0, 0.17, 0.25), (-0.13, 0.12, 0.25), (-0.17, 0.0, 0.25)]
+SKIRT_TOP = (1.0, 0.012)
+SKIRT = [(0.86, 0.47, 0.35, 0.0), (0.7, 0.5, 0.37, 0.01)]
+SKIRT_HEM = 0.012
+AVENTAIL_ARC = (36, 144)
+AVENTAIL_COLUMNS = 9
+AVENTAIL_SAG = 0.025
+AVENTAIL_FOOT = (1.86, 0.25, 0.235, 0.03)
+
+
+def ring_of(z, grow=0.0, row=None):
+    return [olog.hunched(olog.body_point(360 * i / olog.N_BODY, z, grow, row)) for i in range(olog.N_BODY)]
+
+
+def hauberk():
+    rings = [ring_of(*SKIRT_TOP)] + [ring_of(row[0], row=row) for row in SKIRT]
+    hem = [p + V(0, 0, SKIRT_HEM if i % 2 else -SKIRT_HEM) for i, p in enumerate(rings[-1])]
+    verts, faces, _ = loft(rings[:-1] + [hem])
+    with olog.bone('hips'):
+        part('hauberk', verts, faces, M['mail'], inside=lambda c: V(0, 0.0, c.z))
+
+
+def aventail():
+    tris = olog.triangles([bpy.data.objects[name] for name in ('skull', 'brow')])
+    angles = [math.radians(AVENTAIL_ARC[0] + (AVENTAIL_ARC[1] - AVENTAIL_ARC[0]) * k / (AVENTAIL_COLUMNS - 1))
+              for k in range(AVENTAIL_COLUMNS)]
+    top = [olog.helm_surface(tris, a, olog.h(0, 0, olog.rim_z(a) - 0.01).z, olog.HELM_LIFT) for a in angles]
+    z, rx, ry, cy = AVENTAIL_FOOT
+    foot = [olog.hunched(V(rx * math.cos(a), cy + ry * math.sin(a), z)) for a in angles]
+    middle = []
+    for p, q, a in zip(top, foot, angles):
+        sag = V(math.cos(a), math.sin(a), 0) * AVENTAIL_SAG
+        middle.append(p.lerp(q, 0.5) + sag)
+    verts, faces, _ = loft([top, middle, foot], closed=False)
+    with olog.bone('head'):
+        part('aventail', verts, faces, M['mail'], inside=olog.h(0, 0.02, 0.05))
 
 
 def mail():
     M['mail'] = material('mail', MAIL, roughness=0.8, metallic=0.05)
-    rings = [[olog.hunched(p) for p in olog.ellipse(0, cy, z, rx, ry, olog.SIDES, 18)] for z, rx, ry, cy in SKIRT]
-    verts, faces, _ = loft(rings)
-    with olog.bone('hips'):
-        part('hauberk', verts, faces, M['mail'], inside=lambda c: V(0, 0.0, c.z))
-    top = [olog.h(x, y, z) for x, y, z in HOOD_TOP]
-    neck = olog.hunched(olog.NECK)
-    low = []
-    for x, y, _ in HOOD_TOP:
-        a = math.atan2(y, x)
-        low.append(neck + V(0.3 * math.cos(a), 0.03 + 0.28 * math.sin(a), 0.06))
-    verts, faces, _ = loft([top, low], closed=False)
-    with olog.bone('head'):
-        part('hood', verts, faces, M['mail'], inside=olog.h(0, 0.0, 0.1))
+    hauberk()
+    aventail()
 
 
 def main():
