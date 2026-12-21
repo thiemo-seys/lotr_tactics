@@ -74,7 +74,7 @@ if __name__ == '__main__':
   - `clash.py` with the piece on, against the 1★ model's report, with `--carried=forearm_l` for a shield strapped to that forearm, judged from close renders. Then contact sheets of the clips where the piece could show a problem, as a head lolls or tips back under a helm, an arm slumps with a shield, or the body bows under a crown.
   - The 1★ and 3★ models come out byte for byte as before (`pnpm models <id>` builds all three).
   - The models test checks every unit's gear model unless `test/pending.ts` lists it (`PENDING.gearModel`): rigged as a 1★ model is, with the 1★ model's bones, each hanging from the same one, its clips, each as long, and within the gear model's size limit.
-- **Scale.** The client draws a 2★ model bigger by how far it reaches as it stands, up to 10% (`docs/viewer-spec.md` section 4, Star levels). Its clips grow with it, so a grown model's clips may reach up to 10% past their room. Most gear models reach 0.85 or less as they stand and grow the full 10%. The 16 that reach further, with a long weapon, a wide build or a mount, grow less: Sauron's the least, 1.014 times, and Merry's the most, 1.098 times.
+- **Scale.** The client draws a 2★ model bigger by how far it reaches as it stands, up to 10% (`docs/viewer-spec.md` section 4, Star levels). Its clips grow with it, so a grown model's clips may reach up to 10% past their room. Most gear models reach 0.85 or less as they stand and grow the full 10%. The 17 that reach further, with a long weapon, a wide build or a mount, grow less: Sauron's the least, 1.014 times, and Merry's the most, 1.098 times.
 
 | 2★ | Piece, and why it is so |
 |---|---|
