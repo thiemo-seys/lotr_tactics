@@ -3,14 +3,16 @@ import { createRequire } from 'node:module';
 import os from 'node:os';
 import path from 'node:path';
 
-const CLIENT = path.join(import.meta.dirname, '../..');
+const CLIENT = path.join(import.meta.dirname, '..');
 const load = createRequire(path.join(CLIENT, 'package.json'));
 const { build } = await import(load.resolve('vite'));
 
-const outDir = path.resolve(process.argv[2] ?? '');
-if (!process.argv[2]) throw new Error('usage: build.mjs <out dir>');
+const [study, out, ...music] = process.argv.slice(2);
+if (!study || !out) throw new Error('usage: build-study.mjs <study folder> <out dir> [music file...]');
+const root = path.join(import.meta.dirname, study);
+const outDir = path.resolve(out);
 
-const takes = fs.readFileSync(path.join(import.meta.dirname, 'takes.ts'), 'utf8');
+const takes = fs.readFileSync(path.join(root, 'takes.ts'), 'utf8');
 const placed = [...takes.matchAll(/at\('([a-z-]+)'/g)].map((m) => m[1]);
 const extra = [...takes.matchAll(/extraModels: \[([^\]]*)\]/g)].flatMap((m) => [...m[1].matchAll(/'([a-z-]+)'/g)].map((n) => n[1]));
 const ids = [...new Set([...placed, ...extra])].sort();
@@ -22,8 +24,10 @@ for (const id of ids) {
   if (fs.existsSync(file)) fs.copyFileSync(file, path.join(pub, 'models', `${id}.glb`));
 }
 fs.cpSync(path.join(CLIENT, 'public/arenas'), path.join(pub, 'arenas'), { recursive: true });
+if (music.length > 0) fs.mkdirSync(path.join(pub, 'music'));
+for (const name of music) fs.copyFileSync(path.join(CLIENT, 'public/music', `${name}.mp3`), path.join(pub, 'music', `${name}.mp3`));
 
-const lists = { 'virtual:models': ids.filter((id) => fs.existsSync(path.join(pub, 'models', `${id}.glb`))), 'virtual:portraits': [], 'virtual:music': [] };
+const lists = { 'virtual:models': ids.filter((id) => fs.existsSync(path.join(pub, 'models', `${id}.glb`))), 'virtual:portraits': [], 'virtual:music': music };
 const virtual = {
   name: 'study-file-lists',
   resolveId: (id) => (id in lists ? `\0${id}` : undefined),
@@ -32,7 +36,7 @@ const virtual = {
 
 await build({
   configFile: false,
-  root: import.meta.dirname,
+  root,
   base: './',
   publicDir: pub,
   plugins: [virtual],
@@ -41,4 +45,4 @@ await build({
   build: { outDir, emptyOutDir: true, chunkSizeWarningLimit: 1200 },
 });
 fs.rmSync(pub, { recursive: true });
-console.log(`Built the study in ${outDir} with the models of ${lists['virtual:models'].join(', ')}`);
+console.log(`Built ${study} in ${outDir} with the models of ${lists['virtual:models'].join(', ')}`);

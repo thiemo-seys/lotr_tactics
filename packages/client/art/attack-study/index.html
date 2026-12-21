@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="dark" />
+    <title>Attack sound study</title>
+  </head>
+  <body class="study">
+    <div class="app">
+      <header class="head">
+        <div>
+          <h1>Attack sound study</h1>
+          <p>Each take plays over a staged fight in the game's fight viewer, for every basic attack of its family, by the rules the game will play them by. Takes are built only from what <code>sound.ts</code> plays.</p>
+        </div>
+      </header>
+      <div class="left">
+        <div class="stage" id="stage"><div id="view"></div><div class="stage-note" id="loading"></div></div>
+        <div class="sheet" id="panel">
+          <div class="phead">
+            <div><h2 id="sTitle"></h2><div class="sheet-who" id="sWho"></div></div>
+            <div class="btns"><button class="b gold" id="replay">Play the fight</button><button class="b" id="alone">Play alone</button><span class="toast" id="toast" aria-live="polite"></span></div>
+          </div>
+          <div class="fig"><svg id="big" aria-label="The take's tones drawn as pitch over time"></svg></div>
+          <div class="key"><span><i style="background: var(--c)"></i>Tone, gliding as drawn</span><span><i style="background: rgba(237, 231, 216, 0.35)"></i>Noise band, wider for a lower Q</span><span>Thickness is loudness</span></div>
+        </div>
+      </div>
+      <main class="right" id="right">
+        <div class="mix">
+          <label>Hear<select id="hear"><option value="family">This tab's attacks</option><option value="fight">The whole fight</option></select></label>
+          <label>Other team<select id="enemy"><option value="40">40%</option><option value="60" selected>60%</option><option value="80">80%</option><option value="100">100%</option></select></label>
+          <label>Voices<select id="voices"><option>2</option><option>3</option><option selected>4</option><option>6</option><option value="99">No cap</option></select></label>
+          <label>Speed<select id="speed"><option value="1">1×</option><option value="2">2×</option></select></label>
+          <label>Level<input id="level" type="range" min="0" max="150" step="5" value="70" /><output id="levelOut">70%</output></label>
+          <label><input id="pan" type="checkbox" checked />Pan by place</label>
+          <label><input id="music" type="checkbox" />Battle music</label>
+          <label><input id="vary" type="checkbox" checked />Vary pitch ±4%</label>
+        </div>
+        <div class="tabs" role="tablist" aria-label="Families and cues" id="tabs"></div>
+        <div class="uinfo" id="uinfo"></div>
+        <div class="takes" id="takes"></div>
+        <div class="foot">
+          <h2>Picks</h2>
+          <div id="picks"></div>
+          <button class="b" id="copyPicks">Copy picks</button>
+          <details>
+            <summary>What to listen for</summary>
+            <ul>
+              <li><b>Over a whole fight, not once.</b> A take that is fine alone can tire by the tenth hit. Play the fight a few times.</li>
+              <li><b>Under the music and the abilities.</b> The whole fight plays both teams, with the ability sounds; add the battle music to hear the mix as the game has it.</li>
+              <li><b>Families apart.</b> A blade and a heavy blow, an arrow and a bolt, should be told apart with your eyes shut.</li>
+              <li><b>The cues.</b> A crit, a dodge and a shield's block should stand out from the hits around them without being louder than an ability.</li>
+            </ul>
+          </details>
+        </div>
+      </main>
+    </div>
+    <script type="module" src="./study.ts"></script>
+  </body>
+</html>
