@@ -3,7 +3,7 @@ import type { ArenaId } from './look.js';
 
 export const gridColour = {
   mordor: 0xffb871, lothlorien: 0xe1ffff, moria: 0xbedaff,
-  edoras: 0xffdc92, ruins: 0xffe6bc, osgiliath: 0xc3e6ee,
+  edoras: 0xfff2c8, ruins: 0xfff1d5, osgiliath: 0xc3e6ee,
 } satisfies Record<ArenaId, number>;
 
 export function gridMaterial() {

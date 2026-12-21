@@ -77,6 +77,13 @@ describe.each(ARENA_IDS)('the arena %s', (id) => {
   const gltf = load(id);
   const primitives = gltf.json.meshes.flatMap((mesh) => mesh.primitives);
 
+  it('has a WebP landscape for the locked camera', () => {
+    const data = readFileSync(new URL(`../public/key-art/${id}.webp`, import.meta.url));
+    expect(data.toString('ascii', 0, 4)).toBe('RIFF');
+    expect(data.toString('ascii', 8, 12)).toBe('WEBP');
+    expect(data.readUInt32LE(4) + 8).toBe(data.length);
+  });
+
   it('is within its triangle budget', () => {
     let triangles = 0;
     for (const primitive of primitives) triangles += gltf.json.accessors[primitive.indices!]!.count / 3;
