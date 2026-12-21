@@ -4,12 +4,13 @@ import { isCaptain } from './captain-file.js';
 import type { BookEntry } from './compendium.js';
 import { hudStats } from './hud.js';
 import { traitRows } from './traits.js';
+import type { NudgeId } from './nudges.js';
 
 export const LESSON_IDS = ['board', 'items', 'welcome', 'shop', 'merging', 'traits', 'hp', 'gifts', 'levels', 'selling', 'council', 'captains', 'one-ring'] as const;
 
 export type LessonId = (typeof LESSON_IDS)[number];
 
-export type CardId = LessonId | 'reminder' | 'stop';
+export type CardId = LessonId | NudgeId | 'stop';
 
 export type PagePart = 'mentor' | 'ready' | 'board-count' | 'shop' | 'items' | 'hp' | 'gift-offer' | 'buy-xp' | 'gold' | 'shop-bar' | 'council-options' | 'ring-option';
 
@@ -39,8 +40,6 @@ export interface MentorCard {
 export interface Lesson extends MentorCard {
   readonly id: LessonId;
 }
-
-export const REMINDER_CARD: MentorCard = { id: 'reminder', points: [{ kind: 'page', part: 'ready' }], subject: {}, book: null };
 
 export const STOP_CARD: MentorCard = { id: 'stop', points: [{ kind: 'page', part: 'mentor' }], subject: {}, book: null };
 

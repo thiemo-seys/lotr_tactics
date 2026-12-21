@@ -1,8 +1,8 @@
 import type { MatchView } from '@lotr-tactics/server';
 import type { Place } from '@lotr-tactics/sim';
 import { bookEntryName } from '../compendium.js';
-import { FRESH_MEMORY, Lessons, REMINDER_CARD, STOP_CARD, restoredMemory, type LessonMemory, type MentorCard, type PagePart, type Pointer } from '../lessons.js';
-import { FRESH_REMINDER, ReadyReminder, restoredReminder, type ReminderMemory } from '../ready-reminder.js';
+import { FRESH_MEMORY, Lessons, STOP_CARD, restoredMemory, type LessonMemory, type MentorCard, type PagePart, type Pointer } from '../lessons.js';
+import { FRESH_NUDGES, NUDGE_IDS, Nudges, restoredNudges, type NudgeMemory } from '../nudges.js';
 import { MENTOR_UNIT, lessonLine, mentorName } from '../mentor.js';
 import { clampFrame, dockCard, docksOf, protectedOf, type CardShape } from '../lesson-dock.js';
 import type { FightScene } from '../scene.js';
@@ -37,10 +37,10 @@ const PLACE_EVERY_MS = 120;
 
 export class LessonCard {
   private lessons: Lessons | null = null;
-  private reminder: ReadyReminder | null = null;
+  private nudges: Nudges | null = null;
   private seat = '';
   private saved: LessonMemory | null = null;
-  private savedReminder: ReminderMemory | null = null;
+  private savedNudges: NudgeMemory | null = null;
   private shownCard: MentorCard | null = null;
   private asking = false;
   private readonly gotIt = el('button', 'btn btn-primary btn-sm lesson-ok', icon('ready'), el('span', 'label', 'Got it'));
@@ -90,43 +90,42 @@ export class LessonCard {
   }
 
   get nudging(): boolean {
-    return this.reminder?.pulsing ?? false;
+    return this.nudges?.pulsing ?? false;
   }
 
   see(view: MatchView | null, seat: string, now: number): void {
     if (view === null || !view.firstGame) {
       this.lessons = null;
-      this.reminder = null;
+      this.nudges = null;
       this.asking = false;
       return;
     }
-    if (this.lessons === null || this.reminder === null || seat !== this.seat) {
+    if (this.lessons === null || this.nudges === null || seat !== this.seat) {
       this.seat = seat;
       const saved = loadMemory(seat);
       this.saved = saved?.memory ?? null;
-      this.savedReminder = saved?.reminder ?? null;
+      this.savedNudges = saved?.nudges ?? null;
       this.lessons = new Lessons(this.saved ?? FRESH_MEMORY);
-      this.reminder = new ReadyReminder(this.savedReminder ?? FRESH_REMINDER);
+      this.nudges = new Nudges(this.savedNudges ?? FRESH_NUDGES);
     }
     this.lessons.see(view);
-    this.reminder.see(view, now);
+    this.nudges.see(view, now);
     this.save();
   }
 
   heard(now: number): void {
-    this.reminder?.heard(now);
+    this.nudges?.heard(now);
   }
 
   render(hidden: boolean): void {
     const now = performance.now();
     const current = this.asking ? STOP_CARD : (this.lessons?.card ?? null);
-    if (this.shownCard !== null && current === null) this.reminder?.heard(now);
+    if (this.shownCard !== null && current === null) this.nudges?.heard(now);
     this.shownCard = current;
-    this.reminder?.tick(now, current !== null);
+    this.nudges?.tick(now, current !== null, this.lessons?.remembered.off !== false);
     this.save();
     this.showCallButton(current);
-    const speaks = this.reminder?.speaking === true && this.lessons?.remembered.off === false;
-    const lesson = hidden ? null : (current ?? (speaks ? REMINDER_CARD : null));
+    const lesson = hidden ? null : (current ?? this.nudges?.card ?? null);
     if (lesson !== this.drawn) this.draw(lesson);
     if (lesson === null) return;
     const view = this.view;
@@ -152,7 +151,7 @@ export class LessonCard {
 
   private gotItOn(lessons: Lessons): void {
     if (this.asking) this.asking = false;
-    else if (this.drawn?.id === 'reminder') this.reminder?.dismiss();
+    else if (isNudge(this.drawn)) this.nudges?.dismiss();
     else lessons.gotIt();
   }
 
@@ -256,12 +255,12 @@ export class LessonCard {
 
   private save(): void {
     const memory = this.lessons?.remembered ?? null;
-    const reminder = this.reminder?.remembered ?? null;
-    if (memory === null || reminder === null || (memory === this.saved && reminder === this.savedReminder)) return;
+    const nudges = this.nudges?.remembered ?? null;
+    if (memory === null || nudges === null || (memory === this.saved && nudges === this.savedNudges)) return;
     this.saved = memory;
-    this.savedReminder = reminder;
+    this.savedNudges = nudges;
     try {
-      sessionStorage.setItem(STORE_KEY, JSON.stringify({ seat: this.seat, memory, reminder }));
+      sessionStorage.setItem(STORE_KEY, JSON.stringify({ seat: this.seat, memory, nudges }));
     } catch {}
   }
 }
@@ -276,12 +275,16 @@ function targetOf(pointer: Exclude<Pointer, { kind: 'units' }>): { selector: str
   return null;
 }
 
-function loadMemory(seat: string): { memory: LessonMemory; reminder: ReminderMemory | null } | null {
+function isNudge(card: MentorCard | null): boolean {
+  return card !== null && (NUDGE_IDS as readonly string[]).includes(card.id);
+}
+
+function loadMemory(seat: string): { memory: LessonMemory; nudges: NudgeMemory | null } | null {
   try {
     const text = sessionStorage.getItem(STORE_KEY);
-    const saved = text === null ? null : (JSON.parse(text) as { seat?: unknown; memory?: unknown; reminder?: unknown });
+    const saved = text === null ? null : (JSON.parse(text) as { seat?: unknown; memory?: unknown; nudges?: unknown });
     const memory = saved !== null && saved.seat === seat ? restoredMemory(saved.memory) : null;
-    return memory === null ? null : { memory, reminder: restoredReminder(saved!.reminder) };
+    return memory === null ? null : { memory, nudges: restoredNudges(saved!.nudges) };
   } catch {
     return null;
   }

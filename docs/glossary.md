@@ -385,7 +385,7 @@ The words `design.md` and the specs use, each with one meaning. Section 11 lists
 | MVP (end) | The person's unit that dealt the most damage in their last fight, shown on the end with its share. | `game-spec.md` 12.11 |
 | Mentor | The character who gives a first game's lessons, Gandalf, with his unit's name and portrait. | `game-spec.md` 12.19 |
 | Lesson | One of the mentor's short lines in a first game, shown once at its moment in the person's view and pointing at what it is about with the mentor's mark: the one helper text that may say how to use the page. Not a tooltip, which the client's code calls a *tip*, nor a tooltip's hint. | `game-spec.md` 12.4, 12.19 |
-| Ready reminder | A first game's pulse on Ready, and the mentor's line to press it, after a quiet while in planning. Not a lesson: it can come every planning. | `game-spec.md` 12.19 |
+| Nudge | In a first game, the mentor's line pointing at the next step, such as a unit to place or Ready, after a quiet while in a step that waits for the person. Not a lesson: it can come in every step. | `game-spec.md` 12.19 |
 | Mentor's mark | How a lesson points: a dashed frame round an element of the page, or a dashed ring under a unit, with the mentor's rune. | `game-spec.md` 12.19 |
 | Idle (first game) | A connected person in a first game who has sent nothing for a while in one match step: the seat's bot plays it until an `act` or planning `ready`. | `server-spec.md` 5.5 |
 | Victor (results) | In a Defeat's results, the unit shown as having beaten the person: the other side's strongest survivor, by cost, then star level, then the first in action-slot order. Summons aren't survivors, so a win with only summons alive shows none. | `game-spec.md` 12 |
