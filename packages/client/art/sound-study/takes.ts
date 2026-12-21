@@ -1,5 +1,6 @@
 import type { PlacedUnit, UnitId } from '@lotr-tactics/sim';
 import { note, type Tone } from '../../src/sound.js';
+import { N, T, crackle } from './tones.js';
 
 export interface Take {
   readonly name: string;
@@ -23,16 +24,6 @@ export interface StudyUnit {
   readonly changed?: string;
 }
 
-type Wave = Tone['wave'];
-
-function T(wave: Exclude<Wave, 'noise'>, hz: number, to: number | null, at: number, attack: number, decay: number, gain: number, lowpass?: number): Tone {
-  return { wave, hz, ...(to === null ? {} : { to }), at, attack, decay, gain, ...(lowpass === undefined ? {} : { lowpass }) };
-}
-
-function N(hz: number, to: number | null, q: number, at: number, attack: number, decay: number, gain: number): Tone {
-  return { wave: 'noise', hz, ...(to === null ? {} : { to }), q, at, attack, decay, gain };
-}
-
 function bell(name: string, at: number, gain: number, decay: number): Tone[] {
   const hz = note(name);
   return [T('sine', hz, null, at, 0.004, decay, gain), T('sine', hz * 2, null, at, 0.004, decay * 0.6, gain * 0.4), T('sine', hz * 3.01, null, at, 0.004, decay * 0.35, gain * 0.2)];
@@ -42,11 +33,6 @@ const pluck = (name: string, at: number, gain: number, decay: number): Tone => T
 const brass = (name: string, at: number, gain: number, decay: number, lowpass = 1400): Tone => T('sawtooth', note(name), null, at, 0.05, decay, gain, lowpass);
 const drum = (at: number, gain: number): Tone[] => [T('sine', 90, 45, at, 0.003, 0.35, gain), N(180, null, 0.7, at, 0.002, 0.12, gain * 0.6)];
 
-function crackle(seed: number, from: number, to: number, count: number, gain: number, hz = 2400): Tone[] {
-  let s = seed;
-  const r = () => (s = (s * 16807) % 2147483647) / 2147483647;
-  return Array.from({ length: count }, () => N(hz * (0.7 + r() * 0.8), null, 4, from + r() * (to - from), 0.001, 0.015 + r() * 0.03, gain * (0.5 + r() * 0.5)));
-}
 
 const at = (unitId: PlacedUnit['unitId'], col: number, row: number): PlacedUnit => ({ unitId, star: 1, col, row, items: [] });
 
