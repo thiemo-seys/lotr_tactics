@@ -40,7 +40,7 @@ function fight(time: number, speed = 1): AttackFight & { time: number } {
   return {
     combat: {
       state: {
-        units: [unit('aragorn', 'A', 1, 3), unit('legolas', 'A', 5, 0), unit('warg', 'B', 1, 4), unit('cave-troll', 'B', 5, 4), unit('treebeard', 'A', 3, 3)],
+        units: [unit('aragorn', 'A', 1, 3), unit('legolas', 'A', 5, 0), unit('warg', 'B', 1, 4), unit('cave-troll', 'B', 5, 4), unit('treebeard', 'A', 3, 3), unit('sharku', 'A', 2, 2), unit('shelob', 'B', 4, 5)],
       },
     },
     time,
@@ -73,7 +73,7 @@ describe('attack sounds: families (game-spec section 12.14)', () => {
 });
 
 describe('attack sounds: what sounds (game-spec section 12.14)', () => {
-  it('sounds a shot as it leaves, from its archer, and each hit as it lands', () => {
+  it('sounds a shot as it leaves, from the unit that shot it, and each hit as it lands', () => {
     const watch = new AttackWatch(SOUNDS);
     const parts = watch.hear(
       fight(10),
@@ -82,7 +82,7 @@ describe('attack sounds: what sounds (game-spec section 12.14)', () => {
           type: 'attack',
           tick: 10,
           unit: 1,
-          target: 3,
+          target: 2,
           ranged: true,
           hitTick: 20,
         },
@@ -97,6 +97,7 @@ describe('attack sounds: what sounds (game-spec section 12.14)', () => {
     expect(parts[1]!.delay).toBeCloseTo(SHOT_DELAY_TICKS / TICKS_PER_SECOND);
     expect(parts[1]!.pan).toBeGreaterThan(0);
     expect(parts[0]!.pan).toBeLessThan(0);
+    expect(new AttackWatch(SOUNDS).hear(fight(10), [damage(10, 1, 2)], 'A')[0]!.pan).toBeLessThan(0);
   });
 
   it('plays a crit over its impact, a hit a shield takes all of as a block, and a dodge', () => {
@@ -119,6 +120,26 @@ describe('attack sounds: the mix (game-spec section 12.14)', () => {
     const parts = new AttackWatch(SOUNDS).hear(fight(10), [damage(10, 0, 2), damage(10, 0, 3), damage(10, 0, 2)], 'A');
     expect(parts).toHaveLength(1);
     expect(parts[0]!.gain).toBe(100 + 2 * ATTACK_RULES.mergeStepPct);
+  });
+
+  it('keeps hits of another family, team or size apart, and stops a merge at its ceiling', () => {
+    const apart = new AttackWatch(SOUNDS).hear(fight(10), [damage(10, 2, 0), damage(10, 5, 2), damage(10, 6, 0), damage(10, 0, 2)], 'A');
+    expect(apart.map((p) => [p.family, p.gain, p.pitch])).toEqual([
+      ['beast', 100, 100],
+      ['blade', 100, 100],
+      ['beast', ATTACK_RULES.enemyPct, 100],
+      ['beast', ATTACK_RULES.enemyPct, ATTACK_RULES.largePitchPct],
+    ]);
+    const six = new AttackWatch(SOUNDS).hear(fight(10), Array.from({ length: 6 }, () => damage(10, 0, 2)), 'A');
+    expect(100 + 5 * ATTACK_RULES.mergeStepPct).toBeGreaterThan(ATTACK_RULES.mergeMaxPct);
+    expect(six.map((p) => p.gain)).toEqual([ATTACK_RULES.mergeMaxPct]);
+  });
+
+  it("gives the last voice to the person's team before the other", () => {
+    const watch = () => new AttackWatch(SOUNDS, { ...ATTACK_RULES, voices: 1 });
+    const hits = [damage(10, 2, 0), damage(10, 0, 2)];
+    expect(watch().hear(fight(10), hits, 'A').map((p) => p.family)).toEqual(['blade']);
+    expect(watch().hear(fight(10), hits.toReversed(), 'B').map((p) => p.family)).toEqual(['beast']);
   });
 
   it('sounds at most its voices at once, the cues first, until they end', () => {
