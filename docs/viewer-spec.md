@@ -548,12 +548,12 @@ From their `status` events and `combat.state`, while they last and never past th
 
 - **Gifts,** from the fight's `gift` events at tick 0 and the `gift` field of `heal` and `shield` events (`sim-spec.md` section 12.5, Gift events), on both sides, each Gift's in its turn of the lead-in (The lead-in above):
   - **Callout:** each `gift` event slides in a plaque with the Gift's tier icon and name, at the near side's bottom left or the far side's top left. It holds 1.6 s and fades over 0.3 s. Several stack in their events' order. Only the name: what the Gift does shows on the board.
-  - **Stat Gifts** (Beorn's Honey, Swift as the Wind, Shield Wall, High Ground, Lore of the Wise, March of the Ents, and Wisdom of the Istari's Ability Power): a band of light in the Gift's tier colour sweeps across its team's half, left to right on screen, and each unit the event lists gets a ring at its feet as it passes. A playback without turns, as in the tests, gives a team one sweep and a unit one ring, in the highest tier's colour.
+  - **Stat Gifts** (Beorn's Honey, Swift as the Wind, Shield Wall, High Ground, Lore of the Wise, March of the Ents, and Wisdom of the Istari's Ability Power): a band of light in the Gift's tier colour sweeps across the rows the Gift reaches, left to right on screen, and each unit the event lists gets a ring at its feet as it passes. A playback without turns, as in tests, gives a team one sweep, over its Gifts' rows, and a unit one ring, in the highest tier's colour.
   - **Mana Gifts** (Gandalf's Fireworks, Wisdom of the Istari): sparks over each unit listed, and the mana the Gift gave stays tinted on its bar until its first cast.
   - **Light of Valinor:** a column of gold light drops onto each unit listed. The shield comes at tick 0.
   - **Horn of Helm Hammerhand:** three thin rings in mithril roll across the enemy half from the Horn's team's back edge. The stuns take hold at tick 0.
   - Hands of the King, The Last Alliance and The Fellowship have no mark in the fight: the damage meter shows Hands of the King's healing (section 8), and the unit's card the amps.
-  - Reduced motion keeps the callouts, the rings at the feet and the tinted mana, and drops the sweep, sparks, columns and rolling rings.
+  - Reduced motion keeps the callouts, the rings at the feet and the tinted mana, and drops the rest.
 
 #### Reduced motion and cost
 

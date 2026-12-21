@@ -32,7 +32,7 @@ import { Eruptions } from './eruptions.js';
 import { Lifesteal } from './lifesteal.js';
 import { Shields } from './shields.js';
 import { Poisons } from './poisons.js';
-import { SWEEP_PATH, TEAM_HALVES, sweepHead, sweepShareAt } from './team-halves.js';
+import { SWEEP_PATH, TEAM_HALVES, reachedRows, sweepHead, sweepShareAt } from './team-halves.js';
 import { Tethers } from './tethers.js';
 import { prune } from './timed.js';
 import type { CastFx, Landing, Own } from './cast-fx.js';
@@ -81,7 +81,7 @@ import type {
 export type * from './effect-types.js';
 export { abilityLook, abilityOf, damageTypeOf, shotLook } from './ability-looks.js';
 export { clamp01, easeIn, easeOut, hash, kick, smooth } from './easing.js';
-export { TEAM_HALVES, sweepHead, sweepLight, sweepShareAt, type TeamHalf } from './team-halves.js';
+export { TEAM_HALVES, reachedRows, sweepHead, sweepHexLight, sweepLight, sweepShareAt, sweepSpans, type TeamHalf } from './team-halves.js';
 
 const T = TICKS_PER_SECOND;
 
@@ -586,16 +586,15 @@ export class Effects {
     if (combat === undefined) return;
     const colour = GIFT_FX.tiers[tier];
     const tick = this.playback.opening.giftTick(this.giftSlots[e.team]++);
-    const higher = (effect: { tier: GiftTier; colour: number }): void => {
-      if (TIER_RANK[tier] <= TIER_RANK[effect.tier]) return;
-      effect.tier = tier;
-      effect.colour = colour;
+    const higher = <E extends { tier: GiftTier; colour: number }>(effect: E): E => {
+      if (TIER_RANK[tier] > TIER_RANK[effect.tier]) Object.assign(effect, { tier, colour });
+      return effect;
     };
     if (combat.stats !== undefined) {
       const { sweep, ring } = GIFT_FX;
       const shared = this.giftSweeps.find((s) => s.team === e.team && s.start === tick);
-      if (shared === undefined) this.giftSweeps.push({ start: tick, end: tick + ticks(sweep.seconds), team: e.team, tier, colour });
-      else higher(shared);
+      if (shared === undefined) this.giftSweeps.push({ start: tick, end: tick + ticks(sweep.seconds), team: e.team, rows: new Set(reachedRows(combat.who)), tier, colour });
+      else for (const row of reachedRows(combat.who)) higher(shared).rows.add(row);
       for (const unit of e.units) {
         const own = this.giftRings.find((r) => r.unit === unit && r.start === tick);
         if (own !== undefined) {

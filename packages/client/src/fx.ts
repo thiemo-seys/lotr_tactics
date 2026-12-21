@@ -7,7 +7,8 @@ import {
   hash,
   kick,
   smooth,
-  sweepLight,
+  sweepHexLight,
+  sweepSpans,
   type ColumnState,
   type Effects,
   type GiftRingState,
@@ -888,11 +889,10 @@ export class FxView {
       const state = fx.sweepInto(this.sweep, s, this.side, time);
       if (state.strength <= 0) continue;
       const half = TEAM_HALVES[s.team];
-      const depth = Math.abs(half.back - half.middle);
-      this.flat(this.sweeps, state.head - (state.dir * sweep.band) / 2, GROUND.mark + 0.004, (half.back + half.middle) / 2, 1, state.dir > 0 ? 0 : Math.PI, s.colour, sweep.strength * state.strength, sweep.band, depth);
+      for (const { z, depth } of sweepSpans(s.team, s.rows)) this.flat(this.sweeps, state.head - (state.dir * sweep.band) / 2, GROUND.mark + 0.004, z, 1, state.dir > 0 ? 0 : Math.PI, s.colour, sweep.strength * state.strength, sweep.band, depth);
       for (let i = 0; i < half.hexes.length; i++) {
         const h = half.hexes[i]!;
-        const l = sweepLight(state, h.x);
+        const l = sweepHexLight(state, h, s.rows);
         if (l <= 0) continue;
         this.flat(this.marks, h.x, GROUND.mark, h.z, 1, 0, s.colour, sweep.hex * l);
         this.paintFlat(this.edges, h.x, GROUND.mark + 0.002, h.z, 1, this.deep(s.colour, sweep.edgeLightness), sweep.edgeOpacity * l);
