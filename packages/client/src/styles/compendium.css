@@ -154,7 +154,8 @@
 .cm-body {
   flex: 1;
   min-height: 0;
-  padding: 22px 24px 80px;
+  padding: 22px 24px 24px;
+  margin-bottom: 62px;
   overflow-y: auto;
   scrollbar-width: thin;
 }

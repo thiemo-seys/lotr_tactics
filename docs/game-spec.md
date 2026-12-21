@@ -678,7 +678,7 @@ During planning with an offer, the board dims behind three cards. Each has a gem
 - **Picking:** a click or 1, 2 and 3. Reroll all three works once. An offer left unpicked, hidden or not, is picked at random when planning ends, as the offer says.
 - **See the board,** or B, hides the offer so the board can be arranged. Choose a Gift, B, or a new offer, such as a reroll's, brings it back.
 - **Reduced motion:** nothing is dealt or drifts.
-- **The person's Gifts** are listed under the players list, each naming its effect when hovered.
+- **The person's Gifts** are listed under the players list, each naming itself and its effect when hovered, since a short window cuts long names, or at 700 pixels or less shows the icons alone (`side-panels-short.css`).
 - **The reward arriving:** when a picked Gift gives something at once, its card folds away. What its record says it gave (9.10, Records) flies along an arc to where it went, 0.6 seconds each, 0.12 seconds apart: coins to the gold tile, items to their chips in the tray, units to their bench slots, or, waiting for room, to the bench's right end. Each pulses as it lands. Under reduced motion nothing flies: the card closes and each pulses. An automatic pick shows the same.
 - **What a Gift gave:** a Gift that drew its reward at random (components, combined items or units) ends its tooltip with what it drew, from its record. A Gift of fixed gold doesn't, since its effect says it.
 - **What a lasting Gift has given:** Second Breakfast, The Road Goes Ever On and Treasure of Erebor show on their chip, once it is more than nothing, the gold their free rerolls saved, the XP, or the gold above the usual interest cap.
@@ -715,7 +715,7 @@ Over the whole page, in two halves.
 
 ### 12.12 The Compendium
 
-The game's book of reference, a drawer on the right, over every screen. In a game, its top bar button or H opens it, and its close button, that button, H or Escape close it. Out of a game its button is hidden and H does nothing; leaving a game closes it. It doesn't pause the game, and the level, gold and timer tiles stay over it. It says only what the data says, through the tooltips' formatters, so its numbers are the sim's. It holds nothing the game hides, such as other players' shops or the pool, and no lore or ratings.
+The game's book of reference, a drawer on the right, over every screen. In a game, its top bar button or H opens it, and its close button, that button, H or Escape close it. Out of a game its button is hidden and H does nothing; leaving a game closes it. It doesn't pause the game, and the level, gold and timer tiles stay over it, below its text. It says only what the data says, through the tooltips' formatters, so its numbers are the sim's. It holds nothing the game hides, such as other players' shops or the pool, and no lore or ratings.
 
 - **Tabs:** Units, cheapest first, with each one's ability at every star level and its stats at the star level chosen. Traits, origins first, with each one's rule and breakpoints. Items, as the recipe grid and the Rings of Power, with a Ring of Power's bonus on its kin. Statuses, each with the units whose ability gives it. Rules in short: the rounds and losing, gold, levels and the shop's odds, units and merging, and fights; then the keys. A unit's traits open the trait, and a trait's units the unit.
 - **Search:** over units, traits, items and statuses, ignoring accents, so "eowyn" finds Éowyn. Names first, then mentions. A result opens in its tab. Escape clears the field, then closes the book.
