@@ -271,7 +271,9 @@
 }
 
 body.grabbing .lesson,
-body.grabbing .mentor-frame {
+body.grabbing .mentor-frame,
+body:has(#recipe-panel:not([hidden])) .lesson,
+body:has(#recipe-panel:not([hidden])) .mentor-frame {
   visibility: hidden;
 }
 

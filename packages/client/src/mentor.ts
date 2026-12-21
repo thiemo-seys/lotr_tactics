@@ -1,4 +1,4 @@
-import { COUNCIL, INCOME, MERGE_SIZE, TRAITS, UNITS, ITEMS, type ItemId, type TraitId, type UnitId } from '@lotr-tactics/sim';
+import { COUNCIL, INCOME, MERGE_SIZE, PLAYERS, TRAITS, UNITS, ITEMS, type ItemId, type TraitId, type UnitId } from '@lotr-tactics/sim';
 import type { CardId, LessonSubject } from './lessons.js';
 import MENTOR from './mentor.json';
 
@@ -9,6 +9,7 @@ export const LESSON_LINES: Readonly<Record<CardId, string>> = MENTOR.lessons;
 export const LINE_LIMITS = { sentences: 2, characters: 150 } as const;
 
 export const LINE_NUMBERS: Readonly<Record<string, number>> = {
+  players: PLAYERS.max,
   merge: MERGE_SIZE,
   interestGold: INCOME.goldPerInterest,
   councilGroup: COUNCIL.groupSize,

@@ -12,6 +12,9 @@ import MENTOR from '../src/mentor.json';
 
 const SUBJECTS: Readonly<Partial<Record<CardId, readonly LessonSubject[]>>> = {
   merging: UNIT_IDS.map((unit) => ({ unit })),
+  carry: UNIT_IDS.map((unit) => ({ unit })),
+  rerolls: UNIT_IDS.map((unit) => ({ unit })),
+  board: UNIT_IDS.map((unit) => ({ unit })),
   place: UNIT_IDS.map((unit) => ({ unit })),
   traits: (Object.keys(TRAITS) as TraitId[]).map((trait) => ({ trait })),
   captains: UNIT_IDS.filter(isCaptain).map((unit) => ({ unit, trait: 'captain' as const })),

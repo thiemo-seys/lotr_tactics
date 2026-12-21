@@ -1,4 +1,4 @@
-import { placeTip, type Box } from '../tip-place.js';
+import { besideCard, placeTip, type Box } from '../tip-place.js';
 import type { Tip } from '../tips.js';
 
 type Source = Tip | (() => Tip | null);
@@ -18,6 +18,10 @@ const last = { left: NaN, top: NaN, width: NaN, height: NaN, avoiding: false };
 let keepClear: ((element: Element, out: Box) => boolean) | null = null;
 const clear: Box = { left: 0, top: 0, right: 0, bottom: 0 };
 const lastClear: Box = { left: 0, top: 0, right: 0, bottom: 0 };
+let cardBox: ((out: Box) => boolean) | null = null;
+const beside: Box = { left: 0, top: 0, right: 0, bottom: 0 };
+const lastBeside: Box = { left: 0, top: 0, right: 0, bottom: 0 };
+
 export function setTip(element: Element, tip: Source | null): void {
   if (tip === null) {
     if (!sources.has(element)) return;
@@ -67,6 +71,10 @@ export function initTooltips(draw: (tip: Tip) => Node[]): void {
 
 export function setTipKeepClear(find: (element: Element, out: Box) => boolean): void {
   keepClear = find;
+}
+
+export function setTipBeside(find: (out: Box) => boolean): void {
+  cardBox = find;
 }
 
 export function pointTip(element: Element | null, tip: Source | null = null, isLive = false): void {
@@ -157,7 +165,8 @@ function open(element: Element): void {
 function place(element: Element, tip: HTMLElement): void {
   const rect = element.getBoundingClientRect();
   const avoiding = keepClear !== null && keepClear(element, clear);
-  const same = avoiding ? last.avoiding && sameBox(clear, lastClear) : !last.avoiding;
+  if (cardBox === null || !cardBox(beside)) beside.left = beside.top = beside.right = beside.bottom = 0;
+  const same = (avoiding ? last.avoiding && sameBox(clear, lastClear) : !last.avoiding) && sameBox(beside, lastBeside);
   if (same && rect.left === last.left && rect.top === last.top && rect.width === last.width && rect.height === last.height) return;
   last.left = rect.left;
   last.top = rect.top;
@@ -165,8 +174,10 @@ function place(element: Element, tip: HTMLElement): void {
   last.height = rect.height;
   last.avoiding = avoiding;
   Object.assign(lastClear, clear);
+  Object.assign(lastBeside, beside);
   const { width, height } = tip.getBoundingClientRect();
-  const at = placeTip(rect, { width, height }, { width: window.innerWidth, height: window.innerHeight }, avoiding ? clear : null);
+  const view = { width: window.innerWidth, height: window.innerHeight };
+  const at = besideCard(placeTip(rect, { width, height }, view, avoiding ? clear : null), { width, height }, view, beside.right > beside.left ? beside : null);
   tip.style.transform = `translate(${Math.round(at.left)}px, ${Math.round(at.top)}px)`;
 }
 

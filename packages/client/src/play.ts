@@ -50,7 +50,7 @@ import { tipCard } from './ui/tip-card.js';
 import { compendium } from './ui/compendium.js';
 import { hoverUnits } from './ui/unit-hover.js';
 import { displayName } from './units.js';
-import { initTooltips, setTipKeepClear, tipShown, updateTip } from './ui/tooltip.js';
+import { initTooltips, setTipBeside, setTipKeepClear, tipShown, updateTip } from './ui/tooltip.js';
 import './style.css';
 
 const element = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -144,6 +144,7 @@ hoverUnits(view, scene, (pick) => {
 
 const gifts = new GiftOffer(flow, () => loading);
 const lessons = new LessonCard(scene, book);
+setTipBeside((out) => lessons.boxInto(out));
 setUpCouncil();
 
 rememberName(nameInput);
@@ -325,6 +326,7 @@ function backToMenu(message: string): void {
   test.on = false;
   saveTestMode(false);
   flow.reset(message);
+  lessons.see(null, '', performance.now());
   councilSeeBoard.reset();
   gifts.seeBoard.reset();
   history.replaceState(null, '', location.pathname);
