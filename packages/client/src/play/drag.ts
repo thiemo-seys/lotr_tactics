@@ -3,8 +3,9 @@ import { isCaptain } from '../captain-file.js';
 import type { PlayFlow } from '../flow.js';
 import { giftRows } from '../gifts.js';
 import { combinesInto } from '../items.js';
-import { placeAtPoint } from '../layout.js';
+import { overFarHalf, placeAtPoint } from '../layout.js';
 import { SentAction, type DroppedAction } from '../moves.js';
+import { isClick } from '../press.js';
 import { saleOffer, type SaleOffer } from '../shop.js';
 import { cue } from '../sound.js';
 import type { FightScene } from '../scene.js';
@@ -18,6 +19,7 @@ import { suppressTips } from '../ui/tooltip.js';
 import type { ShopBar } from './shop-bar.js';
 
 const HINT_OFFSET = { x: 16, y: 18 };
+const FAR_HALF = 'Your units start on your own half.';
 const PREVIEW_GAP = { pointer: 30, edge: 8 };
 
 type DragTime = 'planning' | 'fights';
@@ -31,6 +33,8 @@ export class DragAndDrop {
   private time: DragTime = 'planning';
   private unit: Picked | null = null;
   private pointer = -1;
+  private readonly pressed = { x: 0, y: 0 };
+  private inHand = false;
   private sale: SaleOffer | null = null;
   private item: { readonly item: TrayItem; readonly ghost: HTMLElement; readonly caption: HTMLElement } | null = null;
   private readonly preview: HTMLElement = el('div', 'tip-card combine-preview');
@@ -49,6 +53,10 @@ export class DragAndDrop {
     window.addEventListener('pointermove', (event) => this.move(event));
     window.addEventListener('pointerup', (event) => this.drop(event));
     window.addEventListener('pointercancel', () => this.cancel());
+    window.addEventListener('pointerdown', (event) => this.pressInHand(event), { capture: true });
+    window.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && this.inHand) this.cancel();
+    });
     this.preview.hidden = true;
     document.body.append(this.preview);
   }
@@ -135,8 +143,20 @@ export class DragAndDrop {
     this.beginUnit({ unit, from: place }, event);
   }
 
+  private pressInHand(event: PointerEvent): void {
+    if (this.inHand && (event.button !== 0 || !(event.target instanceof Node && this.view.contains(event.target)))) this.cancel();
+  }
+
+  private takeInHand(): void {
+    this.inHand = true;
+    this.sale = null;
+    this.offerSale(false);
+  }
+
   private beginUnit(picked: Picked, event: PointerEvent): void {
     this.unit = picked;
+    this.pressed.x = event.clientX;
+    this.pressed.y = event.clientY;
     this.begin(event);
     this.sale = saleOffer(picked.unit, this.flow.check({ type: 'sell', from: picked.from }));
     this.offerSale(false);
@@ -158,6 +178,7 @@ export class DragAndDrop {
 
   private end(): void {
     this.pointer = -1;
+    this.inHand = false;
     this.scene.cameraHold.dragging = false;
     this.scene.markPlace(null);
     this.scene.markUnit(null);
@@ -224,7 +245,8 @@ export class DragAndDrop {
     this.moving = to !== null && result?.ok === true && this.time === 'planning' ? { from: this.unit.from, to } : null;
     this.scene.markPlace(to, result?.ok ?? true);
     this.scene.markFile(to !== null && !('bench' in to) && isCaptain(this.unit.unit.unitId) ? to : null);
-    this.showHint(result !== null && !result.ok ? result.reason : null, x, y);
+    const farHalf = to === null && point !== null && overFarHalf(point);
+    this.showHint(farHalf ? FAR_HALF : result !== null && !result.ok ? result.reason : null, x, y);
   }
 
   private drop(event: PointerEvent): void {
@@ -246,6 +268,10 @@ export class DragAndDrop {
       return;
     }
     if (this.unit === null) return;
+    if (!this.inHand && isClick(this.pressed, { x, y })) {
+      this.takeInHand();
+      return;
+    }
     const { from, unit } = this.unit;
     const sellable = this.sale !== null;
     this.unit = null;
@@ -257,6 +283,7 @@ export class DragAndDrop {
       const point = this.scene.groundPoint(x, y);
       const to = point === null ? null : placeAtPoint(point);
       if (to !== null) action = { type: 'move', from, to };
+      else if (point !== null && overFarHalf(point)) cue('denied');
     }
     this.sent = null;
     if (action !== null) {

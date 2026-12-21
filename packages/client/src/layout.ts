@@ -38,6 +38,15 @@ export function benchToWorld(slot: number): Point {
   return { x: (slot - (PLAYER.benchSize - 1) / 2) * BENCH_SPACING, z: HALF.z + BENCH_GAP };
 }
 
+const POINT_REACH = 0.95;
+
+export function overFarHalf(point: Point): boolean {
+  for (let row = TEAM_ROWS; row < 2 * TEAM_ROWS; row++) {
+    for (let col = 0; col < BOARD_COLS; col++) if (pointDistance(point, hexToWorld(fromOffset({ col, row }))) < POINT_REACH) return true;
+  }
+  return false;
+}
+
 export function placeAtPoint(point: Point): Place | null {
   const bench = benchToWorld(0);
   if (Math.abs(point.z - bench.z) < BENCH_SPACING / 2) {
@@ -45,7 +54,7 @@ export function placeAtPoint(point: Point): Place | null {
     return slot >= 0 && slot < PLAYER.benchSize ? { bench: slot } : null;
   }
   let best: { col: number; row: number } | null = null;
-  let bestDistance = 0.95;
+  let bestDistance = POINT_REACH;
   for (let row = 0; row < TEAM_ROWS; row++) {
     for (let col = 0; col < BOARD_COLS; col++) {
       const d = pointDistance(point, hexToWorld(fromOffset({ col, row })));

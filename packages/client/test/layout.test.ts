@@ -1,6 +1,6 @@
 import { BOARD_HEXES, distance, fromOffset, mirror, neighbours } from '@lotr-tactics/sim';
 import { describe, expect, it } from 'vitest';
-import { BENCH_SPACING, benchToWorld, hexToWorld, lerpPoint, placeAtPoint, pointDistance } from '../src/layout.js';
+import { BENCH_SPACING, benchToWorld, hexToWorld, lerpPoint, overFarHalf, placeAtPoint, pointDistance } from '../src/layout.js';
 
 describe('hexToWorld', () => {
   it('puts neighbouring hexes √3 apart, so the tiles meet', () => {
@@ -42,6 +42,15 @@ describe('lerpPoint', () => {
     expect(lerpPoint(a, b, 0)).toEqual(a);
     expect(lerpPoint(a, b, 0.5)).toEqual({ x: 1, z: -2 });
     expect(lerpPoint(a, b, 1)).toEqual(b);
+  });
+});
+
+describe('overFarHalf (game-spec 12.5)', () => {
+  it('holds over the enemy\'s hexes only: not the near half, the bench or off the board', () => {
+    const over = (row: number) => overFarHalf(hexToWorld(fromOffset({ col: 3, row })));
+    expect([0, 1, 2, 3, 4, 5, 6, 7].map(over)).toEqual([false, false, false, false, true, true, true, true]);
+    expect(overFarHalf(benchToWorld(4))).toBe(false);
+    expect(overFarHalf({ x: 100, z: 0 })).toBe(false);
   });
 });
 
