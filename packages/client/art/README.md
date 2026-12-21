@@ -275,7 +275,7 @@ For a rigged model it also fails when:
 - a bone is misnamed or the bones are over the budget (`rig.MAX_BONES`), a part is bound to no bone of the rig, or a vertex doesn't follow exactly one bone with weight 1;
 - a clip is missing or extra (a `cast` for a fighter with no ability among them, Monsters and summons above), outside its length, or doesn't loop where it should, or a looping clip ends away from where it starts;
 - the attack doesn't strike, or the cast isn't at its height or doesn't strike or loose again, on the frames its unit's timing gives, or a cast whose ability dashes doesn't spring then (Timing below);
-- the `.glb` is over its size limit: its `Rig`'s `max_bytes`, as Aragorn's, or else `rig.MAX_BYTES` by its kind, with 12.5% more for a gear model (`docs/viewer-spec.md` section 4, Rigs and clips, Limits).
+- the `.glb` is over its size limit: `rig.MAX_BYTES` by its kind, with 12.5% more for a gear model (`rig.GEAR_BYTES`, `docs/viewer-spec.md` section 4, Rigs and clips, Limits).
 
 It warns, naming the frames and the bone, when a frame of a clip reaches outside its room or under the ground (`FLOOR`, which is rounding), and when the death ends taller than four fifths of the model standing (`DEATH_LOW`). A clip's room is the hex (`kit.HEX_RADIUS`), or for `attack` and `cast`, up to `kit.AHEAD_REACH` ahead within `kit.AHEAD_ANGLE` of straight ahead and the hex to the sides and behind (`rig.crowding()`, `docs/viewer-spec.md` section 4, Size).
 
