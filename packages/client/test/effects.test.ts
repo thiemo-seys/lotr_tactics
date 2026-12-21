@@ -1,9 +1,9 @@
-import { GIFTS, MELEE_TEMPLATES, MONSTERS, TICKS_PER_SECOND, UNITS, createCombat, type AttackEvent, type CastEvent, type Combat, type PlacedUnit, type CombatEvent, type DamageEvent, type GiftEvent, type GiftId, type GiftTier } from '@lotr-tactics/sim';
+import { GIFTS, MELEE_TEMPLATES, MONSTERS, TEAM_ROWS, TICKS_PER_SECOND, UNITS, createCombat, type AttackEvent, type CastEvent, type Combat, type PlacedUnit, type CombatEvent, type DamageEvent, type GiftEvent, type GiftId, type GiftTier } from '@lotr-tactics/sim';
 import { describe, expect, it } from 'vitest';
 import { AURA_LOOKS } from '../src/aura-looks.js';
 import { auraInto, type AuraState } from '../src/auras.js';
 import { PRESETS, fightBoards, type BoardChoice } from '../src/boards.js';
-import { DROP_TICKS, Effects, HIT_STOP_TICKS, TEAM_HALVES, abilityLook, abilityOf, damageTypeOf, fizzleColour, shotLook, sweepHead, sweepLight, sweepShareAt, type ColumnState, type GiftRingState, type SweepState, type HitState, type StatusRing, type MarkState, type MissileState, type ScreenState, type StunState, type Vec3Out } from '../src/effects.js';
+import { DROP_TICKS, Effects, HIT_STOP_TICKS, TEAM_HALVES, abilityLook, abilityOf, damageTypeOf, fizzleColour, reachedRows, shotLook, sweepHead, sweepHexLight, sweepLight, sweepShareAt, sweepSpans, type ColumnState, type GiftRingState, type SweepState, type HitState, type StatusRing, type MarkState, type MissileState, type ScreenState, type StunState, type Vec3Out } from '../src/effects.js';
 import { BOARD_EXTENT, hexToWorld } from '../src/layout.js';
 import { ABILITY_LOOKS, EFFECTS, GIFT_FX, SHOT_LOOKS } from '../src/look.js';
 import { FIGHT_OPENING, Playback } from '../src/playback.js';
@@ -993,6 +993,47 @@ describe('Gifts', () => {
     expect(fx.hornRings[0]!.start).toBe(horn.start);
     const mana = turns.filter((t) => GIFTS[t.e.gift].combat?.startMana !== undefined).map((t) => t.start);
     expect(new Set(fx.giftSparks.map((s) => s.start))).toEqual(new Set(mana));
+  });
+
+  it('sweeps only the rows a row Gift reaches in its own turn, and every row when it shares a sweep with one reaching all (viewer-spec section 5, Gifts)', () => {
+    const p = new Playback(createCombat({ seed: 1, stage: 2, teams: fightBoards('full', 'traits', 1), gifts: GIFTED }), FIGHT_OPENING);
+    const stat = p.combat.events.filter((e): e is GiftEvent => e.type === 'gift' && GIFTS[e.gift].combat?.stats !== undefined);
+    const sweeps = new Effects(p).giftSweeps;
+    const rowsOf = (gift: GiftId) => [...sweeps[stat.findIndex((e) => e.gift === gift)]!.rows].sort();
+    expect(rowsOf('shield-wall')).toEqual([TEAM_ROWS - 1]);
+    expect(rowsOf('high-ground')).toEqual([0]);
+    expect(rowsOf('beorns-honey')).toEqual([0, 1, 2, TEAM_ROWS - 1]);
+    expect(giftFight().fx.giftSweeps.map((s) => [...s.rows].sort())).toEqual([[0, 1, 2, TEAM_ROWS - 1], [0, 1, 2, TEAM_ROWS - 1]]);
+    expect(giftFight({ A: ['shield-wall', 'high-ground'], B: [] }).fx.giftSweeps.map((s) => [...s.rows].sort())).toEqual([[0, TEAM_ROWS - 1]]);
+  });
+
+  it('lays a sweep’s band over just its rows, and over the whole half, back edge to middle line, for every row (viewer-spec section 5, Gifts)', () => {
+    for (const team of ['A', 'B'] as const) {
+      const { back, middle, hexes } = TEAM_HALVES[team];
+      const rowZ = (row: number) => hexes.find((h) => h.row === row)!.z;
+      const towardBack = Math.sign(back);
+      const between = Math.abs(rowZ(1) - rowZ(0)) / 2;
+      const [all] = sweepSpans(team, new Set(reachedRows('all')));
+      expect(all!.z).toBeCloseTo((back + middle) / 2, 6);
+      expect(all!.depth).toBeCloseTo(Math.abs(back - middle), 6);
+      const [front] = sweepSpans(team, new Set(reachedRows('front')));
+      expect(front!.z).toBeCloseTo((rowZ(TEAM_ROWS - 1) + towardBack * between + middle) / 2, 6);
+      expect(front!.depth).toBeCloseTo(Math.abs(rowZ(TEAM_ROWS - 1) + towardBack * between - middle), 6);
+      const [rear] = sweepSpans(team, new Set(reachedRows('back')));
+      expect(rear!.z).toBeCloseTo((back + rowZ(0) - towardBack * between) / 2, 6);
+      expect(rear!.depth).toBeCloseTo(Math.abs(back - (rowZ(0) - towardBack * between)), 6);
+      expect(sweepSpans(team, new Set([0, TEAM_ROWS - 1]))).toEqual([rear, front]);
+      expect(all!.depth).toBeCloseTo(rear!.depth + front!.depth + (TEAM_ROWS - 2) * 2 * between, 6);
+    }
+  });
+
+  it('lights only the hexes of its rows as the head passes (viewer-spec section 5, Gifts)', () => {
+    const { fx } = giftFight();
+    const state = fx.sweepInto(sweepState(), fx.giftSweeps[0]!, 'A', 15);
+    const front = new Set(reachedRows('front'));
+    const passed = TEAM_HALVES.A.hexes.filter((h) => sweepLight(state, h.x) > 0);
+    expect(passed.some((h) => h.row === TEAM_ROWS - 1) && passed.some((h) => h.row === 0)).toBe(true);
+    for (const h of passed) expect(sweepHexLight(state, h, front)).toBe(h.row === TEAM_ROWS - 1 ? sweepLight(state, h.x) : 0);
   });
 
   it('drops each Gift’s effects once they are over, keeping the same lists', () => {

@@ -197,6 +197,7 @@ export interface StunState {
 
 export interface GiftSweep extends Timed {
   readonly team: Team;
+  readonly rows: Set<number>;
   tier: GiftTier;
   colour: number;
 }
