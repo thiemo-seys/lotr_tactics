@@ -413,7 +413,7 @@ export interface SoundSettings {
 
 export const DEFAULT_SOUND: SoundSettings = { muted: false, music: 80, effects: 80, battle: 'clash' };
 
-export const MIX = { music: 0.39, effects: 0.77, abilities: 1.5 } as const;
+export const MIX = { music: 0.39, effects: 0.77, abilities: 1.5, attacks: 0.54 } as const;
 
 export const SETTINGS_VERSION = 2;
 

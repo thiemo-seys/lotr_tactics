@@ -2,7 +2,8 @@ import type { PlacedUnit } from '@lotr-tactics/sim';
 import type { AttackFamily } from '../../src/attack-families.js';
 import type { AttackCue } from '../../src/attack-watch.js';
 import type { Tone } from '../../src/sound.js';
-import { N, T, crackle } from '../sound-study/tones.js';
+import { later, louder, muffled, vary } from '../../src/attack-sounds.js';
+import { N, T, crackle } from '../../src/tones.js';
 
 export interface FamilyTake {
   readonly name: string;
@@ -51,31 +52,6 @@ export type StudyTab = FamilyTab | CueTab;
 
 const at = (unitId: PlacedUnit['unitId'], col: number, row: number): PlacedUnit => ({ unitId, star: 1, col, row, items: [] });
 
-const vary = (k: number) => [1, 1.06, 0.95, 1.03][k % 4]!;
-
-const louder = (tones: readonly Tone[], by: number) => tones.map((t) => ({ ...t, gain: t.gain * by }));
-const later = (tones: readonly Tone[], by: number, pitch = 1) =>
-  tones.map((t) => ({
-    ...t,
-    at: (t.at ?? 0) + by,
-    hz: t.hz * pitch,
-    ...(t.to === undefined ? {} : { to: t.to * pitch }),
-  }));
-const muffled = (tones: readonly Tone[], by: number, lowpass: number) =>
-  tones.flatMap((t) =>
-    t.wave === 'noise'
-      ? t.hz > lowpass
-        ? []
-        : [{ ...t, gain: t.gain * by }]
-      : [
-          {
-            ...t,
-            gain: t.gain * by,
-            lowpass: Math.min(t.lowpass ?? lowpass, lowpass),
-          },
-        ],
-  );
-
 const ARMY_B = [at('cave-troll', 3, 3), at('warg', 2, 3), at('warg', 4, 3)];
 const MIXED_A = [at('aragorn', 2, 3), at('gimli', 3, 3), at('eomer', 4, 2), at('legolas', 2, 0), at('gandalf', 4, 0)];
 
@@ -83,6 +59,7 @@ export const STUDY: readonly StudyTab[] = [
   {
     kind: 'family',
     id: 'blade',
+    chosen: 3,
     name: 'Blade',
     colour: '#d8e4ff',
     does: 'Swords and knives: Aragorn, Arwen, Boromir, Éowyn, Théoden, Gamling, Khamûl, the Ringwraith, Gothmog, Shagrat, Grishnákh, the Hobbits with blades, goblins and the Eye’s Nazgûl.',
@@ -128,6 +105,7 @@ export const STUDY: readonly StudyTab[] = [
   {
     kind: 'family',
     id: 'heavy',
+    chosen: 3,
     name: 'Heavy',
     colour: '#ffb070',
     does: 'Axes, hammers, maces and clubs: the Dwarves, the Witch-king, Sauron, the Olog-hai, Bandobras, the Cave Troll, the Mûmak and the Orc grunts.',
@@ -173,6 +151,7 @@ export const STUDY: readonly StudyTab[] = [
   {
     kind: 'family',
     id: 'spear',
+    chosen: 3,
     name: 'Spear',
     colour: '#e0e070',
     does: 'Spears: Éomer, Háma and Beregond.',
@@ -208,6 +187,7 @@ export const STUDY: readonly StudyTab[] = [
   {
     kind: 'family',
     id: 'beast',
+    chosen: 2,
     name: 'Beast',
     colour: '#c0e070',
     does: 'Jaws, claws and stings: Sharku, the Wargs, Shelob and Gollum.',
@@ -243,6 +223,7 @@ export const STUDY: readonly StudyTab[] = [
   {
     kind: 'family',
     id: 'wood',
+    chosen: 1,
     name: 'Wood',
     colour: '#9ad070',
     does: 'Treebeard’s blows. Large units sound lower in every family; this one is his own.',
@@ -275,6 +256,7 @@ export const STUDY: readonly StudyTab[] = [
   {
     kind: 'family',
     id: 'arrow',
+    chosen: 1,
     name: 'Arrow',
     colour: '#e8f0ff',
     does: 'Bows: Legolas, Haldir, Faramir, Lurtz, Uglúk, Gorbag and the goblin archers. Each shot sounds as it leaves and as it lands.',
@@ -314,6 +296,7 @@ export const STUDY: readonly StudyTab[] = [
   {
     kind: 'family',
     id: 'stone',
+    chosen: 0,
     name: 'Stone',
     colour: '#e8c890',
     does: 'Pippin’s sling. Two of him here, so it repeats as often as a family would.',
@@ -353,6 +336,7 @@ export const STUDY: readonly StudyTab[] = [
   {
     kind: 'family',
     id: 'bolt',
+    chosen: 2,
     name: 'Bolt',
     colour: '#9fd0ff',
     does: 'Magic shots: the Istari, Elrond, Galadriel, Gríma, the Mouth of Sauron, the Watcher and the Balrog.',
@@ -397,6 +381,7 @@ export const STUDY: readonly StudyTab[] = [
   {
     kind: 'cue',
     id: 'crit',
+    chosen: 3,
     name: 'Crit',
     colour: '#ffd56a',
     does: 'A critical hit: the family’s impact with something added. Here every unit on the left has a 60% crit chance.',
@@ -427,6 +412,7 @@ export const STUDY: readonly StudyTab[] = [
   {
     kind: 'cue',
     id: 'dodge',
+    chosen: 0,
     name: 'Dodge',
     colour: '#bfe0ff',
     does: 'A dodged attack: this plays in place of the impact. Here every unit on the right has a 50% dodge chance.',
@@ -457,6 +443,7 @@ export const STUDY: readonly StudyTab[] = [
   {
     kind: 'cue',
     id: 'block',
+    chosen: 3,
     name: 'Shield',
     colour: '#e4ecff',
     does: 'A hit a shield takes all of: this plays in place of the impact. Here every unit on the right starts with a 160 shield, so its first hits are blocked and the rest land.',

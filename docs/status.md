@@ -107,7 +107,7 @@ The milestone in `server-spec.md` is built. Everything here but `server.ts` and 
 | Ability sounds in the person's fight, in three parts, each at a level that evens out the takes | built | `game-spec.md` 12, Sound | `ability-sounds.ts`, `ability-watch.ts`, `ability-levels.ts`; takes chosen in `art/sound-study/`, levels measured by `art/sound-study/levels.mjs` |
 | Music: calm, the call to arms, Clash and Gallop, with crossfades, and music for a won or lost fight in place of its sting | built | `game-spec.md` 12, Sound | `sound.ts` (which track), `outcome-music.ts`, `audio.ts`; scores in `art/music/` (`calm.py`, `fight_start.py`, `victory.py` and `defeat.py` sharing `outcome.py`, `battle_clash.py`, `battle_gallop.py`, all sharing `score.py`), the Victory and Defeat music picked in `art/music-study/`, rendered into `public/music/` by `pnpm music` |
 | Sound settings | built | `game-spec.md` 12, Sound | `ui/sound-panel.ts` |
-| Attack sounds by family, with crit, dodge and shield cues | rules built; takes to pick, not played yet | `art/attack-study/README.md` | `attack-families.ts`, `attack-watch.ts`, `art/attack-study/` |
+| Attack sounds by family, with crit, dodge and shield cues | built | `game-spec.md` 12, Sound | `attack-families.ts`, `attack-watch.ts`, `attack-sounds.ts`; takes chosen in `art/attack-study/` |
 
 ## Art and models (`packages/client/art`, `public/models/`)
 

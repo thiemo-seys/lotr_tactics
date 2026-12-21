@@ -1,6 +1,6 @@
 import type { PlacedUnit, UnitId } from '@lotr-tactics/sim';
 import { note, type Tone } from '../../src/sound.js';
-import { N, T, crackle } from './tones.js';
+import { N, T, crackle } from '../../src/tones.js';
 
 export interface Take {
   readonly name: string;
