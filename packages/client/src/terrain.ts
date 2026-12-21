@@ -67,6 +67,45 @@ function rift(c: Brush, random: () => number): void {
   c.restore();
 }
 
+function seal(c: Brush, id: ArenaId): void {
+  c.save();
+  c.translate(512, 512);
+  c.globalAlpha = 0.26;
+  c.lineWidth = 5;
+  c.strokeStyle = c.fillStyle = id === 'ruins' ? '#ffd077' : '#f6edda';
+  if (id === 'edoras') {
+    const horse = new Path2D('M-188 58 Q-168 -38 -92 -60 L-88 -90 L-66 -65 L-13 -6 L-33 10 L-86 -16 Q-108 0 -89 37 L32 106 M-28 105 L-139 23 Q-137 -22 -106 -45 M-112 -56 L-218 -23 L-148 -25');
+    c.stroke(horse);
+    c.scale(-1, 1);
+    c.stroke(horse);
+  } else if (id === 'moria') {
+    c.stroke(new Path2D('M-230 0 L0 -170 L230 0 L0 170 Z M-206 0 L0 -153 L206 0 L0 153 Z'));
+    for (let i = 0; i < 8; i++) {
+      c.fill(new Path2D(i % 2 ? 'M-20 0 L0 -80 L20 0 Z' : 'M-30 0 L0 -145 L30 0 Z'));
+      c.rotate(Math.PI / 4);
+    }
+  } else if (id === 'ruins') {
+    for (const r of [45, 54, 105, 121, 165]) {
+      c.beginPath();
+      c.arc(0, 0, r, 0, Math.PI * 2);
+      c.stroke();
+    }
+    for (let i = 0; i < 24; i++) {
+      c.fill(new Path2D(i % 2 ? 'M-6 -62 L0 -137 L6 -62 Z' : 'M-11 -62 L0 -195 L11 -62 Z'));
+      c.rotate(Math.PI / 12);
+    }
+  } else if (id === 'osgiliath') {
+    for (let i = -3; i <= 3; i++) {
+      c.save();
+      c.rotate(i * Math.PI / 6);
+      c.translate(0, -193);
+      c.fill(new Path2D('M0 -18 L4 -4 L16 0 L4 4 L0 18 L-4 4 L-16 0 L-4 -4 Z'));
+      c.restore();
+    }
+  }
+  c.restore();
+}
+
 export function terrain(id: ArenaId): THREE.CanvasTexture {
   let seed = 113;
   const random = () => (seed = seed * 16807 % 2147483647) / 2147483647;
@@ -132,6 +171,8 @@ export function terrain(id: ArenaId): THREE.CanvasTexture {
     tree(c);
   }
   if (id === 'mordor') rift(c, random);
+  if (id === 'osgiliath') tree(c);
+  seal(c, id);
   for (let i = 0; i < 1700; i++) {
     const x = random() * 1024;
     const y = random() * 1024;
@@ -191,12 +232,18 @@ export function verge(id: ArenaId): THREE.Mesh<THREE.BufferGeometry, THREE.MeshS
   return new THREE.Mesh(geometry, new THREE.MeshStandardMaterial({ flatShading: true, vertexColors: true }));
 }
 
+const framing = {
+  mordor: 1.54, lothlorien: 1.3, edoras: 1.32,
+  ruins: 1.34, moria: 1.32, osgiliath: 1.24,
+} satisfies Record<ArenaId, number>;
+
 export class Battlefield extends THREE.Group {
   private readonly ground = new THREE.Mesh(new THREE.PlaneGeometry(22, 22).rotateX(-Math.PI / 2),
     new THREE.MeshBasicMaterial({ transparent: true }));
   private border: ReturnType<typeof verge> = null;
   private painting: THREE.Texture | null = null;
   private current?: ArenaId;
+  private crop = 1.3;
   private readonly depth = new THREE.Mesh(new THREE.PlaneGeometry(60, 60).rotateX(-Math.PI / 2),
     new THREE.MeshBasicMaterial({ colorWrite: false }));
 
@@ -212,6 +259,7 @@ export class Battlefield extends THREE.Group {
   choose(id: ArenaId, play: boolean): void {
     if (this.current === id) return;
     this.current = id;
+    this.crop = framing[id];
     this.painting?.dispose();
     this.painting = null;
     if (this.border) {
@@ -225,7 +273,7 @@ export class Battlefield extends THREE.Group {
     this.ground.material.map = terrain(id);
     const span = id === 'lothlorien' ? 1 : 0.88;
     this.ground.scale.set(span, 1, span);
-    if (play && (id === 'lothlorien' || id === 'mordor')) {
+    if (play) {
       new THREE.TextureLoader().load(assetUrl('keyArt', id), (texture) => {
         if (this.current !== id || this.painting) return texture.dispose();
         texture.colorSpace = THREE.SRGBColorSpace;
@@ -242,7 +290,7 @@ export class Battlefield extends THREE.Group {
     this.depth.visible = !!art;
     if (art) {
       const width = Math.min(1, Math.max(0.7, aspect / 2));
-      art.repeat.set(width, Math.min(0.82, Math.max(0.6, (this.current === 'lothlorien' ? 1.30 : 1.54) / aspect)));
+      art.repeat.set(width, Math.min(0.82, Math.max(0.6, this.crop / aspect)));
       art.offset.set((1 - width) / 2, 1 - art.repeat.y);
     }
     return art;
