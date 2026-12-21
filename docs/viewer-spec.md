@@ -300,11 +300,12 @@ When a merge takes a unit up a star level, the merged unit plays the **star-up**
     - A dash never sets off if its unit dies, the fight ends or its cast is interrupted (`interrupt`, `sim-spec.md` section 10.6) before it does.
     - A dash whose caster was displaced in its wind-up sets off from where the unit then is, on the same ticks.
   - **Displacement:** a `displace` event (`sim-spec.md` section 14) carries the unit from where it is drawn along the rest of its `path`, between its tick and `arriveTick`, taking over from any move or dash. A knockback or swap goes at an even pace through each hex of the path, a throw flies the lob's arc (Effects, Travel), and a pull drags it in a straight line. A unit that dies on the way stays where it died.
-  - **Projectiles:** a ranged `attack`'s projectile leaves 3 ticks after the attack, as the shooter's clip looses the shot (section 4), or a tick before it lands if sooner. It lands on `hitTick`.
+  - **Projectiles:** ranged shots leave at clip release (three ticks after `attack`, section 4) or one tick before `hitTick`, whichever comes first. They land on `hitTick`.
     - Shots fly from muzzle to chest. Use the armature’s `muzzle` (section 4, Rigs and clips), then the 1★ model’s, then a rigged archer’s bow or a point just ahead of any other model’s or pawn’s chest.
     - **Its look** comes from a table by unit or monster id, tested for every shooter. Archers fire arrows (dark for Orcs), Pippin a stone, sorcerers, the Watcher and the Balrog bolts of light. Other ids get a default bolt. Shots fly in shallow arcs and look lighter than ability projectiles.
     - The muzzle flashes on release. Only hits spark at the target’s chest.
-  - **Melee attacks:** Lunge four ticks to `hitTick`, hold six, return over seven. Plant feet through impact. Long melee reaches farther. Moves, dashes, displacement or death fade the lunge over three ticks. Sauron’s Ring and mace flare during his forward strike. A hit scatters embers at the target’s chest.
+  - **Melee attacks:** Lunge four ticks to `hitTick`, hold six with both feet planted, return over seven. Long melee reaches farther. Moves, dashes, displacement or death fade the lunge over three ticks.
+    - Sauron’s Ring and mace flare. Fire trails his forward swing. Reduced motion keeps only the embers scattered at the target’s chest on impact.
   - **Numbers:** `damage` and `heal` rise from just above the target's label and fade.
     - A text starts clear of its unit's other texts, and all rise at the same pace, so texts that start together, or a multi-hit's, stack rather than overlap.
     - Physical damage is orange, magic blue, true white; heals are green and start with `+`.
