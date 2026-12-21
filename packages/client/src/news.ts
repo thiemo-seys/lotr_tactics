@@ -21,6 +21,7 @@ export const NEWS: readonly NewsPost[] = [
       'Knockbacks, pulls, throws, Grace, Despair and poison, and Large units that can’t be knocked back, swapped, pulled or thrown.',
       'A new menu with key art and news, the Gift offer as a reveal, and the Council’s picks as wax seals.',
       'The Compendium, a book of every unit, trait, item and rule, opened with H; a Recipes grid beside your items; and a trait’s units marked while you hover it.',
+      'Every unit rebuilt with a finer model at every star level, and its portrait redrawn.',
       'Music as your fight is won or lost, much smoother fights, and a faster start.',
     ],
     units: ['olog-hai', 'arwen', 'shelob'],
