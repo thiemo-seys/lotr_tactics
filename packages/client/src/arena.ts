@@ -49,6 +49,7 @@ async function load(id: ArenaId): Promise<THREE.Object3D | null> {
 export class ArenaStage {
   settled = false;
   ambience: Ambience | null = null;
+  private readonly skyColour = new THREE.Color();
   private chosen: ArenaId;
   private drawn: { id: ArenaId; arena: THREE.Object3D | null } | null = null;
   private moves = true;
@@ -64,7 +65,7 @@ export class ArenaStage {
     private readonly changed: () => void,
     id: ArenaId,
   ) {
-    scene.background = new THREE.Color();
+    scene.background = this.skyColour;
     scene.fog = new THREE.Fog(0, 1, 2);
     scene.add(this.sky, this.sun);
     this.chosen = id;
@@ -84,6 +85,11 @@ export class ArenaStage {
       this.light(ARENAS[id]);
       this.changed();
     });
+  }
+
+  backdrop(art: THREE.Texture | null): void {
+    this.scene.background = art ?? this.skyColour;
+    if (this.drawn?.arena) this.drawn.arena.visible = !art;
   }
 
   setMoving(moves: boolean): void {
@@ -114,7 +120,7 @@ export class ArenaStage {
 
 
   private light({ atmosphere, lights, grade }: ArenaLook): void {
-    (this.scene.background as THREE.Color).setHex(atmosphere.colour);
+    this.skyColour.setHex(atmosphere.colour);
     const fog = this.scene.fog as THREE.Fog;
     fog.color.setHex(atmosphere.colour);
     fog.near = atmosphere.fogNear;

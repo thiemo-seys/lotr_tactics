@@ -2,13 +2,10 @@ import {
   BOARD_COLS,
   BOARD_HEXES,
   GIFTS,
-  PLAYER,
-  TEAM_ROWS,
   TICKS_PER_SECOND,
   boardIndex,
   boardPlace,
   fromPlacement,
-  toOffset,
   type BoardPlace,
   type ItemId,
   type OwnedUnit,
@@ -42,11 +39,14 @@ import type { GiftRow } from './gifts.js';
 import { liveryOf } from './livery.js';
 import { icon } from './ui/dom.js';
 import { EFFECT_TICKS, FLOATING_TEXT, type FloatingText, type MutablePoint, type Playback } from './playback.js';
-import { BENCH_NOTE_HEIGHT, BOARD_COLOURS, GIFT_ROWS, CAMERA, CAMERA_FOV, CAMERA_LIMITS, DEFAULT_ARENA, EFFECTS, MAX_PIXEL_RATIO, PAWN_COLOUR, STAR_UP, type ArenaId, type CameraView, type Framing } from './look.js';
+import { BENCH_NOTE_HEIGHT, GIFT_ROWS, CAMERA, CAMERA_FOV, CAMERA_LIMITS, DEFAULT_ARENA, EFFECTS, MAX_PIXEL_RATIO, PAWN_COLOUR, STAR_UP, type ArenaId, type CameraView, type Framing } from './look.js';
 import { CANVAS, Post } from './post.js';
 import { WarmUp } from './warm-up.js';
-import { stoneTiles, tile } from './tiles.js';
 import { GroundShadows } from './ground-shadows.js';
+import { playFov } from './framing.js';
+import { Battlefield } from './terrain.js';
+import { dressBench } from './bench.js';
+import { gridMaterial, gridColour } from './grid.js';
 import { LABEL, LARGE_PAWN_SCALE, MINOR_PAWN_SCALE } from './stars.js';
 import { StarUps, drawnStar, newStarUpFrame, starUpInto, type PlayerUnits, type StarUp } from './starup.js';
 import { FloatView } from './ui/float.js';
@@ -60,15 +60,11 @@ import { CameraHold } from './camera-hold.js';
 
 const HEX_TILE_RADIUS = HEX_RADIUS;
 
-const BOARD_OPACITY = 0.72;
-
-const BENCH_COLOUR = 0x5f4c3b;
-
 const TEXT_GAP = 2;
 
 const NO_GIFT_MANA: ReadonlyMap<number, GiftMana> = new Map();
 
-const MARKER_COLOURS = { ok: 0xf3d27a, no: 0xe35d5b } as const;
+const MARKER_COLOURS = { ok: 0x97ffbd, no: 0xe35d5b } as const;
 
 const PAWN_CHEST = 0.9;
 
@@ -131,7 +127,7 @@ export type UnitPick =
   | { readonly kind: 'planning'; readonly id: number; readonly label: HTMLElement };
 
 const geometry = {
-  hex: tile(HEX_TILE_RADIUS, 6),
+  hex: new THREE.CircleGeometry(1, 6, Math.PI / 2).rotateX(-Math.PI / 2),
   body: new THREE.CylinderGeometry(0.3, 0.42, 0.9, 6),
   head: new THREE.IcosahedronGeometry(0.25, 0),
   nose: new THREE.ConeGeometry(0.09, 0.28, 4),
@@ -141,8 +137,6 @@ const geometry = {
   tileFill: new THREE.CircleGeometry(0.84, 4, Math.PI / 4),
 };
 
-const BENCH_TILE = 1.4;
-
 const noseMaterial = new THREE.MeshStandardMaterial({ color: 0xf5f5f5, flatShading: true });
 
 export class FightScene {
@@ -151,7 +145,7 @@ export class FightScene {
   private readonly scene = new THREE.Scene();
   private readonly camera = new THREE.PerspectiveCamera(CAMERA_FOV, 1, 0.1, 100);
   private readonly controls: OrbitControls;
-  readonly cameraHold = new CameraHold((enabled) => { this.controls.enabled = enabled; }, () => this.resetCamera());
+  readonly cameraHold = new CameraHold((enabled) => { this.controls.enabled = enabled; this.redraws.change(); }, () => this.resetCamera());
   private fightLayer = new THREE.Group();
   private benchLayer = new THREE.Group();
   private playback: Playback | null = null;
@@ -188,11 +182,11 @@ export class FightScene {
     },
   };
   private side: Team = 'A';
-  private readonly board = new THREE.InstancedMesh(
-    geometry.hex,
-    new THREE.MeshStandardMaterial({ flatShading: true, transparent: true, opacity: BOARD_OPACITY }),
-    BOARD_HEXES.length,
-  );
+  private readonly grid = gridMaterial();
+  private readonly board = new THREE.InstancedMesh(geometry.hex, this.grid.material, BOARD_HEXES.length);
+  private readonly field = new Battlefield(() => this.redraws.change());
+  private surfaceId?: ArenaId;
+  private gridTime = 0;
   private readonly bench = new THREE.Group();
   private readonly post = new Post();
   private planning = new Map<number, UnitView>();
@@ -287,7 +281,7 @@ export class FightScene {
     this.scene.add(this.fx.group, ...this.fx.lights);
     this.arena = new ArenaStage(this.scene, this.post, () => this.redraws.change(), arena);
     this.buildBoard();
-    this.buildBench();
+    this.dress(arena);
     this.buildBenchNote();
     this.buildMarker();
     this.scene.add(this.fightLayer, this.benchLayer, this.highlight.group, this.shadows.mesh);
@@ -298,6 +292,7 @@ export class FightScene {
 
   setArena(id: ArenaId): void {
     this.arena.choose(id);
+    this.dress(id);
   }
   loadProgress(): Progress {
     const models = openingModelsSettled();
@@ -646,6 +641,8 @@ export class FightScene {
     this.renderer.setSize(width, height);
     this.post.setSize(width, height, this.renderer.getPixelRatio());
     this.labels.setSize(width, height);
+    if (!width || !height) return;
+    if (this.framing === 'bench') this.camera.fov = playFov(width, height);
     this.camera.aspect = width / height;
     this.camera.updateProjectionMatrix();
   }
@@ -657,6 +654,15 @@ export class FightScene {
     for (const star of this.starUps.bellsInto(this.bells, seconds)) this.onStarUpBell?.(star);
     this.starUps.update(seconds);
     const still = this.reducedMotion.matches;
+    const strength = this.grid.strength;
+    const target = this.playback !== null ? 0.14 : this.cameraHold.dragging ? 2 : 1;
+    const step = still ? 2 : (seconds - this.gridTime) * 6;
+    this.gridTime = seconds;
+    if (strength.value !== target) {
+      const delta = target - strength.value;
+      strength.value = Math.abs(delta) <= step ? target : strength.value + Math.sign(delta) * step;
+      this.redraws.change();
+    }
     if (!this.redraws.due(this.playback, this.idlers, still, this.starUps.list.length > 0 || this.starUpShown, this.arena.ambience !== null)) return;
     this.frame++;
     this.controls.update();
@@ -700,6 +706,7 @@ export class FightScene {
     }
     const { position } = this.camera;
     position.add(this.shake);
+    this.arena.backdrop(this.field.backdrop(!this.cameraHold.free, this.camera.aspect));
     this.arena.update(seconds, still, this.camera, this.renderer);
     this.warmUp.begin();
     this.post.render(this.renderer, this.scene, this.camera, this.controls.target, this.arena.ambience?.heat ?? null);
@@ -726,7 +733,7 @@ export class FightScene {
   }
 
   private buildBoard(): void {
-    stoneTiles(this.board.material as THREE.MeshStandardMaterial, HEX_TILE_RADIUS);
+    this.scene.add(this.field, this.bench);
     const matrix = new THREE.Matrix4();
     BOARD_HEXES.forEach((hex, i) => {
       const { x, z } = hexToWorld(hex);
@@ -738,26 +745,19 @@ export class FightScene {
   }
 
   private tintBoard(): void {
-    const colour = new THREE.Color();
-    BOARD_HEXES.forEach((hex, i) => {
-      const { col, row } = toOffset(hex);
-      const half: Team = row < TEAM_ROWS ? 'A' : 'B';
-      this.board.setColorAt(i, colour.setHex(BOARD_COLOURS[half][col % 2]!));
-    });
+    const white = new THREE.Color();
+    BOARD_HEXES.forEach((_, i) => this.board.setColorAt(i, white));
     this.board.instanceColor!.needsUpdate = true;
   }
 
-  private buildBench(): void {
-    const material = new THREE.MeshStandardMaterial({ color: BENCH_COLOUR, flatShading: true });
-    const shape = tile((BENCH_TILE / 2) * Math.SQRT2, 4, Math.PI / 4);
-    for (let slot = 0; slot < PLAYER.benchSize; slot++) {
-      const mesh = new THREE.Mesh(shape, material);
-      const { x, z } = benchToWorld(slot);
-      mesh.position.set(x, 0, z);
-      this.bench.add(mesh);
-    }
-    this.bench.visible = false;
-    this.scene.add(this.bench);
+  private dress(id: ArenaId): void {
+    if (this.surfaceId === id) return;
+    if (!this.surfaceId) this.bench.visible = false;
+    this.surfaceId = id;
+    this.field.choose(id, this.framing === 'bench');
+    this.grid.material.color.setHex(gridColour[id]);
+    dressBench(this.bench, id);
+    this.redraws.change();
   }
 
   private buildBenchNote(): void {
