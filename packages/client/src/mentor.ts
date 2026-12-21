@@ -1,10 +1,10 @@
 import { COUNCIL, INCOME, MERGE_SIZE, TRAITS, UNITS, ITEMS, type ItemId, type TraitId, type UnitId } from '@lotr-tactics/sim';
-import type { LessonId, LessonSubject } from './lessons.js';
+import type { CardId, LessonSubject } from './lessons.js';
 import MENTOR from './mentor.json';
 
 export const MENTOR_UNIT = MENTOR.unit as UnitId;
 
-export const LESSON_LINES: Readonly<Record<LessonId, string>> = MENTOR.lessons;
+export const LESSON_LINES: Readonly<Record<CardId, string>> = MENTOR.lessons;
 
 export const LINE_LIMITS = { sentences: 2, characters: 150 } as const;
 
@@ -18,7 +18,7 @@ export function mentorName(): string {
   return UNITS[MENTOR_UNIT].name;
 }
 
-export function lessonLine(id: LessonId, subject: LessonSubject = {}): string {
+export function lessonLine(id: CardId, subject: LessonSubject = {}): string {
   return fillLine(LESSON_LINES[id], subject);
 }
 

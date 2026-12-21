@@ -288,6 +288,18 @@ body.grabbing .mentor-frame {
   display: none;
 }
 
+.player-bar .timer.nudge {
+  --pulse: 0 0 0 5px rgba(243, 210, 122, 0.45), 0 0 18px rgba(243, 210, 122, 0.35);
+  --pulse-edge: 2px;
+  --pulse-time: 2s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .player-bar .timer.nudge {
+    --pulse-rest: 1;
+  }
+}
+
 .player-bar .timer.untimed .ready-part {
   padding-left: 0;
   margin-left: 0;

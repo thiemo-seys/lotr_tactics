@@ -107,7 +107,10 @@ let botsGame = false;
 const test = { on: false, speed: 1 };
 let pendingBots: false | BotsGame = false;
 const flow = new PlayFlow({
-  send: (message) => connection?.send(message),
+  send: (message) => {
+    lessons.heard(performance.now());
+    connection?.send(message);
+  },
   fight: (playback, team) => scene.show(playback, team),
   menu: backToMenu,
   joinable: (code) => history.replaceState(null, '', botsGame ? location.pathname : `#lobby=${code}`),
@@ -331,7 +334,7 @@ function receive(message: ServerMessage): void {
   flow.receive(message, performance.now());
   firstGame.see(flow.state, wasTestStart());
   const seat = savedSeat();
-  lessons.see(flow.state, seat === null ? `${flow.lobby?.code ?? ''}:${flow.you}` : `${seat.code}:${seat.token}`);
+  lessons.see(flow.state, seat === null ? `${flow.lobby?.code ?? ''}:${flow.you}` : `${seat.code}:${seat.token}`, performance.now());
   boards.see(flow.lobby?.code ?? null, flow.state?.players ?? null);
   lastFight.see(flow.lobby?.code ?? null, message.type === 'round' ? message.round : null, flow.you);
 }
@@ -396,7 +399,7 @@ function render(now: number): void {
 
   if (step.kind === 'menu') renderMenu(flow);
   else if (step.kind === 'lobby') renderLobby(flow);
-  hud.render(now);
+  hud.render(now, lessons.nudging);
   if (!inGame) {
     scene.showBoard();
     councilSeeBoard.reset();

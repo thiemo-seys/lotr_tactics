@@ -1,12 +1,12 @@
 {
   "docs/content-checklist.md": 4727,
-  "docs/design.md": 16768,
-  "docs/game-spec.md": 19712,
-  "docs/glossary.md": 11836,
+  "docs/design.md": 16802,
+  "docs/game-spec.md": 19801,
+  "docs/glossary.md": 11871,
   "docs/reports/mobile-ui-vs-tft.md": 3135,
   "docs/server-spec.md": 9774,
   "docs/sim-spec.md": 36049,
-  "docs/status.md": 4298,
+  "docs/status.md": 4302,
   "docs/viewer-spec.md": 28027,
   "packages/client/art/README.md": 20009
 }
