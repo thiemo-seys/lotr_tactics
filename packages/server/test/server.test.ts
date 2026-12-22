@@ -305,7 +305,7 @@ describe('POST /report', () => {
   it("logs a page's report outside a game as it came", async () => {
     const sent = { format: 1, source: 'play', version: '9.9.9', lobby: null, error: { message: 'Boom' }, match: null };
     expect((await report(sent)).status).toBe(204);
-    expect(logged().at(-1)).toMatchObject({ level: 'error', event: 'client-report', report: sent, server: null });
+    expect(logged().findLast((entry) => entry.event === 'client-report')).toMatchObject({ level: 'error', report: sent, server: null });
   });
 
   it("attaches the server's own report on the game to a page's report from a game, and sends the page nothing back", async () => {
