@@ -1,6 +1,6 @@
 import { createCombat, simulateCombat, type CombatEvent, type GiftId, type Team } from '@lotr-tactics/sim';
 import type { FightRecord, RoundRecord } from '@lotr-tactics/server';
-import { yourFight, yourTeam } from './fights.js';
+import { victorOf, yourFight, yourTeam } from './fights.js';
 import { FIGHT_OPENING, Playback } from './playback.js';
 import { replayDifferences, type ReplayMismatch } from './replay.js';
 import type { StarredHolder } from './traits.js';
@@ -33,6 +33,8 @@ export class RoundFights {
   watched: ShownFight | null = null;
   private round: RoundRecord | null = null;
   private seconds = 0;
+  private lastWatched: number | null = null;
+  private beatenBy: number | null = null;
   private readonly unshown = new WeakSet<FightRecord>();
 
   constructor(private readonly hooks: FightHooks) {}
@@ -40,6 +42,8 @@ export class RoundFights {
   start(round: RoundRecord, seat: number): ShownFight | null {
     this.end();
     this.round = round;
+    const fight = this.fightOf(seat);
+    if (fight !== null) this.beatenBy = victorOf(fight, seat)?.seat ?? null;
     this.own = this.join(seat);
     this.showOwn();
     return this.own;
@@ -50,6 +54,16 @@ export class RoundFights {
     this.own = null;
     this.watched = null;
     this.seconds = 0;
+  }
+
+  reset(): void {
+    this.end();
+    this.lastWatched = null;
+    this.beatenBy = null;
+  }
+
+  watchOn(standings: readonly number[]): void {
+    [this.lastWatched, this.beatenBy, ...standings].find((seat) => seat !== null && this.watch(seat));
   }
 
   canWatch(seat: number): boolean {
@@ -67,6 +81,7 @@ export class RoundFights {
     const joined = this.join(seat);
     if (joined === null) return false;
     this.watched = joined;
+    this.lastWatched = seat;
     this.hooks.fight(joined.playback, joined.team);
     return true;
   }

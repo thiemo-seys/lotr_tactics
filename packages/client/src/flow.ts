@@ -1,17 +1,12 @@
 import {
   TICKS_PER_SECOND,
-  baseIncome,
   checkAction,
-  interestOn,
-  nextRound,
   roundType,
   simulateCombat,
   type Action,
   type ActionResult,
   type CombatEvent,
   type CombatInput,
-  type GiftId,
-  type ItemId,
   type Outcome,
   type PlayerView,
   type RoundType,
@@ -29,6 +24,7 @@ import {
 } from '@lotr-tactics/server';
 import { allFoughtAt, victorOf, yourFight, yourTeam, type Victor } from './fights.js';
 import type { Playback } from './playback.js';
+import { roundChange, type RoundChange } from './round-change.js';
 import { actionCue, cue } from './sound.js';
 import type { DecidedFight } from './hud.js';
 import { RoundFights, type FightHooks, type ShownFight, type TrackedTeam } from './watching.js';
@@ -50,30 +46,11 @@ export interface PlanningRing {
   readonly corruption: number;
 }
 
-export type IncomeSource = 'win' | 'winStreak' | 'lossStreak' | 'loot' | 'rings' | 'interest' | 'base';
-
-export interface IncomeLine {
-  readonly source: IncomeSource;
-  readonly amount: number;
-  readonly label: string;
-  readonly detail: string | null;
-}
-
-export interface RoundChange {
-  readonly hp: { readonly before: number; readonly after: number };
-  readonly gold: { readonly from: number; readonly lines: readonly IncomeLine[]; readonly forged: readonly ItemId[] } | null;
-}
-
-
-export function forgedFor(round: RoundRecord, seat: number): readonly ItemId[] {
-  return round.forged.find((f) => f.seat === seat)?.items ?? [];
-}
-
 export interface RoundResults {
   readonly stage: number;
   readonly round: number;
   readonly type: RoundType;
-  readonly outcome: 'Victory' | 'Defeat' | 'Draw' | 'No fight';
+  readonly outcome: 'Victory' | 'Defeat' | 'Draw';
   readonly taken: number;
   readonly change: RoundChange;
   readonly knockedOut: number | null;
@@ -132,7 +109,7 @@ export class PlayFlow {
     this.outcomes.clear();
     this.changes.clear();
     this.recap = null;
-    this.fights.end();
+    this.fights.reset();
   }
 
   outcome(stage: number, round: number): 'Victory' | 'Defeat' | 'Draw' | null {
@@ -165,6 +142,7 @@ export class PlayFlow {
         if (message.state.step.kind === 'planning') this.planned = message.state;
         this.startTimer(message.state);
         this.follow(message.state, previous);
+        if (previous === null && this.show.kind === 'waiting') this.watchOn();
         return;
       }
       case 'round':
@@ -288,6 +266,10 @@ export class PlayFlow {
     else if (!this.fights.watch(seat)) cue('denied');
   }
 
+  private watchOn(): void {
+    if (this.state !== null) this.fights.watchOn(standings(this.state.players).map((p) => p.seat));
+  }
+
   viewed(): PublicPlayer | null {
     const { watched } = this.fights;
     if (watched !== null) return this.shownView().players[watched.seat]!;
@@ -385,17 +367,17 @@ export class PlayFlow {
 
   results(round: RoundRecord, waiting: boolean): RoundResults {
     const { you, state } = this;
-    const fight = yourFight(round, you);
+    const fight = yourFight(round, you)!;
     const out = round.eliminated.indexOf(you);
     return {
       stage: round.stage,
       round: round.round,
       type: roundType(round.stage, round.round),
-      outcome: fight === null ? 'No fight' : outcomeText(fight.result.outcome, yourTeam(fight, you)),
+      outcome: outcomeText(fight.result.outcome, yourTeam(fight, you)),
       taken: round.damage.find((d) => d.seat === you)?.amount ?? 0,
       change: this.changes.get(`${round.stage}-${round.round}`) ?? this.roundChange(round),
       knockedOut: out === -1 ? null : (round.places[out] ?? null),
-      victor: fight === null ? null : victorOf(fight, you),
+      victor: victorOf(fight, you),
       waiting: waiting && state!.me.placement === null,
       unshown: this.fights.isUnshown(you),
     };
@@ -424,6 +406,11 @@ export class PlayFlow {
   private startRound(round: RoundRecord, now: number): void {
     this.boardSeat = null;
     const own = this.fights.start(round, this.you);
+    if (yourFight(round, this.you) === null) {
+      this.show = { kind: 'waiting', round };
+      this.watchOn();
+      return;
+    }
     if (own === null) {
       this.showResults(round, now);
       return;
@@ -441,41 +428,12 @@ export class PlayFlow {
 
   showResults(round: RoundRecord, now: number): void {
     this.fights.stopWatching();
-    const fight = yourFight(round, this.you);
+    const fight = yourFight(round, this.you)!;
     const key = `${round.stage}-${round.round}`;
-    if (fight !== null) this.outcomes.set(key, outcomeText(fight.result.outcome, yourTeam(fight, this.you)));
+    this.outcomes.set(key, outcomeText(fight.result.outcome, yourTeam(fight, this.you)));
     if (this.state !== null) this.changes.set(key, this.roundChange(round));
     this.show = { kind: 'results', round, until: now + TIMERS.results * 1000 };
   }
-}
-
-export function roundChange(round: RoundRecord, me: PlayerView, paid: boolean, goesOn: boolean): RoundChange {
-  const taken = round.damage.find((d) => d.seat === me.seat)?.amount ?? 0;
-  const hp = { before: me.hp + taken, after: Math.max(0, me.hp) };
-  if (me.placement !== null || round.eliminated.includes(me.seat)) return { hp, gold: null };
-  const earned = round.gold.find((g) => g.seat === me.seat) ?? { win: 0, streak: 0, loot: 0, rings: 0 };
-  const fights = earned.win + earned.streak + earned.loot + earned.rings;
-  const [stage, next] = nextRound(round.stage, round.round);
-  const name = `${stage}-${next}`;
-  const pays = goesOn && roundType(stage, next) !== 'council';
-  const base = pays ? baseIncome(stage, next) : 0;
-  const held = !paid ? me.gold + fights : pays ? heldBefore(me.gold, base, me.gifts) : me.gold;
-  const interest = pays ? interestOn(held, me.gifts) : 0;
-  const streak = Math.abs(me.streak);
-  const lines: IncomeLine[] = [
-    { source: 'win', amount: earned.win, label: 'Win', detail: null },
-    { source: me.streak > 0 ? 'winStreak' : 'lossStreak', amount: earned.streak, label: 'Streak', detail: `For ${streak} ${me.streak > 0 ? 'wins' : 'losses'} in a row.` },
-    { source: 'loot', amount: earned.loot, label: 'Loot', detail: null },
-    { source: 'rings', amount: earned.rings, label: 'The Seven', detail: 'From the Rings of the Seven on your board.' },
-    { source: 'interest', amount: interest, label: 'Interest', detail: `On the ${held} gold you hold as round ${name} starts.` },
-    { source: 'base', amount: base, label: 'Income', detail: `Base income as round ${name} starts.` },
-  ];
-  return { hp, gold: { from: held - fights, lines: lines.filter((l) => l.amount > 0), forged: forgedFor(round, me.seat) } };
-}
-
-function heldBefore(gold: number, base: number, gifts: readonly GiftId[]): number {
-  for (let held = gold - base; held >= 0 && held >= gold - base - 10; held--) if (held + interestOn(held, gifts) + base === gold) return held;
-  return Math.max(0, gold - base);
 }
 
 export function outcomeText(outcome: Outcome, team: Team): 'Victory' | 'Defeat' | 'Draw' {

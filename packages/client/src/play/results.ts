@@ -1,7 +1,8 @@
 import { ITEMS, PLAYER, type UnitId } from '@lotr-tactics/sim';
 import type { RoundRecord } from '@lotr-tactics/server';
 import { coinValues } from '../coins.js';
-import { ordinal, type IncomeLine, type IncomeSource, type PlayFlow, type RoundChange, type RoundResults } from '../flow.js';
+import { ordinal, type PlayFlow, type RoundResults } from '../flow.js';
+import type { IncomeLine, IncomeSource, RoundChange } from '../round-change.js';
 import type { Victor } from '../fights.js';
 import { ROUND_NAMES } from '../hud.js';
 import { ROUND_ICONS, type IconName } from '../icons.js';
@@ -13,7 +14,7 @@ import { el, icon, rebuild, show } from '../ui/dom.js';
 import { setTip } from '../ui/tooltip.js';
 import { displayName, isRosterUnit } from '../units.js';
 
-const OUTCOME_ICONS: Readonly<Record<RoundResults['outcome'], IconName>> = { Victory: 'trophy', Defeat: 'knockout', Draw: 'pvp', 'No fight': 'council' };
+const OUTCOME_ICONS: Readonly<Record<RoundResults['outcome'], IconName>> = { Victory: 'trophy', Defeat: 'knockout', Draw: 'pvp' };
 const SOURCE_ICONS: Readonly<Record<IncomeSource, IconName>> = {
   win: 'trophy',
   winStreak: 'streak-win',
@@ -54,7 +55,7 @@ export function renderResults(panel: HTMLElement, flow: PlayFlow, round: RoundRe
   const r = flow.results(round, waiting);
   const key = JSON.stringify(['results', { ...r, waiting: undefined }]);
   rebuild(panel, key, () => {
-    const outcome = r.outcome.toLowerCase().replace(' ', '-');
+    const outcome = r.outcome.toLowerCase();
     panel.className = `panel results outcome-${outcome}`;
     const { stage, notes, parts } = build(r, flow);
     if (waiting) {

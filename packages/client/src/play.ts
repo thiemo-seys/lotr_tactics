@@ -12,7 +12,7 @@ import { AbilityWatch } from './ability-watch.js';
 import { ATTACK_SOUNDS } from './attack-sounds.js';
 import { AttackWatch } from './attack-watch.js';
 import { SoundSystem } from './audio.js';
-import { yourTeam } from './fights.js';
+import { yourFight, yourTeam } from './fights.js';
 import { LoadingGate, addProgress } from './loading.js';
 import { imageLoadOrder } from './load-order.js';
 import { clickSounds } from './play/click-sounds.js';
@@ -374,6 +374,7 @@ function render(now: number): void {
   const viewed = inGame ? flow.viewed() : null;
   const owner = viewed === null ? null : flow.seatName(viewed.seat);
   const fight = inGame ? flow.onScreen() : null;
+  const recap = (step.kind === 'results' || step.kind === 'waiting') && viewed === null && yourFight(step.round, flow.you) !== null ? step : null;
   if (step.kind !== 'menu') aboutOpen = false;
   show(menu, step.kind === 'menu' && !aboutOpen);
   show(about, step.kind === 'menu' && aboutOpen);
@@ -385,7 +386,7 @@ function render(now: number): void {
   showCouncil(flow, step.kind === 'council');
   gifts.render(inGame && planning && viewed === null ? flow.state!.me.giftOffer : null);
   show(viewingBar, viewed !== null);
-  show(result, ((step.kind === 'results' || step.kind === 'waiting') && viewed === null) || step.kind === 'over');
+  show(result, recap !== null || step.kind === 'over');
   show(speedButton, test.on && step.kind === 'fight');
   const skipping = test.on ? skipLabel(step) : null;
   show(skipButton, skipping !== null);
@@ -433,8 +434,8 @@ function render(now: number): void {
     renderCouncil(flow, now);
   } else if (bannerShown) {
     renderBanner(banner, fight.playback.combat.result().outcome, fight.team, owner);
-  } else if ((step.kind === 'results' || step.kind === 'waiting') && viewed === null) {
-    renderResults(result, flow, step.round, step.kind === 'waiting');
+  } else if (recap !== null) {
+    renderResults(result, flow, recap.round, recap.kind === 'waiting');
   } else if (step.kind === 'over') {
     renderOver(result, flow, flow.alone, boards, lastFight, { newGame: () => { leave(); playBots(); }, menu: leave });
   }

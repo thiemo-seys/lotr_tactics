@@ -1,11 +1,12 @@
 import { TIMERS, type FightRecord, type MatchView, type RoundRecord } from '@lotr-tactics/server';
 import { TICKS_PER_SECOND, simulateCombat, type Team } from '@lotr-tactics/sim';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, onTestFinished } from 'vitest';
 import { fightBoards } from '../src/boards.js';
 import { Effects } from '../src/effects.js';
 import { PlayFlow } from '../src/flow.js';
 import type { Playback } from '../src/playback.js';
 import type { ReplayMismatch } from '../src/replay.js';
+import { listen, type Cue } from '../src/sound.js';
 
 const FRAME = 1 / 60;
 const BETWEEN_TICKS = 0.01;
@@ -144,31 +145,52 @@ describe("watching other players' fights (game-spec.md section 12.6)", () => {
     expect([flow.show.kind, flow.viewed(), flow.onScreen()]).toEqual(['planning', null, null]);
   });
 
-  it("lets a person who is out watch until the step ends, with the outcomes hidden", () => {
+  it("opens a fight for a person who is out, until the step ends, with the outcomes hidden", () => {
     const { flow, shown, play } = watching(FIGHTS.slice(1), { out: true });
-    expect([flow.show.kind, flow.canViewBoard(0), flow.canViewBoard(1), flow.canViewBoard(2)]).toEqual(['results', false, false, true]);
-    expect(shown).toEqual([null]);
+    expect([flow.show.kind, flow.viewed()?.seat, flow.canViewBoard(0), flow.canViewBoard(1)]).toEqual(['waiting', 2, true, false]);
     play(4);
-    flow.viewBoard(2);
+    flow.viewBoard(4);
     expect(flow.fights.watched!.playback.poseTime).toBeCloseTo(4 * TICKS_PER_SECOND - flow.fights.watched!.playback.opening.leadTicks, 5);
     expect([flow.viewed()?.hp, flow.viewed()?.forgeHeat]).toEqual([60, 3]);
     flow.update(FRAME, TIMERS.results * 1000);
-    expect([flow.show.kind, flow.viewed()?.seat, flow.canViewBoard(0)]).toEqual(['waiting', 2, true]);
+    expect([flow.show.kind, flow.viewed()?.seat]).toEqual(['waiting', 4]);
     flow.viewBoard(0);
-    expect([flow.viewed(), shown.at(-1)]).toEqual([null, null]);
+    expect([flow.viewed(), shown.at(-1), flow.canViewBoard(0), flow.canViewBoard(4)]).toEqual([null, null, false, true]);
   });
 
-  it("clears the last fight on screen as a round without the person's own starts, once there is a game to show", () => {
-    const { flow, shown, round } = watching(FIGHTS.slice(1), { out: true });
-    flow.viewBoard(2);
-    flow.receive({ type: 'state', state: stateOf('planning', 3, 53, true) }, 1000);
-    expect(shown.at(-1)).not.toBeNull();
-    flow.receive({ type: 'round', round: { ...round, round: 3 } }, 2000);
-    expect(shown.at(-1)).toBeNull();
-    const before = shown.length;
+  it('opens the fight of the player last watched, then of who beat the person, then of the highest placed', () => {
+    const lost = [1, 2, 3, 4, 5, 6, 7, 8].map((seed) => fightOf(4, 0, seed)).find((f) => f.result.outcome === 'A')!;
+    const { flow, round } = watching([lost, FIGHTS[1]!]);
+    let next = 3;
+    const nextRound = (fights: readonly FightRecord[]) => {
+      flow.receive({ type: 'state', state: stateOf('planning', next, 53, true) }, next * 1000);
+      flow.receive({ type: 'round', round: { ...round, round: next++, fights } }, next * 1000);
+      return flow.viewed()?.seat;
+    };
+    expect(nextRound([FIGHTS[1]!, fightOf(4, 5, 3)])).toBe(4);
+    flow.viewBoard(3);
+    flow.viewBoard(null);
+    expect(nextRound([FIGHTS[1]!, fightOf(4, 5, 3)])).toBe(3);
+    expect(nextRound([fightOf(4, 5, 3)])).toBe(4);
     flow.reset();
-    flow.receive({ type: 'round', round }, 3000);
-    expect(shown).toHaveLength(before);
+    flow.receive({ type: 'state', state: stateOf('planning', 2, 60, true) }, 0);
+    expect(nextRound([FIGHTS[1]!, fightOf(4, 5, 3)])).toBe(2);
+  });
+
+  it('opens a fight for a person who is out once the state comes, when a page rejoins in a fight step', () => {
+    const { flow, round } = watching(FIGHTS.slice(1), { out: true });
+    flow.reset();
+    flow.receive({ type: 'round', round }, 0);
+    expect(flow.fights.watched).toBeNull();
+    flow.receive({ type: 'state', state: stateOf('fight', 2, 53, true) }, 0);
+    expect(flow.viewed()?.seat).toBe(2);
+  });
+
+  it("passes over a fight that isn't shown, and leaves the person's empty board when none is", () => {
+    const bad = FIGHTS.slice(1).map((f) => ({ ...f, result: { ...f.result, finalTick: f.result.finalTick + 1 } }));
+    expect(watching([bad[0]!, FIGHTS[2]!], { out: true }).flow.viewed()?.seat).toBe(4);
+    const { flow, shown } = watching(bad, { out: true });
+    expect([flow.viewed(), shown]).toEqual([null, [null]]);
   });
 
   it("doesn't show a fight this page plays out differently, and reports it once", () => {
@@ -176,8 +198,15 @@ describe("watching other players' fights (game-spec.md section 12.6)", () => {
     const bad: FightRecord = { ...other!, result: { ...other!.result, finalTick: other!.result.finalTick + 1 } };
     const { flow, shown, mismatches } = watching([own!, bad]);
     expect(flow.canViewBoard(2)).toBe(true);
+    const cues: Cue[] = [];
+    listen((name) => cues.push(name));
+    onTestFinished(() => listen(null));
+    flow.viewBoard(1);
+    flow.viewBoard(null);
+    expect(cues).toEqual([]);
+    const before = shown.length;
     flow.viewBoard(2);
-    expect([flow.viewed(), shown.length, mismatches.length]).toEqual([null, 1, 1]);
+    expect([flow.viewed(), shown.length - before, mismatches.length, cues]).toEqual([null, 0, 1, ['denied']]);
     expect([2, 3, 1].map((seat) => [flow.canViewBoard(seat), flow.fights.isUnshown(seat)])).toEqual([[false, true], [false, true], [true, false]]);
     flow.viewBoard(3);
     expect(mismatches).toHaveLength(1);
