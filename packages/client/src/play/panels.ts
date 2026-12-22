@@ -5,10 +5,11 @@ import { el, icon, rebuild } from '../ui/dom.js';
 export { councilSeeBoard, renderCouncil, setUpCouncil, showCouncil } from './council.js';
 export { renderOver } from './over.js';
 
-export function renderBanner(banner: HTMLElement, outcome: Outcome, team: Team): void {
+export function renderBanner(banner: HTMLElement, outcome: Outcome, team: Team, owner: string | null): void {
   const text = outcomeText(outcome, team);
-  rebuild(banner, text, () => {
+  const label = owner === null ? text : `${owner}: ${text}`;
+  rebuild(banner, label, () => {
     banner.className = `outcome-banner ${text.toLowerCase()}`;
-    return [el('span', 'banner-line'), icon(text === 'Victory' ? 'trophy' : text === 'Defeat' ? 'knockout' : 'pvp'), el('span', 'banner-text', text), el('span', 'banner-line')];
+    return [el('span', 'banner-line'), icon(text === 'Victory' ? 'trophy' : text === 'Defeat' ? 'knockout' : 'pvp'), el('span', 'banner-text', label), el('span', 'banner-line')];
   });
 }

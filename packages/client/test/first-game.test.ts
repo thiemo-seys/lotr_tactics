@@ -56,7 +56,7 @@ describe('the first game: starting one (game-spec 12.19, server-spec 10)', () =>
 
   it("plays a first game on the server from Learn to play's messages: its steps wait, with no time", async () => {
     let view: MatchView | null = null;
-    const flow = new PlayFlow({ send: () => {}, fight: () => {}, menu: () => {}, joinable: () => {}, mismatch: () => {} });
+    const flow = new PlayFlow({ send: () => {}, fight: () => {}, noFight: () => {}, menu: () => {}, joinable: () => {}, mismatch: () => {} });
     const game = new ServerGame(5, { message: (m) => { flow.receive(m, 0); if (m.type === 'state') view = m.state; }, closed: () => {} }, undefined, true);
     await flush();
     game.close();

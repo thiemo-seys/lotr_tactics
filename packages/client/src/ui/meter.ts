@@ -27,6 +27,7 @@ export class MeterPanel {
   private readonly rows = el('div', 'meter-rows');
   private readonly handle: HTMLButtonElement | null = null;
   private readonly total = el('span', 'meter-sum');
+  private owner: string | null = null;
   private shown: { events: readonly CombatEvent[] | null; count: number; tab: MeterTab; team: Team | null; open: boolean } = {
     events: null,
     count: 0,
@@ -61,7 +62,7 @@ export class MeterPanel {
       handle.type = 'button';
       handle.setAttribute('aria-controls', body.id);
       handle.addEventListener('click', () => this.setOpen(!this.open));
-      setTip(handle, textTip('Damage dealt', 'What your units have dealt so far this fight.'));
+      setTip(handle, () => textTip('Damage dealt', `What ${this.owner === null ? 'your' : `${this.owner}'s`} units have dealt so far this fight.`));
       this.handle = handle;
       panel.classList.add('meter-drawer');
       panel.replaceChildren(handle, body);
@@ -77,7 +78,8 @@ export class MeterPanel {
     this.setOpen(this.open);
   }
 
-  render(source: MeterSource | null): void {
+  render(source: MeterSource | null, owner: string | null = null): void {
+    this.owner = owner;
     const drawer = this.handle !== null;
     show(this.panel, source !== null && (this.open || drawer));
     if (source === null || !(this.open || drawer)) return;

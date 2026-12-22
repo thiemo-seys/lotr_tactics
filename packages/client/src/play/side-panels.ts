@@ -1,12 +1,13 @@
 import { GIFTS, TRAITS, type GiftId, type GiftRecord, type OwnedUnit, type Place, type PlayerView } from '@lotr-tactics/sim';
 import { fellowshipChange, lastingTotal, totalText, type AmpChange } from '../gifts.js';
-import { ordinal, type PlayFlow, type TrackedTeam } from '../flow.js';
+import { ordinal, type PlayFlow } from '../flow.js';
 import { plural } from '../hud.js';
 import { GIFT_TIER_ICONS, TRAIT_ICONS } from '../icons.js';
 import { playerRows, type PlayerRow } from '../players.js';
 import { giftTip, textTip, traitTip } from '../tips.js';
 import { TRAIT_COLOURS, crestNeeds, fedNote, fedUnit, forgeProgress, huntNote, pitsNote, traitRows, traitUnits, type TraitRow } from '../traits.js';
 import { traitBadge } from '../ui/chips.js';
+import type { TrackedTeam } from '../watching.js';
 import { el, icon, rebuild } from '../ui/dom.js';
 import { setTip } from '../ui/tooltip.js';
 import '../styles/side-panels-short.css';
@@ -91,13 +92,14 @@ let listed: { state: unknown; lobby: unknown; viewing: string; move: string } = 
 export type DragMove = { readonly from: Place; readonly to: Place } | null;
 
 export function renderPlayers(panel: HTMLElement, flow: PlayFlow, move: DragMove = null): void {
+  const unshown = (seat: number) => seat !== flow.you && flow.fights.isUnshown(seat);
   const s = flow.shownView();
-  const viewing = `${flow.canViewBoards}-${flow.viewed()?.seat ?? flow.you}`;
+  const shown = flow.viewed()?.seat ?? flow.you;
+  const viewing = JSON.stringify([shown, s.players.map((p) => [flow.canViewBoard(p.seat), unshown(p.seat)])]);
   const moveKey = JSON.stringify(move);
   if (listed.state === s && listed.lobby === flow.lobby && listed.viewing === viewing && listed.move === moveKey) return;
   listed = { state: s, lobby: flow.lobby, viewing, move: moveKey };
   const rows = playerRows(s.players, flow.lobby?.seats, flow.you, s.ring, (seat) => flow.seatName(seat));
-  const shown = flow.viewed()?.seat ?? flow.you;
   const focused = panel.contains(document.activeElement) ? (document.activeElement as HTMLElement).dataset.seat : undefined;
   const amp = s.me.gifts.includes('fellowship') ? fellowshipChange(s.me, move) : null;
   rebuild(panel, JSON.stringify([rows, s.ring.corruption, s.me.gifts, s.me.giftRecords, amp, viewing]), () => [
@@ -106,7 +108,7 @@ export function renderPlayers(panel: HTMLElement, flow: PlayFlow, move: DragMove
       'player-list',
       ...rows.map((row) => {
         const view = flow.canViewBoard(row.seat) ? { shown: row.seat === shown, open: () => flow.viewBoard(row.seat) } : null;
-        return playerRow(row, s.ring.corruption, view);
+        return playerRow(row, s.ring.corruption, view, unshown(row.seat));
       }),
     ),
     ...yourGifts(s.me, amp),
@@ -119,7 +121,7 @@ interface RowBoard {
   readonly open: () => void;
 }
 
-function playerRow(row: PlayerRow, corruption: number, board: RowBoard | null): HTMLElement {
+function playerRow(row: PlayerRow, corruption: number, board: RowBoard | null, unshown: boolean): HTMLElement {
   const out = row.placement !== null && row.placement > 1;
   const badges = el(
     'span',
@@ -161,6 +163,7 @@ function playerRow(row: PlayerRow, corruption: number, board: RowBoard | null): 
     textTip(
       row.name,
       row.placement === 1 ? 'The winner.' : out ? `Out in ${ordinal(row.placement!)} place.` : `${plural(row.hp, 'HP', 'HP')} · level ${row.level}`,
+      ...(unshown ? ["Their fight isn't shown, since this page played it out differently. Reloading updates the page."] : []),
       ...(row.crest === null ? [] : [`Leans on ${TRAITS[row.crest.origin].name}.`]),
       ...(row.away ? ['Away: a bot plays for them until they are back.'] : []),
       ...(row.streak === null ? [] : [`${plural(row.streak.length, row.streak.kind === 'win' ? 'win' : 'loss', row.streak.kind === 'win' ? 'wins' : 'losses')} in a row.`]),

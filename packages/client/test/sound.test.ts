@@ -195,7 +195,7 @@ describe('action sounds', () => {
     const heard: Cue[] = [];
     listen((name) => heard.push(name));
     const sent: string[] = [];
-    const flow = new PlayFlow({ send: (m) => sent.push(m.type), fight: () => {}, menu: () => {}, joinable: () => {}, mismatch: () => {} });
+    const flow = new PlayFlow({ send: (m) => sent.push(m.type), fight: () => {}, noFight: () => {}, menu: () => {}, joinable: () => {}, mismatch: () => {} });
     flow.act({ type: 'reroll' });
     flow.show = { kind: 'council' };
     flow.act({ type: 'pick', option: 0 });
@@ -216,6 +216,7 @@ describe('action sounds', () => {
         connection!.send(m);
       },
       fight: () => {},
+      noFight: () => {},
       menu: () => {},
       joinable: () => {},
       mismatch: () => {},

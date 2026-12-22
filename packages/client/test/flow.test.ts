@@ -2,20 +2,22 @@ import { TIMERS, fightLeadSeconds, type ClientMessage, type FightRecord, type Lo
 import { TICKS_PER_SECOND, simulateCombat, type CombatEvent, type CombatInput, type PlayerView, type Team } from '@lotr-tactics/sim';
 import { describe, expect, it } from 'vitest';
 import { allFoughtAt, yourFight, yourTeam } from '../src/fights.js';
-import { PlayFlow, coinValues, forgedFor, ordinal, outcomeText, roundChange, standings, type FlowHooks, type RoundChange } from '../src/flow.js';
+import { coinValues } from '../src/coins.js';
+import { PlayFlow, forgedFor, ordinal, outcomeText, roundChange, standings, type FlowHooks, type RoundChange } from '../src/flow.js';
 import type { ReplayMismatch } from '../src/replay.js';
 import { skip } from '../src/test-mode.js';
 import { traitRows } from '../src/traits.js';
 import { ServerGame, fakeHost, flush } from './server-game.js';
 
 function recorded(send: (message: ClientMessage) => void = () => {}) {
-  const calls = { sent: [] as ClientMessage[], fights: [] as Team[], menus: [] as string[], joinable: [] as string[], mismatches: [] as ReplayMismatch[] };
+  const calls = { sent: [] as ClientMessage[], fights: [] as (Team | null)[], menus: [] as string[], joinable: [] as string[], mismatches: [] as ReplayMismatch[] };
   const hooks: FlowHooks = {
     send: (message) => {
       calls.sent.push(message);
       send(message);
     },
     fight: (_, team) => calls.fights.push(team),
+    noFight: () => calls.fights.push(null),
     menu: (message) => calls.menus.push(message),
     joinable: (code) => calls.joinable.push(code),
     mismatch: (mismatch) => calls.mismatches.push(mismatch),

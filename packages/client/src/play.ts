@@ -92,7 +92,7 @@ const frameCap = frameCapButton(element('frame-cap'));
 freeCameraButton(element('free-camera'), scene.cameraHold);
 const perf = new PerfPanel(document.querySelector('main')!, scene, frameCap, {
   page: 'play',
-  game: () => [...gameRows(flow.show.kind, flow.lobby?.code ?? null, flow.you, botsGame), ...(flow.show.kind === 'fight' ? fightRows(flow.show.playback, true) : [])],
+  game: () => [...gameRows(flow.show.kind, flow.lobby?.code ?? null, flow.you, botsGame), ...(flow.onScreen() === null ? [] : fightRows(flow.onScreen()!.playback, true))],
   extra: () => ({ round: flow.state === null ? null : `${flow.state.stage}-${flow.state.round}`, fight: flow.fightInput() === null ? null : fightHash(flow.fightInput()!, __APP_VERSION__) }),
   net: () => connection,
 });
@@ -112,6 +112,7 @@ const flow = new PlayFlow({
     connection?.send(message);
   },
   fight: (playback, team) => scene.show(playback, team),
+  noFight: () => scene.showPlanning(flow.me(), true, flow.planningRing()),
   menu: backToMenu,
   joinable: (code) => history.replaceState(null, '', botsGame ? location.pathname : `#lobby=${code}`),
   mismatch: (mismatch) => console.error(`Round ${mismatch.stage}-${mismatch.round}: this page's replay of the fight doesn't match the server's result.`, { ...PAGE_VERSIONS, ...mismatch }),
@@ -126,11 +127,11 @@ const rewards = new RewardFlights(scene);
 const boards = new LastBoards();
 const lastFight = new LastFight();
 hoverUnits(view, scene, (pick) => {
-  const step = flow.show;
   if (pick.kind === 'fight') {
-    const unit = step.kind === 'fight' ? step.playback.combat.state.units[pick.id] : undefined;
-    return unit?.alive === true && step.kind === 'fight'
-      ? fighterTip(unit, displayName(unit.unitId), step.playback.combat.events, step.playback.starts.get(unit.id), step.fight.input)
+    const shown = flow.onScreen();
+    const unit = shown?.playback.combat.state.units[pick.id];
+    return shown !== null && unit?.alive === true
+      ? fighterTip(unit, displayName(unit.unitId), shown.playback.combat.events, shown.playback.starts.get(unit.id), shown.fight.input)
       : null;
   }
   if (!flow.inGame) return null;
@@ -260,9 +261,9 @@ requestAnimationFrame(function frame(now) {
   if (test.on && flow.show.kind === 'fight') flow.show.playback.speed = test.speed;
   flow.update(seconds, now);
   for (const name of soundWatch.hear(hearing(now))) cue(name);
-  const shown = flow.show.kind === 'fight' ? flow.show : null;
+  const shown = flow.onScreen();
   sound.hearAbilities(abilityWatch.hear(shown?.playback ?? null, flow.fightEvents));
-  sound.hearAttacks(attackWatch.hear(shown?.playback ?? null, flow.fightEvents, shown === null ? 'A' : yourTeam(shown.fight, flow.you)));
+  sound.hearAttacks(attackWatch.hear(shown?.playback ?? null, flow.fightEvents, shown?.team ?? 'A'));
   sound.want(flow.show.kind);
   perf.lap('Game');
   render(now);
@@ -371,6 +372,8 @@ function render(now: number): void {
   rewards.watch(inGame ? flow.me() : null);
   const planning = step.kind === 'planning';
   const viewed = inGame ? flow.viewed() : null;
+  const owner = viewed === null ? null : flow.seatName(viewed.seat);
+  const fight = inGame ? flow.onScreen() : null;
   if (step.kind !== 'menu') aboutOpen = false;
   show(menu, step.kind === 'menu' && !aboutOpen);
   show(about, step.kind === 'menu' && aboutOpen);
@@ -382,7 +385,7 @@ function render(now: number): void {
   showCouncil(flow, step.kind === 'council');
   gifts.render(inGame && planning && viewed === null ? flow.state!.me.giftOffer : null);
   show(viewingBar, viewed !== null);
-  show(result, step.kind === 'results' || step.kind === 'waiting' || step.kind === 'over');
+  show(result, ((step.kind === 'results' || step.kind === 'waiting') && viewed === null) || step.kind === 'over');
   show(speedButton, test.on && step.kind === 'fight');
   const skipping = test.on ? skipLabel(step) : null;
   show(skipButton, skipping !== null);
@@ -391,13 +394,13 @@ function render(now: number): void {
   show(copyFight, flow.fightInput() !== null);
   show(element('to-viewer'), !inGame);
   show(playersPanel, inGame);
-  show(traitsPanel, inGame && (planning || step.kind === 'council' || step.kind === 'fight'));
+  show(traitsPanel, inGame && (planning || step.kind === 'council' || fight !== null));
   toggle(document.body, 'in-game', inGame);
-  meter.render(inGame ? flow.meterFight() : null);
+  meter.render(inGame ? flow.meterFight() : null, owner);
   if (!shopping || viewed !== null) drag.cancel();
   else drag.frame();
   lessons.render(loading || drag.dragging || viewed !== null || (step.kind !== 'planning' && step.kind !== 'council'));
-  let bannerShown = false;
+  const bannerShown = fight !== null && fight.playback.combat.isOver();
 
   if (step.kind === 'menu') renderMenu(flow);
   else if (step.kind === 'lobby') renderLobby(flow);
@@ -417,18 +420,20 @@ function render(now: number): void {
     else scene.showPlanning(viewed, false, flow.ringOf(viewed.seat), 'B');
   };
   if (viewed !== null) renderViewingBar(viewingBar, flow);
-  if (shopping) shop.render(p, viewed === null || scene.showsFight);
+  if (shopping) shop.render(p, viewed === null);
   const boardShown = planning || step.kind === 'council';
-  if (scene.showsFight && !boardShown) scene.showBench(drag.own(p), false, flow.planningRing());
+  if (scene.showsFight && !boardShown) {
+    if (viewed === null) scene.showBench(drag.own(p), false, flow.planningRing());
+    else scene.showBench(viewed, false, flow.ringOf(viewed.seat));
+  }
   if (planning) {
     showBoard();
   } else if (step.kind === 'council') {
     showBoard();
     renderCouncil(flow, now);
-  } else if (step.kind === 'fight' && step.playback.combat.isOver()) {
-    bannerShown = true;
-    renderBanner(banner, step.playback.combat.result().outcome, yourTeam(step.fight, flow.you));
-  } else if (step.kind === 'results' || step.kind === 'waiting') {
+  } else if (bannerShown) {
+    renderBanner(banner, fight.playback.combat.result().outcome, fight.team, owner);
+  } else if ((step.kind === 'results' || step.kind === 'waiting') && viewed === null) {
     renderResults(result, flow, step.round, step.kind === 'waiting');
   } else if (step.kind === 'over') {
     renderOver(result, flow, flow.alone, boards, lastFight, { newGame: () => { leave(); playBots(); }, menu: leave });
@@ -438,7 +443,7 @@ function render(now: number): void {
     const heat = !flow.inGame ? null : viewed !== null ? viewed.forgeHeat : flow.forgeHeat();
     const pits = !flow.inGame ? null : (viewed ?? flow.me()).pitsStacks;
     const hunt = viewed === null || !flow.canViewBoards ? null : () => huntedUnit(flow.me().board, flow.me().gifts, flow.planningRing(), flow.shownView().stage, flow.me().pitsStacks);
-    renderTraits(traitsPanel, viewed ?? flow.trackedTeam(), { owner: viewed === null ? null : flow.seatName(viewed.seat), heat, pits, ring: viewed === null ? flow.planningRing() : null, hunt });
+    renderTraits(traitsPanel, fight?.side ?? viewed ?? flow.me(), { owner, heat, pits, ring: viewed === null ? flow.planningRing() : null, hunt });
   }
   renderPlayers(playersPanel, flow, drag.planned);
 }
