@@ -8,6 +8,7 @@ import '../styles/watching.css';
 export function renderViewingBar(bar: HTMLElement, flow: PlayFlow): void {
   const p = flow.viewed();
   if (p === null) return;
+  bar.classList.toggle('beside-fight', flow.fights.watched !== null);
   const name = flow.seatName(p.seat);
   const bot = flow.lobby?.seats[p.seat]?.kind === 'bot';
   const ring = flow.ringOf(p.seat);

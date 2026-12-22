@@ -1,3 +1,57 @@
-body.play #viewing:not([hidden]) ~ #banner {
-  top: calc(var(--hud-banner-clear) + 56px);
+body.play .viewing-bar.beside-fight {
+  top: calc(var(--hud-clear) + 4px);
+  left: calc(var(--side-width) + 24px);
+  flex-wrap: wrap;
+  gap: 9px 6px;
+  width: 164px;
+  max-width: none;
+  padding: 10px;
+  border-radius: var(--radius);
+  transform: none;
+  animation-name: result-fade-in;
+}
+
+.viewing-bar.beside-fight > :not(.viewing-items, .viewing-tongs) {
+  width: 100%;
+}
+
+.viewing-bar.beside-fight .viewing-stats {
+  gap: 4px;
+  justify-content: space-between;
+}
+
+.viewing-bar.beside-fight .viewing-tongs {
+  padding-left: 0;
+  border-left: 0;
+}
+
+.viewing-bar.beside-fight .viewing-back {
+  justify-content: center;
+  padding-inline: 8px;
+}
+
+.viewing-bar.beside-fight .viewing-back .icon {
+  display: none;
+}
+
+body.play main:has(> .viewing-bar.beside-fight:not([hidden])) .gift-callout-stack.far {
+  top: calc(var(--hud-clear) + 168px);
+}
+
+@media (max-width: 1200px) {
+  body.play main:has(> .viewing-bar.beside-fight:not([hidden])) .gift-callout-stack.far {
+    top: calc(var(--hud-clear) + 142px);
+  }
+}
+
+@media (max-width: 1100px) {
+  body.play .viewing-bar.beside-fight {
+    left: calc(var(--side-width) + 18px);
+    width: 150px;
+    padding: 8px 6px;
+  }
+
+  .viewing-bar.beside-fight .viewing-back kbd {
+    display: none;
+  }
 }

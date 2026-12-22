@@ -109,7 +109,13 @@ export class PlayFlow {
   readonly fights: RoundFights;
 
   constructor(private readonly hooks: FlowHooks) {
-    this.fights = new RoundFights(hooks);
+    this.fights = new RoundFights({
+      fight: hooks.fight,
+      mismatch: hooks.mismatch,
+      noFight: () => {
+        if (this.state !== null) hooks.noFight();
+      },
+    });
   }
 
   reset(menuMessage = ''): void {

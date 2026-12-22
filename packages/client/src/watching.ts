@@ -41,7 +41,7 @@ export class RoundFights {
     this.end();
     this.round = round;
     this.own = this.join(seat);
-    if (this.own !== null) this.hooks.fight(this.own.playback, this.own.team);
+    this.showOwn();
     return this.own;
   }
 
@@ -74,8 +74,7 @@ export class RoundFights {
   stopWatching(): void {
     if (this.watched === null) return;
     this.watched = null;
-    if (this.own === null) this.hooks.noFight();
-    else this.hooks.fight(this.own.playback, this.own.team);
+    this.showOwn();
   }
 
   advance(seconds: number): readonly CombatEvent[] {
@@ -86,6 +85,11 @@ export class RoundFights {
     if (watched === null) return events;
     watched.playback.speed = speed;
     return watched.playback.advance(seconds);
+  }
+
+  private showOwn(): void {
+    if (this.own === null) this.hooks.noFight();
+    else this.hooks.fight(this.own.playback, this.own.team);
   }
 
   private fightOf(seat: number): FightRecord | null {
