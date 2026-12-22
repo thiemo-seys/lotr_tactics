@@ -6,6 +6,7 @@ Browser-based, 8-player auto battler in the style of Teamfight Tactics, with Lor
 
 - `docs/design.md`: game design, the source of truth for rules and content.
 - `docs/sim-spec.md`, `docs/game-spec.md`, `docs/viewer-spec.md` and `docs/server-spec.md`: the specs for the combat simulation, the game around the fights and the play page, the fight viewer and how the game looks, and online play.
+- `docs/data-spec.md`: what a server stores about the games played on it, and the owner's statistics.
 - `docs/status.md`: what is built, where it is specified and its main files, and what is still open. Update it in the same change that builds or changes a feature.
 - `docs/content-checklist.md`: when a new unit, trait, item, Gift, monster or summon is done, and the complexity budget it has to fit.
 - `docs/glossary.md`: the terms the docs use, each with one meaning.
@@ -21,12 +22,13 @@ Browser-based, 8-player auto battler in the style of Teamfight Tactics, with Lor
 - `pnpm docs:tables`: regenerate the docs' tables from `packages/sim/src/data/`, and list hand-written numbers that don't match the data
 - `pnpm balance [games] [first seed] [--strict] [--json <file>]`: play 8-bot games and print what is outside the targets in `data/balance.ts`
 - `pnpm replay <report or log> [--view <file>]`: play a game again from an error report to where it went wrong (`docs/server-spec.md` section 13.4)
+- `pnpm bot-numbers [games]`: make the bots' numbers that the owner's statistics show beside the people's (`docs/data-spec.md` section 5.1)
 
 `README.md` (Commands) lists the rest: building the models, portraits, key art, item art and music, Docker, bot-versus-bot runs, the golden hashes in other browsers and the size ratchet.
 
 ## Conventions
 
-- **Determinism.** `sim` is pure and deterministic: no `Math.random`, no time APIs, no DOM or Node APIs, and no trig or `Math.pow` in game logic; randomness comes from the seeded generator (`docs/sim-spec.md` section 4). Everything in `packages/server/src` but `server.ts` and `main.ts` also runs in the browser, so it takes time and randomness from a `Host` (`docs/server-spec.md` section 4). ESLint enforces both; tests are exempt.
+- **Determinism.** `sim` is pure and deterministic: no `Math.random`, no time APIs, no DOM or Node APIs, and no trig or `Math.pow` in game logic; randomness comes from the seeded generator (`docs/sim-spec.md` section 4). Everything in `packages/server/src` but `server.ts`, `main.ts` and `node/` also runs in the browser, so it takes time and randomness from a `Host` (`docs/server-spec.md` section 4). ESLint enforces both; tests are exempt.
 - Functions that make a geometric choice take the acting team and work in its own perspective (`docs/sim-spec.md` section 5).
 - `client` only displays what the sim decides; it never changes a fight. Logic without Three.js or the DOM goes in a module of its own, so it can be tested; ESLint's allow-lists in `eslint.config.js` say which modules may draw or use the page, and `docs/viewer-spec.md` section 2 says why.
 - **Text on screen earns its place:** helper text and tooltips give only what isn't already shown or easy to read off the screen, such as a breakdown, a cost, a rule or why something can't be done. No line that restates a number on screen, says how to use the page or states the obvious; an element with nothing to add gets no tooltip (`docs/game-spec.md` section 12, Tooltips). The one exception is the mentor's lessons in a first game, which may say how to play (`docs/game-spec.md` section 12.19).
@@ -59,7 +61,7 @@ The automated review (`.github/workflows/claude-code-review.yml`) follows this s
    - player actions or fight input that aren't validated;
    - `client` code that changes a fight instead of showing it;
    - helper text or tooltips that repeat what is already on screen;
-   - Node APIs in `packages/server/src` outside `server.ts` and `main.ts`.
+   - Node APIs in `packages/server/src` outside `server.ts`, `main.ts` and `node/`.
 4. **Tests.** A new rule or behaviour has a test that would fail if it broke.
 5. **Changelogs.** A change someone would notice in the game has its line in `CHANGELOG.md`; one that changes the protocol, as `PROTOCOL-CHANGELOG.md` defines it, has its line under the unreleased protocol version there, and `PROTOCOL_VERSION` has been raised once since the last game release.
 

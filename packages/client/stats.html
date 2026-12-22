@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#0b0f15" />
+    <meta name="robots" content="noindex" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png" />
+    <title>Statistics · %GAME_NAME%</title>
+  </head>
+  <body>
+    <header>
+      <h1>Statistics</h1>
+      <nav id="pages" aria-label="Statistics">
+        <button type="button" data-page="play">How they play</button>
+        <button type="button" data-page="use">How they use the game</button>
+        <button type="button" data-page="health">How well it runs</button>
+      </nav>
+    </header>
+    <form id="filters">
+      <label>Period
+        <select id="period">
+          <option value="7">Last 7 days</option>
+          <option value="30">Last 30 days</option>
+          <option value="90">Last 90 days</option>
+          <option value="all">All time</option>
+          <option value="custom">Between…</option>
+        </select>
+      </label>
+      <span id="dates" hidden>
+        <label>From <input id="from" type="date" /></label>
+        <label>Up to <input id="to" type="date" /></label>
+      </span>
+      <label>Version <select id="version"></select></label>
+      <label>Games
+        <select id="kind">
+          <option value="">All games</option>
+          <option value="friends">With friends</option>
+          <option value="bots">Bots only</option>
+          <option value="first">First games</option>
+        </select>
+      </label>
+    </form>
+    <p id="status" role="status"></p>
+    <main id="content"></main>
+    <script type="module" src="/src/stats/page.ts"></script>
+  </body>
+</html>

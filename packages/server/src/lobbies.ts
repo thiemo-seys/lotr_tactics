@@ -5,6 +5,7 @@ import { SILENT, errorInfo, type Logger } from './log.js';
 import { FIRST_GAME_ALONE, Lobby, type Client } from './lobby.js';
 import { LobbyWatchers, listOpenLobbies } from './open-lobbies.js';
 import { DEV_BUILD, PROTOCOL_VERSION, parseClientMessage, type ClientMessage } from './protocol.js';
+import type { GameEnd, GameLabel, PlayedGame } from './played-game.js';
 import type { GameReport } from './report.js';
 
 export interface LobbiesOptions {
@@ -13,6 +14,7 @@ export interface LobbiesOptions {
   readonly log?: Logger;
   readonly version?: string;
   readonly build?: string;
+  readonly onGame?: (game: PlayedGame) => void;
 }
 
 export const BROKEN_GAME = 'Something went wrong with this game, and it has ended.';
@@ -102,6 +104,7 @@ export class Lobbies {
         this.fail(lobby, error, 'update');
         continue;
       }
+      if (lobby.over) this.keep(lobby, 'finished');
       if (lobby.connected) lobby.idleSince = null;
       else if (lobby.over) this.remove(lobby, 'over');
       else if (lobby.idleSince === null) lobby.idleSince = now;
@@ -110,8 +113,16 @@ export class Lobbies {
     this.watchers.update(now);
   }
 
+  stop(): void {
+    for (const lobby of this.lobbies.values()) this.keep(lobby, 'stopped');
+  }
+
   report(code: string, error?: unknown): GameReport | null {
     return this.lobbies.get(code.trim().toUpperCase())?.report(this.version, error) ?? null;
+  }
+
+  gameOf(code: string): GameLabel | null {
+    return this.lobbies.get(code.trim().toUpperCase())?.game ?? null;
   }
 
   private handle(client: Client, message: ClientMessage): string | null {
@@ -137,7 +148,7 @@ export class Lobbies {
         if ((message.seed !== undefined || message.testStart !== undefined) && this.options.chosenSeeds !== true) return "This server doesn't take chosen seeds.";
         if (this.lobbies.size >= LOBBY.maxLobbies) return 'The server is full. Try again later.';
         if (!this.mayCreate(client)) return 'You are making new games too quickly. Wait a moment.';
-        const setup = { ...(message.testStart === undefined ? {} : { testStart: message.testStart }), ...(message.firstGame === true ? { firstGame: true } : {}) };
+        const setup = { ...(message.testStart === undefined ? {} : { testStart: message.testStart }), ...(message.firstGame === true ? { firstGame: true } : {}), ...(message.seed === undefined ? {} : { chosenSeed: true }) };
         const lobby = new Lobby(this.newCode(), this.host, message.seed ?? this.newSeed(), this.log, setup);
         this.lobbies.set(lobby.code, lobby);
         this.made = lobby;
@@ -206,7 +217,7 @@ export class Lobbies {
     } catch (reportError) {
       this.log({ level: 'error', event: 'report-failed', lobby: lobby?.code ?? null, error: errorInfo(reportError) });
     }
-    this.log({ level: 'error', event: 'error', where, lobby: lobby?.code ?? null, error: errorInfo(error), report });
+    this.log({ level: 'error', event: 'error', where, lobby: lobby?.code ?? null, game: lobby?.game ?? null, error: errorInfo(error), report });
     if (lobby === null || !this.lobbies.has(lobby.code)) return [];
     const placed = [...this.places].filter(([, place]) => place.lobby === lobby).map(([client]) => client);
     const told = lobby.close(BROKEN_GAME);
@@ -221,9 +232,21 @@ export class Lobbies {
   }
 
   private remove(lobby: Lobby, reason: 'over' | 'empty' | 'idle' | 'error'): void {
+    this.keep(lobby, reason === 'over' ? 'finished' : reason);
     this.lobbies.delete(lobby.code);
     for (const [client, place] of this.places) if (place.lobby === lobby) this.places.delete(client);
     this.log({ level: 'info', event: 'lobby-closed', lobby: lobby.code, reason });
+  }
+
+  private keep(lobby: Lobby, end: GameEnd): void {
+    const { onGame } = this.options;
+    if (onGame === undefined) return;
+    try {
+      const game = lobby.keep(end, { version: this.version, build: this.options.build ?? DEV_BUILD });
+      if (game !== null) onGame(game);
+    } catch (error) {
+      this.log({ level: 'error', event: 'game-not-kept', lobby: lobby.code, error: errorInfo(error) });
+    }
   }
 
   private newCode(): string {

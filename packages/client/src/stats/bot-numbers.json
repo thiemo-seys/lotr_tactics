@@ -1,0 +1,3598 @@
+{
+ "version": "0.2.0",
+ "games": 1000,
+ "stats": {
+  "seats": 8000,
+  "units": [
+   {
+    "id": "ugluk",
+    "count": 2472,
+    "averagePlace": 4.37,
+    "top4Pct": 52.14,
+    "winPct": 16.67,
+    "pickPct": 30.9
+   },
+   {
+    "id": "boromir",
+    "count": 2028,
+    "averagePlace": 4.15,
+    "top4Pct": 56.46,
+    "winPct": 16.67,
+    "pickPct": 25.35
+   },
+   {
+    "id": "faramir",
+    "count": 1922,
+    "averagePlace": 3.82,
+    "top4Pct": 61.29,
+    "winPct": 22.16,
+    "pickPct": 24.03
+   },
+   {
+    "id": "shagrat",
+    "count": 1788,
+    "averagePlace": 4.2,
+    "top4Pct": 55.65,
+    "winPct": 15.6,
+    "pickPct": 22.35
+   },
+   {
+    "id": "bilbo",
+    "count": 1728,
+    "averagePlace": 4.17,
+    "top4Pct": 55.9,
+    "winPct": 13.89,
+    "pickPct": 21.6
+   },
+   {
+    "id": "gimli",
+    "count": 1582,
+    "averagePlace": 3.74,
+    "top4Pct": 63.15,
+    "winPct": 24.02,
+    "pickPct": 19.77
+   },
+   {
+    "id": "lurtz",
+    "count": 1559,
+    "averagePlace": 4.33,
+    "top4Pct": 52.28,
+    "winPct": 18.47,
+    "pickPct": 19.49
+   },
+   {
+    "id": "gollum",
+    "count": 1480,
+    "averagePlace": 4.04,
+    "top4Pct": 58.38,
+    "winPct": 13.65,
+    "pickPct": 18.5
+   },
+   {
+    "id": "sam",
+    "count": 1172,
+    "averagePlace": 4.95,
+    "top4Pct": 41.89,
+    "winPct": 9.13,
+    "pickPct": 14.65
+   },
+   {
+    "id": "pippin",
+    "count": 1162,
+    "averagePlace": 4.32,
+    "top4Pct": 52.5,
+    "winPct": 15.75,
+    "pickPct": 14.53
+   },
+   {
+    "id": "merry",
+    "count": 1148,
+    "averagePlace": 4.02,
+    "top4Pct": 59.41,
+    "winPct": 13.76,
+    "pickPct": 14.35
+   },
+   {
+    "id": "gorbag",
+    "count": 1060,
+    "averagePlace": 4.6,
+    "top4Pct": 47.64,
+    "winPct": 13.87,
+    "pickPct": 13.25
+   },
+   {
+    "id": "balin",
+    "count": 1042,
+    "averagePlace": 3.26,
+    "top4Pct": 71.4,
+    "winPct": 32.15,
+    "pickPct": 13.03
+   },
+   {
+    "id": "sharku",
+    "count": 966,
+    "averagePlace": 4.72,
+    "top4Pct": 46.58,
+    "winPct": 12.42,
+    "pickPct": 12.08
+   },
+   {
+    "id": "grima",
+    "count": 960,
+    "averagePlace": 5.36,
+    "top4Pct": 35.31,
+    "winPct": 8.96,
+    "pickPct": 12
+   },
+   {
+    "id": "gloin",
+    "count": 925,
+    "averagePlace": 3.19,
+    "top4Pct": 73.08,
+    "winPct": 32.76,
+    "pickPct": 11.56
+   },
+   {
+    "id": "hama",
+    "count": 865,
+    "averagePlace": 4.77,
+    "top4Pct": 46.24,
+    "winPct": 10.4,
+    "pickPct": 10.81
+   },
+   {
+    "id": "dain",
+    "count": 853,
+    "averagePlace": 3.87,
+    "top4Pct": 60.61,
+    "winPct": 22.27,
+    "pickPct": 10.66
+   },
+   {
+    "id": "olog-hai",
+    "count": 813,
+    "averagePlace": 4.51,
+    "top4Pct": 49.69,
+    "winPct": 11.69,
+    "pickPct": 10.16
+   },
+   {
+    "id": "frodo",
+    "count": 789,
+    "averagePlace": 3.5,
+    "top4Pct": 68.69,
+    "winPct": 19.9,
+    "pickPct": 9.86
+   },
+   {
+    "id": "haldir",
+    "count": 786,
+    "averagePlace": 4,
+    "top4Pct": 58.52,
+    "winPct": 20.48,
+    "pickPct": 9.82
+   },
+   {
+    "id": "beregond",
+    "count": 766,
+    "averagePlace": 4.54,
+    "top4Pct": 49.09,
+    "winPct": 12.92,
+    "pickPct": 9.57
+   },
+   {
+    "id": "bandobras",
+    "count": 724,
+    "averagePlace": 4.1,
+    "top4Pct": 56.91,
+    "winPct": 16.57,
+    "pickPct": 9.05
+   },
+   {
+    "id": "eowyn",
+    "count": 678,
+    "averagePlace": 4.31,
+    "top4Pct": 53.83,
+    "winPct": 13.42,
+    "pickPct": 8.48
+   },
+   {
+    "id": "grishnakh",
+    "count": 666,
+    "averagePlace": 4.6,
+    "top4Pct": 48.8,
+    "winPct": 10.21,
+    "pickPct": 8.32
+   },
+   {
+    "id": "gothmog",
+    "count": 609,
+    "averagePlace": 3.74,
+    "top4Pct": 62.07,
+    "winPct": 23.65,
+    "pickPct": 7.61
+   },
+   {
+    "id": "arwen",
+    "count": 515,
+    "averagePlace": 4.33,
+    "top4Pct": 54.95,
+    "winPct": 13.98,
+    "pickPct": 6.44
+   },
+   {
+    "id": "theoden",
+    "count": 495,
+    "averagePlace": 3.81,
+    "top4Pct": 64.24,
+    "winPct": 18.18,
+    "pickPct": 6.19
+   },
+   {
+    "id": "eomer",
+    "count": 477,
+    "averagePlace": 4.25,
+    "top4Pct": 55.77,
+    "winPct": 12.37,
+    "pickPct": 5.96
+   },
+   {
+    "id": "ringwraith",
+    "count": 454,
+    "averagePlace": 4.31,
+    "top4Pct": 53.74,
+    "winPct": 14.54,
+    "pickPct": 5.68
+   },
+   {
+    "id": "mouth-of-sauron",
+    "count": 442,
+    "averagePlace": 4.67,
+    "top4Pct": 47.06,
+    "winPct": 10.63,
+    "pickPct": 5.53
+   },
+   {
+    "id": "gamling",
+    "count": 391,
+    "averagePlace": 4.54,
+    "top4Pct": 51.15,
+    "winPct": 10.49,
+    "pickPct": 4.89
+   },
+   {
+    "id": "alatar",
+    "count": 307,
+    "averagePlace": 4.92,
+    "top4Pct": 41.69,
+    "winPct": 9.12,
+    "pickPct": 3.84
+   },
+   {
+    "id": "radagast",
+    "count": 282,
+    "averagePlace": 5.2,
+    "top4Pct": 39.01,
+    "winPct": 10.28,
+    "pickPct": 3.53
+   },
+   {
+    "id": "elrond",
+    "count": 240,
+    "averagePlace": 4.45,
+    "top4Pct": 50.83,
+    "winPct": 16.25,
+    "pickPct": 3
+   },
+   {
+    "id": "khamul",
+    "count": 67,
+    "averagePlace": 3.88,
+    "top4Pct": 61.19,
+    "winPct": 11.94,
+    "pickPct": 0.84
+   },
+   {
+    "id": "aragorn",
+    "count": 42,
+    "averagePlace": 1.81,
+    "top4Pct": 97.62,
+    "winPct": 57.14,
+    "pickPct": 0.53
+   },
+   {
+    "id": "legolas",
+    "count": 41,
+    "averagePlace": 2.12,
+    "top4Pct": 87.8,
+    "winPct": 56.1,
+    "pickPct": 0.51
+   },
+   {
+    "id": "shelob",
+    "count": 41,
+    "averagePlace": 2.95,
+    "top4Pct": 87.8,
+    "winPct": 14.63,
+    "pickPct": 0.51
+   },
+   {
+    "id": "saruman",
+    "count": 34,
+    "averagePlace": 2.62,
+    "top4Pct": 82.35,
+    "winPct": 47.06,
+    "pickPct": 0.43
+   },
+   {
+    "id": "treebeard",
+    "count": 33,
+    "averagePlace": 3.12,
+    "top4Pct": 81.82,
+    "winPct": 21.21,
+    "pickPct": 0.41
+   },
+   {
+    "id": "sauron",
+    "count": 13,
+    "averagePlace": 2.31,
+    "top4Pct": 92.31,
+    "winPct": 38.46,
+    "pickPct": 0.16
+   },
+   {
+    "id": "galadriel",
+    "count": 10,
+    "averagePlace": 1.6,
+    "top4Pct": 100,
+    "winPct": 60,
+    "pickPct": 0.13
+   },
+   {
+    "id": "witch-king",
+    "count": 6,
+    "averagePlace": 2.5,
+    "top4Pct": 83.33,
+    "winPct": 50,
+    "pickPct": 0.08
+   },
+   {
+    "id": "gandalf",
+    "count": 4,
+    "averagePlace": 1.75,
+    "top4Pct": 100,
+    "winPct": 50,
+    "pickPct": 0.05
+   }
+  ],
+  "traits": [
+   {
+    "count": 2490,
+    "averagePlace": 4.19,
+    "top4Pct": 55.54,
+    "winPct": 15.3,
+    "pickPct": 31.13,
+    "id": "captain",
+    "level": 0
+   },
+   {
+    "count": 2140,
+    "averagePlace": 4.63,
+    "top4Pct": 46.59,
+    "winPct": 13.04,
+    "pickPct": 26.75,
+    "id": "guardian",
+    "level": 0
+   },
+   {
+    "count": 2066,
+    "averagePlace": 4.55,
+    "top4Pct": 48.45,
+    "winPct": 12.88,
+    "pickPct": 25.83,
+    "id": "archer",
+    "level": 0
+   },
+   {
+    "count": 1509,
+    "averagePlace": 4.71,
+    "top4Pct": 46.12,
+    "winPct": 14.51,
+    "pickPct": 18.86,
+    "id": "isengard",
+    "level": 0
+   },
+   {
+    "count": 1368,
+    "averagePlace": 4.91,
+    "top4Pct": 42.4,
+    "winPct": 5.56,
+    "pickPct": 17.1,
+    "id": "hobbit",
+    "level": 0
+   },
+   {
+    "count": 1142,
+    "averagePlace": 4.47,
+    "top4Pct": 50.35,
+    "winPct": 12.87,
+    "pickPct": 14.28,
+    "id": "mordor",
+    "level": 0
+   },
+   {
+    "count": 1102,
+    "averagePlace": 4.51,
+    "top4Pct": 49.82,
+    "winPct": 7.99,
+    "pickPct": 13.78,
+    "id": "burglar",
+    "level": 0
+   },
+   {
+    "count": 885,
+    "averagePlace": 4.02,
+    "top4Pct": 60.34,
+    "winPct": 16.72,
+    "pickPct": 11.06,
+    "id": "guardian",
+    "level": 1
+   },
+   {
+    "count": 791,
+    "averagePlace": 3.74,
+    "top4Pct": 63.34,
+    "winPct": 23.26,
+    "pickPct": 9.89,
+    "id": "gondor",
+    "level": 0
+   },
+   {
+    "count": 789,
+    "averagePlace": 3.53,
+    "top4Pct": 68.06,
+    "winPct": 19.14,
+    "pickPct": 9.86,
+    "id": "hobbit",
+    "level": 1
+   },
+   {
+    "count": 689,
+    "averagePlace": 3.65,
+    "top4Pct": 66.33,
+    "winPct": 21.04,
+    "pickPct": 8.61,
+    "id": "dwarf",
+    "level": 0
+   },
+   {
+    "count": 645,
+    "averagePlace": 3.07,
+    "top4Pct": 75.97,
+    "winPct": 32.71,
+    "pickPct": 8.06,
+    "id": "captain",
+    "level": 1
+   },
+   {
+    "count": 580,
+    "averagePlace": 3.56,
+    "top4Pct": 66.38,
+    "winPct": 28.97,
+    "pickPct": 7.25,
+    "id": "archer",
+    "level": 1
+   },
+   {
+    "count": 572,
+    "averagePlace": 3.37,
+    "top4Pct": 70.8,
+    "winPct": 21.33,
+    "pickPct": 7.15,
+    "id": "burglar",
+    "level": 1
+   },
+   {
+    "count": 545,
+    "averagePlace": 4.71,
+    "top4Pct": 46.79,
+    "winPct": 8.81,
+    "pickPct": 6.81,
+    "id": "rohan",
+    "level": 0
+   },
+   {
+    "count": 515,
+    "averagePlace": 4.96,
+    "top4Pct": 41.94,
+    "winPct": 10.68,
+    "pickPct": 6.44,
+    "id": "sage",
+    "level": 0
+   },
+   {
+    "count": 492,
+    "averagePlace": 2.45,
+    "top4Pct": 82.52,
+    "winPct": 48.98,
+    "pickPct": 6.15,
+    "id": "dwarf",
+    "level": 1
+   },
+   {
+    "count": 434,
+    "averagePlace": 4.53,
+    "top4Pct": 50.92,
+    "winPct": 10.83,
+    "pickPct": 5.43,
+    "id": "rider",
+    "level": 0
+   },
+   {
+    "count": 394,
+    "averagePlace": 5.53,
+    "top4Pct": 30.96,
+    "winPct": 6.85,
+    "pickPct": 4.93,
+    "id": "sorcerer",
+    "level": 0
+   },
+   {
+    "count": 205,
+    "averagePlace": 3.69,
+    "top4Pct": 65.37,
+    "winPct": 23.9,
+    "pickPct": 2.56,
+    "id": "elf",
+    "level": 0
+   },
+   {
+    "count": 198,
+    "averagePlace": 4.24,
+    "top4Pct": 53.03,
+    "winPct": 23.74,
+    "pickPct": 2.48,
+    "id": "isengard",
+    "level": 1
+   },
+   {
+    "count": 192,
+    "averagePlace": 4.2,
+    "top4Pct": 53.65,
+    "winPct": 16.15,
+    "pickPct": 2.4,
+    "id": "nazgul",
+    "level": 0
+   },
+   {
+    "count": 174,
+    "averagePlace": 3.5,
+    "top4Pct": 68.39,
+    "winPct": 26.44,
+    "pickPct": 2.17,
+    "id": "gondor",
+    "level": 1
+   },
+   {
+    "count": 163,
+    "averagePlace": 4.72,
+    "top4Pct": 46.63,
+    "winPct": 13.5,
+    "pickPct": 2.04,
+    "id": "istari",
+    "level": 0
+   },
+   {
+    "count": 126,
+    "averagePlace": 3.84,
+    "top4Pct": 61.11,
+    "winPct": 20.63,
+    "pickPct": 1.58,
+    "id": "mordor",
+    "level": 1
+   },
+   {
+    "count": 112,
+    "averagePlace": 3.96,
+    "top4Pct": 65.18,
+    "winPct": 12.5,
+    "pickPct": 1.4,
+    "id": "rider",
+    "level": 1
+   },
+   {
+    "count": 95,
+    "averagePlace": 3.6,
+    "top4Pct": 70.53,
+    "winPct": 20,
+    "pickPct": 1.19,
+    "id": "rohan",
+    "level": 1
+   },
+   {
+    "count": 84,
+    "averagePlace": 4.19,
+    "top4Pct": 58.33,
+    "winPct": 16.67,
+    "pickPct": 1.05,
+    "id": "sorcerer",
+    "level": 1
+   },
+   {
+    "count": 80,
+    "averagePlace": 1.39,
+    "top4Pct": 98.75,
+    "winPct": 77.5,
+    "pickPct": 1,
+    "id": "captain",
+    "level": 2
+   },
+   {
+    "count": 60,
+    "averagePlace": 4.22,
+    "top4Pct": 63.33,
+    "winPct": 16.67,
+    "pickPct": 0.75,
+    "id": "sage",
+    "level": 1
+   },
+   {
+    "count": 49,
+    "averagePlace": 1.73,
+    "top4Pct": 95.92,
+    "winPct": 59.18,
+    "pickPct": 0.61,
+    "id": "guardian",
+    "level": 2
+   },
+   {
+    "count": 39,
+    "averagePlace": 1.64,
+    "top4Pct": 94.87,
+    "winPct": 64.1,
+    "pickPct": 0.49,
+    "id": "hobbit",
+    "level": 2
+   },
+   {
+    "count": 33,
+    "averagePlace": 3.12,
+    "top4Pct": 81.82,
+    "winPct": 21.21,
+    "pickPct": 0.41,
+    "id": "ent",
+    "level": 0
+   },
+   {
+    "count": 21,
+    "averagePlace": 1.76,
+    "top4Pct": 95.24,
+    "winPct": 52.38,
+    "pickPct": 0.26,
+    "id": "burglar",
+    "level": 2
+   },
+   {
+    "count": 20,
+    "averagePlace": 1.65,
+    "top4Pct": 90,
+    "winPct": 80,
+    "pickPct": 0.25,
+    "id": "archer",
+    "level": 2
+   },
+   {
+    "count": 13,
+    "averagePlace": 2.31,
+    "top4Pct": 92.31,
+    "winPct": 38.46,
+    "pickPct": 0.16,
+    "id": "dark-lord",
+    "level": 0
+   },
+   {
+    "count": 12,
+    "averagePlace": 1.75,
+    "top4Pct": 91.67,
+    "winPct": 75,
+    "pickPct": 0.15,
+    "id": "nazgul",
+    "level": 1
+   },
+   {
+    "count": 6,
+    "averagePlace": 3,
+    "top4Pct": 83.33,
+    "winPct": 16.67,
+    "pickPct": 0.08,
+    "id": "elf",
+    "level": 1
+   },
+   {
+    "count": 4,
+    "averagePlace": 2,
+    "top4Pct": 100,
+    "winPct": 25,
+    "pickPct": 0.05,
+    "id": "rider",
+    "level": 2
+   },
+   {
+    "count": 3,
+    "averagePlace": 1.33,
+    "top4Pct": 100,
+    "winPct": 66.67,
+    "pickPct": 0.04,
+    "id": "mordor",
+    "level": 2
+   },
+   {
+    "count": 3,
+    "averagePlace": 1.67,
+    "top4Pct": 100,
+    "winPct": 66.67,
+    "pickPct": 0.04,
+    "id": "sorcerer",
+    "level": 2
+   }
+  ],
+  "items": [
+   {
+    "id": "black-arrow",
+    "count": 2553,
+    "averagePlace": 3.89,
+    "top4Pct": 61.89,
+    "winPct": 17.04,
+    "pickPct": 31.91
+   },
+   {
+    "id": "elven-rope",
+    "count": 2328,
+    "averagePlace": 4.08,
+    "top4Pct": 58.12,
+    "winPct": 16.24,
+    "pickPct": 29.1
+   },
+   {
+    "id": "mithril-shirt",
+    "count": 2306,
+    "averagePlace": 3.94,
+    "top4Pct": 60.06,
+    "winPct": 18.39,
+    "pickPct": 28.83
+   },
+   {
+    "id": "dragon-helm",
+    "count": 2263,
+    "averagePlace": 3.71,
+    "top4Pct": 64.25,
+    "winPct": 19.62,
+    "pickPct": 28.29
+   },
+   {
+    "id": "palantir",
+    "count": 2158,
+    "averagePlace": 3.82,
+    "top4Pct": 63.02,
+    "winPct": 17.52,
+    "pickPct": 26.98
+   },
+   {
+    "id": "glamdring",
+    "count": 2145,
+    "averagePlace": 3.81,
+    "top4Pct": 63.36,
+    "winPct": 17.86,
+    "pickPct": 26.81
+   },
+   {
+    "id": "staff",
+    "count": 1770,
+    "averagePlace": 4.55,
+    "top4Pct": 48.47,
+    "winPct": 13.11,
+    "pickPct": 22.13
+   },
+   {
+    "id": "bow",
+    "count": 1573,
+    "averagePlace": 4.49,
+    "top4Pct": 50.48,
+    "winPct": 12.52,
+    "pickPct": 19.66
+   },
+   {
+    "id": "wizards-staff",
+    "count": 1571,
+    "averagePlace": 3.98,
+    "top4Pct": 59.26,
+    "winPct": 18.2,
+    "pickPct": 19.64
+   },
+   {
+    "id": "blade",
+    "count": 1529,
+    "averagePlace": 4.53,
+    "top4Pct": 48.92,
+    "winPct": 12.03,
+    "pickPct": 19.11
+   },
+   {
+    "id": "anduril",
+    "count": 1410,
+    "averagePlace": 3.92,
+    "top4Pct": 60.85,
+    "winPct": 17.09,
+    "pickPct": 17.63
+   },
+   {
+    "id": "cloak",
+    "count": 1384,
+    "averagePlace": 4.62,
+    "top4Pct": 48.77,
+    "winPct": 11.71,
+    "pickPct": 17.3
+   },
+   {
+    "id": "galadhrim-bow",
+    "count": 1383,
+    "averagePlace": 3.62,
+    "top4Pct": 65.73,
+    "winPct": 20.32,
+    "pickPct": 17.29
+   },
+   {
+    "id": "mail",
+    "count": 1369,
+    "averagePlace": 4.58,
+    "top4Pct": 47.99,
+    "winPct": 11.91,
+    "pickPct": 17.11
+   },
+   {
+    "id": "ent-draught",
+    "count": 1332,
+    "averagePlace": 3.83,
+    "top4Pct": 62.31,
+    "winPct": 18.84,
+    "pickPct": 16.65
+   },
+   {
+    "id": "lembas",
+    "count": 1327,
+    "averagePlace": 4.54,
+    "top4Pct": 49.66,
+    "winPct": 12.21,
+    "pickPct": 16.59
+   },
+   {
+    "id": "elven-cloak",
+    "count": 1302,
+    "averagePlace": 4.02,
+    "top4Pct": 59.06,
+    "winPct": 16.9,
+    "pickPct": 16.27
+   },
+   {
+    "id": "oakenshield",
+    "count": 1247,
+    "averagePlace": 3.98,
+    "top4Pct": 59.18,
+    "winPct": 17.32,
+    "pickPct": 15.59
+   },
+   {
+    "id": "sting",
+    "count": 1214,
+    "averagePlace": 3.86,
+    "top4Pct": 61.29,
+    "winPct": 18.04,
+    "pickPct": 15.18
+   },
+   {
+    "id": "orcrist",
+    "count": 1193,
+    "averagePlace": 3.62,
+    "top4Pct": 66.22,
+    "winPct": 21.12,
+    "pickPct": 14.91
+   },
+   {
+    "id": "herugrim",
+    "count": 1192,
+    "averagePlace": 3.62,
+    "top4Pct": 66.36,
+    "winPct": 20.22,
+    "pickPct": 14.9
+   },
+   {
+    "id": "kings-banner",
+    "count": 1183,
+    "averagePlace": 3.61,
+    "top4Pct": 64.75,
+    "winPct": 22.74,
+    "pickPct": 14.79
+   },
+   {
+    "id": "grond",
+    "count": 1162,
+    "averagePlace": 3.68,
+    "top4Pct": 65.15,
+    "winPct": 19.45,
+    "pickPct": 14.53
+   },
+   {
+    "id": "miruvor",
+    "count": 1162,
+    "averagePlace": 3.97,
+    "top4Pct": 59.12,
+    "winPct": 17.64,
+    "pickPct": 14.53
+   },
+   {
+    "id": "phial",
+    "count": 1153,
+    "averagePlace": 4.04,
+    "top4Pct": 57.94,
+    "winPct": 16.48,
+    "pickPct": 14.41
+   },
+   {
+    "id": "athelas",
+    "count": 1121,
+    "averagePlace": 3.75,
+    "top4Pct": 62.8,
+    "winPct": 21.77,
+    "pickPct": 14.01
+   },
+   {
+    "id": "star-of-elendil",
+    "count": 1106,
+    "averagePlace": 3.6,
+    "top4Pct": 66.37,
+    "winPct": 21.34,
+    "pickPct": 13.83
+   }
+  ],
+  "rings": [
+   {
+    "id": "ring-of-the-seven",
+    "count": 2642,
+    "averagePlace": 4.13,
+    "top4Pct": 56.43,
+    "winPct": 17.49,
+    "pickPct": 33.03
+   },
+   {
+    "id": "ring-of-the-nine",
+    "count": 1412,
+    "averagePlace": 4.57,
+    "top4Pct": 47.66,
+    "winPct": 13.88,
+    "pickPct": 17.65
+   },
+   {
+    "id": "vilya",
+    "count": 165,
+    "averagePlace": 4.13,
+    "top4Pct": 53.33,
+    "winPct": 18.79,
+    "pickPct": 2.06
+   },
+   {
+    "id": "narya",
+    "count": 161,
+    "averagePlace": 4.14,
+    "top4Pct": 56.52,
+    "winPct": 17.39,
+    "pickPct": 2.01
+   },
+   {
+    "id": "nenya",
+    "count": 154,
+    "averagePlace": 3.9,
+    "top4Pct": 61.04,
+    "winPct": 18.83,
+    "pickPct": 1.93
+   }
+  ],
+  "gifts": [
+   {
+    "id": "road-goes-ever-on",
+    "count": 1706,
+    "averagePlace": 4.29,
+    "top4Pct": 53.28,
+    "winPct": 16.88,
+    "pickPct": 21.33
+   },
+   {
+    "id": "second-breakfast",
+    "count": 1697,
+    "averagePlace": 4.83,
+    "top4Pct": 43.49,
+    "winPct": 9.66,
+    "pickPct": 21.21
+   },
+   {
+    "id": "pocketses",
+    "count": 1690,
+    "averagePlace": 4.58,
+    "top4Pct": 49.64,
+    "winPct": 10,
+    "pickPct": 21.13
+   },
+   {
+    "id": "bilbos-purse",
+    "count": 1562,
+    "averagePlace": 4.33,
+    "top4Pct": 52.69,
+    "winPct": 15.17,
+    "pickPct": 19.52
+   },
+   {
+    "id": "fellowship",
+    "count": 1471,
+    "averagePlace": 5.24,
+    "top4Pct": 35.96,
+    "winPct": 6.93,
+    "pickPct": 18.39
+   },
+   {
+    "id": "march-of-the-ents",
+    "count": 1459,
+    "averagePlace": 3.66,
+    "top4Pct": 65.66,
+    "winPct": 22.96,
+    "pickPct": 18.24
+   },
+   {
+    "id": "horn-of-helm",
+    "count": 1453,
+    "averagePlace": 5.4,
+    "top4Pct": 31.52,
+    "winPct": 5.16,
+    "pickPct": 18.16
+   },
+   {
+    "id": "wisdom-of-the-istari",
+    "count": 1438,
+    "averagePlace": 4.56,
+    "top4Pct": 49.17,
+    "winPct": 12.17,
+    "pickPct": 17.98
+   },
+   {
+    "id": "treasure-of-erebor",
+    "count": 1271,
+    "averagePlace": 4.62,
+    "top4Pct": 46.97,
+    "winPct": 10.39,
+    "pickPct": 15.89
+   },
+   {
+    "id": "elven-smiths",
+    "count": 1268,
+    "averagePlace": 4.28,
+    "top4Pct": 54.18,
+    "winPct": 11.04,
+    "pickPct": 15.85
+   },
+   {
+    "id": "smaugs-hoard",
+    "count": 1267,
+    "averagePlace": 4.01,
+    "top4Pct": 58.41,
+    "winPct": 18.63,
+    "pickPct": 15.84
+   },
+   {
+    "id": "muster-of-rohan",
+    "count": 1203,
+    "averagePlace": 4.33,
+    "top4Pct": 53.28,
+    "winPct": 13.05,
+    "pickPct": 15.04
+   },
+   {
+    "id": "light-of-valinor",
+    "count": 650,
+    "averagePlace": 4.6,
+    "top4Pct": 47.85,
+    "winPct": 12.15,
+    "pickPct": 8.13
+   },
+   {
+    "id": "hands-of-the-king",
+    "count": 644,
+    "averagePlace": 4.95,
+    "top4Pct": 42.24,
+    "winPct": 11.02,
+    "pickPct": 8.05
+   },
+   {
+    "id": "last-alliance",
+    "count": 577,
+    "averagePlace": 5.03,
+    "top4Pct": 41.25,
+    "winPct": 10.4,
+    "pickPct": 7.21
+   },
+   {
+    "id": "mirror-of-galadriel",
+    "count": 357,
+    "averagePlace": 3.57,
+    "top4Pct": 67.79,
+    "winPct": 11.76,
+    "pickPct": 4.46
+   },
+   {
+    "id": "quiver-of-lorien",
+    "count": 355,
+    "averagePlace": 4.71,
+    "top4Pct": 46.2,
+    "winPct": 12.11,
+    "pickPct": 4.44
+   },
+   {
+    "id": "arkenstone",
+    "count": 347,
+    "averagePlace": 2.82,
+    "top4Pct": 81.84,
+    "winPct": 29.39,
+    "pickPct": 4.34
+   },
+   {
+    "id": "guard-of-the-citadel",
+    "count": 343,
+    "averagePlace": 4.91,
+    "top4Pct": 42.57,
+    "winPct": 7.87,
+    "pickPct": 4.29
+   },
+   {
+    "id": "celebrimbors-forge",
+    "count": 336,
+    "averagePlace": 3.13,
+    "top4Pct": 77.38,
+    "winPct": 19.05,
+    "pickPct": 4.2
+   },
+   {
+    "id": "return-of-the-king",
+    "count": 333,
+    "averagePlace": 3.16,
+    "top4Pct": 79.58,
+    "winPct": 16.82,
+    "pickPct": 4.16
+   },
+   {
+    "id": "shield-wall",
+    "count": 243,
+    "averagePlace": 4.5,
+    "top4Pct": 49.79,
+    "winPct": 12.35,
+    "pickPct": 3.04
+   },
+   {
+    "id": "shire-folk",
+    "count": 237,
+    "averagePlace": 5.14,
+    "top4Pct": 35.86,
+    "winPct": 5.49,
+    "pickPct": 2.96
+   },
+   {
+    "id": "beorns-honey",
+    "count": 230,
+    "averagePlace": 3.87,
+    "top4Pct": 62.61,
+    "winPct": 14.78,
+    "pickPct": 2.88
+   },
+   {
+    "id": "gandalfs-fireworks",
+    "count": 224,
+    "averagePlace": 4.53,
+    "top4Pct": 47.77,
+    "winPct": 11.61,
+    "pickPct": 2.8
+   },
+   {
+    "id": "swift-as-the-wind",
+    "count": 220,
+    "averagePlace": 4.26,
+    "top4Pct": 53.18,
+    "winPct": 11.36,
+    "pickPct": 2.75
+   },
+   {
+    "id": "high-ground",
+    "count": 215,
+    "averagePlace": 4.69,
+    "top4Pct": 50.7,
+    "winPct": 6.05,
+    "pickPct": 2.69
+   },
+   {
+    "id": "lore-of-the-wise",
+    "count": 213,
+    "averagePlace": 4.83,
+    "top4Pct": 43.66,
+    "winPct": 6.57,
+    "pickPct": 2.66
+   },
+   {
+    "id": "pits-of-isengard",
+    "count": 162,
+    "averagePlace": 5.89,
+    "top4Pct": 26.54,
+    "winPct": 1.23,
+    "pickPct": 2.03
+   },
+   {
+    "id": "captains-horn",
+    "count": 150,
+    "averagePlace": 3.79,
+    "top4Pct": 64,
+    "winPct": 22.67,
+    "pickPct": 1.88
+   },
+   {
+    "id": "black-gate",
+    "count": 143,
+    "averagePlace": 5.33,
+    "top4Pct": 32.17,
+    "winPct": 4.2,
+    "pickPct": 1.79
+   },
+   {
+    "id": "burglars-contract",
+    "count": 113,
+    "averagePlace": 4.59,
+    "top4Pct": 45.13,
+    "winPct": 10.62,
+    "pickPct": 1.41
+   },
+   {
+    "id": "sons-of-durin",
+    "count": 108,
+    "averagePlace": 3.91,
+    "top4Pct": 55.56,
+    "winPct": 20.37,
+    "pickPct": 1.35
+   },
+   {
+    "id": "eorlingas",
+    "count": 75,
+    "averagePlace": 4.97,
+    "top4Pct": 45.33,
+    "winPct": 2.67,
+    "pickPct": 0.94
+   },
+   {
+    "id": "wizards-hat",
+    "count": 73,
+    "averagePlace": 5.47,
+    "top4Pct": 32.88,
+    "winPct": 8.22,
+    "pickPct": 0.91
+   },
+   {
+    "id": "red-book",
+    "count": 46,
+    "averagePlace": 5.91,
+    "top4Pct": 30.43,
+    "winPct": 2.17,
+    "pickPct": 0.57
+   },
+   {
+    "id": "men-of-the-west",
+    "count": 40,
+    "averagePlace": 4.63,
+    "top4Pct": 52.5,
+    "winPct": 10,
+    "pickPct": 0.5
+   },
+   {
+    "id": "horse-lords",
+    "count": 40,
+    "averagePlace": 5.15,
+    "top4Pct": 47.5,
+    "winPct": 5,
+    "pickPct": 0.5
+   },
+   {
+    "id": "elven-kinship",
+    "count": 15,
+    "averagePlace": 4.8,
+    "top4Pct": 53.33,
+    "winPct": 0,
+    "pickPct": 0.19
+   }
+  ],
+  "councilUnits": [
+   {
+    "id": "bilbo",
+    "count": 2369,
+    "averagePlace": 4.7,
+    "top4Pct": 47.78,
+    "winPct": 11.4,
+    "pickPct": 29.61
+   },
+   {
+    "id": "gollum",
+    "count": 863,
+    "averagePlace": 4.01,
+    "top4Pct": 60.02,
+    "winPct": 13.09,
+    "pickPct": 10.79
+   },
+   {
+    "id": "eomer",
+    "count": 840,
+    "averagePlace": 3.66,
+    "top4Pct": 66.43,
+    "winPct": 18.33,
+    "pickPct": 10.5
+   },
+   {
+    "id": "boromir",
+    "count": 821,
+    "averagePlace": 4.06,
+    "top4Pct": 58.83,
+    "winPct": 15.96,
+    "pickPct": 10.26
+   },
+   {
+    "id": "merry",
+    "count": 812,
+    "averagePlace": 4.49,
+    "top4Pct": 50.74,
+    "winPct": 10.71,
+    "pickPct": 10.15
+   },
+   {
+    "id": "gimli",
+    "count": 808,
+    "averagePlace": 3.89,
+    "top4Pct": 60.89,
+    "winPct": 18.19,
+    "pickPct": 10.1
+   },
+   {
+    "id": "faramir",
+    "count": 807,
+    "averagePlace": 3.89,
+    "top4Pct": 59.98,
+    "winPct": 18.84,
+    "pickPct": 10.09
+   },
+   {
+    "id": "ugluk",
+    "count": 807,
+    "averagePlace": 4.11,
+    "top4Pct": 55.39,
+    "winPct": 17.1,
+    "pickPct": 10.09
+   },
+   {
+    "id": "alatar",
+    "count": 788,
+    "averagePlace": 3.89,
+    "top4Pct": 61.29,
+    "winPct": 15.36,
+    "pickPct": 9.85
+   },
+   {
+    "id": "shagrat",
+    "count": 778,
+    "averagePlace": 4.61,
+    "top4Pct": 48.71,
+    "winPct": 9.77,
+    "pickPct": 9.73
+   },
+   {
+    "id": "lurtz",
+    "count": 757,
+    "averagePlace": 4.42,
+    "top4Pct": 49.93,
+    "winPct": 14.27,
+    "pickPct": 9.46
+   },
+   {
+    "id": "arwen",
+    "count": 754,
+    "averagePlace": 3.93,
+    "top4Pct": 62.2,
+    "winPct": 14.06,
+    "pickPct": 9.43
+   },
+   {
+    "id": "sharku",
+    "count": 748,
+    "averagePlace": 4.5,
+    "top4Pct": 49.33,
+    "winPct": 14.04,
+    "pickPct": 9.35
+   },
+   {
+    "id": "balin",
+    "count": 747,
+    "averagePlace": 3.86,
+    "top4Pct": 61.58,
+    "winPct": 20.35,
+    "pickPct": 9.34
+   },
+   {
+    "id": "bandobras",
+    "count": 740,
+    "averagePlace": 4.39,
+    "top4Pct": 51.22,
+    "winPct": 13.38,
+    "pickPct": 9.25
+   },
+   {
+    "id": "gamling",
+    "count": 700,
+    "averagePlace": 4.43,
+    "top4Pct": 50.71,
+    "winPct": 11.86,
+    "pickPct": 8.75
+   },
+   {
+    "id": "ringwraith",
+    "count": 687,
+    "averagePlace": 4.3,
+    "top4Pct": 54.15,
+    "winPct": 11.21,
+    "pickPct": 8.59
+   },
+   {
+    "id": "radagast",
+    "count": 669,
+    "averagePlace": 4.43,
+    "top4Pct": 50.67,
+    "winPct": 14.05,
+    "pickPct": 8.36
+   },
+   {
+    "id": "gothmog",
+    "count": 527,
+    "averagePlace": 3.55,
+    "top4Pct": 66.98,
+    "winPct": 20.3,
+    "pickPct": 6.59
+   },
+   {
+    "id": "eowyn",
+    "count": 527,
+    "averagePlace": 3.87,
+    "top4Pct": 61.29,
+    "winPct": 15.75,
+    "pickPct": 6.59
+   },
+   {
+    "id": "olog-hai",
+    "count": 520,
+    "averagePlace": 4.14,
+    "top4Pct": 56.15,
+    "winPct": 14.04,
+    "pickPct": 6.5
+   },
+   {
+    "id": "theoden",
+    "count": 518,
+    "averagePlace": 3.62,
+    "top4Pct": 66.8,
+    "winPct": 19.69,
+    "pickPct": 6.48
+   },
+   {
+    "id": "dain",
+    "count": 517,
+    "averagePlace": 3.63,
+    "top4Pct": 65.57,
+    "winPct": 20.12,
+    "pickPct": 6.46
+   },
+   {
+    "id": "frodo",
+    "count": 514,
+    "averagePlace": 3.56,
+    "top4Pct": 66.73,
+    "winPct": 19.65,
+    "pickPct": 6.43
+   },
+   {
+    "id": "elrond",
+    "count": 509,
+    "averagePlace": 3.51,
+    "top4Pct": 67.39,
+    "winPct": 21.41,
+    "pickPct": 6.36
+   },
+   {
+    "id": "mouth-of-sauron",
+    "count": 497,
+    "averagePlace": 3.82,
+    "top4Pct": 61.17,
+    "winPct": 17.51,
+    "pickPct": 6.21
+   },
+   {
+    "id": "khamul",
+    "count": 491,
+    "averagePlace": 3.55,
+    "top4Pct": 68.23,
+    "winPct": 18.33,
+    "pickPct": 6.14
+   },
+   {
+    "id": "haldir",
+    "count": 488,
+    "averagePlace": 4.54,
+    "top4Pct": 48.77,
+    "winPct": 11.68,
+    "pickPct": 6.1
+   },
+   {
+    "id": "pippin",
+    "count": 483,
+    "averagePlace": 4.3,
+    "top4Pct": 53.21,
+    "winPct": 12.42,
+    "pickPct": 6.04
+   },
+   {
+    "id": "beregond",
+    "count": 483,
+    "averagePlace": 4.72,
+    "top4Pct": 45.13,
+    "winPct": 12.01,
+    "pickPct": 6.04
+   },
+   {
+    "id": "hama",
+    "count": 467,
+    "averagePlace": 4.78,
+    "top4Pct": 44.75,
+    "winPct": 9.42,
+    "pickPct": 5.84
+   },
+   {
+    "id": "gloin",
+    "count": 464,
+    "averagePlace": 3.94,
+    "top4Pct": 62.28,
+    "winPct": 19.61,
+    "pickPct": 5.8
+   },
+   {
+    "id": "gorbag",
+    "count": 449,
+    "averagePlace": 4.61,
+    "top4Pct": 48.11,
+    "winPct": 10.69,
+    "pickPct": 5.61
+   },
+   {
+    "id": "sam",
+    "count": 442,
+    "averagePlace": 4.75,
+    "top4Pct": 46.15,
+    "winPct": 9.28,
+    "pickPct": 5.53
+   },
+   {
+    "id": "grima",
+    "count": 427,
+    "averagePlace": 5.11,
+    "top4Pct": 37.24,
+    "winPct": 11.24,
+    "pickPct": 5.34
+   },
+   {
+    "id": "grishnakh",
+    "count": 424,
+    "averagePlace": 4.79,
+    "top4Pct": 46.93,
+    "winPct": 7.31,
+    "pickPct": 5.3
+   },
+   {
+    "id": "aragorn",
+    "count": 82,
+    "averagePlace": 1.85,
+    "top4Pct": 100,
+    "winPct": 40.24,
+    "pickPct": 1.02
+   },
+   {
+    "id": "legolas",
+    "count": 79,
+    "averagePlace": 2.01,
+    "top4Pct": 94.94,
+    "winPct": 40.51,
+    "pickPct": 0.99
+   },
+   {
+    "id": "treebeard",
+    "count": 75,
+    "averagePlace": 2.13,
+    "top4Pct": 98.67,
+    "winPct": 32,
+    "pickPct": 0.94
+   },
+   {
+    "id": "galadriel",
+    "count": 74,
+    "averagePlace": 1.65,
+    "top4Pct": 100,
+    "winPct": 52.7,
+    "pickPct": 0.93
+   },
+   {
+    "id": "saruman",
+    "count": 73,
+    "averagePlace": 1.82,
+    "top4Pct": 100,
+    "winPct": 47.95,
+    "pickPct": 0.91
+   },
+   {
+    "id": "sauron",
+    "count": 70,
+    "averagePlace": 1.91,
+    "top4Pct": 100,
+    "winPct": 38.57,
+    "pickPct": 0.88
+   },
+   {
+    "id": "shelob",
+    "count": 69,
+    "averagePlace": 1.99,
+    "top4Pct": 98.55,
+    "winPct": 37.68,
+    "pickPct": 0.86
+   },
+   {
+    "id": "witch-king",
+    "count": 65,
+    "averagePlace": 2.14,
+    "top4Pct": 100,
+    "winPct": 30.77,
+    "pickPct": 0.81
+   },
+   {
+    "id": "gandalf",
+    "count": 64,
+    "averagePlace": 1.77,
+    "top4Pct": 98.44,
+    "winPct": 48.44,
+    "pickPct": 0.8
+   }
+  ],
+  "councilItems": [
+   {
+    "id": "ring-of-the-seven",
+    "count": 3113,
+    "averagePlace": 4.23,
+    "top4Pct": 55.03,
+    "winPct": 15.64,
+    "pickPct": 38.91
+   },
+   {
+    "id": "cloak",
+    "count": 2522,
+    "averagePlace": 4.09,
+    "top4Pct": 57.49,
+    "winPct": 14.91,
+    "pickPct": 31.53
+   },
+   {
+    "id": "ring-of-the-nine",
+    "count": 2508,
+    "averagePlace": 4.73,
+    "top4Pct": 44.98,
+    "winPct": 11.64,
+    "pickPct": 31.35
+   },
+   {
+    "id": "staff",
+    "count": 2507,
+    "averagePlace": 4.06,
+    "top4Pct": 58.2,
+    "winPct": 15.36,
+    "pickPct": 31.34
+   },
+   {
+    "id": "lembas",
+    "count": 2472,
+    "averagePlace": 3.93,
+    "top4Pct": 60.36,
+    "winPct": 16.79,
+    "pickPct": 30.9
+   },
+   {
+    "id": "mail",
+    "count": 2468,
+    "averagePlace": 3.9,
+    "top4Pct": 61.3,
+    "winPct": 16.21,
+    "pickPct": 30.85
+   },
+   {
+    "id": "blade",
+    "count": 2464,
+    "averagePlace": 4,
+    "top4Pct": 58.89,
+    "winPct": 15.87,
+    "pickPct": 30.8
+   },
+   {
+    "id": "bow",
+    "count": 2443,
+    "averagePlace": 3.94,
+    "top4Pct": 59.8,
+    "winPct": 16.09,
+    "pickPct": 30.54
+   },
+   {
+    "id": "vilya",
+    "count": 333,
+    "averagePlace": 4.62,
+    "top4Pct": 45.65,
+    "winPct": 12.31,
+    "pickPct": 4.16
+   },
+   {
+    "id": "nenya",
+    "count": 316,
+    "averagePlace": 4.32,
+    "top4Pct": 54.11,
+    "winPct": 13.92,
+    "pickPct": 3.95
+   },
+   {
+    "id": "narya",
+    "count": 309,
+    "averagePlace": 4.36,
+    "top4Pct": 50.49,
+    "winPct": 15.21,
+    "pickPct": 3.86
+   }
+  ],
+  "stages": [
+   {
+    "stage": 1,
+    "seats": 8000,
+    "level": 2,
+    "gold": 1.21,
+    "hp": 100,
+    "rerolls": 0
+   },
+   {
+    "stage": 2,
+    "seats": 8000,
+    "level": 4,
+    "gold": 7.53,
+    "hp": 99.87,
+    "rerolls": 0
+   },
+   {
+    "stage": 3,
+    "seats": 8000,
+    "level": 5,
+    "gold": 36.32,
+    "hp": 85,
+    "rerolls": 0
+   },
+   {
+    "stage": 4,
+    "seats": 8000,
+    "level": 6.96,
+    "gold": 31.43,
+    "hp": 59.57,
+    "rerolls": 0
+   },
+   {
+    "stage": 5,
+    "seats": 5624,
+    "level": 7.12,
+    "gold": 2.01,
+    "hp": 36.13,
+    "rerolls": 0
+   },
+   {
+    "stage": 6,
+    "seats": 1430,
+    "level": 8,
+    "gold": 1.27,
+    "hp": 30.09,
+    "rerolls": 0
+   },
+   {
+    "stage": 7,
+    "seats": 6,
+    "level": 9,
+    "gold": 3.17,
+    "hp": 13.5,
+    "rerolls": 0
+   }
+  ],
+  "boards": [
+   {
+    "count": 419,
+    "averagePlace": 4.81,
+    "top4Pct": 43.44,
+    "winPct": 5.73,
+    "pickPct": 5.24,
+    "traits": [
+     {
+      "trait": "archer",
+      "level": 0
+     },
+     {
+      "trait": "captain",
+      "level": 0
+     }
+    ],
+    "units": [
+     "ugluk",
+     "faramir",
+     "lurtz",
+     "gorbag",
+     "pippin"
+    ]
+   },
+   {
+    "count": 364,
+    "averagePlace": 3.11,
+    "top4Pct": 76.37,
+    "winPct": 24.18,
+    "pickPct": 4.55,
+    "traits": [
+     {
+      "trait": "burglar",
+      "level": 1
+     },
+     {
+      "trait": "hobbit",
+      "level": 1
+     }
+    ],
+    "units": [
+     "gollum",
+     "bilbo",
+     "merry",
+     "frodo",
+     "ringwraith"
+    ]
+   },
+   {
+    "count": 359,
+    "averagePlace": 5.31,
+    "top4Pct": 36.77,
+    "winPct": 3.34,
+    "pickPct": 4.49,
+    "traits": [
+     {
+      "trait": "archer",
+      "level": 0
+     },
+     {
+      "trait": "isengard",
+      "level": 0
+     }
+    ],
+    "units": [
+     "ugluk",
+     "lurtz",
+     "sharku",
+     "grima",
+     "faramir"
+    ]
+   },
+   {
+    "count": 351,
+    "averagePlace": 4.95,
+    "top4Pct": 41.31,
+    "winPct": 1.71,
+    "pickPct": 4.39,
+    "traits": [
+     {
+      "trait": "hobbit",
+      "level": 0
+     },
+     {
+      "trait": "burglar",
+      "level": 0
+     }
+    ],
+    "units": [
+     "bilbo",
+     "gollum",
+     "merry",
+     "frodo",
+     "sam"
+    ]
+   },
+   {
+    "count": 330,
+    "averagePlace": 5.28,
+    "top4Pct": 34.24,
+    "winPct": 2.12,
+    "pickPct": 4.13,
+    "traits": [
+     {
+      "trait": "captain",
+      "level": 0
+     },
+     {
+      "trait": "guardian",
+      "level": 0
+     }
+    ],
+    "units": [
+     "boromir",
+     "shagrat",
+     "gimli",
+     "ugluk",
+     "balin"
+    ]
+   },
+   {
+    "count": 291,
+    "averagePlace": 4.09,
+    "top4Pct": 61.17,
+    "winPct": 9.28,
+    "pickPct": 3.64,
+    "traits": [
+     {
+      "trait": "guardian",
+      "level": 1
+     },
+     {
+      "trait": "captain",
+      "level": 0
+     }
+    ],
+    "units": [
+     "boromir",
+     "shagrat",
+     "gimli",
+     "beregond",
+     "hama"
+    ]
+   },
+   {
+    "count": 278,
+    "averagePlace": 4.32,
+    "top4Pct": 54.32,
+    "winPct": 6.12,
+    "pickPct": 3.48,
+    "traits": [
+     {
+      "trait": "hobbit",
+      "level": 1
+     },
+     {
+      "trait": "burglar",
+      "level": 0
+     }
+    ],
+    "units": [
+     "bilbo",
+     "gollum",
+     "merry",
+     "bandobras",
+     "pippin"
+    ]
+   },
+   {
+    "count": 236,
+    "averagePlace": 5.49,
+    "top4Pct": 30.93,
+    "winPct": 2.54,
+    "pickPct": 2.95,
+    "traits": [
+     {
+      "trait": "guardian",
+      "level": 0
+     },
+     {
+      "trait": "hobbit",
+      "level": 0
+     }
+    ],
+    "units": [
+     "sam",
+     "gollum",
+     "gimli",
+     "bandobras",
+     "boromir"
+    ]
+   },
+   {
+    "count": 234,
+    "averagePlace": 4.03,
+    "top4Pct": 58.12,
+    "winPct": 17.52,
+    "pickPct": 2.93,
+    "traits": [
+     {
+      "trait": "archer",
+      "level": 1
+     },
+     {
+      "trait": "captain",
+      "level": 0
+     }
+    ],
+    "units": [
+     "ugluk",
+     "faramir",
+     "lurtz",
+     "gorbag",
+     "haldir"
+    ]
+   },
+   {
+    "count": 232,
+    "averagePlace": 5.37,
+    "top4Pct": 32.33,
+    "winPct": 2.59,
+    "pickPct": 2.9,
+    "traits": [
+     {
+      "trait": "hobbit",
+      "level": 0
+     },
+     {
+      "trait": "archer",
+      "level": 0
+     }
+    ],
+    "units": [
+     "pippin",
+     "ugluk",
+     "bilbo",
+     "faramir",
+     "gollum"
+    ]
+   },
+   {
+    "count": 193,
+    "averagePlace": 3.52,
+    "top4Pct": 69.95,
+    "winPct": 20.21,
+    "pickPct": 2.41,
+    "traits": [
+     {
+      "trait": "captain",
+      "level": 1
+     },
+     {
+      "trait": "archer",
+      "level": 0
+     }
+    ],
+    "units": [
+     "faramir",
+     "ugluk",
+     "balin",
+     "boromir",
+     "gloin"
+    ]
+   },
+   {
+    "count": 147,
+    "averagePlace": 3.95,
+    "top4Pct": 63.27,
+    "winPct": 21.09,
+    "pickPct": 1.84,
+    "traits": [
+     {
+      "trait": "archer",
+      "level": 1
+     },
+     {
+      "trait": "isengard",
+      "level": 0
+     }
+    ],
+    "units": [
+     "lurtz",
+     "ugluk",
+     "haldir",
+     "gorbag",
+     "sharku"
+    ]
+   },
+   {
+    "count": 147,
+    "averagePlace": 4.46,
+    "top4Pct": 51.02,
+    "winPct": 5.44,
+    "pickPct": 1.84,
+    "traits": [
+     {
+      "trait": "burglar",
+      "level": 1
+     },
+     {
+      "trait": "hobbit",
+      "level": 0
+     }
+    ],
+    "units": [
+     "bilbo",
+     "gollum",
+     "merry",
+     "ringwraith",
+     "grishnakh"
+    ]
+   },
+   {
+    "count": 141,
+    "averagePlace": 3.35,
+    "top4Pct": 66.67,
+    "winPct": 27.66,
+    "pickPct": 1.76,
+    "traits": [
+     {
+      "trait": "dwarf",
+      "level": 1
+     },
+     {
+      "trait": "captain",
+      "level": 0
+     }
+    ],
+    "units": [
+     "balin",
+     "gloin",
+     "gimli",
+     "dain",
+     "ugluk"
+    ]
+   },
+   {
+    "count": 133,
+    "averagePlace": 4.74,
+    "top4Pct": 45.11,
+    "winPct": 12.03,
+    "pickPct": 1.66,
+    "traits": [
+     {
+      "trait": "isengard",
+      "level": 1
+     },
+     {
+      "trait": "archer",
+      "level": 0
+     }
+    ],
+    "units": [
+     "ugluk",
+     "lurtz",
+     "sharku",
+     "grima",
+     "faramir"
+    ]
+   },
+   {
+    "count": 131,
+    "averagePlace": 5.43,
+    "top4Pct": 31.3,
+    "winPct": 3.05,
+    "pickPct": 1.64,
+    "traits": [
+     {
+      "trait": "archer",
+      "level": 0
+     },
+     {
+      "trait": "mordor",
+      "level": 0
+     }
+    ],
+    "units": [
+     "gorbag",
+     "lurtz",
+     "grishnakh",
+     "mouth-of-sauron",
+     "faramir"
+    ]
+   },
+   {
+    "count": 128,
+    "averagePlace": 6.21,
+    "top4Pct": 17.97,
+    "winPct": 0,
+    "pickPct": 1.6,
+    "traits": [
+     {
+      "trait": "guardian",
+      "level": 0
+     }
+    ],
+    "units": [
+     "sam",
+     "gimli",
+     "hama",
+     "boromir",
+     "beregond"
+    ]
+   },
+   {
+    "count": 127,
+    "averagePlace": 5.58,
+    "top4Pct": 29.92,
+    "winPct": 1.57,
+    "pickPct": 1.59,
+    "traits": [
+     {
+      "trait": "guardian",
+      "level": 0
+     },
+     {
+      "trait": "mordor",
+      "level": 0
+     }
+    ],
+    "units": [
+     "shagrat",
+     "olog-hai",
+     "grishnakh",
+     "gorbag",
+     "gimli"
+    ]
+   },
+   {
+    "count": 122,
+    "averagePlace": 1.7,
+    "top4Pct": 94.26,
+    "winPct": 65.57,
+    "pickPct": 1.53,
+    "traits": [
+     {
+      "trait": "captain",
+      "level": 1
+     },
+     {
+      "trait": "dwarf",
+      "level": 1
+     }
+    ],
+    "units": [
+     "balin",
+     "gloin",
+     "gimli",
+     "boromir",
+     "faramir"
+    ]
+   },
+   {
+    "count": 113,
+    "averagePlace": 5.39,
+    "top4Pct": 33.63,
+    "winPct": 2.65,
+    "pickPct": 1.41,
+    "traits": [
+     {
+      "trait": "guardian",
+      "level": 0
+     },
+     {
+      "trait": "rohan",
+      "level": 0
+     }
+    ],
+    "units": [
+     "hama",
+     "eomer",
+     "eowyn",
+     "gamling",
+     "boromir"
+    ]
+   },
+   {
+    "count": 101,
+    "averagePlace": 6.1,
+    "top4Pct": 19.8,
+    "winPct": 2.97,
+    "pickPct": 1.26,
+    "traits": [
+     {
+      "trait": "isengard",
+      "level": 0
+     },
+     {
+      "trait": "sorcerer",
+      "level": 0
+     }
+    ],
+    "units": [
+     "grima",
+     "radagast",
+     "alatar",
+     "sharku",
+     "ugluk"
+    ]
+   },
+   {
+    "count": 87,
+    "averagePlace": 4.45,
+    "top4Pct": 51.72,
+    "winPct": 9.2,
+    "pickPct": 1.09,
+    "traits": [
+     {
+      "trait": "captain",
+      "level": 1
+     },
+     {
+      "trait": "guardian",
+      "level": 0
+     }
+    ],
+    "units": [
+     "boromir",
+     "shagrat",
+     "ugluk",
+     "balin",
+     "gloin"
+    ]
+   },
+   {
+    "count": 76,
+    "averagePlace": 4.38,
+    "top4Pct": 52.63,
+    "winPct": 5.26,
+    "pickPct": 0.95,
+    "traits": [
+     {
+      "trait": "guardian",
+      "level": 1
+     },
+     {
+      "trait": "dwarf",
+      "level": 0
+     }
+    ],
+    "units": [
+     "dain",
+     "gimli",
+     "boromir",
+     "eowyn",
+     "hama"
+    ]
+   },
+   {
+    "count": 75,
+    "averagePlace": 3.63,
+    "top4Pct": 74.67,
+    "winPct": 9.33,
+    "pickPct": 0.94,
+    "traits": [
+     {
+      "trait": "captain",
+      "level": 1
+     },
+     {
+      "trait": "dwarf",
+      "level": 0
+     }
+    ],
+    "units": [
+     "gloin",
+     "balin",
+     "boromir",
+     "shagrat",
+     "faramir"
+    ]
+   },
+   {
+    "count": 71,
+    "averagePlace": 4.7,
+    "top4Pct": 49.3,
+    "winPct": 7.04,
+    "pickPct": 0.89,
+    "traits": [
+     {
+      "trait": "guardian",
+      "level": 1
+     },
+     {
+      "trait": "gondor",
+      "level": 0
+     }
+    ],
+    "units": [
+     "beregond",
+     "boromir",
+     "gimli",
+     "hama",
+     "eowyn"
+    ]
+   },
+   {
+    "count": 71,
+    "averagePlace": 4.97,
+    "top4Pct": 40.85,
+    "winPct": 2.82,
+    "pickPct": 0.89,
+    "traits": [
+     {
+      "trait": "rider",
+      "level": 0
+     },
+     {
+      "trait": "rohan",
+      "level": 0
+     }
+    ],
+    "units": [
+     "eomer",
+     "gamling",
+     "theoden",
+     "hama",
+     "arwen"
+    ]
+   },
+   {
+    "count": 69,
+    "averagePlace": 4.52,
+    "top4Pct": 49.28,
+    "winPct": 4.35,
+    "pickPct": 0.86,
+    "traits": [
+     {
+      "trait": "guardian",
+      "level": 1
+     },
+     {
+      "trait": "mordor",
+      "level": 0
+     }
+    ],
+    "units": [
+     "shagrat",
+     "olog-hai",
+     "gimli",
+     "beregond",
+     "dain"
+    ]
+   },
+   {
+    "count": 68,
+    "averagePlace": 4.84,
+    "top4Pct": 42.65,
+    "winPct": 4.41,
+    "pickPct": 0.85,
+    "traits": [
+     {
+      "trait": "captain",
+      "level": 0
+     },
+     {
+      "trait": "dwarf",
+      "level": 0
+     }
+    ],
+    "units": [
+     "gloin",
+     "balin",
+     "ugluk",
+     "gimli",
+     "boromir"
+    ]
+   },
+   {
+    "count": 68,
+    "averagePlace": 5.46,
+    "top4Pct": 29.41,
+    "winPct": 0,
+    "pickPct": 0.85,
+    "traits": [
+     {
+      "trait": "burglar",
+      "level": 0
+     },
+     {
+      "trait": "mordor",
+      "level": 0
+     }
+    ],
+    "units": [
+     "grishnakh",
+     "ringwraith",
+     "shagrat",
+     "gollum",
+     "gorbag"
+    ]
+   },
+   {
+    "count": 68,
+    "averagePlace": 5.84,
+    "top4Pct": 25,
+    "winPct": 4.41,
+    "pickPct": 0.85,
+    "traits": [
+     {
+      "trait": "isengard",
+      "level": 0
+     },
+     {
+      "trait": "sage",
+      "level": 0
+     }
+    ],
+    "units": [
+     "grima",
+     "bilbo",
+     "sharku",
+     "arwen",
+     "lurtz"
+    ]
+   },
+   {
+    "count": 65,
+    "averagePlace": 3.52,
+    "top4Pct": 67.69,
+    "winPct": 16.92,
+    "pickPct": 0.81,
+    "traits": [
+     {
+      "trait": "hobbit",
+      "level": 1
+     },
+     {
+      "trait": "archer",
+      "level": 0
+     }
+    ],
+    "units": [
+     "pippin",
+     "bilbo",
+     "bandobras",
+     "gollum",
+     "faramir"
+    ]
+   },
+   {
+    "count": 64,
+    "averagePlace": 5.38,
+    "top4Pct": 34.38,
+    "winPct": 1.56,
+    "pickPct": 0.8,
+    "traits": [
+     {
+      "trait": "mordor",
+      "level": 0
+     },
+     {
+      "trait": "captain",
+      "level": 0
+     }
+    ],
+    "units": [
+     "shagrat",
+     "gothmog",
+     "gorbag",
+     "grishnakh",
+     "mouth-of-sauron"
+    ]
+   },
+   {
+    "count": 62,
+    "averagePlace": 6.21,
+    "top4Pct": 17.74,
+    "winPct": 0,
+    "pickPct": 0.78,
+    "traits": [
+     {
+      "trait": "guardian",
+      "level": 1
+     }
+    ],
+    "units": [
+     "sam",
+     "gimli",
+     "hama",
+     "boromir",
+     "olog-hai"
+    ]
+   },
+   {
+    "count": 61,
+    "averagePlace": 5.18,
+    "top4Pct": 39.34,
+    "winPct": 8.2,
+    "pickPct": 0.76,
+    "traits": [
+     {
+      "trait": "guardian",
+      "level": 1
+     },
+     {
+      "trait": "rohan",
+      "level": 0
+     }
+    ],
+    "units": [
+     "hama",
+     "eowyn",
+     "gimli",
+     "sam",
+     "boromir"
+    ]
+   },
+   {
+    "count": 58,
+    "averagePlace": 6.17,
+    "top4Pct": 17.24,
+    "winPct": 0,
+    "pickPct": 0.73,
+    "traits": [
+     {
+      "trait": "gondor",
+      "level": 0
+     },
+     {
+      "trait": "guardian",
+      "level": 0
+     }
+    ],
+    "units": [
+     "beregond",
+     "boromir",
+     "gimli",
+     "sam",
+     "hama"
+    ]
+   },
+   {
+    "count": 56,
+    "averagePlace": 4.91,
+    "top4Pct": 39.29,
+    "winPct": 7.14,
+    "pickPct": 0.7,
+    "traits": [
+     {
+      "trait": "archer",
+      "level": 0
+     },
+     {
+      "trait": "guardian",
+      "level": 0
+     }
+    ],
+    "units": [
+     "ugluk",
+     "gimli",
+     "lurtz",
+     "olog-hai",
+     "faramir"
+    ]
+   },
+   {
+    "count": 53,
+    "averagePlace": 3.79,
+    "top4Pct": 64.15,
+    "winPct": 15.09,
+    "pickPct": 0.66,
+    "traits": [
+     {
+      "trait": "dwarf",
+      "level": 1
+     },
+     {
+      "trait": "guardian",
+      "level": 0
+     }
+    ],
+    "units": [
+     "gimli",
+     "dain",
+     "balin",
+     "gloin",
+     "boromir"
+    ]
+   },
+   {
+    "count": 53,
+    "averagePlace": 4.36,
+    "top4Pct": 56.6,
+    "winPct": 5.66,
+    "pickPct": 0.66,
+    "traits": [
+     {
+      "trait": "elf",
+      "level": 0
+     },
+     {
+      "trait": "archer",
+      "level": 0
+     }
+    ],
+    "units": [
+     "haldir",
+     "arwen",
+     "ugluk",
+     "elrond",
+     "faramir"
+    ]
+   },
+   {
+    "count": 53,
+    "averagePlace": 6.08,
+    "top4Pct": 16.98,
+    "winPct": 0,
+    "pickPct": 0.66,
+    "traits": [
+     {
+      "trait": "archer",
+      "level": 0
+     }
+    ],
+    "units": [
+     "haldir",
+     "gorbag",
+     "lurtz",
+     "faramir",
+     "pippin"
+    ]
+   },
+   {
+    "count": 52,
+    "averagePlace": 4.4,
+    "top4Pct": 55.77,
+    "winPct": 7.69,
+    "pickPct": 0.65,
+    "traits": [
+     {
+      "trait": "rider",
+      "level": 1
+     },
+     {
+      "trait": "rohan",
+      "level": 0
+     }
+    ],
+    "units": [
+     "eomer",
+     "gamling",
+     "theoden",
+     "arwen",
+     "sharku"
+    ]
+   },
+   {
+    "count": 51,
+    "averagePlace": 5.08,
+    "top4Pct": 39.22,
+    "winPct": 1.96,
+    "pickPct": 0.64,
+    "traits": [
+     {
+      "trait": "guardian",
+      "level": 0
+     },
+     {
+      "trait": "dwarf",
+      "level": 0
+     }
+    ],
+    "units": [
+     "gimli",
+     "dain",
+     "sam",
+     "balin",
+     "boromir"
+    ]
+   },
+   {
+    "count": 50,
+    "averagePlace": 2.2,
+    "top4Pct": 92,
+    "winPct": 42,
+    "pickPct": 0.63,
+    "traits": [
+     {
+      "trait": "guardian",
+      "level": 1
+     },
+     {
+      "trait": "dwarf",
+      "level": 1
+     }
+    ],
+    "units": [
+     "gimli",
+     "dain",
+     "balin",
+     "boromir",
+     "gloin"
+    ]
+   },
+   {
+    "count": 49,
+    "averagePlace": 4,
+    "top4Pct": 69.39,
+    "winPct": 16.33,
+    "pickPct": 0.61,
+    "traits": [
+     {
+      "trait": "guardian",
+      "level": 1
+     },
+     {
+      "trait": "gondor",
+      "level": 1
+     }
+    ],
+    "units": [
+     "beregond",
+     "boromir",
+     "faramir",
+     "gimli",
+     "hama"
+    ]
+   },
+   {
+    "count": 45,
+    "averagePlace": 5.4,
+    "top4Pct": 37.78,
+    "winPct": 2.22,
+    "pickPct": 0.56,
+    "traits": [
+     {
+      "trait": "captain",
+      "level": 0
+     },
+     {
+      "trait": "isengard",
+      "level": 0
+     }
+    ],
+    "units": [
+     "ugluk",
+     "sharku",
+     "grima",
+     "shagrat",
+     "boromir"
+    ]
+   },
+   {
+    "count": 45,
+    "averagePlace": 6.07,
+    "top4Pct": 26.67,
+    "winPct": 0,
+    "pickPct": 0.56,
+    "traits": [
+     {
+      "trait": "isengard",
+      "level": 0
+     },
+     {
+      "trait": "rider",
+      "level": 0
+     }
+    ],
+    "units": [
+     "sharku",
+     "grima",
+     "arwen",
+     "ugluk",
+     "eomer"
+    ]
+   },
+   {
+    "count": 43,
+    "averagePlace": 6.49,
+    "top4Pct": 13.95,
+    "winPct": 0,
+    "pickPct": 0.54,
+    "traits": [
+     {
+      "trait": "sage",
+      "level": 0
+     },
+     {
+      "trait": "sorcerer",
+      "level": 0
+     }
+    ],
+    "units": [
+     "grima",
+     "elrond",
+     "alatar",
+     "mouth-of-sauron",
+     "radagast"
+    ]
+   },
+   {
+    "count": 42,
+    "averagePlace": 6.19,
+    "top4Pct": 19.05,
+    "winPct": 0,
+    "pickPct": 0.53,
+    "traits": [
+     {
+      "trait": "hobbit",
+      "level": 0
+     }
+    ],
+    "units": [
+     "bandobras",
+     "sam",
+     "pippin",
+     "bilbo",
+     "merry"
+    ]
+   },
+   {
+    "count": 39,
+    "averagePlace": 5.67,
+    "top4Pct": 28.21,
+    "winPct": 0,
+    "pickPct": 0.49,
+    "traits": [
+     {
+      "trait": "guardian",
+      "level": 0
+     },
+     {
+      "trait": "isengard",
+      "level": 0
+     }
+    ],
+    "units": [
+     "sharku",
+     "grima",
+     "lurtz",
+     "gimli",
+     "sam"
+    ]
+   },
+   {
+    "count": 38,
+    "averagePlace": 1.74,
+    "top4Pct": 92.11,
+    "winPct": 65.79,
+    "pickPct": 0.48,
+    "traits": [
+     {
+      "trait": "guardian",
+      "level": 1
+     },
+     {
+      "trait": "captain",
+      "level": 1
+     }
+    ],
+    "units": [
+     "shagrat",
+     "boromir",
+     "gimli",
+     "balin",
+     "gloin"
+    ]
+   },
+   {
+    "count": 38,
+    "averagePlace": 3.84,
+    "top4Pct": 65.79,
+    "winPct": 18.42,
+    "pickPct": 0.48,
+    "traits": [
+     {
+      "trait": "guardian",
+      "level": 1
+     },
+     {
+      "trait": "hobbit",
+      "level": 0
+     }
+    ],
+    "units": [
+     "sam",
+     "gimli",
+     "boromir",
+     "eowyn",
+     "gollum"
+    ]
+   },
+   {
+    "count": 38,
+    "averagePlace": 4.82,
+    "top4Pct": 36.84,
+    "winPct": 2.63,
+    "pickPct": 0.48,
+    "traits": [
+     {
+      "trait": "gondor",
+      "level": 1
+     },
+     {
+      "trait": "guardian",
+      "level": 0
+     }
+    ],
+    "units": [
+     "beregond",
+     "boromir",
+     "faramir",
+     "eowyn",
+     "gimli"
+    ]
+   },
+   {
+    "count": 37,
+    "averagePlace": 1.51,
+    "top4Pct": 97.3,
+    "winPct": 72.97,
+    "pickPct": 0.46,
+    "traits": [
+     {
+      "trait": "captain",
+      "level": 1
+     },
+     {
+      "trait": "archer",
+      "level": 1
+     }
+    ],
+    "units": [
+     "ugluk",
+     "faramir",
+     "lurtz",
+     "haldir",
+     "balin"
+    ]
+   },
+   {
+    "count": 36,
+    "averagePlace": 5.22,
+    "top4Pct": 38.89,
+    "winPct": 0,
+    "pickPct": 0.45,
+    "traits": [
+     {
+      "trait": "burglar",
+      "level": 0
+     },
+     {
+      "trait": "guardian",
+      "level": 0
+     }
+    ],
+    "units": [
+     "gollum",
+     "ringwraith",
+     "bilbo",
+     "gimli",
+     "boromir"
+    ]
+   },
+   {
+    "count": 36,
+    "averagePlace": 6.53,
+    "top4Pct": 19.44,
+    "winPct": 2.78,
+    "pickPct": 0.45,
+    "traits": [
+     {
+      "trait": "isengard",
+      "level": 0
+     }
+    ],
+    "units": [
+     "grima",
+     "sharku",
+     "ugluk",
+     "lurtz",
+     "balin"
+    ]
+   },
+   {
+    "count": 32,
+    "averagePlace": 4.47,
+    "top4Pct": 53.13,
+    "winPct": 6.25,
+    "pickPct": 0.4,
+    "traits": [
+     {
+      "trait": "mordor",
+      "level": 1
+     },
+     {
+      "trait": "captain",
+      "level": 0
+     }
+    ],
+    "units": [
+     "gothmog",
+     "shagrat",
+     "gorbag",
+     "mouth-of-sauron",
+     "grishnakh"
+    ]
+   },
+   {
+    "count": 32,
+    "averagePlace": 5.47,
+    "top4Pct": 25,
+    "winPct": 6.25,
+    "pickPct": 0.4,
+    "traits": [
+     {
+      "trait": "istari",
+      "level": 0
+     },
+     {
+      "trait": "sorcerer",
+      "level": 0
+     }
+    ],
+    "units": [
+     "alatar",
+     "radagast",
+     "grima",
+     "mouth-of-sauron",
+     "bilbo"
+    ]
+   },
+   {
+    "count": 31,
+    "averagePlace": 1.68,
+    "top4Pct": 96.77,
+    "winPct": 58.06,
+    "pickPct": 0.39,
+    "traits": [
+     {
+      "trait": "hobbit",
+      "level": 2
+     },
+     {
+      "trait": "burglar",
+      "level": 1
+     }
+    ],
+    "units": [
+     "frodo",
+     "gollum",
+     "merry",
+     "bilbo",
+     "bandobras"
+    ]
+   },
+   {
+    "count": 31,
+    "averagePlace": 4.26,
+    "top4Pct": 61.29,
+    "winPct": 9.68,
+    "pickPct": 0.39,
+    "traits": [
+     {
+      "trait": "rohan",
+      "level": 1
+     },
+     {
+      "trait": "guardian",
+      "level": 0
+     }
+    ],
+    "units": [
+     "hama",
+     "eowyn",
+     "eomer",
+     "gamling",
+     "theoden"
+    ]
+   },
+   {
+    "count": 30,
+    "averagePlace": 2.83,
+    "top4Pct": 73.33,
+    "winPct": 56.67,
+    "pickPct": 0.38,
+    "traits": [
+     {
+      "trait": "archer",
+      "level": 1
+     },
+     {
+      "trait": "isengard",
+      "level": 1
+     }
+    ],
+    "units": [
+     "ugluk",
+     "lurtz",
+     "sharku",
+     "grima",
+     "faramir"
+    ]
+   },
+   {
+    "count": 29,
+    "averagePlace": 4.86,
+    "top4Pct": 41.38,
+    "winPct": 0,
+    "pickPct": 0.36,
+    "traits": [
+     {
+      "trait": "archer",
+      "level": 0
+     },
+     {
+      "trait": "burglar",
+      "level": 0
+     }
+    ],
+    "units": [
+     "bilbo",
+     "faramir",
+     "gollum",
+     "lurtz",
+     "ugluk"
+    ]
+   },
+   {
+    "count": 27,
+    "averagePlace": 4.07,
+    "top4Pct": 55.56,
+    "winPct": 3.7,
+    "pickPct": 0.34,
+    "traits": [
+     {
+      "trait": "mordor",
+      "level": 1
+     },
+     {
+      "trait": "guardian",
+      "level": 0
+     }
+    ],
+    "units": [
+     "shagrat",
+     "olog-hai",
+     "mouth-of-sauron",
+     "grishnakh",
+     "gorbag"
+    ]
+   },
+   {
+    "count": 26,
+    "averagePlace": 1.04,
+    "top4Pct": 100,
+    "winPct": 96.15,
+    "pickPct": 0.33,
+    "traits": [
+     {
+      "trait": "captain",
+      "level": 2
+     },
+     {
+      "trait": "dwarf",
+      "level": 1
+     }
+    ],
+    "units": [
+     "balin",
+     "gloin",
+     "gimli",
+     "shagrat",
+     "faramir"
+    ]
+   },
+   {
+    "count": 26,
+    "averagePlace": 3.92,
+    "top4Pct": 61.54,
+    "winPct": 7.69,
+    "pickPct": 0.33,
+    "traits": [
+     {
+      "trait": "captain",
+      "level": 1
+     },
+     {
+      "trait": "gondor",
+      "level": 0
+     }
+    ],
+    "units": [
+     "boromir",
+     "faramir",
+     "shagrat",
+     "gothmog",
+     "theoden"
+    ]
+   },
+   {
+    "count": 25,
+    "averagePlace": 1.44,
+    "top4Pct": 100,
+    "winPct": 76,
+    "pickPct": 0.31,
+    "traits": [
+     {
+      "trait": "captain",
+      "level": 2
+     },
+     {
+      "trait": "archer",
+      "level": 0
+     }
+    ],
+    "units": [
+     "faramir",
+     "ugluk",
+     "balin",
+     "gloin",
+     "shagrat"
+    ]
+   },
+   {
+    "count": 25,
+    "averagePlace": 5.64,
+    "top4Pct": 20,
+    "winPct": 0,
+    "pickPct": 0.31,
+    "traits": [
+     {
+      "trait": "mordor",
+      "level": 0
+     }
+    ],
+    "units": [
+     "gorbag",
+     "grishnakh",
+     "gothmog",
+     "mouth-of-sauron",
+     "shagrat"
+    ]
+   },
+   {
+    "count": 24,
+    "averagePlace": 3.63,
+    "top4Pct": 70.83,
+    "winPct": 12.5,
+    "pickPct": 0.3,
+    "traits": [
+     {
+      "trait": "gondor",
+      "level": 1
+     },
+     {
+      "trait": "captain",
+      "level": 0
+     }
+    ],
+    "units": [
+     "boromir",
+     "faramir",
+     "beregond",
+     "shagrat",
+     "aragorn"
+    ]
+   },
+   {
+    "count": 24,
+    "averagePlace": 3.75,
+    "top4Pct": 66.67,
+    "winPct": 16.67,
+    "pickPct": 0.3,
+    "traits": [
+     {
+      "trait": "archer",
+      "level": 1
+     },
+     {
+      "trait": "hobbit",
+      "level": 0
+     }
+    ],
+    "units": [
+     "pippin",
+     "ugluk",
+     "lurtz",
+     "haldir",
+     "faramir"
+    ]
+   },
+   {
+    "count": 24,
+    "averagePlace": 4.29,
+    "top4Pct": 58.33,
+    "winPct": 8.33,
+    "pickPct": 0.3,
+    "traits": [
+     {
+      "trait": "rohan",
+      "level": 1
+     },
+     {
+      "trait": "rider",
+      "level": 0
+     }
+    ],
+    "units": [
+     "gamling",
+     "eomer",
+     "theoden",
+     "hama",
+     "eowyn"
+    ]
+   },
+   {
+    "count": 24,
+    "averagePlace": 4.46,
+    "top4Pct": 54.17,
+    "winPct": 8.33,
+    "pickPct": 0.3,
+    "traits": [
+     {
+      "trait": "sage",
+      "level": 0
+     },
+     {
+      "trait": "elf",
+      "level": 0
+     }
+    ],
+    "units": [
+     "arwen",
+     "elrond",
+     "grima",
+     "haldir",
+     "bilbo"
+    ]
+   },
+   {
+    "count": 23,
+    "averagePlace": 2.22,
+    "top4Pct": 91.3,
+    "winPct": 39.13,
+    "pickPct": 0.29,
+    "traits": [
+     {
+      "trait": "guardian",
+      "level": 2
+     },
+     {
+      "trait": "captain",
+      "level": 0
+     }
+    ],
+    "units": [
+     "boromir",
+     "shagrat",
+     "gimli",
+     "beregond",
+     "dain"
+    ]
+   },
+   {
+    "count": 23,
+    "averagePlace": 4.87,
+    "top4Pct": 47.83,
+    "winPct": 0,
+    "pickPct": 0.29,
+    "traits": [
+     {
+      "trait": "captain",
+      "level": 0
+     },
+     {
+      "trait": "gondor",
+      "level": 0
+     }
+    ],
+    "units": [
+     "boromir",
+     "faramir",
+     "shagrat",
+     "beregond",
+     "balin"
+    ]
+   },
+   {
+    "count": 23,
+    "averagePlace": 5.17,
+    "top4Pct": 39.13,
+    "winPct": 0,
+    "pickPct": 0.29,
+    "traits": [
+     {
+      "trait": "sorcerer",
+      "level": 1
+     },
+     {
+      "trait": "istari",
+      "level": 0
+     }
+    ],
+    "units": [
+     "alatar",
+     "radagast",
+     "grima",
+     "mouth-of-sauron",
+     "elrond"
+    ]
+   },
+   {
+    "count": 23,
+    "averagePlace": 5.35,
+    "top4Pct": 34.78,
+    "winPct": 0,
+    "pickPct": 0.29,
+    "traits": [
+     {
+      "trait": "archer",
+      "level": 1
+     }
+    ],
+    "units": [
+     "pippin",
+     "faramir",
+     "gorbag",
+     "lurtz",
+     "haldir"
+    ]
+   },
+   {
+    "count": 22,
+    "averagePlace": 3.91,
+    "top4Pct": 59.09,
+    "winPct": 22.73,
+    "pickPct": 0.28,
+    "traits": [
+     {
+      "trait": "mordor",
+      "level": 1
+     },
+     {
+      "trait": "archer",
+      "level": 0
+     }
+    ],
+    "units": [
+     "gorbag",
+     "shagrat",
+     "gothmog",
+     "mouth-of-sauron",
+     "olog-hai"
+    ]
+   },
+   {
+    "count": 21,
+    "averagePlace": 3.81,
+    "top4Pct": 61.9,
+    "winPct": 19.05,
+    "pickPct": 0.26,
+    "traits": [
+     {
+      "trait": "sorcerer",
+      "level": 1
+     },
+     {
+      "trait": "isengard",
+      "level": 0
+     }
+    ],
+    "units": [
+     "grima",
+     "radagast",
+     "alatar",
+     "lurtz",
+     "sharku"
+    ]
+   }
+  ]
+ }
+}

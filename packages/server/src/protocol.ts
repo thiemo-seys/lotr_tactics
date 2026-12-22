@@ -30,6 +30,7 @@ export interface LobbyView {
   readonly host: number;
   readonly started: boolean;
   readonly open: boolean;
+  readonly practice: boolean;
   readonly seats: readonly SeatView[];
 }
 

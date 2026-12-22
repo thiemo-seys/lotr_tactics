@@ -2,6 +2,9 @@ import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { SERVER } from './config.js';
 import { errorInfo } from './log.js';
+import { parseStatsPassword } from './node/password.js';
+import { postgres } from './node/sql.js';
+import { Storage } from './node/storage.js';
 import { PROTOCOL_VERSION } from './protocol.js';
 import { parseAllowedOrigins } from './security.js';
 import { jsonLines, startServer } from './server.js';
@@ -17,6 +20,11 @@ process.on('uncaughtException', (error) => {
 const clientDir = fileURLToPath(new URL('../../client/dist', import.meta.url));
 const built = existsSync(clientDir);
 const chosenSeeds = process.argv.includes('--chosen-seeds');
+const databaseUrl = process.env.DATABASE_URL ?? '';
+const storage =
+  databaseUrl === ''
+    ? null
+    : new Storage({ database: postgres(databaseUrl, (error) => log({ level: 'warn', event: 'storage-connection-lost', error: errorInfo(error) })), version, log });
 const server = await startServer({
   port: Number(process.env.PORT ?? SERVER.port),
   clientDir: built ? clientDir : null,
@@ -24,8 +32,10 @@ const server = await startServer({
   allowedOrigins: parseAllowedOrigins(process.env.ALLOWED_ORIGINS),
   log,
   version,
+  storage,
+  statsPassword: parseStatsPassword(process.env.STATS_PASSWORD),
 });
-log({ level: 'info', event: 'server-started', url: `http://localhost:${server.port}`, version, protocol: PROTOCOL_VERSION, client: built, chosenSeeds });
+log({ level: 'info', event: 'server-started', url: `http://localhost:${server.port}`, version, protocol: PROTOCOL_VERSION, client: built, chosenSeeds, storage: storage !== null });
 if (!built) console.error('No client build to serve: run pnpm build.');
 
 for (const signal of ['SIGINT', 'SIGTERM'] as const) {

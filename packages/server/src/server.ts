@@ -3,7 +3,7 @@ import { createReadStream, readFileSync, statSync, type Stats } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
 import type { AddressInfo } from 'node:net';
-import { extname, join, resolve, sep } from 'node:path';
+import { basename, extname, join, resolve, sep } from 'node:path';
 import { performance } from 'node:perf_hooks';
 import { promisify } from 'node:util';
 import { gzip } from 'node:zlib';
@@ -13,9 +13,12 @@ import type { Host } from './host.js';
 import { Lobbies } from './lobbies.js';
 import type { Client } from './lobby.js';
 import { SILENT, type LogEntry, type Logger } from './log.js';
+import { Api, STATS_PAGE } from './node/api.js';
+import type { Storage } from './node/storage.js';
 import { DEV_BUILD } from './protocol.js';
 import { parseClientReport } from './report.js';
 import { originAllowed, securityHeaders } from './security.js';
+import { countedError } from './stats/errors.js';
 
 const RANDOM_RANGE = 0xffffffffffff;
 
@@ -32,6 +35,8 @@ export interface ServerOptions {
   readonly allowedOrigins?: readonly string[];
   readonly log?: Logger;
   readonly version?: string;
+  readonly storage?: Storage | null;
+  readonly statsPassword?: string | null;
 }
 
 export function jsonLines(write: (line: string) => void): Logger {
@@ -69,14 +74,24 @@ export const CONTENT_TYPES: Readonly<Record<string, string>> = {
 };
 
 export function startServer(options: ServerOptions): Promise<RunningServer> {
-  const log = options.log ?? SILENT;
+  const storage = options.storage ?? null;
+  const log = storage === null ? (options.log ?? SILENT) : countingErrors(options.log ?? SILENT, storage, options.version ?? 'unknown');
   const root = options.clientDir === null ? null : resolve(options.clientDir);
-  const lobbies = new Lobbies(nodeHost, { chosenSeeds: options.chosenSeeds === true, log, version: options.version, build: buildOf(root) });
+  const lobbies = new Lobbies(nodeHost, {
+    chosenSeeds: options.chosenSeeds === true,
+    log,
+    version: options.version,
+    build: buildOf(root),
+    ...(storage === null ? {} : { onGame: (game) => storage.save(game) }),
+  });
   const allowedOrigins = options.allowedOrigins ?? [];
   const reports = new ReportLimit(log);
+  const api = new Api({ storage, statsPassword: options.statsPassword ?? null, allowedOrigins, log });
   const http = createServer((request, response) => {
     for (const [name, value] of Object.entries(securityHeaders(request.headers.host))) response.setHeader(name, value);
-    if (requestPath(request.url) === '/report') {
+    const path = requestPath(request.url);
+    if (api.handles(request, response, path)) return;
+    if (path === '/report') {
       receiveReport(request, response, lobbies, reports, log);
       return;
     }
@@ -84,7 +99,7 @@ export function startServer(options: ServerOptions): Promise<RunningServer> {
       response.writeHead(405).end();
       return;
     }
-    serveFile(root, request, response);
+    serveFile(root, request, response, api);
   });
 
   const sockets = new WebSocketServer({ noServer: true, maxPayload: SERVER.maxMessageBytes });
@@ -120,9 +135,11 @@ export function startServer(options: ServerOptions): Promise<RunningServer> {
     clearInterval(ping);
     clearInterval(update);
     reports.stop();
+    lobbies.stop();
     for (const ws of sockets.clients) ws.terminate();
     sockets.close();
     await new Promise<void>((done) => http.close(() => done()));
+    await storage?.close();
   };
 
   return new Promise((done) => {
@@ -136,6 +153,14 @@ export function requestPath(url: string | undefined): string | null {
   } catch {
     return null;
   }
+}
+
+function countingErrors(log: Logger, storage: Storage, version: string): Logger {
+  return (entry) => {
+    log(entry);
+    const counted = countedError(entry, version);
+    if (counted !== null) storage.count(counted.version, [counted]);
+  };
 }
 
 let connections = 0;
@@ -289,7 +314,7 @@ function receiveReport(request: IncomingMessage, response: ServerResponse, lobbi
         if (server?.match != null) limit.recorded(report.lobby as string);
       }
     } catch {}
-    log({ level: 'error', event: 'client-report', report, server });
+    log({ level: 'error', event: 'client-report', game: inGame ? lobbies.gameOf(report.lobby as string) : null, report, server });
     response.writeHead(204).end();
   });
   request.on('error', () => request.destroy());
@@ -313,7 +338,7 @@ const gzipped = promisify(gzip);
 
 const compressed = new Map<string, { readonly stamp: string; readonly body: Promise<Buffer> }>();
 
-function serveFile(root: string | null, request: IncomingMessage, response: ServerResponse): void {
+function serveFile(root: string | null, request: IncomingMessage, response: ServerResponse, api: Api): void {
   const url = request.url ?? '/';
   const found = root === null ? null : filePath(root, url);
   if (found === null) {
@@ -321,6 +346,7 @@ function serveFile(root: string | null, request: IncomingMessage, response: Serv
     return;
   }
   const { file, stats } = found;
+  if (basename(file).toLowerCase() === STATS_PAGE && !api.mayReadStats(request, response)) return;
   const kind = extname(file);
   const stamp = `${stats.size.toString(36)}-${Math.floor(stats.mtimeMs).toString(36)}`;
   const zip = COMPRESSIBLE.has(kind) && takesGzip(request.headers['accept-encoding']);

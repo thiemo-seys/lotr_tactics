@@ -329,6 +329,10 @@ The words `design.md` and the specs use, each with one meaning. Section 11 lists
 | Key art | The menu's picture of heroes before the Balrog, rendered from the game's models (`public/key-art/menu.webp`). | `server-spec.md` 10 |
 | News, post | The menu's news: posts written by hand for the people who play, newest first, with one for each released version in `CHANGELOG.md` and maybe one for the unreleased version (`NEWS`). A version's post can show at most 3 of the units that version adds. | `server-spec.md` 10 |
 | Game version | The game's version, such as 0.2.0: the root `package.json`'s, shown on the menu, raised when a version is released and listed in `CHANGELOG.md`. | `server-spec.md` 10 |
+| Game summary | What a server stores of a game that has ended: how it went for each seat, without who sat there (`GameSummary`). Its match record is stored beside it. | `data-spec.md` 2 |
+| Practice game | A game from a chosen seed or a test start, stored but left out of the statistics. | `data-spec.md` 2.2 |
+| Played to the end | Of a seat: a person's, with a place, who didn't leave early. Of a game: one with such a seat. | `data-spec.md` 5 |
+| Page count | A total the play page or the server adds to for a day, such as visits or panels opened, tied to nobody. | `data-spec.md` 4 |
 | Protocol version | The version of what a client and the server must agree on to play online, a whole number separate from the game version (`PROTOCOL_VERSION`), shown beside it on the menu and listed in `PROTOCOL-CHANGELOG.md`. | `server-spec.md` 8 |
 | Handshake | The first exchange on each connection to the server: the client's `hello` with its protocol version, and the server's `welcome` with its own and its build id, after which the client plays, reloads or goes back to the menu. | `server-spec.md` 8 |
 | Build id | The id of one build of the client, new with each `vite build` (`dev`, the dev build, for the Vite dev server): built into the bundle, written beside it in `build.json`, and sent by the server that serves it in `welcome`. Two builds can play fights differently within one protocol version. | `server-spec.md` 8 |

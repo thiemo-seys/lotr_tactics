@@ -1,0 +1,40 @@
+@import '@fontsource/cinzel/latin-700.css';
+@import '@fontsource-variable/inter/wght.css';
+
+body {
+  margin: 0;
+  font: 400 16px/1.6 'Inter Variable', system-ui, sans-serif;
+  color: #ede7d8;
+  background: #0b0f15;
+}
+
+main {
+  max-width: 640px;
+  padding: 40px 24px 64px;
+  margin: 0 auto;
+}
+
+h1 {
+  margin: 0 0 16px;
+  font: 700 34px/1.2 Cinzel, serif;
+  color: #f3d27a;
+}
+
+h2 {
+  margin: 32px 0 8px;
+  font-size: 18px;
+  color: #fffaf0;
+}
+
+ul {
+  padding-left: 20px;
+}
+
+li {
+  margin: 6px 0;
+}
+
+a {
+  color: #f3d27a;
+  text-underline-offset: 3px;
+}

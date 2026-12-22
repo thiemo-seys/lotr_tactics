@@ -1,4 +1,5 @@
 import { Autopilot, BOT, FIRST_GAME_BOT_TUNING, createGame, type Action, type ActionResult, type Game, type GameSeed } from '@lotr-tactics/sim';
+import { Chronicle, type GameSummary } from './chronicle.js';
 import { MATCH, TIMERS, longestShown } from './config.js';
 import { CouncilPace } from './council-pace.js';
 import type { Host } from './host.js';
@@ -66,6 +67,7 @@ export class Match {
   private round: RoundRecord | null = null;
   private readonly readySeats = new Set<number>();
   private readonly pace: CouncilPace;
+  private readonly chronicle: Chronicle;
   private readonly madeAt: number;
   private readonly inputs: MatchInput[] = [];
   private complete = true;
@@ -85,6 +87,7 @@ export class Match {
     this.firstGame = options.firstGame === true;
     this.autopilot = new Autopilot(this.game, options.seed, (seat) => (this.firstGame && !options.people[seat] ? FIRST_GAME_BOT_TUNING : BOT));
     this.people = [...options.people];
+    this.chronicle = new Chronicle(this.game.state, options.people);
     this.connected = options.people.map((person, seat) => person && options.connected[seat] === true);
     this.pace = new CouncilPace(this.game, (seat) => this.botControlled(seat));
   }
@@ -138,6 +141,14 @@ export class Match {
     };
   }
 
+  summary(): GameSummary {
+    return this.chronicle.summary();
+  }
+
+  get seconds(): number {
+    return Math.round((this.options.host.now() - this.madeAt) / 1000);
+  }
+
   get failedInput(): number | null {
     return this.handling;
   }
@@ -177,6 +188,7 @@ export class Match {
       const before = this.game.state.turn;
       const result = this.game.act(seat, action);
       if (!result.ok) return result;
+      if (action.type === 'reroll') this.chronicle.rerolled(seat);
       this.heard(seat, true);
       if (this.game.state.turn !== before) this.enter();
       this.broadcast();
@@ -200,6 +212,7 @@ export class Match {
     if (!this.people[seat] || this.connected[seat] === connected) return;
     this.handle({ kind: 'connect', seat, connected }, () => {
       this.connected[seat] = connected;
+      this.chronicle.connected(seat, connected);
       if (connected) {
         this.awayAt.delete(seat);
         this.heard(seat, false);
@@ -221,6 +234,7 @@ export class Match {
   leave(seat: number): void {
     if (!this.people[seat]) return;
     this.handle({ kind: 'leave', seat }, () => {
+      this.chronicle.left(seat);
       this.people[seat] = false;
       this.connected[seat] = false;
       this.readySeats.delete(seat);
@@ -311,6 +325,7 @@ export class Match {
         return;
       }
       if (this.game.state.phase === 'council') {
+        this.chronicle.council();
         if (this.everyoneOut() && this.autopilot.pick((seat) => this.botControlled(seat))) continue;
         this.step = this.stepOf('council', TIMERS.councilPick);
         this.pace.start(this.options.host.now());
@@ -331,7 +346,9 @@ export class Match {
         this.enter();
         return;
       case 'planning': {
+        this.chronicle.fighting(this.readySeats);
         const report = this.game.fight();
+        this.chronicle.fought(report, report.eliminated);
         const record = roundRecord(report);
         const longest = longestShown(report.fights);
         this.readySeats.clear();

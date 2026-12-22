@@ -6,22 +6,27 @@
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
-    "./security": "./src/security.ts"
+    "./security": "./src/security.ts",
+    "./stats": "./src/stats/index.ts"
   },
   "scripts": {
     "dev": "tsx watch src/main.ts --chosen-seeds",
     "start": "tsx src/main.ts",
     "typecheck": "tsc && tsc -p scripts",
     "replay": "tsx scripts/replay.ts",
+    "bot-numbers": "tsx scripts/bot-numbers.ts",
     "test": "vitest run"
   },
   "dependencies": {
     "@lotr-tactics/sim": "workspace:*",
+    "pg": "^8.23.1",
     "tsx": "^4.23.16",
     "ws": "^8.23.2"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "0.6.2",
     "@types/node": "^26.6.12",
+    "@types/pg": "^8.23.1",
     "@types/ws": "^8.18.2",
     "typescript": "~6.0.3",
     "vitest": "^5.1.2"

@@ -59,7 +59,7 @@ All of `game-spec.md` is built, apart from tuning.
 
 ## Online play (`packages/server`)
 
-The milestone in `server-spec.md` is built. Everything here but `server.ts` and `main.ts` also runs in the browser, taking time and randomness from a `Host` and using no Node APIs (`server-spec.md` 4).
+The milestone in `server-spec.md` is built. Everything here but `server.ts`, `main.ts` and `node/` also runs in the browser, taking time and randomness from a `Host` and using no Node APIs (`server-spec.md` 4).
 
 | Feature | State | Specified in | Main files |
 |---|---|---|---|
@@ -74,7 +74,9 @@ The milestone in `server-spec.md` is built. Everything here but `server.ts` and 
 | Chosen seeds: a server started with `--chosen-seeds`, as `pnpm dev`'s is, plays `play.html#bots&seed=7` from the same start | built | `server-spec.md` 9 | `server.ts`, `main.ts`, `lobbies.ts` |
 | Test starts: on such a server, `play.html#bots&seed=7&round=3-2&gold=50` starts a game against bots at round 3-2, the bots having played every seat up to it, with 50 gold more for the person | built | `game-spec.md` 12, Test starts; `server-spec.md` 5.4 | `match.ts`, `lobbies.ts`, `protocol.ts`, `Game.grantGold` in the sim, `connection.ts` |
 | Test mode: in a dev build, `play.html#bots&seed=7&test` adds the fight's speed (1×, 2×, 4×) and Skip, for the fight and then its results, to the play page's top bar; players' builds have neither | built | `game-spec.md` 12, Test mode | `test-mode.ts`, `play.ts`, `connection.ts` |
-| Deploying with Docker and Caddy | built | `README.md`, Deploying | `Dockerfile`, `compose.yaml`, `Caddyfile` |
+| Deploying with Docker and Caddy, and Postgres beside them | built | `README.md`, Deploying | `Dockerfile`, `compose.yaml`, `Caddyfile` |
+| Game data and the owner's statistics: every game's summary and the page's counts in Postgres, and three pages of numbers behind a password | built | `data-spec.md` | `chronicle.ts`, `stats/`, `node/`; the client's `page-counter.ts`, `play/page-counts.ts`, `stats.html`, `stats/` and `privacy.html` |
+| Backups of the database | open | `data-spec.md` 1 | |
 
 ## Client pages (`packages/client`)
 

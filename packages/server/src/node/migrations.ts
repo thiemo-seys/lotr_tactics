@@ -1,0 +1,69 @@
+import type { Database } from './sql.js';
+
+const LOCK = 7_103_291;
+
+export const MIGRATIONS: readonly (readonly string[])[] = [
+  [
+    `create table games (
+      id uuid primary key,
+      started_at timestamptz not null,
+      version text not null,
+      build text not null,
+      kind text not null,
+      practice boolean not null,
+      ended text not null,
+      people smallint not null,
+      seconds integer not null,
+      stage smallint not null,
+      round smallint not null
+    )`,
+    `create index games_started_at on games (started_at)`,
+    `create table game_seats (
+      game_id uuid not null references games on delete cascade,
+      seat smallint not null,
+      person boolean not null,
+      place smallint,
+      out_stage smallint,
+      out_round smallint,
+      left_stage smallint,
+      left_round smallint,
+      disconnects integer not null,
+      rejoins integer not null,
+      ready_rounds smallint not null,
+      level smallint not null,
+      board jsonb not null,
+      traits jsonb not null,
+      gifts jsonb not null,
+      picks jsonb not null,
+      stages jsonb not null,
+      rounds_played smallint not null,
+      rounds jsonb not null,
+      primary key (game_id, seat)
+    )`,
+    `create table game_records (
+      game_id uuid primary key references games on delete cascade,
+      record jsonb not null
+    )`,
+    `create table page_counts (
+      day date not null,
+      version text not null,
+      kind text not null,
+      name text not null,
+      count bigint not null,
+      primary key (day, version, kind, name)
+    )`,
+  ],
+];
+
+export async function migrate(database: Database, migrations = MIGRATIONS): Promise<void> {
+  await database.transaction(async (sql) => {
+    await sql.query('select pg_advisory_xact_lock($1)', [LOCK]);
+    await sql.query('create table if not exists migrations (id integer primary key, ran_at timestamptz not null default now())');
+    const [{ done }] = (await sql.query<{ done: number }>('select coalesce(max(id), 0)::int as done from migrations')) as [{ done: number }];
+    if (done > migrations.length) throw new Error(`The database is at migration ${done}, newer than this server's ${migrations.length}.`);
+    for (let id = done + 1; id <= migrations.length; id++) {
+      for (const statement of migrations[id - 1]!) await sql.query(statement);
+      await sql.query('insert into migrations (id) values ($1)', [id]);
+    }
+  });
+}

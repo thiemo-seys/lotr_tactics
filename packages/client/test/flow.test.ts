@@ -36,6 +36,7 @@ const lobby = (started: boolean): LobbyView => ({
   host: 0,
   started,
   open: false,
+  practice: false,
   seats: [{ kind: 'person', name: 'Ann', connected: true }, { kind: 'person', name: 'Bo', connected: false }],
 });
 
@@ -537,7 +538,7 @@ describe('round results', () => {
   function inGame(placements: (number | null)[], mePlacement: number | null = null) {
     const { flow } = recorded();
     flow.you = 1;
-    flow.lobby = { code: 'ABCDE', host: 0, started: true, open: false, seats: placements.map((_, i) => ({ kind: 'bot', name: `Bot ${i}`, connected: false })) };
+    flow.lobby = { code: 'ABCDE', host: 0, started: true, open: false, practice: false, seats: placements.map((_, i) => ({ kind: 'bot', name: `Bot ${i}`, connected: false })) };
     flow.state = {
       step: { kind: 'fight' },
       stage: 3,

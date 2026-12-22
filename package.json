@@ -20,6 +20,7 @@
     "balance": "pnpm --filter @lotr-tactics/sim balance",
     "docs:tables": "pnpm --filter @lotr-tactics/sim docs:tables",
     "replay": "pnpm --filter @lotr-tactics/server replay",
+    "bot-numbers": "pnpm --filter @lotr-tactics/server bot-numbers",
     "models": "pnpm --filter @lotr-tactics/client models",
     "portraits": "pnpm --filter @lotr-tactics/client portraits",
     "key-art": "pnpm --filter @lotr-tactics/client key-art",

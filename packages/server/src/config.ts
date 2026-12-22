@@ -59,4 +59,7 @@ export const SERVER = {
   maxReportBytes: 256 * 1024,
   reportsPerWindow: 30,
   reportSeconds: 60,
+  maxCountBytes: 8 * 1024,
+  countsPerWindow: 300,
+  countSeconds: 60,
 } as const;

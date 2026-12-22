@@ -25,7 +25,7 @@ A client-only change, such as to a panel, a model or a sound, doesn't change the
 ## Version 3 (unreleased)
 
 - **Messages** New `setOpen`, client to server, with `open`, a boolean: the lobby host opens or closes the lobby before the start. Anyone else is refused with "Only the host can open or close the lobby.", and a first game's lobby with "That game is for one person."
-- **Messages** `LobbyView` (in `lobby`, server to client) carries `open`.
+- **Messages** `LobbyView` (in `lobby`, server to client) carries `open`, and `practice`, true for a lobby from a chosen seed or a test start.
 - **Messages** New `watchLobbies`, client to server, from a connection outside a lobby, and `openLobbies`, server to client, its answer: the open lobbies, each an `OpenLobby` with its `code`, `hostName` and `people`, sent at once and again whenever they change, until the connection closes or takes a seat.
 
 ## Version 2 (game 0.2.0)

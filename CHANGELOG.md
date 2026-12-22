@@ -38,7 +38,8 @@ What changes in the game for the people who play it: new content, changed rules 
   3. Replace `(unreleased)` with the release date, as `(2027-01-15)`, and set the root `package.json`'s `version` to its number.
   4. If `PROTOCOL-CHANGELOG.md` has an unreleased protocol version, its heading names this release, as `(game 0.2.0)`.
   5. Open the next version above it, as `## 0.3.0 (unreleased)`.
-  6. Run `pnpm check`.
+  6. Run `pnpm bot-numbers`, so the statistics compare people with this version's bots (`docs/data-spec.md` section 5.1).
+  7. Run `pnpm check`.
 - Tag a release once its commit is on `main` and CI has passed there, not before: merging by rebase gives the commit a new hash. `gh release create v0.2.0 --target <commit> --title "0.2.0: <the post's title>" --notes-file <file>` makes the tag, `v` and the version, and the GitHub release, whose notes are the news post and a link to this file. A server runs a tag, not `main`, so a version in an error report always means the same code (`README.md`, Deploying).
 - A tag never moves. A fault in a release is fixed in a patch: branch from its tag, release the fix there with its own line, post and tag, and bring the fix to `main` too.
 
@@ -49,6 +50,7 @@ What changes in the game for the people who play it: new content, changed rules 
 ### Online play
 
 - **New** Open lobbies: a lobby's host can open it to everyone, and the menu lists the open lobbies with their host and how many of the 8 seats are taken, to join with a click. Lobbies start unlisted, and codes and links work as before.
+- **New** A server can keep anonymous data about its games, such as boards, places and how long they took, to balance and improve the game. The menu says so when it does, with a link to a Privacy page.
 
 ## 0.2.0 (2026-12-22)
 
