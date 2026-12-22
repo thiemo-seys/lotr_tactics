@@ -5,6 +5,7 @@ import { SILENT } from '../src/log.js';
 import { Accounts, CLAIM_HOURS, SESSION_DAYS, forgetExpired } from '../src/node/accounts.js';
 import { discord, parseDiscordSettings } from '../src/node/discord.js';
 import { Storage } from '../src/node/storage.js';
+import type { PastGames } from '../src/past-games.js';
 import { PROTOCOL_VERSION, type ClientMessage, type LobbyView, type ServerMessage } from '../src/protocol.js';
 import { startServer, type RunningServer } from '../src/server.js';
 import { testDatabase, type TestDatabase } from './database.js';
@@ -268,6 +269,7 @@ describe('playing with an account (accounts-spec section 4)', () => {
     await again.got('state');
     expect((await again.lobby()).seats[0]).toMatchObject({ name: 'Frodo', account: true });
     expect(await browser.call('POST', '', { name: 'Bilbo' })).toBe(503);
+    expect(await browser.call('GET', '/games')).toBe(503);
     const guest = await browser.play();
     guest.say({ type: 'create', name: 'Frodo' });
     expect((await guest.lobby()).seats[0]).toMatchObject({ name: 'Frodo', account: false });
@@ -291,6 +293,11 @@ describe('keeping a game played without an account (accounts-spec section 5)', (
     expect(await new Browser().call('POST', '/claim', { token })).toBe(401);
     expect(await frodo.call('POST', '/claim', { token })).toBe(204);
     expect(await sam.call('POST', '/claim', { token })).toBe(409);
+    const list = async (browser: Browser) => ((await (await browser.fetch('/api/account/games')).json()) as PastGames).games;
+    const [mine] = await list(frodo);
+    expect(mine).toMatchObject({ botsOnly: true, place: null, left: { stage: 1, round: 1 } });
+    expect(await list(sam)).toEqual([]);
+    expect([await frodo.call('GET', `/games/${mine!.id}`), await sam.call('GET', `/games/${mine!.id}`), await new Browser().call('GET', '/games')]).toEqual([200, 404, 401]);
     expect(await seats()).toEqual([{ name: 'Frodo', player_deleted: false, claim_hash: null }]);
   });
 

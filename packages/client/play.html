@@ -99,7 +99,10 @@
             <span data-icon="pvp"></span>
             <span class="play-text"><span class="play-label">Play</span><span class="play-sub">Against bots</span></span>
           </button>
-          <button id="learn" class="learn-button"><span data-icon="mentor"></span>Learn to play</button>
+          <div class="menu-row">
+            <button id="learn" class="learn-button"><span data-icon="mentor"></span>Learn to play</button>
+            <button id="history-open" class="learn-button plain" hidden><span data-icon="book"></span>Match history</button>
+          </div>
           <section class="online" aria-labelledby="online-title">
             <h2 id="online-title" class="online-title">Play online</h2>
             <div class="online-row">
@@ -155,6 +158,14 @@
         </p>
         <button id="about-close" class="btn btn-secondary btn-block">Back</button>
       </section>
+      <section id="history" class="panel menu-screen" aria-labelledby="history-title" hidden>
+        <h2 id="history-title">Match history</h2>
+        <p id="history-message" class="message" role="status" hidden></p>
+        <ol id="history-list" class="menu-screen-list"></ol>
+        <button id="history-more" class="btn btn-secondary" hidden>Show more</button>
+        <button id="history-close" class="btn btn-secondary btn-block">Back</button>
+      </section>
+      <section id="past-game" class="panel over" aria-label="A past game" hidden></section>
       <section id="lobby" class="panel" aria-labelledby="lobby-title" hidden>
         <div class="lobby-head">
           <div>

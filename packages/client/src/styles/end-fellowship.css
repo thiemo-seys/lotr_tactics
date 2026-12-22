@@ -1,4 +1,4 @@
-#result.over .over-fellowship {
+:is(#result, #past-game).over .over-fellowship {
   display: flex;
   flex-direction: column;
   min-width: 0;
@@ -6,23 +6,23 @@
   border-left: 1px solid var(--border);
 }
 
-#result.over .fellowship-head {
+:is(#result, #past-game).over .fellowship-head {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
 }
 
-#result.over .fellowship-head h2 {
+:is(#result, #past-game).over .fellowship-head h2 {
   font-size: 22px;
   color: var(--text-strong);
 }
 
-#result.over .fellowship-head .level {
+:is(#result, #past-game).over .fellowship-head .level {
   font-size: 13px;
   color: var(--text-muted);
 }
 
-#result.over .units {
+:is(#result, #past-game).over .units {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 10px;
@@ -31,12 +31,12 @@
   list-style: none;
 }
 
-#result.over .units.many {
+:is(#result, #past-game).over .units.many {
   grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 8px;
 }
 
-#result.over .over-unit {
+:is(#result, #past-game).over .over-unit {
   --cost: var(--cost-1);
   position: relative;
   display: flex;
@@ -47,27 +47,31 @@
   border-radius: 10px;
 }
 
-#result.over .over-unit.cost-2 {
+:is(#result, #past-game).over .over-unit.cost-0 {
+  --cost: var(--text-dim);
+}
+
+:is(#result, #past-game).over .over-unit.cost-2 {
   --cost: var(--cost-2);
 }
 
-#result.over .over-unit.cost-3 {
+:is(#result, #past-game).over .over-unit.cost-3 {
   --cost: var(--cost-3);
 }
 
-#result.over .over-unit.cost-4 {
+:is(#result, #past-game).over .over-unit.cost-4 {
   --cost: var(--cost-4);
 }
 
-#result.over .over-unit.cost-5 {
+:is(#result, #past-game).over .over-unit.cost-5 {
   --cost: var(--cost-5);
 }
 
-#result.over .over-unit.mvp {
+:is(#result, #past-game).over .over-unit.mvp {
   border: 2px solid var(--gold);
 }
 
-#result.over .face-art {
+:is(#result, #past-game).over .face-art {
   display: grid;
   flex: none;
   place-items: center;
@@ -76,11 +80,11 @@
   background: var(--surface);
 }
 
-#result.over .units.many .face-art {
+:is(#result, #past-game).over .units.many .face-art {
   height: 84px;
 }
 
-#result.over .face-art .art {
+:is(#result, #past-game).over .face-art .art {
   display: block;
   width: 100%;
   height: 100%;
@@ -88,20 +92,20 @@
   object-position: top;
 }
 
-#result.over .face-art .emblem {
+:is(#result, #past-game).over .face-art .emblem {
   width: 48px;
   height: 48px;
   color: color-mix(in srgb, var(--cost) 55%, white);
   opacity: 0.5;
 }
 
-#result.over .cost-bar {
+:is(#result, #past-game).over .cost-bar {
   flex: none;
   height: 3px;
   background: var(--cost);
 }
 
-#result.over .cost-gem {
+:is(#result, #past-game).over .cost-gem {
   position: absolute;
   top: 9px;
   right: 9px;
@@ -115,7 +119,7 @@
   isolation: isolate;
 }
 
-#result.over .cost-gem::before {
+:is(#result, #past-game).over .cost-gem::before {
   position: absolute;
   inset: 1px;
   z-index: -1;
@@ -126,21 +130,21 @@
   rotate: 45deg;
 }
 
-#result.over .over-unit .info {
+:is(#result, #past-game).over .over-unit .info {
   display: grid;
   gap: 3px;
   padding: 7px 10px 9px;
   text-align: left;
 }
 
-#result.over .over-unit .name-line {
+:is(#result, #past-game).over .over-unit .name-line {
   display: flex;
   gap: 4px;
   align-items: baseline;
   justify-content: space-between;
 }
 
-#result.over .over-unit .name {
+:is(#result, #past-game).over .over-unit .name {
   overflow: hidden;
   font-size: 14px;
   font-weight: 600;
@@ -149,25 +153,25 @@
   white-space: nowrap;
 }
 
-#result.over .stars {
+:is(#result, #past-game).over .stars {
   flex: none;
   font-size: 12px;
   letter-spacing: 0.04em;
 }
 
-#result.over .stars.star-1 {
+:is(#result, #past-game).over .stars.star-1 {
   color: var(--bronze);
 }
 
-#result.over .stars.star-2 {
+:is(#result, #past-game).over .stars.star-2 {
   color: var(--silver);
 }
 
-#result.over .stars.star-3 {
+:is(#result, #past-game).over .stars.star-3 {
   color: var(--star-gold);
 }
 
-#result.over .over-unit .items {
+:is(#result, #past-game).over .over-unit .items {
   display: -webkit-box;
   height: 42px;
   overflow: hidden;
@@ -178,12 +182,12 @@
   -webkit-box-orient: vertical;
 }
 
-#result.over .units.many .items {
+:is(#result, #past-game).over .units.many .items {
   height: 28px;
   -webkit-line-clamp: 2;
 }
 
-#result.over .mvp-tag {
+:is(#result, #past-game).over .mvp-tag {
   position: absolute;
   top: 8px;
   left: 8px;
@@ -195,7 +199,7 @@
   border-radius: 4px;
 }
 
-#result.over .mvp-bar {
+:is(#result, #past-game).over .mvp-bar {
   display: flex;
   gap: 12px;
   align-items: center;
@@ -207,12 +211,12 @@
   border-radius: 10px;
 }
 
-#result.over .mvp-name {
+:is(#result, #past-game).over .mvp-name {
   font: 700 14px/1 var(--font-display);
   color: var(--gold-bright);
 }
 
-#result.over .mvp-bar .share {
+:is(#result, #past-game).over .mvp-bar .share {
   flex: 1;
   min-width: 40px;
   height: 8px;
@@ -221,13 +225,13 @@
   border-radius: 4px;
 }
 
-#result.over .mvp-bar .share i {
+:is(#result, #past-game).over .mvp-bar .share i {
   display: block;
   height: 100%;
   background: var(--gold);
 }
 
-#result.over .over-traits {
+:is(#result, #past-game).over .over-traits {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
@@ -236,7 +240,7 @@
   list-style: none;
 }
 
-#result.over .over-traits li {
+:is(#result, #past-game).over .over-traits li {
   display: inline-flex;
   gap: 6px;
   align-items: center;
@@ -250,52 +254,52 @@
   border-radius: 14px;
 }
 
-#result.over .over-traits li.metal-silver {
+:is(#result, #past-game).over .over-traits li.metal-silver {
   color: #e6ecf3;
   background: #2b3240;
   border-color: #6b7688;
 }
 
-#result.over .over-traits li.metal-gold {
+:is(#result, #past-game).over .over-traits li.metal-gold {
   color: var(--gold-bright);
   background: #3a3020;
   border-color: var(--gold-deep);
 }
 
-#result.over .over-traits .pips {
+:is(#result, #past-game).over .over-traits .pips {
   display: inline-flex;
   gap: 3px;
 }
 
-#result.over .over-traits .pips i {
+:is(#result, #past-game).over .over-traits .pips i {
   width: 6px;
   height: 6px;
   border: 1px solid currentColor;
   border-radius: 50%;
 }
 
-#result.over .over-traits .pips i.on {
+:is(#result, #past-game).over .over-traits .pips i.on {
   background: currentColor;
 }
 
-#result.over .over-traits b {
+:is(#result, #past-game).over .over-traits b {
   font: 900 12px/1 var(--font-display);
 }
 
-#result.over .actions {
+:is(#result, #past-game).over .actions {
   justify-content: flex-end;
   gap: 12px;
   padding-top: 18px;
   margin-top: auto;
 }
 
-#result.over .actions .btn {
+:is(#result, #past-game).over .actions .btn {
   height: 44px;
   padding: 0 22px;
   font-size: 15px;
   border-radius: 8px;
 }
 
-#result.over.single .actions {
+:is(#result, #past-game).over.single .actions {
   justify-content: center;
 }

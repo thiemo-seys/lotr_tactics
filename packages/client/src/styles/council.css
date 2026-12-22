@@ -304,11 +304,11 @@
 }
 
 body:has(#council:not([hidden])) #compendium,
-body:has(#result.over:not([hidden])) #compendium {
+body:has(:is(#result, #past-game).over:not([hidden])) #compendium {
   z-index: calc(var(--z-overlay) + 6);
 }
 
 #council,
-#result.over {
+:is(#result, #past-game).over {
   outline: none;
 }

@@ -15,7 +15,7 @@ body.play:has(#lobby:not([hidden])) #round {
   visibility: hidden;
 }
 
-:is(#lobby, #about).panel {
+:is(#lobby, #about, .menu-screen).panel {
   --surface-2: #151d25;
   --surface-3: #26313c;
   --border: #35404b;
@@ -27,7 +27,7 @@ body.play:has(#lobby:not([hidden])) #round {
   box-shadow: var(--shadow-3);
 }
 
-:is(#lobby, #about).panel::before {
+:is(#lobby, #about, .menu-screen).panel::before {
   content: '';
 }
 

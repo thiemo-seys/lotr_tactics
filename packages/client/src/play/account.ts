@@ -91,6 +91,7 @@ export class AccountPanel {
     show(element('guest-card'), name === null);
     show(element('sign-in'), name === null);
     show(element('account-open'), name !== null);
+    show(element('history-open'), name !== null);
     setText(element('account-name'), name ?? '');
     setText(element('collected'), name === null ? 'Anonymous game data' : 'Game data');
   }

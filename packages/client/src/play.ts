@@ -21,6 +21,8 @@ import { clickSounds } from './play/click-sounds.js';
 import { DragAndDrop } from './play/drag.js';
 import { HudBar } from './play/hud-bar.js';
 import { renderLobby, renderMenu, setUpMenu } from './play/menu.js';
+import { MatchHistory } from './play/match-history.js';
+import { MenuScreens } from './play/menu-screens.js';
 import { GiftOffer } from './play/gift-offer.js';
 import { OpenLobbyList, openSwitch } from './play/open-lobbies.js';
 import { councilSeeBoard, renderBanner, renderCouncil, renderOver, setUpCouncil, showCouncil } from './play/panels.js';
@@ -66,7 +68,6 @@ clickSounds();
 blockDisabledClicks();
 
 const view = element('view');
-const menu = element('menu');
 const lobbyPanel = element('lobby');
 const viewingBar = element('viewing');
 const result = element('result');
@@ -199,17 +200,11 @@ copyFight.addEventListener('click', () => {
     copiedFight = setTimeout(() => setText(copyFight.querySelector('.label')!, 'Copy fight link'), 2000);
   }, byHand);
 });
-const about = element('about');
-const aboutButton = element('about-open');
-let aboutOpen = false;
-function openAbout(open: boolean): void {
-  aboutOpen = open;
-  show(about, open);
-  show(menu, !open);
-  (open ? element('about-close') : aboutButton).focus();
-}
-aboutButton.addEventListener('click', () => openAbout(true));
-element('about-close').addEventListener('click', () => openAbout(false));
+const matchHistory = new MatchHistory();
+const menuScreens = new MenuScreens([
+  { screen: 'about', opener: 'about-open', closer: 'about-close' },
+  { screen: 'history', opener: 'history-open', closer: 'history-close', opened: () => matchHistory.opened() },
+]);
 element('copy-link').addEventListener('click', () => {
   if (flow.lobby === null) return;
   const link = `${location.origin}${location.pathname}#lobby=${flow.lobby.code}`;
@@ -231,10 +226,7 @@ speedButton.addEventListener('click', () => {
 skipButton.addEventListener('click', () => skip(flow, performance.now()));
 window.addEventListener('keydown', (event) => {
   if (event.target instanceof HTMLInputElement || loading) return;
-  if (event.key === 'Escape' && aboutOpen) {
-    openAbout(false);
-    return;
-  }
+  if (event.key === 'Escape' && (matchHistory.closeGame() || menuScreens.back())) return;
   if (event.key === 'Escape' && flow.viewed() !== null) {
     flow.viewBoard(null);
     return;
@@ -396,9 +388,7 @@ function render(now: number): void {
   const owner = viewed === null ? null : flow.seatName(viewed.seat);
   const fight = inGame ? flow.onScreen() : null;
   const recap = (step.kind === 'results' || step.kind === 'waiting') && viewed === null && yourFight(step.round, flow.you) !== null ? step : null;
-  if (step.kind !== 'menu') aboutOpen = false;
-  show(menu, step.kind === 'menu' && !aboutOpen);
-  show(about, step.kind === 'menu' && aboutOpen);
+  menuScreens.render(step.kind === 'menu');
   show(lobbyPanel, step.kind === 'lobby' && !botsGame);
   show(backdrop, step.kind === 'menu' || step.kind === 'lobby');
   const shopping = flow.canShop;

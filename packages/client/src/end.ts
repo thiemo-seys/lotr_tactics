@@ -3,6 +3,7 @@ import type { FightRecord, PublicPlayer, RoundRecord } from '@lotr-tactics/serve
 import { victorOf, yourFight, yourTeam } from './fights.js';
 import { standings } from './flow.js';
 import { meterRows } from './meter.js';
+import { unitCost, unitName } from './past-content.js';
 import { replayDifferences } from './replay.js';
 import { traitRows } from './traits.js';
 
@@ -62,8 +63,8 @@ export interface EndPlayer {
 }
 
 export function strongestFirst(units: readonly OwnedUnit[]): OwnedUnit[] {
-  const name = (u: OwnedUnit) => UNITS[u.unitId].name;
-  return [...units].sort((a, b) => UNITS[b.unitId].cost - UNITS[a.unitId].cost || b.star - a.star || name(a).localeCompare(name(b)));
+  const name = (u: OwnedUnit) => unitName(u.unitId);
+  return [...units].sort((a, b) => unitCost(b.unitId) - unitCost(a.unitId) || b.star - a.star || name(a).localeCompare(name(b)));
 }
 
 export function endPlayers(players: readonly PublicPlayer[], boards: LastBoards): EndPlayer[] {

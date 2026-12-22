@@ -21,6 +21,7 @@ export interface AccountApiOptions {
 
 export const SIGN_IN_PATH = '/auth/discord';
 export const RETURN_PATH = `${SIGN_IN_PATH}/callback`;
+const GAMES_PATH = '/api/account/games';
 const SESSION = 'tactics-session';
 const STATE = 'tactics-sign-in';
 const CHOOSING = 'tactics-new-account';
@@ -58,6 +59,7 @@ export class AccountApi {
     }
     if (request.method === 'GET') {
       if (path === '/api/account') await this.show(request, response);
+      else if (path === GAMES_PATH || path.startsWith(`${GAMES_PATH}/`)) await this.pastGames(request, response, path);
       else sendStatus(response, 404);
       return;
     }
@@ -120,6 +122,17 @@ export class AccountApi {
     }
     const choosing = account === null ? cookie(request, CHOOSING) : null;
     sendJson(response, { name: account?.name ?? null, choosing: choosing === null ? null : accounts.suggestedName(choosing) } satisfies AccountAnswer);
+  }
+
+  private async pastGames(request: IncomingMessage, response: ServerResponse, path: string): Promise<void> {
+    const { accounts } = this.options;
+    if (!accounts.ready) return sendStatus(response, 503);
+    const account = await this.signedInAs(request);
+    if (account === null) return sendStatus(response, 401);
+    if (path === GAMES_PATH) return sendJson(response, await accounts.pastGames(account, new URL(request.url ?? '/', 'http://host').searchParams.get('after')));
+    const game = await accounts.pastGame(account, path.slice(GAMES_PATH.length + 1));
+    if (game === null) sendStatus(response, 404);
+    else sendJson(response, game);
   }
 
   private async name(request: IncomingMessage, response: ServerResponse): Promise<void> {

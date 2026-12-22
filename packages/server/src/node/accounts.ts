@@ -1,6 +1,8 @@
 import { randomUUID } from 'node:crypto';
 import { accountName, nameKey, nameRefusal, type Account } from '../account.js';
+import type { PastGame, PastGames } from '../past-games.js';
 import type { Identity } from './discord.js';
+import { queryPastGame, queryPastGames } from './past-games-queries.js';
 import type { Sql } from './sql.js';
 import type { Storage } from './storage.js';
 import { newToken, tokenHash } from './tokens.js';
@@ -109,6 +111,14 @@ export class Accounts {
       await sql.query('update game_seats set player_id = null, player_deleted = true where player_id = $1', [account.id]);
       await sql.query('delete from players where id = $1', [account.id]);
     });
+  }
+
+  pastGames(account: Account, after: string | null): Promise<PastGames> {
+    return queryPastGames(this.storage.sql, account.id, after);
+  }
+
+  pastGame(account: Account, id: string): Promise<PastGame | null> {
+    return queryPastGame(this.storage.sql, account.id, id);
   }
 
   async claim(account: Account, seatToken: string): Promise<boolean> {

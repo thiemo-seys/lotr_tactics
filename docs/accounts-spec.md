@@ -14,6 +14,7 @@ Implementation spec for accounts: signing in, names, and which games belong to w
 - Signing in with Discord, and the account's name, renaming, signing out and deleting.
 - An account's name and mark in lobbies.
 - Which stored games belong to an account, and adding one played as a guest.
+- An account's past games, to look back at (section 8).
 
 **Out of scope (later)**
 
@@ -85,6 +86,8 @@ Implementation spec for accounts: signing in, names, and which games belong to w
 | `DELETE /api/account` | Deletes it |
 | `POST /api/account/sign-out` | Ends the session, or an unnamed sign-in |
 | `POST /api/account/claim` | `{ token }`: adds a game. 409 when it can't be |
+| `GET /api/account/games?after=` | `PastGames`: 20 past games, from the one after `after` on, and in `more` what to pass as `after` for the next ones |
+| `GET /api/account/games/<id>` | `PastGame`: one of them. 404 when the account had no seat in it, the same as for a game that doesn't exist |
 
 401 means signed out, 503 that the database is down.
 
@@ -99,6 +102,21 @@ Sessions and claim hashes that have run out are deleted every hour, and as the s
 
 ---
 
-## 8. Tests
+## 8. Match history
 
-`accounts.test.ts` runs a server against PGlite and a fake Discord (`test/discord.ts`) over HTTP, and goes through signing in as a browser does. The client's `keep-game.test.ts` has the end screen's offer.
+**Match history** on the menu, there for someone signed in, lists the account's **past games**, newest first. Each opens in the look of the end screen (`game-spec.md` section 12.11).
+
+- **Only the account's own.** The list and each game are read for the account of the session.
+- **Not practice games**, as `data-spec.md` section 2.2 leaves them out of the statistics.
+- **A line** has the place, up to 5 of the units on the last board, strongest first, its first 3 traits, when the game started, how long it lasted and, with nobody else in it, Bots only.
+- **A game** has the standings, each player's strongest unit and main traits, and the account's last board, its level, items, traits and Gifts. All of it is as each player last fought. The end screen has what the page last saw, which can be a round older for bots that played on after every person was out.
+- **Left early:** a person who pressed Leave while still in, or whose connection was lost and who was still away when the game ended without a place for them, is shown as "Left in 4-2", without the place the bot got for them, below everyone else and the last to leave first. One who lost the connection while the game went on to give their seat a place has that place.
+- **Still in:** a player without a place who didn't leave, in a game that ended before it was over.
+- **Names** are the accounts' names now. A guest is "Guest" and someone whose account is deleted is "Deleted player", since their names aren't kept.
+- **What has left the game still reads:** a stored unit, item, trait or Gift that the game no longer has shows with a name made from its id, with a plain icon for its picture and no cost or tooltip; a unit's tooltip leaves out its items that have gone. One that has changed shows with its name, cost and tooltip of now, and a trait with the count and level it had then.
+
+---
+
+## 9. Tests
+
+`past-games.test.ts` has what an account can read of its past games, and the client's `past-game.test.ts` plays games through and compares each with its end screen. `accounts.test.ts` runs a server against PGlite and a fake Discord (`test/discord.ts`) over HTTP, and goes through signing in as a browser does. The client's `keep-game.test.ts` has the end screen's offer.
