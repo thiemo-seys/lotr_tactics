@@ -51,7 +51,8 @@ On a fresh Linux server (a Hetzner Cloud VPS with Ubuntu 24.04, for example):
    ```
 4. Get the code and name your domain:
    ```bash
-   git clone https://github.com/thiemo-seys/lotr_tactics.git && cd lotr_tactics   # a private repo needs a deploy key or token
+   git clone https://github.com/thiemo-seys/lotr_tactics.git && cd lotr_tactics
+   git checkout "$(git tag --sort=-v:refname | head -1)"   # the newest release
    echo "DOMAIN=tactics.example.com" > .env
    ```
 5. Build and start it:
@@ -60,7 +61,7 @@ On a fresh Linux server (a Hetzner Cloud VPS with Ubuntu 24.04, for example):
    ```
    The game is at `https://<your domain>/play.html`; the fight viewer is at `/`.
 
-To update, run `git pull && docker compose up -d --build`. Games live in memory, so a restart ends every game in progress. Pages left open from before reload themselves to the new build as they reconnect (`docs/server-spec.md` section 8).
+To update, run `git fetch --tags`, the same `git checkout`, and `docker compose up -d --build`. `main` calls itself the last release until the next one, so host tags only (`CHANGELOG.md`, Versions). Games live in memory, so a restart ends every game in progress. Pages left open from before reload themselves to the new build as they reconnect (`docs/server-spec.md` section 8).
 
 The `Dockerfile` installs the pnpm that `package.json`'s `packageManager` names with npm, since Node 25 and later ship without Corepack, and runs Node itself as the container's main process, so `docker stop` reaches the server's SIGTERM handler. Caddy's certificates stay in the `caddy_data` volume across restarts, so Let's Encrypt's rate limits aren't hit. `pnpm-workspace.yaml` keeps esbuild's build script off: pnpm 11 and later fail an install on unreviewed build scripts, and esbuild's only checks its binary, which comes from its platform package anyway.
 
@@ -68,7 +69,7 @@ The `Dockerfile` installs the pnpm that `package.json`'s `packageManager` names 
 
 The server writes its logs to standard output, one line of JSON each (`docs/server-spec.md` section 13.2): connections, lobbies, matches with their seeds, refused messages and errors. Docker keeps the last 100 MB of them, in files of 20 MB (`compose.yaml`): `docker compose logs -f game` follows them, and `docker compose logs --no-log-prefix game > game.log` saves them to a file.
 
-When something breaks in a game, a line with `"level":"error"` holds a report: an `error` line when the server's match threw, or a `client-report` line when a page sent one, which for a game, against bots too, carries the server's own report as `server`. A report a person copies from the panel the page shows them says which lobby and when, to find its line in the log. To play the game again to where it went wrong, on a checkout of the report's version:
+When something breaks in a game, a line with `"level":"error"` holds a report: an `error` line when the server's match threw, or a `client-report` line when a page sent one, which for a game, against bots too, carries the server's own report as `server`. A report a person copies from the panel the page shows them says which lobby and when, to find its line in the log. To play the game again to where it went wrong, on a checkout of the report's version, whose tag is `v` and the version:
 
 ```bash
 pnpm replay game.log          # the last report in a log, or a file with one report or log line
