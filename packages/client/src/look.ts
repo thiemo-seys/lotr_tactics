@@ -211,6 +211,7 @@ export const STAR_UP = {
   blow: { at: 0.94, sparks: 14, sparkSeconds: 0.66, pulse: 1.85, pulseSeconds: 0.26, squash: 0.11, seconds: 0.22, shake: 0.04, shakeSeconds: 0.26 },
   crack: { at: 1.26, hitStop: 0.12, shards: 36, seconds: 1.05, shake: 0.09, shakeSeconds: 0.52 },
   pillar: { height: 5.5, radius: 0.55, seconds: 1.15 },
+  moment: 2.8,
   still: { seconds: 0.3 },
 } as const;
 

@@ -20,6 +20,7 @@ import { PENDING, ready } from './pending.js';
 const UNIT_IDS = Object.keys(UNITS) as UnitId[];
 const MODELLED = ready(UNIT_IDS, PENDING.model);
 const GEARED = ready(MODELLED, PENDING.gearModel);
+const BOOKED = ready(MODELLED, PENDING.bookModel);
 
 type CreatureId = MonsterId | SummonId;
 const CREATURE_IDS: readonly CreatureId[] = [...(Object.keys(MONSTERS) as MonsterId[]), ...(Object.keys(SUMMONS) as SummonId[])];
@@ -30,6 +31,10 @@ const MONSTERS_MUST_BE_RIGGED: readonly CreatureId[] = ready(CREATURE_IDS, PENDI
 
 function gearModel(id: UnitId): string {
   return `${id}-2`;
+}
+
+function bookModel(id: UnitId): string {
+  return `${id}-3`;
 }
 
 const BONES = [
@@ -61,6 +66,7 @@ const CLIPS = {
   stun: { min: 0.5, max: 1.5, loops: true },
   death: { min: 0.3, max: 0.5, loops: false },
   victory: { min: 0.5, max: 3, loops: false },
+  moment: { min: 1, max: 2.5, loops: false },
 } as const;
 type Clip = keyof typeof CLIPS;
 
@@ -123,6 +129,10 @@ function maxBytes(id: FighterId): number {
 
 function gearMaxBytes(id: UnitId): number {
   return (maxBytes(id) * 9) / 8;
+}
+
+function bookMaxBytes(id: UnitId): number {
+  return (maxBytes(id) * 5) / 4;
 }
 
 interface GltfNode {
@@ -328,7 +338,7 @@ function timingOf(id: FighterId): { strike: number; hits: number[] } {
 }
 
 function clipsOfFighter(id: FighterId): Clip[] {
-  return CLIP_NAMES.filter((clip) => clip !== 'cast' || abilityOf(id) !== undefined);
+  return FIGHT_CLIPS.filter((clip) => clip !== 'cast' || abilityOf(id) !== undefined);
 }
 
 function clipOf(model: Glb, name: Clip): GltfAnimation {
@@ -338,6 +348,7 @@ function clipOf(model: Glb, name: Clip): GltfAnimation {
 }
 
 const CLIP_NAMES = Object.keys(CLIPS) as Clip[];
+const FIGHT_CLIPS = CLIP_NAMES.filter((clip) => clip !== 'moment');
 
 function expectOneMeshWithTeam(id: string): void {
   expect(existsSync(modelFile(id)), `public/models/${id}.glb`).toBe(true);
@@ -374,9 +385,8 @@ const MOUNT_BONES = [
   ...['fore', 'hind'].flatMap((leg) => ['upper', 'lower', 'foot'].flatMap((part) => ['l', 'r'].map((side) => `mount_${leg}_${part}_${side}`))),
 ];
 
-function checkRigged(name: string, id: FighterId, limit: number, what: string): void {
+function checkRigged(name: string, id: FighterId, limit: number, what: string, clips = clipsOfFighter(id)): void {
   const kind = rigKind(id);
-  const clips = clipsOfFighter(id);
 
   it('is one skinned mesh on one armature', () => {
     const { json } = glb(name);
@@ -405,7 +415,7 @@ function checkRigged(name: string, id: FighterId, limit: number, what: string): 
       expect(names).toContain('tentacle_1_1');
       expect(names.filter((bone) => bone.startsWith('mount_')), 'no mount bones').toEqual([]);
     }
-    if (kind === 'spider') expect([...names].sort(), 'root and a spider’s own bones, no more').toEqual(['root', ...SPIDER_BONES].sort());
+    if (kind === 'spider') expect([...names].sort(), 'root and a spider’s own bones, and at 3★ the prey she carries').toEqual(['root', ...SPIDER_BONES, ...(name === bookModel('shelob') ? ['prey'] : [])].sort());
     expect(new Set(names).size, 'no two bones with one name').toBe(names.length);
     for (const name of names) expect(name).toMatch(BONE_NAME);
     expect(names.length).toBeLessThanOrEqual(boneBudget(id));
@@ -501,7 +511,7 @@ function checkRigged(name: string, id: FighterId, limit: number, what: string): 
     for (const coordinate of scenePosition(model, root)) expect(Math.abs(coordinate)).toBeLessThan(1e-4);
   });
 
-  it(`has exactly the ${clips.length === 7 ? 'seven clips' : 'six clips without cast, as it has no ability'}, each turning its bones, with lengths in range`, () => {
+  it(`has exactly the ${clips.length === 6 ? 'six clips without cast, as it has no ability' : `${clips.length} clips`}, each turning its bones, with lengths in range`, () => {
     const model = glb(name);
     const animations = model.json.animations ?? [];
     expect(animations.map((animation) => animation.name).sort()).toEqual([...clips].sort());
@@ -597,16 +607,46 @@ describe.each(GEARED)('%s’s gear model, rigged', (id) => {
   checkRigged(name, id, gearMaxBytes(id), `the gear model of a ${kindOf(id)}`);
 
   it('has its unit model’s bones, each hanging from the same one, and its clips, each as long', () => {
-    const tree = (model: Glb) => {
-      const parents = parentsOf(model);
-      return Object.fromEntries(skinOf(model).joints.map((joint) => [nameOf(model, joint), nameOf(model, parents.get(joint) ?? -1)]));
-    };
     const [one, two] = [glb(id), glb(name)];
-    expect(tree(two)).toEqual(tree(one));
-    for (const clip of CLIP_NAMES) {
-      const length = (model: Glb) => Math.max(...keyTimes(model, clipOf(model, clip)));
-      expect(length(two), `${clip}'s length`).toBeCloseTo(length(one), 4);
-    }
+    expect(boneTree(two)).toEqual(boneTree(one));
+    for (const clip of FIGHT_CLIPS) expect(clipLength(two, clip), `${clip}'s length`).toBeCloseTo(clipLength(one, clip), 4);
+  });
+});
+
+function boneTree(model: Glb): Record<string, string> {
+  const parents = parentsOf(model);
+  return Object.fromEntries(skinOf(model).joints.map((joint) => [nameOf(model, joint), nameOf(model, parents.get(joint) ?? -1)]));
+}
+
+function clipLength(model: Glb, clip: Clip): number {
+  return Math.max(...keyTimes(model, clipOf(model, clip)));
+}
+
+function motionOf(model: Glb, clip: Clip, bones: ReadonlySet<string>): string {
+  const { channels, samplers } = clipOf(model, clip);
+  const tracks = channels.filter(({ target }) => bones.has(nameOf(model, target.node ?? -1))).map(({ sampler, target }) => {
+    const rows = values(model, samplers[sampler]!.output).map((row) => row.map((value) => Math.abs(value).toFixed(2)));
+    return `${nameOf(model, target.node ?? -1)} ${target.path} ${rows.join(' ')}`;
+  });
+  return tracks.sort().join('\n');
+}
+
+describe.each(BOOKED)('%s’s book model, rigged (viewer-spec.md section 4, Star levels)', (id) => {
+  const name = bookModel(id);
+
+  it('is a .glb of one mesh with a team material on it', () => {
+    expectOneMeshWithTeam(name);
+  });
+
+  checkRigged(name, id, bookMaxBytes(id), `the book model of a ${kindOf(id)}`, [...clipsOfFighter(id), 'moment']);
+
+  it('has its unit model’s bones, each hanging from the same one, and any of its outfit’s own', () => {
+    expect(boneTree(glb(name))).toMatchObject(boneTree(glb(id)));
+  });
+
+  it('has an idle and a victory of its own on the bones it shares with its unit model', () => {
+    const shared = new Set(Object.keys(boneTree(glb(id))));
+    for (const clip of ['idle', 'victory'] as const) expect(motionOf(glb(name), clip, shared) === motionOf(glb(id), clip, shared), `${clip} is the 1★ model's`).toBe(false);
   });
 });
 
@@ -644,7 +684,7 @@ describe('what the checks expect of monsters and summons', () => {
       expect(clipsOfFighter(id), id).toEqual(['idle', 'move', 'attack', 'stun', 'death', 'victory']);
       expect(timingOf(id).hits, id).toEqual([]);
     }
-    for (const id of ['cave-troll', 'watcher', 'mumak', 'balrog', 'gimli'] as const) expect(clipsOfFighter(id), id).toEqual(CLIP_NAMES);
+    for (const id of ['cave-troll', 'watcher', 'mumak', 'balrog', 'gimli'] as const) expect(clipsOfFighter(id), id).toEqual(FIGHT_CLIPS);
   });
 
   it('a muzzle for those that attack from range, the goblin archer, the Watcher and the Balrog, and none for summons', () => {

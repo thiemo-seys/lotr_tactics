@@ -1,19 +1,20 @@
 # Models
 
-The game's 3D models of units, monsters and summons, in the Faceted style. Each model is a Blender 4.5 LTS script that exports a glTF binary to `packages/client/public/models/<id>.glb`, named by its id in `packages/sim`. The scripts are the source. The `.glb` files are committed, because CI and other machines don't have Blender. The client's pages load them, with a 2★ `<id>-2.glb` and a 3★ `<id>-3.glb` when they exist (Star levels below), and play a rigged model's clips from the fight's events (`packages/client/src/models.ts` and `animation.ts`). `packages/client/test/models.test.ts` checks the committed 1★ and 2★ files.
+The game's 3D models of units, monsters and summons, in the Faceted style. Each model is a Blender 4.5 LTS script that exports a glTF binary to `packages/client/public/models/<id>.glb`, named by its id in `packages/sim`. The scripts are the source. The `.glb` files are committed, because CI and other machines don't have Blender. The client's pages load them, with a 2★ `<id>-2.glb` and a 3★ `<id>-3.glb` when they exist (Star levels below), and play a rigged model's clips from the fight's events (`packages/client/src/models.ts` and `animation.ts`). `packages/client/test/models.test.ts` checks the committed files.
 
 `docs/viewer-spec.md` section 4 is the spec: the look, the heights, each clip's room, livery, trim, the bones, the clips and their timing, the limits and the star levels. This file doesn't repeat it. It says how the scripts meet it, how to check them, and why models are built as they are.
 
 - `kit.py`: what the models share: the authoring colour of the `team` material, the budgets, the palette, materials, the geometry helpers, `bone()` to bind parts to a bone as they are made, and `finish()`, which joins, checks and exports a model, with its rig if it has one. Its helpers pose parts built upright: `lean()` forward, `turn()` sideways and `stoop()`, a bend that grows with height.
 - `rig.py`: the rig kit (Rigging below): the 16 bones every model has, joint marks, what a hand holds, the IK that poses arms and legs, and the armature, clips, checks and export that `finish()` adds for a rigged model, and `Mount`, the bones a rider's mount adds to its rig (Riders and mounts below).
 - `clips.py`: the clip library (The clip library below): the seven clips as keyframes worked out from a rig's proportions, in styles a script picks, for figures on foot, for riders and their mounts, and for beasts with no rider.
+- `book.py`: works out a 3★ model's book pose from its two builds (Book models below).
 - `mounts.py`: the horse the Riders sit on (all but Sharku, whose warg is in `units/sharku.py`). `horse()` returns where the rider sits, where his feet hang and where the reins start; `units/eomer.py` shows how to seat him. With `rigged=True` it binds its parts to its own bones and returns its `rig.Mount` (Riders and mounts below).
 - `beasts.py`: the warg that runs riderless in the Moria warband (`units/warg.py`); Sharku's own is in `units/sharku.py`. `warg(materials, ...)` builds it on its own bones (`mount_…`, with a biting `mount_jaw`) and returns a `Warg`: where a rider sits, where a rein is tied, and its `rig.Mount`. Its options (`turn`, `lower`, `neck`, `tail`, `back`) make the wild one.
 - `preview.py`: renders a model with Cycles for review, or a rigged model's clips as contact sheets (Previewing below); `--livery=#rrggbb` tries a colour that isn't in `livery.json` yet.
 - `livery.py`: each unit's livery colour for `preview.py`, from `packages/client/src/livery.json`, which the client reads too; `python3 livery.py <model.glb>` prints a model's unit and colour.
 - `clash.py`: checks a rigged model's clips for what its hands carry passing through its head or its chest (Checking clashes below).
 - `build.sh`: what `pnpm models` runs (Building a model below).
-- `character/`: each unit's idle and victory clips, chosen in the two `anim-study/` comparisons.
+- `character/`: each unit's idle and victory clips, chosen in the two `anim-study/` comparisons, and in `book/` its 3★ model's.
 - `strike-study/`: the Orc grunt's Heavy chop and two alternatives.
 - `units/`: three scripts per unit, named by its id: `<id>.py`, `<id>-2.py` and `<id>-3.py`, one for each star level. Gimli (`gimli.py`) is the reference model and the reference rig, and each people has one that the others follow: Frodo for Hobbits, Legolas for Elves, Aragorn for Gondor, Éomer for Rohan, Gandalf for the Istari, Gorbag for Orcs and the Ringwraith for the Nazgûl. Monsters and summons have one script each, `<id>.py`, since they are always 1★ (Monsters and summons below).
 - `arena.py` and `arenas/`: the arenas the board stands in (Arenas below).
@@ -29,7 +30,25 @@ A unit shows its star level on its model (`docs/viewer-spec.md` section 4, Star 
 
 Frodo, Aragorn and Éomer, from the star-level study, are the references. A new unit can start with its 1★ model alone: until it has the others, the client uses the level below.
 
-The 1★ and 2★ models are rigged (Rigging below). The 3★ models are static for now. A 3★ script from before the rigs were merged in is a copy of its unit's 1★ script of then, with the book moment added, and binds nothing. A unit made since, such as those of roster slice B, builds its 3★ model as its 2★ model does, with its 1★ script's `build()` and the book moment passed in. It then calls `kit.unbound()`, which drops the joints and every part's binding, and finishes it static.
+Every model is rigged (Rigging below).
+
+### Book models (3★)
+
+A 3★ model is its unit's 1★ model in its book outfit, on the 1★ model's rig, with the 1★ clips but for an `idle` and a `victory` of its own, and an eighth clip, `moment`: its book pose, which it strikes as its star-up's shell cracks off (`docs/viewer-spec.md` section 4, Star-up). Gimli (an arm posed), Aragorn (a banner that flies) and Théoden (the whole body and mount posed, and a long cloak) are the pattern.
+
+- **Two stances.** The 3★ script builds the unit twice: first in its book pose, which `stance()` (`book.py`) records, then in the 1★ stance with the outfit on, which is the model. `rig.booked(moment)` works out each bone's turn from one to the other, from the parts that share a name and a vertex count in both, so `rig.book` holds the book pose as a clip's channels. The build prints which bones miss it by more than 0.02; an arm whose bones differ in length between the two does, and only its look matters.
+
+```python
+def main():
+    moment = stance(lambda: gimli.build(cap=gear.war_cap, axe_hand=RAISED, notch=NOTCH))
+    rig = gimli.build(cap=gear.war_cap, notch=NOTCH)
+    finish('gimli-3', budget=BOOK_BUDGET, rig=rig.booked(moment))
+```
+
+- **The outfit** is bound as gear is (Gear models below), and must hang right in the 1★ stance. A part that only makes sense in the book pose is built for each: Théoden's cloak lies on the croup in one and streams in the other, with the same rows, so its bones carry it from one to the other.
+- **What the parts can't tell:** `Stance.move()` moves a whole book build; `marked_leg()` gives a mount's leg in the book pose; `booked(adjust=...)` takes a function of the rig that returns channels to put in place of those worked out.
+- **Banners and long cloaks** get bones of their own, two or three down the cloth, each on `rig.bones` with its joints marked. `booked(flags={bone: (swing, phase, stream)})` waves them in every clip, in degrees, streams them back in `move`, and furls them when they would leave the hex. A device on the cloth stays on one bone.
+- **Clips** come from `character/book/<id>.py` (with `_` for `-`), whose `CLIPS` holds `idle` and `victory`, and any other clip the outfit needs changed, as a tall crown its `death`. `into_book()` ends a `victory` in the book pose. `moment` is the library's `pose`; where the book pose is near the fight stance, `struck()` (`eomer.py`) arrives at it with a beat 0.9 to 1.4 s in, since the star-up's light hides the first second. `hung()` (`balin.py`) swings cloth from a bar or the shoulders, `billowing()` (`gandalf.py`) blows a robe and cape, and `dangling()` (`arwen.py`) hangs a prop from a hand.
 
 ### Gear models (2★)
 
@@ -110,55 +129,55 @@ if __name__ == '__main__':
 
 ## Units
 
-Triangles, Budget and Rig are the 1★ model's; 2★ and 3★ are the triangles of the gear and book models. The book models are static, and so is a gear model unless its cell says it is rigged (Gear models above).
+Triangles, Budget and Rig are the 1★ model's; 2★ and 3★ are the triangles of the gear and book models.
 
 | Unit | People | Script | Triangles | Budget | Rig | 2★ | 3★ |
 |---|---|---|---|---|---|---|---|
-| Bilbo | Hobbit | `units/bilbo.py` | 1,599 | 1,600 | 17 bones, 7 clips | 1,654, rigged | 1,768 |
-| Frodo | Hobbit | `units/frodo.py` | 1,584 | 1,600 | 16 bones, 7 clips | 1,702, rigged | 1,781 |
-| Gollum | Hobbit | `units/gollum.py` | 1,592 | 1,600 | 16 bones, 7 clips | 1,772, rigged | 1,794 |
-| Merry | Hobbit | `units/merry.py` | 1,598 | 1,600 | 17 bones, 7 clips | 1,764, rigged | 1,946 |
-| Pippin | Hobbit | `units/pippin.py` | 1,588 | 1,600 | 17 bones, 7 clips | 1,734, rigged | 1,776 |
-| Sam | Hobbit | `units/sam.py` | 1,596 | 1,600 | 16 bones, 7 clips | 1,757, rigged | 1,741 |
-| Bandobras | Hobbit | `units/bandobras.py` | 2,395 | 2,400 | 33 bones, 7 clips | 2,549, rigged | 2,473 |
-| Elrond | Elf | `units/elrond.py` | 1,594 | 1,600 | 17 bones, 7 clips | 1,792, rigged | 1,862 |
-| Galadriel | Elf | `units/galadriel.py` | 1,596 | 1,600 | 17 bones, 7 clips | 1,737, rigged | 1,951 |
-| Haldir | Elf | `units/haldir.py` | 1,584 | 1,600 | 19 bones, 7 clips | 1,752, rigged | 1,783 |
-| Legolas | Elf | `units/legolas.py` | 1,571 | 1,600 | 18 bones, 7 clips | 1,695, rigged | 1,711 |
-| Arwen | Elf | `units/arwen.py` | 2,391 | 2,400 | 34 bones, 7 clips | 2,483, rigged | 2,417 |
-| Balin | Dwarf | `units/balin.py` | 1,548 | 1,600 | 17 bones, 7 clips | 1,628, rigged | 1,869 |
-| Dáin | Dwarf | `units/dain.py` | 1,583 | 1,600 | 17 bones, 7 clips | 1,737, rigged | 1,819 |
-| Gimli | Dwarf | `units/gimli.py` | 1,594 | 1,600 | 17 bones, 7 clips | 1,736, rigged | 1,742 |
-| Glóin | Dwarf | `units/gloin.py` | 1,578 | 1,600 | 17 bones, 7 clips | 1,762, rigged | 1,977 |
-| Aragorn | Gondor | `units/aragorn.py` | 1,472 | 1,600 | 17 bones, 7 clips | 1,600, rigged | 1,650 |
-| Beregond | Gondor | `units/beregond.py` | 1,559 | 1,600 | 17 bones, 7 clips | 1,679, rigged | 1,734 |
-| Boromir | Gondor | `units/boromir.py` | 1,578 | 1,600 | 17 bones, 7 clips | 1,720, rigged | 1,724 |
-| Faramir | Gondor | `units/faramir.py` | 1,584 | 1,600 | 18 bones, 7 clips | 1,772, rigged | 1,634 |
-| Éomer | Rohan | `units/eomer.py` | 2,363 | 2,400 | 33 bones, 7 clips | 2,585, rigged | 2,475 |
-| Éowyn | Rohan | `units/eowyn.py` | 1,594 | 1,600 | 16 bones, 7 clips | 1,622, rigged | 1,367 |
-| Gamling | Rohan | `units/gamling.py` | 2,381 | 2,400 | 35 bones, 7 clips | 2,525, rigged | 2,643 |
-| Háma | Rohan | `units/hama.py` | 1,600 | 1,600 | 17 bones, 7 clips | 1,760, rigged | 1,836 |
-| Théoden | Rohan | `units/theoden.py` | 2,392 | 2,400 | 35 bones, 7 clips | 2,424, rigged | 2,280 |
-| Gandalf | Istari | `units/gandalf.py` | 1,571 | 1,600 | 18 bones, 7 clips | 1,601, rigged | 1,373 |
-| Radagast | Istari | `units/radagast.py` | 1,558 | 1,600 | 18 bones, 7 clips | 1,746, rigged | 1,735 |
-| Saruman | Istari | `units/saruman.py` | 1,573 | 1,600 | 18 bones, 7 clips | 1,641, rigged | 1,753 |
-| Alatar | Istari | `units/alatar.py` | 1,487 | 1,600 | 18 bones, 7 clips | 1,600, rigged | 1,743 |
-| Gorbag | Orc | `units/gorbag.py` | 1,578 | 1,600 | 18 bones, 7 clips | 1,734, rigged | 1,848 |
-| Gothmog | Orc | `units/gothmog.py` | 1,546 | 1,600 | 16 bones, 7 clips | 1,690, rigged | 1,834 |
-| Grishnákh | Orc | `units/grishnakh.py` | 1,562 | 1,600 | 16 bones, 7 clips | 1,762, rigged | 1,986 |
-| Lurtz | Orc | `units/lurtz.py` | 1,556 | 1,600 | 18 bones, 7 clips | 1,654, rigged | 1,808 |
-| Sharku | Orc | `units/sharku.py` | 2,375 | 2,400 | 33 bones, 7 clips | 2,493, rigged | 2,727 |
-| Shagrat | Orc | `units/shagrat.py` | 1,579 | 1,600 | 16 bones, 7 clips | 1,703, rigged | 1,835 |
-| Uglúk | Orc | `units/ugluk.py` | 1,556 | 1,600 | 18 bones, 7 clips | 1,714, rigged | 1,828 |
-| Gríma | Man | `units/grima.py` | 1,552 | 1,600 | 18 bones, 7 clips | 1,708, rigged | 1,816 |
-| Mouth of Sauron | Man | `units/mouth-of-sauron.py` | 1,568 | 1,600 | 17 bones, 7 clips | 1,576, rigged | 1,719 |
-| Khamûl | Nazgûl | `units/khamul.py` | 2,391 | 2,400 | 32 bones, 7 clips | 2,417, rigged | 2,498 |
-| Ringwraith | Nazgûl | `units/ringwraith.py` | 1,468 | 1,600 | 17 bones, 7 clips | 1,514, rigged | 1,746 |
-| Witch-king | Nazgûl | `units/witch-king.py` | 2,396 | 2,400 | 32 bones, 7 clips | 2,612, rigged | 2,270 |
-| Treebeard | Ent | `units/treebeard.py` | 3,849 | 4,000 | 19 bones, 7 clips | 4,153, rigged | 3,972 |
-| Sauron | Dark Lord | `units/sauron.py` | 3,774 | 4,000 | 16 bones, 7 clips | 4,052, rigged | 4,112 |
-| Olog-hai | Troll | `units/olog-hai.py` | 2,837 | 4,000 | 16 bones, 7 clips | 2,881, rigged | 2,977 |
-| Shelob | Spider | `units/shelob.py` | 3,812 | 4,000 | 30 bones, 7 clips | 4,399, rigged | 4,776 |
+| Bilbo | Hobbit | `units/bilbo.py` | 1,599 | 1,600 | 17 bones, 7 clips | 1,654 | 1,768 |
+| Frodo | Hobbit | `units/frodo.py` | 1,584 | 1,600 | 16 bones, 7 clips | 1,702 | 1,781 |
+| Gollum | Hobbit | `units/gollum.py` | 1,592 | 1,600 | 16 bones, 7 clips | 1,772 | 1,794 |
+| Merry | Hobbit | `units/merry.py` | 1,598 | 1,600 | 17 bones, 7 clips | 1,764 | 1,946 |
+| Pippin | Hobbit | `units/pippin.py` | 1,588 | 1,600 | 17 bones, 7 clips | 1,734 | 1,776 |
+| Sam | Hobbit | `units/sam.py` | 1,596 | 1,600 | 16 bones, 7 clips | 1,757 | 1,741 |
+| Bandobras | Hobbit | `units/bandobras.py` | 2,395 | 2,400 | 33 bones, 7 clips | 2,549 | 2,473 |
+| Elrond | Elf | `units/elrond.py` | 1,594 | 1,600 | 17 bones, 7 clips | 1,792 | 1,862 |
+| Galadriel | Elf | `units/galadriel.py` | 1,596 | 1,600 | 17 bones, 7 clips | 1,737 | 1,951 |
+| Haldir | Elf | `units/haldir.py` | 1,584 | 1,600 | 19 bones, 7 clips | 1,752 | 1,783 |
+| Legolas | Elf | `units/legolas.py` | 1,571 | 1,600 | 18 bones, 7 clips | 1,695 | 1,711 |
+| Arwen | Elf | `units/arwen.py` | 2,391 | 2,400 | 34 bones, 7 clips | 2,483 | 2,417 |
+| Balin | Dwarf | `units/balin.py` | 1,548 | 1,600 | 17 bones, 7 clips | 1,628 | 1,893 |
+| Dáin | Dwarf | `units/dain.py` | 1,583 | 1,600 | 17 bones, 7 clips | 1,737 | 1,819 |
+| Gimli | Dwarf | `units/gimli.py` | 1,594 | 1,600 | 17 bones, 7 clips | 1,736 | 1,742 |
+| Glóin | Dwarf | `units/gloin.py` | 1,578 | 1,600 | 17 bones, 7 clips | 1,762 | 1,977 |
+| Aragorn | Gondor | `units/aragorn.py` | 1,472 | 1,600 | 17 bones, 7 clips | 1,600 | 1,650 |
+| Beregond | Gondor | `units/beregond.py` | 1,559 | 1,600 | 17 bones, 7 clips | 1,679 | 1,734 |
+| Boromir | Gondor | `units/boromir.py` | 1,578 | 1,600 | 17 bones, 7 clips | 1,720 | 1,724 |
+| Faramir | Gondor | `units/faramir.py` | 1,584 | 1,600 | 18 bones, 7 clips | 1,772 | 1,656 |
+| Éomer | Rohan | `units/eomer.py` | 2,363 | 2,400 | 33 bones, 7 clips | 2,585 | 2,483 |
+| Éowyn | Rohan | `units/eowyn.py` | 1,594 | 1,600 | 16 bones, 7 clips | 1,622 | 1,499 |
+| Gamling | Rohan | `units/gamling.py` | 2,381 | 2,400 | 35 bones, 7 clips | 2,525 | 2,643 |
+| Háma | Rohan | `units/hama.py` | 1,600 | 1,600 | 17 bones, 7 clips | 1,760 | 1,836 |
+| Théoden | Rohan | `units/theoden.py` | 2,392 | 2,400 | 35 bones, 7 clips | 2,424 | 2,520 |
+| Gandalf | Istari | `units/gandalf.py` | 1,571 | 1,600 | 18 bones, 7 clips | 1,601 | 1,363 |
+| Radagast | Istari | `units/radagast.py` | 1,558 | 1,600 | 18 bones, 7 clips | 1,746 | 1,735 |
+| Saruman | Istari | `units/saruman.py` | 1,573 | 1,600 | 18 bones, 7 clips | 1,641 | 1,753 |
+| Alatar | Istari | `units/alatar.py` | 1,487 | 1,600 | 18 bones, 7 clips | 1,600 | 1,743 |
+| Gorbag | Orc | `units/gorbag.py` | 1,578 | 1,600 | 18 bones, 7 clips | 1,734 | 1,848 |
+| Gothmog | Orc | `units/gothmog.py` | 1,546 | 1,600 | 16 bones, 7 clips | 1,690 | 1,834 |
+| Grishnákh | Orc | `units/grishnakh.py` | 1,562 | 1,600 | 16 bones, 7 clips | 1,762 | 1,986 |
+| Lurtz | Orc | `units/lurtz.py` | 1,556 | 1,600 | 18 bones, 7 clips | 1,654 | 1,808 |
+| Sharku | Orc | `units/sharku.py` | 2,375 | 2,400 | 33 bones, 7 clips | 2,493 | 2,727 |
+| Shagrat | Orc | `units/shagrat.py` | 1,579 | 1,600 | 16 bones, 7 clips | 1,703 | 1,835 |
+| Uglúk | Orc | `units/ugluk.py` | 1,556 | 1,600 | 18 bones, 7 clips | 1,714 | 1,828 |
+| Gríma | Man | `units/grima.py` | 1,552 | 1,600 | 18 bones, 7 clips | 1,708 | 1,816 |
+| Mouth of Sauron | Man | `units/mouth-of-sauron.py` | 1,568 | 1,600 | 17 bones, 7 clips | 1,576 | 1,719 |
+| Khamûl | Nazgûl | `units/khamul.py` | 2,391 | 2,400 | 32 bones, 7 clips | 2,417 | 2,498 |
+| Ringwraith | Nazgûl | `units/ringwraith.py` | 1,468 | 1,600 | 17 bones, 7 clips | 1,514 | 1,746 |
+| Witch-king | Nazgûl | `units/witch-king.py` | 2,396 | 2,400 | 32 bones, 7 clips | 2,612 | 2,270 |
+| Treebeard | Ent | `units/treebeard.py` | 3,849 | 4,000 | 19 bones, 7 clips | 4,153 | 3,972 |
+| Sauron | Dark Lord | `units/sauron.py` | 3,774 | 4,000 | 16 bones, 7 clips | 4,052 | 4,112 |
+| Olog-hai | Troll | `units/olog-hai.py` | 2,837 | 4,000 | 16 bones, 7 clips | 2,881 | 2,977 |
+| Shelob | Spider | `units/shelob.py` | 3,812 | 4,000 | 30 bones, 7 clips | 4,399 | 4,692 |
 
 
 ## Monsters and summons
@@ -497,7 +516,7 @@ Treebeard (`units/treebeard.py`) and Sauron (`units/sauron.py`) are built at ful
 
 ### Roster slice C
 
-Glóin, Alatar, Bandobras and Arwen joined with roster slice C (`docs/viewer-spec.md` section 4, Models), each rigged at 1★ and 2★ with a static book model, and each with an idle and victory of its own in `character/`. All four are `fit()` with `between`.
+Glóin, Alatar, Bandobras and Arwen joined with roster slice C (`docs/viewer-spec.md` section 4, Models), each with an idle and victory of its own in `character/`. All four are `fit()` with `between`.
 
 - **Glóin** (`units/gloin.py`) rests his fist on his hip. His attack offsets the viewer’s lunge for each gear size, planting the left boot through impact and landing on his right boot afterward. `gloin-3.py` models the envoy.
 - **Alatar** (`units/alatar.py`), 18 bones: the 16, `robe` and `beard`. Robed on Saruman's pattern. His 3★ is set out on the road into the East, a blue flame held up on his open left hand (`alatar-3.py`).
@@ -506,12 +525,12 @@ Glóin, Alatar, Bandobras and Arwen joined with roster slice C (`docs/viewer-spe
 
 ### Roster slice D
 
-Shelob joined with roster slice D (`docs/viewer-spec.md` section 4, Models), rigged at 1★ and 2★ with a static book model, her idle and victory in her script with her other clips (her bones and clips: `docs/viewer-spec.md` section 4, Rigs and clips).
+Shelob joined with roster slice D (`docs/viewer-spec.md` section 4, Models), her idle and victory in her script with her other clips (her bones and clips: `docs/viewer-spec.md` section 4, Rigs and clips).
 
 - **Shelob** (`units/shelob.py`) is a creature of her own shape, rigged as the Watcher is with `Rig(kind='large-creature', bones=...)`, so the kit needed nothing new. The body's bone turns at her waist, so her fore-body rears without tipping her abdomen into the ground. Her clips are her script's own functions, posed with IK of her own (`channels()`): a pose gives each leg's claw, the way its foot lies and the way its knee bends, as offsets from where it stands or outright. `keyed()` eases between poses with every leg's values worked out first, so a leg passes smoothly from one to the next.
 - **Her room.** Legs long enough to splay to 0.88 in a hex of 0.94 set her limits: her body can rise only about 0.2 before her knees leave the hex. So when she rears, in `attack`, `cast` and `victory`, her first two pairs of legs rise with their knees bent up and back over her. Her cast lifts her abdomen against her rear as she rears before swinging it down and forward under her, its sting reaching the edge of her hex at the release, where a longer abdomen would have struck the ground or her legs.
 - **Her legs keep out of her body.** Her raised forelegs bend their knees up and back, not inward, and spread as she lunges. Her hind legs stand splayed, clear of her flanks, and curl beside her abdomen as she dies. Bent inward, or closer in, they crossed through her fore-body, her abdomen and her flanks.
-- **Her 2★** (`shelob-2.py`) has the leavings of her prey in grey web (Gear models above). **Her 3★** (`shelob-3.py`) is that model posed on her rig as she rears (`posed()`: each part moved with the bone it is bound to, before `unbound()`), her first two pairs of legs raised and her fangs spread over a bundle bound in her cords at the front of her hex, as Sam found her over Frodo, her eyes' glow raised.
+- **Her 2★** (`shelob-2.py`) has the leavings of her prey in grey web (Gear models above). **Her 3★** (`shelob-3.py`) has the bundle bound in her cords on a bone of its own, `prey`: on her back as she fights, and flung down at the front of her hex in `moment` and `victory`, where she rears over it as Sam found her over Frodo, her eyes' glow raised.
 - **Checking her clashes.** `clash.py` checks her with her fore-body as the chest (`chitin --chest-on=body`): her tibiae and feet as carried (`--carried=leg_1_2_l,...,leg_4_2_r`) against her body and abdomen (`--targets=abdomen`), and her sting and her abdomen as carried against all 24 leg bones.
 
 ## The clip library
@@ -640,7 +659,7 @@ A point counts when it is more than 4 mm inside the target's convex hull and und
 
 Chest materials the models were checked with:
 
-- On foot: Gimli `mail`; Aragorn `coat,jerkin`, his open coat over his jerkin; Boromir `jerkin,burgundy`, his jerkin laced over his tunic; Beregond `sable`; Faramir `buckskin`; Pippin `team,shirt`; Dáin `plate` with `--targets=beard`; Glóin `coat`; Alatar `team`; Lurtz `plate`; Uglúk `studded-leather`; Gorbag `leather`; Shagrat `mail,plate`; Gríma `robe`; the Mouth of Sauron `robe,armour`; Gandalf's gear model `cloak` with `--leave=team` and `--targets=beard`; Éowyn `mail`, her gear model `corslet`.
+- On foot: Gimli `mail`; Aragorn `coat,jerkin`, his open coat over his jerkin; Boromir `jerkin,burgundy`, his jerkin laced over his tunic; Beregond `sable`; Faramir `buckskin`; Pippin `team,shirt`; Dáin `plate` with `--targets=beard`; Glóin `coat`; Alatar `team`; Lurtz `plate`; Uglúk `studded-leather`; Gorbag `leather`; Shagrat `mail,plate`; Gríma `robe`; the Mouth of Sauron `robe,armour`; Gandalf's gear model `cloak` with `--leave=team` and `--targets=beard`; Éowyn `mail`, her gear model `corslet`; Radagast `robe`; Saruman's book model `robe-ochre,robe-sage,robe-dove,robe-lavender,robe-gold`.
 - Riders: Éomer `scale`, with `--carried=forearm_l`; Sharku `leather`, with the warg's head, jaw, neck and body as `--targets`; Bandobras `team,shirt` and Arwen `gown`, each with the horse's neck, head and body as `--targets`, and Arwen her hair and cape too.
 - Large: Treebeard `bark,furrows`, his upper trunk (its moss is `moss`, and his `team` colour is on his leaves); Sauron `iron`; the Olog-hai `hide,iron`; Shelob `chitin` with `--chest-on=body` (Roster slice D above).
 - Monsters and summons: the goblins `skin`; the Orc grunt `jerkin`; the Eye's Nazgûl `cloak`, with `--targets=spine`; the Cave Troll `hide,scales,belly`; the Balrog `hide,crust,ember,fire`, with `--targets=wing_l,wing_r,mane`.

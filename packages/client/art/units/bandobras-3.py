@@ -4,7 +4,9 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [os.path.join(HERE, '..'), HERE]
-from kit import MOUNTED_BOOK_BUDGET, V, finish, loft, material, part, tube, unbound
+from book import marked_leg, stance
+from kit import MOUNTED_BOOK_BUDGET, V, bone, finish, loft, material, part, tube
+from mounts import FORE_RAISED
 
 bandobras = importlib.import_module('bandobras')
 M = bandobras.M
@@ -14,6 +16,7 @@ LINING = 0x3A4F2B
 
 RAISED_ELBOW, RAISED_WRIST = V(-0.31, 0.04, 1.03), V(-0.26, 0.0, 1.17)
 RAISED_CLUB = V(-0.25, 0.75, 0.6).normalized()
+PONY = 0.82
 
 HOOD = [
     (V(0, 0.104, 0.63), V(0.086, 0.058, 0.6), 2.0),
@@ -49,18 +52,35 @@ def hood():
     verts.append(bandobras.carried(HOOD_PEAK))
     faces += [(last + i, last + i + 1, len(verts) - 1) for i in range(6)]
     face_mats += [0] * 6
-    part('hood', verts, faces, [M['hood'], M['lining']], face_mats, inside=bandobras.carried(V(0, 0.12, 0.5)))
-    fist = RAISED_WRIST + 0.032 * (RAISED_WRIST - RAISED_ELBOW).normalized()
-    at = fist + RING_AT * RAISED_CLUB
+    with bone('cape'):
+        part('hood', verts, faces, [M['hood'], M['lining']], face_mats, inside=bandobras.carried(V(0, 0.12, 0.5)))
+
+
+def club_ring():
+    elbow, wrist, up = bandobras.R_ELBOW, bandobras.R_WRIST, bandobras.CLUB_UP
+    at = wrist + 0.032 * (wrist - elbow).normalized() + RING_AT * up
     radius = bandobras.club_radius(RING_AT) + RING_OVER
-    tube('club-ring', at, at + RING_LONG * RAISED_CLUB, [(0, radius), (1, radius + 0.002)], M['trim'])
+    with bone('hand_r'):
+        tube('club-ring', at, at + RING_LONG * up, [(0, radius), (1, radius + 0.002)], M['trim'])
+
+
+def outfit():
+    hood()
+    club_ring()
+
+
+def roaring():
+    fighting = bandobras.R_ELBOW, bandobras.R_WRIST, bandobras.CLUB_UP
+    bandobras.R_ELBOW, bandobras.R_WRIST, bandobras.CLUB_UP = RAISED_ELBOW, RAISED_WRIST, RAISED_CLUB
+    bandobras.build(gear=outfit, raised='left')
+    bandobras.R_ELBOW, bandobras.R_WRIST, bandobras.CLUB_UP = fighting
+    marked_leg('fore_l', [PONY * (FORE_RAISED[k] + V(0.13, 0, 0)) for k in (0, 1, 2, 4)])
 
 
 def main():
-    bandobras.R_ELBOW, bandobras.R_WRIST, bandobras.CLUB_UP = RAISED_ELBOW, RAISED_WRIST, RAISED_CLUB
-    bandobras.build(gear=hood, raised='left')
-    unbound()
-    finish('bandobras-3', budget=MOUNTED_BOOK_BUDGET)
+    moment = stance(roaring)
+    rig = bandobras.build(gear=outfit)
+    finish('bandobras-3', budget=MOUNTED_BOOK_BUDGET, rig=rig.booked(moment))
 
 
 if __name__ == '__main__':

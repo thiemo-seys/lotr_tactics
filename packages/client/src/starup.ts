@@ -227,7 +227,7 @@ export function starUpLength(starUp: StarUp): number {
     STAR_UP.flash.seconds,
     rings.gap * (rings[tier].length - 1) + rings.seconds + (rings[tier].length > 1 ? rings.later : 0),
     medal.seconds[tier] / 2 + medal.raySeconds[tier],
-    big ? Math.max(STAR_UP.pillar.seconds, STAR_UP.crack.seconds) : 0,
+    big ? Math.max(STAR_UP.pillar.seconds, STAR_UP.crack.seconds, STAR_UP.moment) : 0,
   );
   return swapAt(starUp) + hitStop(starUp) + after;
 }
@@ -256,6 +256,7 @@ export interface StarUpFrame {
   crack: number;
   sparks: number;
   gathering: boolean;
+  moment: number;
 }
 
 export function newStarUpFrame(): StarUpFrame {
@@ -283,6 +284,7 @@ export function newStarUpFrame(): StarUpFrame {
     crack: -1,
     sparks: -1,
     gathering: false,
+    moment: -1,
   };
 }
 
@@ -324,6 +326,7 @@ export function starUpInto(out: StarUpFrame, starUp: StarUp, now: number): StarU
   out.crack = -1;
   out.sparks = -1;
   out.gathering = false;
+  out.moment = -1;
   out.held = 0;
   out.local = t;
   if (starUp.still) {
@@ -383,6 +386,7 @@ export function starUpInto(out: StarUpFrame, starUp: StarUp, now: number): StarU
   const { rings } = STAR_UP;
   for (let i = 0; i < rings[tier].length; i++) out.rings[i] = share(after, i * rings.gap, rings.seconds + (i > 0 ? rings.later : 0));
   if (big) {
+    out.moment = after;
     out.pillar = share(after, 0, STAR_UP.pillar.seconds);
     out.crack = share(after, 0, STAR_UP.crack.seconds);
     const shake = share(after, 0, STAR_UP.crack.shakeSeconds);

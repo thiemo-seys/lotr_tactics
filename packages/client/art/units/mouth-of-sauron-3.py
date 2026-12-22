@@ -5,10 +5,13 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [os.path.join(HERE, '..'), HERE]
-from kit import BOOK_BUDGET, LEATHER, STEEL, V, cone, finish, loft, material, part, tube, unbound
+from book import stance
+from kit import BOOK_BUDGET, LEATHER, STEEL, V, bone, cone, finish, loft, material, part, tube
+from rig import joint
 
 mouth = importlib.import_module('mouth-of-sauron')
 gear = importlib.import_module('mouth-of-sauron-2')
+rebound = importlib.import_module('gandalf-3').rebound
 M = mouth.M
 
 ELVEN_GREY = 0x6F7568
@@ -29,6 +32,16 @@ CLOAK = [
     (-0.4, -0.074, 0.194, -0.026, 0.022, 0.045),
 ]
 N_CLOAK = 9
+ROW_BONES = ['hand_l', 'token_cloak', 'token_cloak', 'token_hem', 'token_hem']
+TOKEN_JOINTS = {'token_top': V(0, -0.03, -0.03), 'token_fold': V(0.045, -0.032, -0.24), 'token_foot': V(0.06, -0.026, -0.4)}
+MANTLE_SPLITS = (0.98, 0.7)
+MANTLE_JOINTS = {'cape_top': V(0, 0.04, 1.02), 'cape_fold': V(0, 0.05, 0.79), 'cape_hem': V(0, 0.28, 0.5)}
+BONES = {
+    'cape': ('spine', 'cape_top', 'cape_fold'),
+    'cape_low': ('cape', 'cape_fold', 'cape_hem'),
+    'token_cloak': ('hand_l', 'token_top', 'token_fold'),
+    'token_hem': ('token_cloak', 'token_fold', 'token_foot'),
+}
 CLOAK_RAG = 0.016
 
 LEAF = [(0.0, 0.03), (0.011, 0.012), (0.012, -0.008), (0.0, -0.026), (-0.012, -0.008), (-0.011, 0.012)]
@@ -105,7 +118,14 @@ def cloak_row(fist, dz, left, right, dy, fold, slant, hem=False):
 def elven_cloak(fist):
     rows = [cloak_row(fist, *level, hem=k == len(CLOAK) - 1) for k, level in enumerate(CLOAK)]
     verts, faces, _ = loft(rows, closed=False)
-    part('elven-cloak', verts, faces, M['cloak'], outward=V(0, -1, 0))
+    def hangs(p):
+        row = min(range(len(rows)), key=lambda k: min((q - p).length_squared for q in rows[k]))
+        return ROW_BONES[row]
+
+    with bone('hand_l', follows=hangs):
+        part('elven-cloak', verts, faces, M['cloak'], outward=V(0, -1, 0))
+    for name, point in TOKEN_JOINTS.items():
+        joint(name, fist + point)
 
 
 def brooch(fist):
@@ -131,10 +151,27 @@ def tokens(fist):
     return tip
 
 
+def on_mantle(p):
+    return 'spine' if p.z > MANTLE_SPLITS[0] else 'cape' if p.z > MANTLE_SPLITS[1] else 'cape_low'
+
+
+def herald():
+    rig = mouth.build(eye=gear.eye, tokens=tokens, grip=SWORD)
+    rebound('mantle', on_mantle)
+    for name, point in MANTLE_JOINTS.items():
+        joint(name, point)
+    return rig
+
+
 def main():
-    mouth.build(eye=gear.eye, tokens=tokens, grip=SWORD)
-    unbound()
-    finish('mouth-of-sauron-3', budget=BOOK_BUDGET)
+    from character.book.gandalf import billowing
+    from character.book.mouth_of_sauron import WAVES, dangling, shown_to_the_captains
+
+    moment = stance(herald)
+    rig = herald()
+    rig.bones.update(BONES)
+    rig.specs = dangling(billowing(rig.specs, waves=WAVES))
+    finish('mouth-of-sauron-3', budget=BOOK_BUDGET, rig=rig.booked(moment, adjust=shown_to_the_captains))
 
 
 if __name__ == '__main__':

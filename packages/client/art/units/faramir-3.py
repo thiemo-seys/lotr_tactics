@@ -5,7 +5,25 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [os.path.join(HERE, '..'), HERE]
-from kit import BOOK_BUDGET, V, cone, finish, flat, loft, material, mirror, on_surface, part, strand, tube, unbound
+from book import stance
+from character.book.balin import hung
+from character.book.faramir import CLOAK_SWING, steward
+from kit import (
+    BOOK_BUDGET,
+    V,
+    bone,
+    cone,
+    finish,
+    flat,
+    loft,
+    material,
+    mirror,
+    on_surface,
+    part,
+    strand,
+    tube,
+)
+from rig import hold, joint
 
 faramir = importlib.import_module('faramir')
 M = faramir.M
@@ -65,6 +83,8 @@ LONG_CLOAK = [
     (0.25, 0.3, 0.346, 0.286, 0.028, 7, 0.05),
 ]
 N_LONG = 13
+CLOAK_FOLD, CLOAK_FOOT = V(0, 0.16, 0.7), V(0, 0.31, 0.25)
+QUIVER_MOUTH, QUIVER_FOOT = V(-0.06, 0.15, 1.0), V(0.0, 0.05, 0.36)
 
 HOOD = [
     (V(0, 0.19, 1.105), V(0.14, 0.07, 1.075), 2.0),
@@ -81,13 +101,25 @@ HOOD_SEAM = 0.016
 
 def garb():
     make_materials()
-    faramir.skirt('surcoat', SURCOAT, [M['sable'], M['silver']], SURCOAT_BANDS)
-    faramir.belt()
-    faramir.chest(M['sable'])
-    tree()
+    with bone('hips'):
+        faramir.skirt('surcoat', SURCOAT, [M['sable'], M['silver']], SURCOAT_BANDS)
+        faramir.belt()
+    with bone('spine'):
+        faramir.chest(M['sable'])
+        tree()
+        hood()
     faramir.cloak()
-    long_cloak()
-    hood()
+    with bone('spine', follows=lambda p: 'cape' if p.z < CLOAK_FOLD.z else None):
+        long_cloak()
+    z, _, _, cy = faramir.INSIDE_BELT
+    for name, at in (('pelvis', V(0, 0, 0.64)), ('waist', V(0, cy, z)), ('cape_top', CLOAK_FOLD), ('cape_hem', CLOAK_FOOT),
+                     ('quiver_mouth', QUIVER_MOUTH), ('quiver_foot', QUIVER_FOOT)):
+        joint(name, at)
+
+
+def slung_garb():
+    garb()
+    rod(SLUNG_FOOT, SLUNG_UP)
 
 
 def tree():
@@ -252,25 +284,11 @@ def scarf():
 BOW_FIST = V(0.46, -0.2, 0.78)
 BOW_UP = V(0.04, 0.0, 1.0).normalized()
 STRING_SIDE = V(-0.96, 0.28, 0.0).normalized()
-STAVE = [
-    (-0.74, 0.17, 0.0),
-    (-0.65, 0.125, 0.028),
-    (-0.54, 0.085, 0.033),
-    (-0.4, 0.048, 0.037),
-    (-0.26, 0.02, 0.04),
-    (-0.155, 0.007, 0.048),
-    (-0.1, 0.003, 0.048),
-    (0.1, 0.003, 0.048),
-    (0.155, 0.007, 0.048),
-    (0.26, 0.02, 0.04),
-    (0.4, 0.048, 0.037),
-    (0.54, 0.085, 0.033),
-    (0.65, 0.125, 0.028),
-    (0.74, 0.17, 0.0),
-]
 ROD_FIST = V(-0.36, -0.22, 0.93)
 ROD_UP = V(-0.06, -0.035, 1.0).normalized()
 ROD_BELOW, ROD_ABOVE = 0.3, 0.72
+SLUNG_FOOT = V(-0.13, 0.205, 0.47)
+SLUNG_UP = (V(0.36, 0.215, 1.4) - SLUNG_FOOT).normalized()
 
 
 def hands():
@@ -279,32 +297,38 @@ def hands():
     wrist = BOW_FIST - 0.05 * reach
     elbow = faramir.bend(left, wrist, faramir.UPPER_ARM, faramir.FOREARM, left + V(0.12, 0.25, -0.6))
     faramir.arm('left', left, elbow, wrist, BOW_FIST)
-    faramir.hand('left', BOW_FIST, BOW_UP, wrist - elbow, V(-1, 0, 0))
-    centres = faramir.stave(BOW_FIST, BOW_UP, STRING_SIDE, STAVE)
-    tube('string', centres[0] + 0.03 * BOW_UP, centres[-1] - 0.03 * BOW_UP, [(0, 0.008), (1, 0.008)],
-         M['feather'], n=3)
+    with bone('hand_l'):
+        faramir.hand('left', BOW_FIST, BOW_UP, wrist - elbow, V(-1, 0, 0))
+        centres = faramir.stave(BOW_FIST, BOW_UP, STRING_SIDE)
+    hold('l', BOW_FIST, centres[-1], BOW_FIST - STRING_SIDE)
 
     right = mirror(faramir.SHOULDER)
     reach = (ROD_FIST - right).normalized()
     wrist = ROD_FIST - 0.05 * reach
     elbow = faramir.bend(right, wrist, faramir.UPPER_ARM, faramir.FOREARM, right + V(-0.25, 0.1, -0.6))
     faramir.arm('right', right, elbow, wrist, ROD_FIST)
-    faramir.hand('right', ROD_FIST, ROD_UP, wrist - elbow, V(1, 0, 0))
-    rod()
+    with bone('hand_r'):
+        faramir.hand('right', ROD_FIST, ROD_UP, wrist - elbow, V(1, 0, 0))
+    rod(ROD_FIST - ROD_BELOW * ROD_UP, ROD_UP)
 
 
-def rod():
-    foot, top = ROD_FIST - ROD_BELOW * ROD_UP, ROD_FIST + ROD_ABOVE * ROD_UP
-    tube('rod', foot, top, [(0, 0.018), (1, 0.019)], M['rod'], n=6)
-    cone('rod-foot', foot + 0.02 * ROD_UP, foot - 0.016 * ROD_UP, 0.022, M['trim'], n=6, back='cap')
-    tube('rod-collar', top - 0.03 * ROD_UP, top + 0.012 * ROD_UP, [(0, 0.024), (1, 0.026)], M['trim'], n=6)
-    cone('rod-knob', top + 0.03 * ROD_UP, top + 0.085 * ROD_UP, 0.036, M['trim'], n=6, back=top + 0.008 * ROD_UP)
+def rod(foot, up):
+    top = foot + (ROD_BELOW + ROD_ABOVE) * up
+    with bone('rod'):
+        tube('rod', foot, top, [(0, 0.018), (1, 0.019)], M['rod'], n=6)
+        cone('rod-foot', foot + 0.02 * up, foot - 0.016 * up, 0.022, M['trim'], n=6, back='cap')
+        tube('rod-collar', top - 0.03 * up, top + 0.012 * up, [(0, 0.024), (1, 0.026)], M['trim'], n=6)
+        cone('rod-knob', top + 0.03 * up, top + 0.085 * up, 0.036, M['trim'], n=6, back=top + 0.008 * up)
+    joint('rod_foot', foot)
+    joint('rod_top', top)
 
 
 def main():
-    faramir.build(stance=STEWARD, garb=garb, bare=bare, hands=hands)
-    unbound()
-    finish('faramir-3', budget=BOOK_BUDGET)
+    moment = stance(lambda: faramir.build(stance=STEWARD, garb=garb, bare=bare, hands=hands))
+    rig = faramir.build(garb=slung_garb, bare=bare)
+    rig.bones.update(cape=('spine', 'cape_top', 'cape_hem'), rod=('spine', 'rod_foot', 'rod_top'))
+    rig.specs = hung(rig.specs, CLOAK_SWING)
+    finish('faramir-3', budget=BOOK_BUDGET, rig=rig.booked(moment, adjust=steward))
 
 
 if __name__ == '__main__':

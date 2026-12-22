@@ -4,7 +4,8 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [os.path.join(HERE, '..'), HERE]
-from kit import LARGE_BOOK_BUDGET, V, finish, unbound
+from book import stance
+from kit import LARGE_BOOK_BUDGET, V, finish
 
 sauron = importlib.import_module('sauron')
 gear = importlib.import_module('sauron-2')
@@ -30,11 +31,15 @@ def great_pauldron(s):
             'spikes': PAULDRON_SPIKES}
 
 
+def build(**arms):
+    return sauron.build(haute=gear.haute_pieces, crown=(HELM_STRETCH, CROWN_SPIKES), mantle=great_pauldron, **arms)
+
+
 def main():
-    sauron.build(haute=gear.haute_pieces, raised=((sauron.R_SHOULDER, R_ELBOW, R_WRIST, R_FIST), HAFT),
-                 ring_arm=(L_SHOULDER, L_WRIST), crown=(HELM_STRETCH, CROWN_SPIKES), mantle=great_pauldron)
-    unbound()
-    finish('sauron-3', budget=LARGE_BOOK_BUDGET)
+    moment = stance(lambda: build(raised=((sauron.R_SHOULDER, R_ELBOW, R_WRIST, R_FIST), HAFT),
+                                  ring_arm=(L_SHOULDER, L_WRIST)))
+    rig = build()
+    finish('sauron-3', budget=LARGE_BOOK_BUDGET, rig=rig.booked(moment))
 
 
 if __name__ == '__main__':

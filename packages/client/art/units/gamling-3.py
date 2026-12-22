@@ -3,11 +3,12 @@ import math
 import os
 import sys
 
-import bpy
+import numpy as np
 from mathutils import Matrix, Vector
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [os.path.join(HERE, '..'), HERE]
+from book import marked_leg, rigid, stance
 from kit import (
     MOUNTED_BOOK_BUDGET,
     V,
@@ -18,10 +19,9 @@ from kit import (
     part,
     path_rings,
     strand,
-    unbound,
     wind,
 )
-from mounts import FORE_SHAPE, HIND_SHAPE, Sheet, horse, leg_joints, leg_mats, leg_pieces
+from mounts import FORE_RAISED, horse, leg_joints
 
 gamling = importlib.import_module('gamling')
 geared = importlib.import_module('gamling-2')
@@ -43,25 +43,18 @@ def corslet():
     M['tunic'] = M['mail']
 
 
-def leg(name, points, shape, level):
-    whole = Sheet()
-    for _, verts, faces, mats in leg_pieces(points, shape, level):
-        whole.add(verts, faces, mats)
-    whole.make(name, leg_mats())
+def mark(leg, points):
+    marked_leg(leg, [points[k] for k in (0, 1, 2, 4)])
 
 
 def rearing():
     mount = horse(gamling.COAT, gamling.POINTS, tack='saddle-cloth', raised='right', turn=-30)
-    for name in ('horse-fore-1', 'horse-hind-1', 'horse-hind--1'):
-        bpy.data.objects.remove(bpy.context.scene.objects[name])
-    leg('horse-fore-1', PAWING, FORE_SHAPE, False)
+    mark('fore_l', PAWING)
+    mark('fore_r', [p + V(-0.13, 0, 0) for p in FORE_RAISED])
+    for s, leg in ((1, 'hind_l'), (-1, 'hind_r')):
+        points = leg_joints('hind', s)
+        mark(leg, points[:-1] + [REARING.inverted() @ points[-1]])
     return mount
-
-
-def hind_legs():
-    for s in (-1, 1):
-        joints = leg_joints('hind', s)
-        leg(f'horse-hind-{s}', [REARING @ j for j in joints[:-1]] + [joints[-1]], HIND_SHAPE, True)
 
 
 CREST = [V(0, gamling.HEAD_Y, 1.672), V(0, 0.085, 1.718), V(0, 0.18, 1.703), V(0.004, 0.27, 1.62),
@@ -108,16 +101,26 @@ HORN = [
 L_SHOULDER = V(0.21, -0.03, 1.18)
 L_POLE = V(1, 0.2, -0.6)
 HEM = [(0.745, 0.785, 0.235, 0.26, 0.12, 16, 0.044)]
+HEM_SEATED = [(0.79, 0.8, 0.245, 0.29, 0.14, 16, 0.044)]
+
+
+def lowered():
+    turn, centre, there = rigid(np.array([p[:] for p in HORN_CURVE]), np.array([p[:] for p in gamling.HORN_CURVE]))
+    curve = [there + turn @ (p - centre) for p in HORN_CURVE]
+    fist = gamling.horn_at(gamling.HORN_GRIP)[0] - gamling.horn_at(gamling.HORN_GRIP, curve)[0]
+    return [p + fist for p in curve]
+
+
+def winding():
+    horn = {'curve': HORN_CURVE, 'stations': HORN, 'shoulder': L_SHOULDER, 'pole': L_POLE}
+    gamling.build(sword=geared.sword, steed=rearing, lean=LEAN, corslet=corslet, crest=crest, horn=horn, hem=HEM)
 
 
 def main():
-    horn = {'curve': HORN_CURVE, 'stations': HORN, 'shoulder': L_SHOULDER, 'pole': L_POLE}
-    gamling.build(sword=geared.sword, steed=rearing, lean=LEAN, corslet=corslet, crest=crest, horn=horn, hem=HEM)
-    unbound()
-    for obj in bpy.context.scene.objects:
-        obj.data.transform(REARING)
-    hind_legs()
-    finish('gamling-3', budget=MOUNTED_BOOK_BUDGET)
+    moment = stance(winding).move(REARING)
+    horn = {'curve': lowered(), 'stations': HORN}
+    rig = gamling.build(sword=geared.sword, corslet=corslet, crest=crest, horn=horn, hem=HEM_SEATED)
+    finish('gamling-3', budget=MOUNTED_BOOK_BUDGET, rig=rig.booked(moment))
 
 
 if __name__ == '__main__':

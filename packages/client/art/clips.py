@@ -3,11 +3,11 @@ import re
 
 import numpy as np
 from mathutils import Quaternion, Vector
-from rig import ACTIONS, BETWEEN, CLIPS, FPS, LIMBS, Clip, V, aligning, measured, turn_of
+from rig import ACTIONS, BETWEEN, CLIPS, FPS, LIMBS, MOMENT, Clip, V, aligning, measured, turn_of
 
 BLOW = 3
 
-STYLES = {name: {} for name in CLIPS}
+STYLES = {name: {} for name in (*CLIPS, MOMENT)}
 
 
 def style(clip: str, name: str):
@@ -3710,3 +3710,91 @@ def leading_elbow(share):
     if not share:
         return ELBOW_UP
     return tuple(a + (b - a) * share for a, b in zip(ELBOW_UP, ELBOW_LEADING))
+
+
+def blended(rig, a, b, u):
+    out = {}
+    for name in {**a, **b}:
+        value = a.get(name, b.get(name))
+        start = a[name] if name in a else at_rest(rig, name, value)
+        end = b[name] if name in b else at_rest(rig, name, value)
+        out[name] = mix(name, start, end, u)
+    return out
+
+
+def level(rig, pose):
+    if rig.mount is not None:
+        pose = mount_grounded(rig, Steed(rig), pose)
+    elif rig.figure:
+        pose = grounded(rig, pose)
+    return kept(rig, pose) if rig.figure else pose
+
+
+def into_book(rig, clip, start, seconds=0.5, hold=0.2, ease='smooth'):
+    n, turn, held = clip.frames, frames_for(seconds), frames_for(hold)
+    last = start + turn + held
+    if last > n:
+        raise RuntimeError(f'a clip of {n} frames has no room for its book pose by frame {last}')
+
+    def pose(f):
+        ch = clip.pose(f)
+        if f <= start:
+            return ch
+        return blended(rig, ch, rig.book, EASES[ease](min(1.0, (f - start) / turn)))
+
+    return clip.with_pose(level(rig, pose))
+
+
+STRUCK, SETTLE = 7, 16
+
+
+@style('moment', 'pose')
+def book_moment(rig, seconds=2.4, start=0.6, breath=1.0):
+    n = frames_for(seconds)
+    ready_pose = rig.clips['idle'].pose(0) if 'idle' in rig.clips else {}
+    leaving = n - SETTLE
+
+    def pose(f):
+        if f < STRUCK:
+            return blended(rig, ready_pose, rig.book, start + (1 - start) * EASES['out'](f / STRUCK))
+        ch = dict(rig.book)
+        swell = breath * math.sin(math.pi * (f - STRUCK) / (leaving - STRUCK)) if f < leaving else 0.0
+        for bone, most in (('spine', -2.0), ('head', -3.0), ('cape', 5.0)):
+            if bone in rig.bones and rig.figure:
+                ch[bone] = Vector(ch.get(bone, (0, 0, 0))) + V(most * swell, 0, 0)
+        if f > leaving:
+            ch = blended(rig, ch, ready_pose, EASES['smooth']((f - leaving) / SETTLE))
+        return ch
+
+    return Clip(n, level(rig, pose))
+
+
+STREAMING = {'move': 1.0}
+FURL, FURLED = 6, 120
+
+
+def flying(rig, name, clip, flags):
+    n = clip.frames
+    beats = max(1, round(n / frames_for(0.9)))
+
+    def with_flags(f):
+        ch = dict(clip.pose(f))
+        for bone, (swing, phase, stream) in flags.items():
+            blown = STREAMING.get(name, 0.0)
+            ripple = wave(f, n if clip.loop else frames_for(0.9), beats if clip.loop else 1, -phase)
+            ch[bone] = Vector(ch.get(bone, (0, 0, 0))) + V(0, 0, stream * blown + swing * (1 - 0.4 * blown) * ripple)
+        return furled(ch)
+
+    first = next(iter(flags))
+    back = math.copysign(FURL, flags[first][2])
+
+    def furled(ch):
+        for _ in range(FURLED // FURL):
+            motions = rig.solve(ch)
+            points = np.concatenate([posed(rig, motions, bone).reshape(-1, 3) for bone in flags])
+            if measured(points, name in ACTIONS).max() <= ROOM + 0.01:
+                break
+            ch[first] = ch[first] + V(0, 0, back)
+        return ch
+
+    return clip.with_pose(with_flags)

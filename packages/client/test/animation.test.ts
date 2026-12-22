@@ -10,12 +10,13 @@ import {
   type Star,
 } from '@lotr-tactics/sim';
 import { describe, expect, it } from 'vitest';
-import { CLIPS, FADE_TICKS, VICTORY_GAP_TICKS, VICTORY_HOLD_TICKS, VICTORY_STAGGER_TICKS, clipsNeeded, fightFacing, fightPose, fightPoseInto, labelLift, newPose, planningPose, sinkDelay, victoryGap, type ClipLengths, type ClipName, type Pose } from '../src/animation.js';
+import { CLIPS, FADE_TICKS, MOMENT_FADE, VICTORY_GAP_TICKS, VICTORY_HOLD_TICKS, VICTORY_STAGGER_TICKS, clipsNeeded, fightFacing, fightPose, fightPoseInto, labelLift, newPose, planningPose, planningPoseInto, sinkDelay, victoryGap, type ClipLengths, type ClipName, type Pose } from '../src/animation.js';
 import { Effects } from '../src/effects.js';
 import { EFFECTS } from '../src/look.js';
 import { PRESETS } from '../src/boards.js';
 import { Playback, facing } from '../src/playback.js';
 
+const RISES = { victory: 0.6, moment: 0.9 };
 const LENGTHS: ClipLengths = { idle: 2.4, move: 0.6, attack: 0.9, cast: 0.7, stun: 0.8, death: 0.4, victory: 0.5 };
 
 function placed(unitId: PlacedUnit['unitId'], col: number, row: number, star: Star = 1, items: readonly ItemId[] = []): PlacedUnit {
@@ -158,13 +159,13 @@ function presets(a: keyof typeof PRESETS, b: keyof typeof PRESETS, seed = 1): Pl
 }
 
 describe('the clips', () => {
-  it('are the seven a rigged model has, and fade over 3 ticks', () => {
-    expect(CLIPS).toEqual(['idle', 'move', 'attack', 'cast', 'stun', 'death', 'victory']);
+  it('are the seven a rigged model has and the moment of a book model, and fade over 3 ticks', () => {
+    expect(CLIPS).toEqual(['idle', 'move', 'attack', 'cast', 'stun', 'death', 'victory', 'moment']);
     expect(FADE_TICKS).toBe(3);
   });
 
   it('are all seven for a fighter that casts, and the six without cast for one with no ability', () => {
-    expect(clipsNeeded(true)).toEqual(CLIPS);
+    expect(clipsNeeded(true)).toEqual(['idle', 'move', 'attack', 'cast', 'stun', 'death', 'victory']);
     expect(clipsNeeded(false)).toEqual(['idle', 'move', 'attack', 'stun', 'death', 'victory']);
   });
 });
@@ -797,14 +798,14 @@ describe('victory', () => {
 
   it('lifts the label as victory fades in and while it plays, and lets it down as idle fades in over it', () => {
     const p = sauronSweeps();
-    const lift = (t: number): number => labelLift(fightPoseInto(newPose(), p, 2, LENGTHS, t), 0.6);
+    const lift = (t: number): number => labelLift(fightPoseInto(newPose(), p, 2, LENGTHS, t), RISES);
     expect(lift(494)).toBeCloseTo(0.2, 9);
     expect(lift(543.5)).toBeCloseTo(0.6, 9);
     expect(lift(545)).toBeCloseTo(0.4, 9);
     expect(lift(548)).toBe(0);
     expect(lift(821)).toBeCloseTo(0.2, 9);
     expect(lift(828)).toBeCloseTo(0.6, 9);
-    expect(labelLift(fightPoseInto(newPose(), p, 1, LENGTHS, 541), 0.6)).toBe(0);
+    expect(labelLift(fightPoseInto(newPose(), p, 1, LENGTHS, 541), RISES)).toBe(0);
   });
 
   it('comes back at a different time for each winner', () => {
@@ -908,6 +909,38 @@ describe('planning', () => {
   it('holds idle on its first frame for reduced motion', () => {
     expectPlaying(planningPose(LENGTHS, 2, 3, true), 'idle', 0);
     expectPlaying(planningPose(LENGTHS, 100.5, 7, true), 'idle', 0);
+  });
+});
+
+describe('the book pose of a star-up to 3★ (viewer-spec.md sections 4, Star-up, and 5, Animation)', () => {
+  const BOOK: ClipLengths = { ...LENGTHS, moment: 1.9 };
+
+  it('plays moment from its start, at full weight, then fades into idle where idle would be', () => {
+    expectPlaying(planningPose(BOOK, 10, 0, false, 0), 'moment', 0);
+    expectPlaying(planningPose(BOOK, 10, 0, false, 1.2), 'moment', 1.2);
+    const fading = planningPose(BOOK, 10, 0, false, 1.9 + MOMENT_FADE / 4);
+    expect(fading).toMatchObject({ clip: 'idle', from: { clip: 'moment', time: 1.9 } });
+    expect(fading.time).toBeCloseTo(10 % 2.4, 9);
+    expect(fading.weight).toBeCloseTo(1 / 4, 9);
+    expectPlaying(planningPose(BOOK, 10, 0, false, 1.9 + MOMENT_FADE), 'idle', 10 % 2.4);
+  });
+
+  it('plays idle alone with no star-up, for reduced motion, or for a model without the clip', () => {
+    expectPlaying(planningPose(BOOK, 1, 0), 'idle', 1);
+    expectPlaying(planningPose(BOOK, 1, 0, true, 0.5), 'idle', 0);
+    expectPlaying(planningPose(LENGTHS, 1, 0, false, 0.5), 'idle', 1);
+  });
+
+  it('lifts the label clear of the pose, and brings it down as idle fades in', () => {
+    const lift = (moment: number) => labelLift(planningPoseInto(newPose(), BOOK, 10, 0, false, moment), RISES);
+    expect(lift(1)).toBeCloseTo(0.9, 9);
+    expect(lift(1.9 + MOMENT_FADE / 3)).toBeCloseTo((0.9 * 2) / 3, 9);
+    expect(lift(-1)).toBe(0);
+  });
+
+  it('is no clip a model must have to play its others', () => {
+    expect(clipsNeeded(true)).not.toContain('moment');
+    expect(clipsNeeded(false)).not.toContain('moment');
   });
 });
 

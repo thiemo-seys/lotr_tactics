@@ -3,9 +3,13 @@ import math
 import os
 import sys
 
+import bpy
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [os.path.join(HERE, '..'), HERE]
-from kit import BOOK_BUDGET, V, finish, loft, part, unbound
+from book import stance
+from kit import BOOK_BUDGET, V, finish, loft, part
+from rig import hold, joint
 
 gandalf = importlib.import_module('gandalf')
 gear = importlib.import_module('gandalf-2')
@@ -52,15 +56,50 @@ def livery_mantle():
     gandalf.mantle(M['team'])
 
 
+CLOAK_BONES = {'cape': ('hips', 'cape_top', 'cape_fold'), 'cape_low': ('cape', 'cape_fold', 'cape_hem')}
+CLOAK_JOINTS = {'cape_top': V(0, 0.12, 0.8), 'cape_fold': V(0, 0.13, 0.46), 'cape_hem': V(0, 0.33, 0.02)}
+
+
+def rebound(name, follows):
+    for obj in bpy.context.scene.objects:
+        if not obj.name.startswith(name):
+            continue
+        obj.vertex_groups.clear()
+        for v in obj.data.vertices:
+            to = follows(v.co)
+            group = obj.vertex_groups.get(to) or obj.vertex_groups.new(name=to)
+            group.add([v.index], 1.0, 'REPLACE')
+
+
+def flowing_cloak():
+    for piece, to in (('hips', 'cape'), ('robe', 'cape_low')):
+        for name in (f'cloak-{piece}', f'lining-{piece}'):
+            rebound(name, lambda p, to=to: to)
+    for name, point in CLOAK_JOINTS.items():
+        joint(name, point)
+
+
 def raised(fist):
     gear.glamdring(fist, SWORD_UP)
+    tip = fist + (gear.GUARD + gear.BLADE_LENGTH) * SWORD_UP
+    hold('l', fist, tip, tip + V(0, -0.1, 0))
+
+
+def white_rider(arm=None):
+    rig = gandalf.build(sword=raised, grip=SWORD_UP, raised=arm, colours=WHITE, hat=bare_head, collar=livery_mantle,
+                        bowed=UPRIGHT)
+    flowing_cloak()
+    return rig
 
 
 def main():
-    gandalf.build(sword=raised, grip=SWORD_UP, raised=(L_ELBOW, L_FIST), colours=WHITE, hat=bare_head,
-                  collar=livery_mantle, bowed=UPRIGHT)
-    unbound()
-    finish('gandalf-3', budget=BOOK_BUDGET)
+    from character.book.gandalf import billowing
+
+    moment = stance(lambda: white_rider((L_ELBOW, L_FIST)))
+    rig = white_rider()
+    rig.bones.update(CLOAK_BONES)
+    rig.specs = billowing(rig.specs)
+    finish('gandalf-3', budget=BOOK_BUDGET, rig=rig.booked(moment))
 
 
 if __name__ == '__main__':

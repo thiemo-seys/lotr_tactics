@@ -4,7 +4,10 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [os.path.join(HERE, '..'), HERE]
-from kit import BOOK_BUDGET, V, finish, material, part, unbound
+from book import stance
+from character.book.beregond import captain
+from kit import BOOK_BUDGET, V, bone, finish, material, part
+from rig import joint
 
 beregond = importlib.import_module('beregond')
 guard = importlib.import_module('beregond-2')
@@ -45,6 +48,10 @@ PENNON_POINTS = [
     (0.23, 0.017, -0.006), (0.23, 0.161, -0.006),
     (0.32, 0.03, 0.008), (0.248, 0.09, 0.004), (0.32, 0.15, 0.008),
 ]
+PENNON_FOLD = 0.115
+PENNON_BONES = {'pennon_1': ('hand_l', 'pennon_foot', 'pennon_fold'),
+                'pennon_2': ('pennon_1', 'pennon_fold', 'pennon_end')}
+FLYING = {'pennon_1': (13, 0.0, 36), 'pennon_2': (24, 0.22, 10)}
 PENNON_FACES = [(0, 2, 3, 1), (2, 4, 5, 3), (4, 6, 7), (4, 7, 5), (5, 7, 8)]
 
 
@@ -67,18 +74,33 @@ def pennon():
     normal = d.cross(fly).normalized()
     foot = guard.L_FIST + PENNON_FOOT * d
     verts = [foot + u * fly + v * d + w * normal for u, v, w in PENNON_POINTS]
-    part('pennon', verts, PENNON_FACES, M['pennon'], outward=normal)
+    middle = 0.09 * d
+
+    def follows(p):
+        u = (p - foot).dot(fly) - (p - foot).dot(d) * d.dot(fly)
+        return None if u < 0.05 else 'pennon_1' if u < 0.17 else 'pennon_2'
+
+    with bone('hand_l', follows=follows):
+        part('pennon', verts, PENNON_FACES, M['pennon'], outward=normal)
+    for name, u in (('pennon_foot', 0.0), ('pennon_fold', PENNON_FOLD), ('pennon_end', 0.3)):
+        joint(name, foot + middle + u * fly)
 
 
 def captains_spear():
-    guard.spear_parts(SPEAR, SPEAR_BUTT)
+    guard.spear(SPEAR, SPEAR_BUTT)
     pennon()
 
 
+def company():
+    rig = beregond.build(spear=captains_spear, dress=white_company, helm=captain_helm, cloak=CLOAK)
+    rig.bones.update(PENNON_BONES)
+    return rig
+
+
 def main():
-    beregond.build(spear=captains_spear, dress=white_company, helm=captain_helm, cloak=CLOAK)
-    unbound()
-    finish('beregond-3', budget=BOOK_BUDGET)
+    moment = stance(company)
+    rig = company()
+    finish('beregond-3', budget=BOOK_BUDGET, rig=rig.booked(moment, flags=FLYING, adjust=captain))
 
 
 if __name__ == '__main__':

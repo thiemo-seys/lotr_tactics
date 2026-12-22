@@ -5,7 +5,9 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [os.path.join(HERE, '..'), HERE]
-from kit import BOOK_BUDGET, V, finish, linear, loft, material, mirror, on_surface, part, strand, tube, unbound
+from book import stance
+from kit import BOOK_BUDGET, V, finish, linear, loft, material, mirror, on_surface, part, strand, tube
+from rig import joint
 
 ringwraith = importlib.import_module('ringwraith')
 gear = importlib.import_module('ringwraith-2')
@@ -231,11 +233,24 @@ def open_chest():
     part('robe-chest', verts, faces, M['robe'], inside=ringwraith.around(V(0, 0.1, 0)))
 
 
+def build(knife, sword):
+    return ringwraith.build(sword=lambda: gear.long_sword(sword), blade=lambda: ringwraith.knife(knife),
+                            head=revealed, chest=open_chest)
+
+
+def mark_sword():
+    forearm = (ringwraith.L_WRIST - ringwraith.L_ELBOW).normalized()
+    grip = ringwraith.L_WRIST + gear.SWORD_FIST * forearm
+    joint('sword_grip', grip)
+    joint('sword_tip', grip + (gear.SWORD_GUARD + gear.SWORD_LENGTH) * gear.SWORD)
+    joint('sword_edge', grip + gear.SWORD.cross(V(0, 1, 0)).normalized())
+
+
 def main():
-    ringwraith.build(sword=lambda: gear.long_sword(DRAWN_SWORD), blade=lambda: ringwraith.knife(RAISED_KNIFE),
-                     head=revealed, chest=open_chest)
-    unbound()
-    finish('ringwraith-3', budget=BOOK_BUDGET)
+    moment = stance(lambda: build(RAISED_KNIFE, DRAWN_SWORD))
+    rig = build(ringwraith.KNIFE, gear.SWORD)
+    mark_sword()
+    finish('ringwraith-3', budget=BOOK_BUDGET, rig=rig.booked(moment))
 
 
 if __name__ == '__main__':

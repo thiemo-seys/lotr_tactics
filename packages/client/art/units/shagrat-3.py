@@ -3,9 +3,15 @@ import math
 import os
 import sys
 
+import bpy
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [os.path.join(HERE, '..'), HERE]
-from kit import BOOK_BUDGET, V, finish, loft, lump, material, part, tube, unbound
+from book import Stance
+from character.book.lurtz import rebound, trailing
+from character.book.shagrat import CLOTHS, red_blade
+from kit import BOOK_BUDGET, V, finish, loft, lump, material, part, tube
+from rig import joint
 
 shagrat = importlib.import_module('shagrat')
 gear = importlib.import_module('shagrat-2')
@@ -26,6 +32,10 @@ SHIRT = V(-0.215, 0.0, 0.004)
 SHIRT_RADII = (0.04, 0.062, 0.056)
 SHIRT_FALL = [(-0.2, -0.03, -0.035), (-0.215, 0.045, -0.035), (-0.205, 0.04, -0.13), (-0.19, -0.02, -0.11)]
 BROOCH = V(0.05, 0.0, 0.0)
+CAPE_TOP, CAPE_HEM, CAPE_BACK = V(0, 0.2, 1.0), V(0, 0.29, 0.62), 0.06
+TABARDS = {'front': (-1, V(0, -0.2, 0.68), V(0, -0.26, 0.38)), 'back': (1, V(0, 0.2, 0.68), V(0, 0.26, 0.39))}
+BONES = {'cape': ('spine', 'cape_top', 'cape_hem'), 'tabard_front': ('hips', 'tabard_front_top', 'tabard_front_hem'),
+         'tabard_back': ('hips', 'tabard_back_top', 'tabard_back_hem')}
 BROOCH_LEAF = [(0.0, 0.03), (0.016, 0.0), (0.0, -0.03), (-0.016, 0.0)]
 
 
@@ -88,10 +98,25 @@ def bundle():
         brooch()
 
 
+def loose_cloth():
+    top = shagrat.hunched(CAPE_TOP)
+    rebound('cape', 'cape', lambda p: p.z < top.z + 0.03 and p.y > CAPE_BACK)
+    for name in [o.name for o in bpy.data.objects if o.name.startswith('bundle')]:
+        rebound(name, 'cape', lambda p: True)
+    joint('cape_top', top)
+    joint('cape_hem', shagrat.hunched(CAPE_HEM))
+    for name, (side, high, low) in TABARDS.items():
+        rebound(f'tabard-{side}', f'tabard_{name}', lambda p: p.z < 0.66)
+        joint(f'tabard_{name}_top', shagrat.hunched(high))
+        joint(f'tabard_{name}_hem', shagrat.hunched(low))
+
+
 def main():
-    shagrat.build(helm=gear.helm, bundle=bundle)
-    unbound()
-    finish('shagrat-3', budget=BOOK_BUDGET)
+    rig = shagrat.build(helm=gear.helm, bundle=bundle)
+    loose_cloth()
+    rig.bones.update(BONES)
+    rig.specs = trailing(rig.specs, CLOTHS)
+    finish('shagrat-3', budget=BOOK_BUDGET, rig=rig.booked(Stance(), adjust=red_blade))
 
 
 if __name__ == '__main__':

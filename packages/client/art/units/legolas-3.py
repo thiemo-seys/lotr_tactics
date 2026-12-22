@@ -4,13 +4,13 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [os.path.join(HERE, '..'), HERE]
-from kit import BOOK_BUDGET, V, finish, material, unbound
+from book import stance
+from kit import BOOK_BUDGET, V, finish, material
 
 legolas = importlib.import_module('legolas')
 gear = importlib.import_module('legolas-2')
 M = legolas.M
 
-AIM_YAW = 56
 GALADHRIM_BOW = 0xE6D7B2
 ELF_HAIR = 0xF3F1EB
 
@@ -19,13 +19,14 @@ AT_SARN_GEBIR = legolas.Stance(
     hips=-12,
     head=38,
     pitch=11,
+    aim=56,
     rise=16,
     cant=6,
     anchor=V(-0.02, -0.105, 1.16),
-    reach=0.6,
-    draw=0.6,
+    reach=0.57,
+    draw=0.5,
     rest=0.045,
-    point=0.07,
+    point=0.005,
     elbow=V(-0.33, 0.17, 0.1),
 )
 
@@ -51,6 +52,7 @@ BOW_WIDTH = 1.1
 GRIP_HALF = 0.12
 GRIP_COLLARS = ((-0.165, -0.12), (0.12, 0.165))
 STRUNG = 0.755
+STRUNG_BACK = 0.33
 LIMB_LEAVES = [(0.2, 0.33, 0.016), (0.36, 0.47, 0.013)]
 
 
@@ -74,10 +76,10 @@ def limb_leaf(aim, name, u0, u1, width):
 
 
 def main():
-    legolas.AIM_YAW = AIM_YAW
-    legolas.build(quiver=gear.quiver, stance=AT_SARN_GEBIR, bow=bow_of_the_galadhrim)
-    unbound()
-    finish('legolas-3', budget=BOOK_BUDGET)
+    legolas.STRING_BACK = STRUNG_BACK
+    moment = stance(lambda: legolas.build(quiver=gear.quiver, stance=AT_SARN_GEBIR, bow=bow_of_the_galadhrim))
+    rig = legolas.build(quiver=gear.quiver, bow=bow_of_the_galadhrim)
+    finish('legolas-3', budget=BOOK_BUDGET, rig=rig.booked(moment))
 
 
 if __name__ == '__main__':

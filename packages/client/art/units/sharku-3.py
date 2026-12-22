@@ -9,8 +9,10 @@ from mathutils import Vector
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [os.path.join(HERE, '..'), HERE]
+from book import stance
 from gorbag import cast, on_front, triangles
-from kit import MOUNTED_BOOK_BUDGET, WOOD, V, cone, finish, loft, material, part, tube, unbound
+from kit import MOUNTED_BOOK_BUDGET, WOOD, V, bone, cone, finish, loft, material, part, tube
+from rig import joint
 
 sharku = importlib.import_module('sharku')
 gear = importlib.import_module('sharku-2')
@@ -217,12 +219,15 @@ def shoulder_plates():
 
 def war_harness():
     before = set(bpy.context.scene.objects)
-    war_collar()
-    chanfron()
+    with bone('mount_neck'):
+        war_collar()
+    with bone('mount_head'):
+        chanfron()
     for obj in sharku.new_objects(before):
         for v in obj.data.vertices:
             v.co = sharku.turned(v.co)
-    shoulder_plates()
+    with bone('mount_body'):
+        shoulder_plates()
 
 
 POLE = V(0.16, 0.1, 0)
@@ -237,6 +242,10 @@ FLAG = [
 ]
 FLAG_NOTCH = 0.32
 FLAG_HAND = (0.18, 1.425, 0.24)
+FLAG_HINGES = (0.05, 0.31)
+FLAG_BONES = {'pole': ('hips', 'pole_foot', 'pole_top'), 'flag_1': ('pole', 'flag_root', 'flag_fold'),
+              'flag_2': ('flag_1', 'flag_fold', 'flag_end')}
+FLYING = {'flag_1': (10, 0.0, 45), 'flag_2': (18, 0.2, 16)}
 
 
 def flag_point(u, lift, z):
@@ -244,31 +253,57 @@ def flag_point(u, lift, z):
 
 
 def standard():
+    with bone('pole'):
+        pole()
+    flag()
+
+
+def pole():
     foot, top = V(POLE.x, POLE.y, POLE_FOOT), V(POLE.x, POLE.y, POLE_TOP)
     tube('pole', foot, top, [(0, 0.017), (1, 0.015)], paint('wood'), n=4, phase=45)
     cone('pole-point', top - V(0, 0, 0.01), top + V(0, 0, 0.09), 0.026, M['trim'], n=4, phase=45,
          back=top - V(0, 0, 0.04))
     tube('pole-cup', foot - V(0, 0, 0.02), foot + V(0, 0, 0.08), [(0, 0.026), (1, 0.03)], M['leather'], n=4,
          phase=45)
+    joint('pole_foot', foot)
+    joint('pole_top', top)
+
+
+def flag():
+    def panel(p):
+        u = (p - POLE).dot(FLY)
+        return 'pole' if u < FLAG_HINGES[0] else 'flag_1' if u < FLAG_HINGES[1] else 'flag_2'
+
     columns = []
     for k, (u, lift, zs) in enumerate(FLAG):
         us = [u, FLAG_NOTCH if k == len(FLAG) - 1 else u, u]
         columns.append([flag_point(c, lift, z) for c, z in zip(us, zs)])
     verts, faces, _ = loft(columns, closed=False)
-    part('banner', verts, faces, paint('banner'), outward=FRONT)
+    with bone('pole', follows=panel):
+        part('banner', verts, faces, paint('banner'), outward=FRONT)
     (u0, l0, _), (u1, l1, _) = FLAG[1], FLAG[2]
     along = (flag_point(u1, l1, 0) - flag_point(u0, l0, 0)).normalized()
     face = along.cross(V(0, 0, 1))
     u, z, size = FLAG_HAND
     centre = flag_point(u, l0 + (l1 - l0) * (u - u0) / (u1 - u0), z)
-    white_hand('banner-hand-front', centre, face, V(0, 0, 1), size)
-    white_hand('banner-hand-back', centre, -face, V(0, 0, 1), size)
+    with bone('flag_1'):
+        white_hand('banner-hand-front', centre, face, V(0, 0, 1), size)
+        white_hand('banner-hand-back', centre, -face, V(0, 0, 1), size)
+    for name, u in (('flag_root', FLAG[0][0]), ('flag_fold', FLAG[2][0]), ('flag_end', FLAG[-1][0])):
+        joint(name, flag_point(u, 0.0, z))
+
+
+def build():
+    for name in PAINTS:
+        M.pop(name, None)
+    return sharku.build(shield=war_shield, helm=helm, harness=war_harness, standard=standard)
 
 
 def main():
-    sharku.build(shield=war_shield, helm=helm, harness=war_harness, standard=standard)
-    unbound()
-    finish('sharku-3', budget=MOUNTED_BOOK_BUDGET)
+    moment = stance(build)
+    rig = build()
+    rig.bones.update(FLAG_BONES)
+    finish('sharku-3', budget=MOUNTED_BOOK_BUDGET, rig=rig.booked(moment, flags=FLYING))
 
 
 if __name__ == '__main__':

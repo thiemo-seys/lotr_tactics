@@ -4,7 +4,9 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [os.path.join(HERE, '..'), HERE]
-from kit import BOOK_BUDGET, V, bone, box, finish, icosphere, loft, material, part, unbound
+from book import stance
+from clips import fit, made
+from kit import BOOK_BUDGET, V, bone, box, finish, icosphere, loft, material, part
 
 bilbo = importlib.import_module('bilbo')
 gear = importlib.import_module('bilbo-2')
@@ -77,6 +79,11 @@ UP = V(0, 0, 1)
 def arkenstone(sleeves):
     fist, forearm = bilbo.arm('left', bilbo.L_SHOULDER, L_ELBOW, L_WRIST, None, sleeves)
     ahead = (forearm - forearm.dot(UP) * UP).normalized()
+    with bone('hand_l'):
+        palm_up(ahead)
+
+
+def palm_up(ahead):
     across = UP.cross(ahead)
     palm = L_WRIST + 0.034 * ahead + 0.004 * UP
     box('palm', palm, [ahead, across, UP], PALM, M['skin'], 0.9)
@@ -93,6 +100,8 @@ def arkenstone(sleeves):
 R_ELBOW, R_WRIST = V(-0.235, -0.02, 0.39), V(-0.275, -0.14, 0.33)
 STING = V(-0.7, -0.62, 0.35).normalized()
 STING_LENGTH = 0.33
+CLEARANCE = 0.003
+LIFTS = 20
 SLEEVES = ('mithril', 'shirt', 'shirt')
 
 
@@ -100,10 +109,35 @@ def sting(fist, along):
     return gear.sting(fist, along, STING_LENGTH)
 
 
+def dressed(sword=None):
+    return bilbo.build(blade=sting, coat=coat, sleeves=SLEEVES, hand=arkenstone, sword=sword)
+
+
+def clear_of_ground(rig, spec):
+    clip = made(rig, 'stun', spec)
+
+    def pose(f):
+        ch = clip.pose(f)
+        for _ in range(LIFTS):
+            low = rig.lowest(ch, ['hand_r'])
+            if low >= 0:
+                break
+            up = rig.solve(ch)['spine'].turn.inverted() @ V(0, 0, CLEARANCE - low)
+            ch['hand_r_at'] = ch['hand_r_at'] + up
+        return ch
+
+    return clip.with_pose(pose)
+
+
+def held_up(rig):
+    fitted = fit({name: rig.specs[name] for name in ('stun', 'death')}, between=True)
+    rig.specs.update(fitted, stun=lambda rig: clear_of_ground(rig, fitted['stun']))
+    return rig
+
+
 def main():
-    bilbo.build(blade=sting, coat=coat, sleeves=SLEEVES, hand=arkenstone, sword=(R_ELBOW, R_WRIST, STING))
-    unbound()
-    finish('bilbo-3', budget=BOOK_BUDGET)
+    moment = stance(lambda: dressed((R_ELBOW, R_WRIST, STING)))
+    finish('bilbo-3', budget=BOOK_BUDGET, rig=held_up(dressed()).booked(moment))
 
 
 if __name__ == '__main__':

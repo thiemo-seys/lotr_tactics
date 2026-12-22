@@ -7,7 +7,11 @@ import bpy
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [os.path.join(HERE, '..'), HERE]
-from kit import BOOK_BUDGET, V, box, cone, finish, loft, material, part, tube, unbound
+from book import Stance
+from character.book.gorbag import CLOTHS, toppling
+from character.book.lurtz import rebound, trailing
+from kit import BOOK_BUDGET, V, bone, box, cone, finish, loft, material, part, tube
+from rig import joint
 
 gorbag = importlib.import_module('gorbag')
 gear = importlib.import_module('gorbag-2')
@@ -33,6 +37,12 @@ FLAG = [
     (0.38, 0.016, 1.555, 1.19),
 ]
 FLAG_NOTCH = 0.3
+FLAG_ROOT, FLAG_FOLD, FLAG_END, FLAG_MIDDLE = 0.02, 0.23, 0.38, 1.385
+FLAG_BONES = {'pole': ('spine', 'pole_foot', 'pole_top'), 'flag_1': ('pole', 'flag_root', 'flag_fold'), 'flag_2': ('flag_1', 'flag_fold', 'flag_end')}
+FLYING = {'flag_1': (15, 0.0, -38), 'flag_2': (20, 0.2, -12)}
+FLAPS = {'front': (V(0, -0.142, 0.47), V(0, -0.172, 0.2)), 'back': (V(0, 0.19, 0.52), V(0, 0.22, 0.22))}
+FLAP_BONES = {'flap_front': ('hips', 'flap_front_top', 'flap_front_hem'),
+              'flap_back': ('hips', 'flap_back_top', 'flap_back_hem')}
 EMBLEM = (0.19, 1.385)
 EMBLEM_R = 0.095
 EMBLEM_SIDES = 10
@@ -97,7 +107,20 @@ def banner():
         middle = FLAG_NOTCH if k == len(FLAG) - 1 else u
         columns.append([on_flag(u, high), on_flag(middle, (high + low) / 2), on_flag(u, low)])
     verts, faces, _ = loft(columns, closed=False)
-    part('banner', verts, faces, M['banner'], outward=V(0, -1, 0))
+
+    def panel(p):
+        u = POLE.x - p.x
+        return 'pole' if u < FLAG_ROOT + 0.01 else 'flag_1' if u < FLAG[-1][0] - 0.09 else 'flag_2'
+
+    with bone('pole', follows=panel):
+        part('banner', verts, faces, M['banner'], outward=V(0, -1, 0))
+    for name, u in (('flag_root', FLAG_ROOT), ('flag_fold', FLAG_FOLD), ('flag_end', FLAG_END)):
+        joint(name, on_flag(u, FLAG_MIDDLE))
+    with bone('flag_1'):
+        devices()
+
+
+def devices():
 
     cu, cz = EMBLEM
 
@@ -119,15 +142,30 @@ def banner():
 def standard():
     make_materials()
     mail_shirt()
-    pole()
+    with bone('pole', follows=lambda p: 'spine' if p.y < POLE.y - 0.03 else None):
+        pole()
+    joint('pole_foot', V(POLE.x, POLE.y, POLE_FOOT))
+    joint('pole_top', V(POLE.x, POLE.y, POLE_TOP))
     banner()
+
+
+def loose_cloth():
+    for side, (top, hem) in FLAPS.items():
+        rebound(f'loincloth-{side}', f'flap_{side}', lambda p, z=top.z: p.z < z - 0.01)
+        joint(f'flap_{side}_top', top)
+        joint(f'flap_{side}_hem', hem)
+    for name in [o.name for o in bpy.data.objects if o.name.startswith('badge')]:
+        rebound(name, 'flap_front', lambda p: True)
 
 
 def main():
     gorbag.AIM_YAW = AIM_YAW
-    gorbag.build(helm=gear.helm, bow_length=BOW_LENGTH, standard=standard)
-    unbound()
-    finish('gorbag-3', budget=BOOK_BUDGET)
+    rig = gorbag.build(helm=gear.helm, bow_length=BOW_LENGTH, standard=standard)
+    loose_cloth()
+    rig.bones.update({**FLAG_BONES, **FLAP_BONES})
+    specs = trailing(rig.specs, CLOTHS)
+    rig.specs = {**specs, **toppling({'death': specs['death']})}
+    finish('gorbag-3', budget=BOOK_BUDGET, rig=rig.booked(Stance(), flags=FLYING))
 
 
 if __name__ == '__main__':

@@ -66,29 +66,33 @@ def croup_row(shape, y, off, left_hem, left_flare, right_hem, right_flare, fold)
     return [p + (fold if i % 2 else -0.3 * fold) * V(p.x, 0, p.z - centre.z).normalized() for i, p in enumerate(row)]
 
 
-def cloak():
-    rows = [back_row(*level) for level in CLOAK_BACK] + [croup_row(*level) for level in CLOAK_CROUP]
+def draped_rows():
+    return [back_row(*level) for level in CLOAK_BACK] + [croup_row(*level) for level in CLOAK_CROUP]
+
+
+def cloak(rows=None, row_bones=CLOAK_BONES, inside=None):
+    rows = rows or draped_rows()
     verts, faces, _ = loft(rows, closed=False)
     width = N_CLOAK
-    bones = [b for b in CLOAK_BONES for _ in range(width)]
+    bones = [b for b in row_bones for _ in range(width)]
     for r, drop in zip(range(len(CLOAK_BACK) - 1, len(rows) - 1), CLOAK_DAGS):
         for i in (0, width - 1):
             a, b = r * width + i, (r + 1) * width + i
             verts.append((verts[a] + verts[b]) / 2 - V(0, 0, drop))
             faces.append((a, b, len(verts) - 1))
-            bones.append(CLOAK_BONES[r + 1])
+            bones.append(row_bones[r + 1])
     last = (len(rows) - 1) * width
     for i, reach in CLOAK_TAILS:
         a, b = verts[last + i], verts[last + i + 1]
         verts.append((a + b) / 2 + V(0, reach, -0.5 * reach))
         faces.append((last + i, last + i + 1, len(verts) - 1))
-        bones.append(CLOAK_BONES[-1])
+        bones.append(row_bones[-1])
 
     def follows(p):
         return bones[min(range(len(verts)), key=lambda k: (verts[k] - p).length_squared)]
 
     with bone('cape', follows=follows):
-        part('cloak', verts, faces, M['team'], inside=nearest_on_polyline(CLOAK_INSIDE))
+        part('cloak', verts, faces, M['team'], inside=inside or nearest_on_polyline(CLOAK_INSIDE))
 
 
 def main():

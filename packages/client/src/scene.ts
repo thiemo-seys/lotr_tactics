@@ -18,7 +18,7 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { CSS2DObject, CSS2DRenderer } from 'three/addons/renderers/CSS2DRenderer.js';
 import { ArenaStage } from './arena.js';
-import { fightFacing, fightPoseInto, labelLift, newPose, planningPoseInto, sinkDelay } from './animation.js';
+import { fightFacing, fightPoseInto, labelLift, newPose, planningPoseInto, sinkDelay, type PoseHeights } from './animation.js';
 import { Animator } from './animator.js';
 import { HEX_RADIUS, benchToWorld, hexToWorld, placeAtPoint, type Point } from './layout.js';
 import type { Box } from './tip-place.js';
@@ -48,7 +48,7 @@ import { Battlefield } from './terrain.js';
 import { dressBench } from './bench.js';
 import { gridMaterial, gridColour } from './grid.js';
 import { LABEL, LARGE_PAWN_SCALE, MINOR_PAWN_SCALE } from './stars.js';
-import { StarUps, drawnStar, newStarUpFrame, starUpInto, type PlayerUnits, type StarUp } from './starup.js';
+import { StarUps, drawnStar, newStarUpFrame, starUpInto, type PlayerUnits, type StarUp, type StarUpFrame } from './starup.js';
 import { FloatView } from './ui/float.js';
 import { CalloutView } from './ui/callouts.js';
 import { UnitLabel } from './ui/labels.js';
@@ -94,7 +94,7 @@ interface StarUpParts {
   old: Body | null;
   shell: Shell | null;
   shellMaterial: THREE.MeshStandardMaterial | null;
-  held: number;
+  frame: StarUpFrame;
 }
 
 interface TextView extends EffectView {
@@ -110,7 +110,7 @@ interface Body {
   readonly unitId: UnitState['unitId'] | null;
   readonly star: Star | null;
   readonly labelHeight: number;
-  readonly labelRise: number;
+  readonly labelRises: PoseHeights;
   readonly chest: number;
   readonly aim: number;
   readonly bow: BowShot | null;
@@ -834,7 +834,7 @@ export class FightScene {
         const pose = fightPoseInto(this.pose, playback, id, animator.lengths, effects.poseTime(id), still);
         animator.pose(pose);
         animator.hide(BOULDER_BONE, effects.boulderHidden(id));
-        labelHeight += labelLift(pose, body.labelRise);
+        labelHeight += labelLift(pose, body.labelRises);
       }
       view.label.position.y = labelHeight;
       let opacity = 1;
@@ -854,15 +854,15 @@ export class FightScene {
     for (const view of this.planning.values()) {
       this.shadows.cast(view, 1);
       const parts = view.starUp;
-      const time = parts === null ? seconds : seconds - parts.held;
+      const time = parts === null ? seconds : seconds - parts.frame.held;
       const { animator } = view.body;
       if (animator !== null) {
-        animator.pose(planningPoseInto(this.pose, animator.lengths, time, view.key, still));
+        animator.pose(planningPoseInto(this.pose, animator.lengths, time, view.key, still, parts?.frame.moment));
+        view.label.position.y = view.body.labelHeight + labelLift(this.pose, view.body.labelRises);
         idlers++;
       }
       if (parts === null) continue;
-      const old = parts.old?.animator;
-      if (old != null) old.pose(planningPoseInto(this.pose, old.lengths, time, view.key, still));
+      parts.old?.animator?.pose(planningPoseInto(this.pose, parts.old.animator.lengths, time, view.key, still));
       parts.shell?.follow();
     }
     this.idlers = idlers;
@@ -893,8 +893,8 @@ export class FightScene {
 
   private showStarUp(view: UnitView, pieces: StarUpPieces): void {
     const { starUp, frame: f } = pieces;
-    const parts = (view.starUp ??= { old: null, shell: null, shellMaterial: null, held: 0 });
-    parts.held = f.held;
+    const parts = (view.starUp ??= { old: null, shell: null, shellMaterial: null, frame: f });
+    parts.frame = f;
     if (f.star !== view.star) this.restar(view, f.star);
     if (f.oldFade >= 0) {
       if (parts.old === null) {
@@ -1208,7 +1208,7 @@ function pawnBody(scale: number): Body {
     unitId: null,
     star: null,
     labelHeight: LABEL.height * scale,
-    labelRise: 0,
+    labelRises: { victory: 0, moment: 0 },
     chest: PAWN_CHEST * scale,
     aim: 0,
     bow: null,
@@ -1242,7 +1242,7 @@ function modelBody(copy: ModelCopy, unitId: UnitState['unitId'], star: Star): Bo
     unitId,
     star,
     labelHeight: copy.labelHeight,
-    labelRise: copy.labelRise,
+    labelRises: copy.labelRises,
     chest: copy.chest,
     aim: copy.aim,
     bow: copy.bow,

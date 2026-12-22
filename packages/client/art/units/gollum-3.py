@@ -2,20 +2,19 @@ import importlib
 import os
 import sys
 
-import bpy
-from mathutils import Matrix, Vector
+from mathutils import Vector
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [os.path.join(HERE, '..'), HERE]
-from kit import BOOK_BUDGET, V, ellipse, finish, loft, material, nearest_on_line, part, unbound
+from book import stance
+from kit import BOOK_BUDGET, V, bone, finish, loft, material, nearest_on_line, part
+from rig import joint
 
 gollum = importlib.import_module('gollum')
 M = gollum.M
 
 FISH = 0x55584A
 BELLY = 0xD4D4C9
-ROCK = 0x6F6B63
-WET = 0x4E4B46
 GLARE = 1.6
 
 
@@ -23,8 +22,6 @@ def make_materials():
     M.update(
         fish=material('fish', FISH, roughness=0.4),
         belly=material('belly', BELLY, roughness=0.35),
-        rock=material('rock', ROCK, roughness=0.7),
-        wet=material('wet', WET, roughness=0.45),
     )
 
 
@@ -103,65 +100,53 @@ RIGHT_POLE = V(-0.5, 0.1, -0.4)
 HEAD_OUT = 0.03
 
 
+FISH_BONES = {'fish': ('head', 'fish_snout', 'fish_tail'), 'catch': ('hips', 'catch_snout', 'catch_tail')}
+
+
+def marked(name, snout, tail):
+    joint(f'{name}_snout', snout)
+    joint(f'{name}_tail', tail)
+
+
 def bitten(mouth):
     make_materials()
     length, offset, along, back = BITTEN
     along = along.normalized()
     middle = mouth + offset
-    fish('fish-bitten', middle - 0.5 * length * along, middle + 0.5 * length * along, back)
+    snout, tail = middle - 0.5 * length * along, middle + 0.5 * length * along
+    with bone('fish'):
+        fish('fish-bitten', snout, tail, back)
+    marked('fish', snout, tail)
 
 
-def held(shift):
-    fist, hang, back, length, deep, _ = HELD
-    hang = hang.normalized()
-    snout = fist + shift - HEAD_OUT * hang
-    fish('fish-held', snout, snout + length * hang, back, deep)
+TUCKED = V(0.13, 0.19, 0.27), V(-1.0, 0.1, 0.25), V(0.0, -0.3, 1.0)
 
 
-LIFT = 0.19
-ROCK_MIDDLE = V(0.02, 0.0, 0.0)
-ROCK_RINGS = [(0.0, 0.41, 0.37), (0.07, 0.42, 0.38), (0.13, 0.4, 0.35), (0.19, 0.32, 0.27)]
-ROCK_JAG = [1.0, 0.92, 1.06, 0.95, 1.03, 0.9, 1.05, 0.96, 1.02, 0.93]
-ROCK_CROWN = 0.205
-WET_BANDS = (0,)
+def caught(snout, along, back):
+    _, _, _, length, deep, _ = HELD
+    snout = snout + gollum.SHIFT
+    tail = snout + length * along.normalized()
+    with bone('catch'):
+        fish('fish-held', snout, tail, back, deep)
+    marked('catch', snout, tail)
 
 
-def rock():
-    n = len(ROCK_JAG)
-    rings = []
-    for k, (z, rx, ry) in enumerate(ROCK_RINGS):
-        cx, cy = ROCK_MIDDLE.x, ROCK_MIDDLE.y
-        ring = ellipse(cx, cy, z, rx, ry, n, 10 + 14 * k)
-        jag = ROCK_JAG[k:] + ROCK_JAG[:k]
-        rings.append([V(cx + j * (p.x - cx), cy + j * (p.y - cy), p.z) for p, j in zip(ring, jag)])
-    verts, faces, bands = loft(rings)
-    mats = [1 if b in WET_BANDS else 0 for b in bands]
-    crown = len(verts)
-    verts.append(ROCK_MIDDLE + V(0, 0, ROCK_CROWN))
-    last = (len(rings) - 1) * n
-    faces += [(last + i, last + (i + 1) % n, crown) for i in range(n)]
-    mats += [0] * n
-    part('rock', verts, faces, [M['rock'], M['wet']], mats, inside=ROCK_MIDDLE + V(0, 0, 0.08))
-
-
-def move(offset):
-    for obj in bpy.context.scene.objects:
-        obj.data.transform(Matrix.Translation(offset))
-
-
-def main():
-    fist, _, _, _, _, through = HELD
+def feasting():
+    fist, hang, back, _, _, through = HELD
     gollum.build(stance=STANCE, mouthful=bitten, pose={
         'left': (L_WRIST, L_AHEAD, L_UP, gollum.CLAW, gollum.CLAW_THUMB, V(0.7, 0.3, 0.12)),
         'right': right_hand(fist, through, RIGHT_POLE),
     })
-    unbound()
-    held(gollum.SHIFT)
+    caught(fist - HEAD_OUT * hang.normalized(), hang, back)
+
+
+def main():
+    moment = stance(feasting)
+    rig = gollum.build(mouthful=bitten)
+    caught(*TUCKED)
     M['eyes'].node_tree.nodes['Principled BSDF'].inputs['Emission Strength'].default_value = GLARE
-    move(V(0, 0, LIFT) - gollum.SHIFT)
-    rock()
-    move(-ROCK_MIDDLE)
-    finish('gollum-3', budget=BOOK_BUDGET)
+    rig.bones.update(FISH_BONES)
+    finish('gollum-3', budget=BOOK_BUDGET, rig=rig.booked(moment))
 
 
 if __name__ == '__main__':

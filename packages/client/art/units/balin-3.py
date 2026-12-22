@@ -5,7 +5,10 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [os.path.join(HERE, '..'), HERE]
-from kit import BOOK_BUDGET, V, cone, finish, loft, material, mirror, part, unbound
+from book import stance
+from character.book.balin import CLOTHS, TAILS, hung, lord_of_moria
+from kit import BOOK_BUDGET, V, bone, cone, finish, loft, material, mirror, part
+from rig import joint
 
 balin = importlib.import_module('balin')
 M = balin.M
@@ -38,15 +41,25 @@ HAUBERK = [
     (0.79, 0.144, 0.12, 0.02),
 ]
 HEM_DAG = 0.03
+SKIRT_LEVELS = 6
+TUCKED = [(0.38, 0.236, 0.2, -0.005), (0.515, 0.297, 0.248, -0.004)]
+
+
+def mail(name, bone_name, levels, first, dagged=False):
+    rings = [balin.coat_ring(*level, 0.0) for level in levels]
+    for i, p in enumerate(rings[0]):
+        p.z -= HEM_DAG * (i % 2) if dagged else 0.0
+    verts, faces, bands = loft(rings)
+    with bone(bone_name):
+        part(name, verts, faces, [M['mithril'], M['mail']], [(b + first) % 2 for b in bands],
+             inside=lambda c: V(0, 0, c.z))
 
 
 def hauberk(belt=True):
-    rings = [balin.coat_ring(*level, 0.0) for level in HAUBERK]
-    for i, p in enumerate(rings[0]):
-        p.z -= HEM_DAG * (i % 2)
-    verts, faces, bands = loft(rings)
-    part('hauberk', verts, faces, [M['mithril'], M['mail']], [b % 2 for b in bands],
-         inside=lambda c: V(0, 0, c.z))
+    mail('hauberk-skirt', 'hips', HAUBERK[:SKIRT_LEVELS], 0, dagged=True)
+    mail('hauberk', 'spine', TUCKED + HAUBERK[SKIRT_LEVELS:], 4)
+    joint('pelvis', balin.PELVIS)
+    joint('waist', balin.WAIST)
 
 
 def hauberk_at(z):
@@ -69,6 +82,11 @@ CLASP = 0.4
 
 
 def girdle():
+    with bone('hips'):
+        girdle_parts()
+
+
+def girdle_parts():
     rings = []
     for z, grow, front in GIRDLE:
         coat = hauberk_at(z)
@@ -116,6 +134,11 @@ def mantle_ring(z, rx, ry, cy, gap, fold):
 
 
 def mantle():
+    with bone('spine'):
+        mantle_parts()
+
+
+def mantle_parts():
     rings = [mantle_ring(*level) for level in MANTLE]
     verts, faces, _ = loft(rings, closed=False)
     part('mantle', verts, faces, M['coat'], inside=V(0, 0.025, 0.62))
@@ -183,11 +206,36 @@ BEARD_END = [(0.07, -0.212, 0.27), (0.068, -0.26, 0.2), (0.066, -0.288, 0.168), 
              (0.022, -0.292, 0.24), (0.0, -0.3, 0.29)]
 
 
+FLAG_BONES = {'flag': ('hand_l', 'flag_bar', 'flag_foot'), 'flag_tail': ('flag', 'flag_fold', 'flag_end')}
+FLAG_FOLD_U = 0.25
+
+
+def cloth(p):
+    if p.z > balin.FLAG_ROWS[0] - 0.01:
+        return 'hand_l'
+    return 'flag_tail' if p.x - balin.POLE.x > FLAG_FOLD_U else 'flag'
+
+
+def flag_joints():
+    top, middle, foot = balin.FLAG_ROWS
+    for name, u, z in (('flag_bar', balin.FLAG_TAIL / 2, top), ('flag_foot', balin.FLAG_TAIL / 2, foot),
+                       ('flag_fold', balin.FLAG_U[2], middle), ('flag_end', balin.FLAG_TAIL, foot)):
+        joint(name, balin.POLE + V(u, 0, z))
+
+
+def lord():
+    rig = balin.build(girdle=girdle, coat=hauberk, dress=dress, mantle=mantle, crown=crown,
+                      beard_rows=balin.BEARD_ROWS[:-1] + [BEARD_END], cloth=cloth)
+    flag_joints()
+    rig.bones.update(FLAG_BONES)
+    rig.specs = hung(rig.specs, CLOTHS, TAILS)
+    return rig
+
+
 def main():
-    balin.build(girdle=girdle, coat=hauberk, dress=dress, mantle=mantle, crown=crown,
-                beard_rows=balin.BEARD_ROWS[:-1] + [BEARD_END])
-    unbound()
-    finish('balin-3', budget=BOOK_BUDGET)
+    moment = stance(lord)
+    rig = lord()
+    finish('balin-3', budget=BOOK_BUDGET, rig=rig.booked(moment, adjust=lord_of_moria))
 
 
 if __name__ == '__main__':
