@@ -5,12 +5,15 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [os.path.join(HERE, '..'), HERE]
-from kit import BOOK_BUDGET, V, finish, loft, lump, material, part, unbound
+from book import stance
+from clips import made, placed
+from kit import BOOK_BUDGET, V, bone, finish, loft, lump, material, part
+from mathutils import Quaternion
+from rig import joint
 
 haldir = importlib.import_module('haldir')
 M = haldir.M
 
-AIM_YAW = 50
 TUNIC = 0xA3AAA4
 GEM = 0xF4F2EA
 ELANOR = 0xD8C47E
@@ -18,13 +21,8 @@ NIPHREDIL = 0xECEEE4
 GRASS = 0x6E7D58
 
 GREAT_BOW = tuple((1.12 * u, 1.1 * w, 1.03 * t) for u, w, t in haldir.STAVE)
-AT_CERIN_AMROTH = haldir.Draw(
-    nock=V(-0.065, -0.085, 1.19),
-    stations=GREAT_BOW,
-    strung=0.722,
-    grip=0.112,
-    collars=((-0.15, -0.112), (0.112, 0.15)),
-)
+ON_GUARD = haldir.Draw(stations=GREAT_BOW, strung=0.722, grip=0.112, collars=((-0.15, -0.112), (0.112, 0.15)))
+AT_CERIN_AMROTH = ON_GUARD._replace(nock=V(-0.065, -0.085, 1.19))
 TO_THE_ANKLES = haldir.CLOAK + [(0.08, 0.22, 0.3, 0.252, 0.08, (343, 535), 0.056)]
 
 CIRCLET = [(0, 31), (30, 34), (60, 40), (90, 44), (120, 46), (150, 47), (180, 47)]
@@ -103,20 +101,50 @@ def flowers():
     M['niphredil'] = material('niphredil', NIPHREDIL, roughness=0.7)
     M['grass'] = material('grass', GRASS, roughness=0.9)
     for t, (middle, size, blooms) in enumerate(TUFTS):
-        tuft = lump(f'tuft-{t}', middle, size, M['grass'], seed=t + 1, rough=0.3)
-        for v in tuft.data.vertices:
-            v.co.z = max(v.co.z, 0.0)
-        for k, (x, y, kind, high, lean) in enumerate(blooms):
-            flower(f'flower-{t}-{k}', middle + V(x, y, 0), kind, high, lean)
+        with bone(f'tuft_{t}'):
+            tuft = lump(f'tuft-{t}', middle, size, M['grass'], seed=t + 1, rough=0.3)
+            for v in tuft.data.vertices:
+                v.co.z = max(v.co.z, 0.0)
+            for k, (x, y, kind, high, lean) in enumerate(blooms):
+                flower(f'flower-{t}-{k}', middle + V(x, y, 0), kind, high, lean)
+        joint(f'tuft_{t}_root', middle)
+        joint(f'tuft_{t}_top', middle + V(0, 0, 0.1))
+
+
+TUFT_BONES = {f'tuft_{t}': ('root', f'tuft_{t}_root', f'tuft_{t}_top') for t in range(len(TUFTS))}
+UNDER_TUNIC = {'tuft_0': ('hips', V(0, 0.01, 0.68)), 'tuft_1': ('spine', V(0, 0.01, 0.86))}
+ENDWISE = Quaternion((0, 0, 1), 0.0)
+
+
+def leaving_the_flowers(spec):
+    def moving(rig):
+        clip = made(rig, 'move', spec)
+
+        def hidden(f):
+            ch = clip.pose(f)
+            motions = rig.solve(ch)
+            for tuft, (inside, at) in UNDER_TUNIC.items():
+                placed(rig, ch, tuft, motions[inside](at), motions[inside].turn @ ENDWISE)
+            return ch
+
+        return clip.with_pose(hidden)
+
+    return moving
+
+
+def build(draw):
+    rig = haldir.build(circlet=circlet, brooch=mallorn_brooch, cloak_levels=TO_THE_ANKLES, draw=draw)
+    flowers()
+    return rig
 
 
 def main():
-    haldir.AIM_YAW = AIM_YAW
     haldir.TUNIC = TUNIC
-    haldir.build(circlet=circlet, brooch=mallorn_brooch, cloak_levels=TO_THE_ANKLES, draw=AT_CERIN_AMROTH)
-    flowers()
-    unbound()
-    finish('haldir-3', budget=BOOK_BUDGET)
+    moment = stance(lambda: build(AT_CERIN_AMROTH))
+    rig = build(ON_GUARD)
+    rig.bones.update(TUFT_BONES)
+    rig.specs['move'] = leaving_the_flowers(rig.specs['move'])
+    finish('haldir-3', budget=BOOK_BUDGET, rig=rig.booked(moment))
 
 
 if __name__ == '__main__':

@@ -8,17 +8,27 @@ from mathutils import Matrix, Vector
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [os.path.join(HERE, '..'), HERE]
-from kit import BOOK_BUDGET, V, cone, finish, loft, material, newell, part, unbound
+from book import stance
+from kit import BOOK_BUDGET, V, bone, cone, finish, loft, material, newell, part
+from rig import joint
 
 eowyn = importlib.import_module('eowyn')
+legolas = importlib.import_module('legolas')
 M = eowyn.M
 
 GOWN = 0xD2CCBF
 STARS = 0xDDE1E6
 
-LEAN = 2
-LEANING = (Matrix.Translation(eowyn.PIVOT) @ Matrix.Rotation(math.radians(LEAN), 4, 'X')
-           @ Matrix.Translation(-eowyn.PIVOT))
+STANDING = 2
+IN_THE_MANTLE, AT_THE_BREAST = V(0.16, -0.02, 0.6), V(0.09, -0.215, 0.725)
+UPPER_ARM, FOREARM = 0.19, 0.23
+LEFT_ELBOW = V(0.24, 0.12, 0.6)
+
+
+def leaning(degrees):
+    return (Matrix.Translation(eowyn.PIVOT) @ Matrix.Rotation(math.radians(degrees), 4, 'X')
+            @ Matrix.Translation(-eowyn.PIVOT))
+
 
 SHAPES = {}
 
@@ -52,6 +62,9 @@ GOWN_SKIRT = [
     (0.12, 0.234, 0.21, 0.01, 0.026),
     (0.0, 0.248, 0.224, 0.012, 0.032),
 ]
+GOWN_KNEE = 2
+GOWN_INSIDE = (0.2, 0.205, 0.18, 0.008, 0.012)
+KNEE = 0.45
 HEM_WAVE = 0.008
 
 
@@ -69,8 +82,26 @@ def gown_ring(z, rx, ry, cy, fold, hem):
 def gown():
     rings = [gown_ring(*level, k == len(GOWN_SKIRT) - 1) for k, level in enumerate(GOWN_SKIRT)]
     verts, faces, _ = loft(rings)
-    part('gown', verts, faces, M['gown'], inside=lambda c: V(0, 0.0, c.z))
     SHAPES['front'] = eowyn.triangles(verts, faces, lambda c: c.y < -0.05)
+    for name, bone_name, levels in (('gown-skirt', 'hips', rings[:GOWN_KNEE + 1] + [gown_ring(*GOWN_INSIDE, False)]),
+                                    ('gown-hem', 'robe', rings[GOWN_KNEE:])):
+        verts, faces, _ = loft(levels)
+        with bone(bone_name):
+            part(name, verts, faces, M['gown'], inside=lambda c: V(0, 0.0, c.z))
+    joint('pelvis', eowyn.PELVIS)
+    joint('robe_top', V(0, 0.008, GOWN_SKIRT[GOWN_KNEE][0]))
+    joint('robe_foot', V(0, 0.012, 0))
+    hidden_legs()
+
+
+def hidden_legs():
+    for s, hip, ankle, yaw in (('r', eowyn.R_HIP, eowyn.R_ANKLE, eowyn.R_YAW),
+                               ('l', eowyn.L_HIP, eowyn.L_ANKLE, eowyn.L_YAW)):
+        turn = Matrix.Rotation(math.radians(yaw), 3, 'Z')
+        joint(f'hip_{s}', hip)
+        joint(f'knee_{s}', hip.lerp(ankle, KNEE) + eowyn.KNEE_AHEAD * (turn @ V(0, -1, 0)))
+        joint(f'ankle_{s}', ankle)
+        joint(f'toe_{s}', V(ankle.x, ankle.y, 0) + turn @ V(0, -0.13, 0.03))
 
 
 N_LONG = 15
@@ -81,6 +112,9 @@ LONG_MANTLE = [
     (0.17, 0.19, 0.3, 0.27, 0.026, -65, 206, 0.036),
     (0.04, 0.06, 0.31, 0.28, 0.026, -65, 209, 0.04),
 ]
+MANTLE_HANGS, MANTLE_BENDS = 0.85, 0.5
+MANTLE_JOINTS = {'cape_top': V(0, 0.16, 0.93), 'cape_fold': V(0, 0.24, 0.6), 'cape_hem': V(0, 0.29, 0.05)}
+MANTLE_BONES = {'cape': ('spine', 'cape_top', 'cape_fold'), 'cape_low': ('cape', 'cape_fold', 'cape_hem')}
 HEM_STAR = 0.04
 THROAT_STARS = (214, 242, 298, 326)
 THROAT_STAR = 0.019
@@ -100,8 +134,11 @@ def long_mantle():
             ring.append(V(r * rx * math.cos(a), cy + r * ry * math.sin(a), z))
         rings.append(ring)
     verts, faces, _ = loft(rings, closed=False)
-    part('long-mantle', verts, faces, M['team'], inside=lambda c: V(0, 0.0, c.z))
-    hem_stars(rings[-1], rings[-2])
+    with bone('cape_low', follows=lambda p: 'spine' if p.z > MANTLE_HANGS else 'cape' if p.z > MANTLE_BENDS else None):
+        part('long-mantle', verts, faces, M['team'], inside=lambda c: V(0, 0.0, c.z))
+        hem_stars(rings[-1], rings[-2])
+    for name, point in MANTLE_JOINTS.items():
+        joint(name, point)
     throat()
     return eowyn.triangles(verts, faces, lambda c: c.y > 0.03)
 
@@ -135,8 +172,8 @@ def throat():
     cone('throat-clasp', at, at + V(0, -0.02, 0.004), 0.024, M['trim'], n=6, back=at + V(0, 0.01, 0))
 
 
-def girdle_end():
-    top = LEANING @ (eowyn.BUCKLE + V(0, -0.006, -0.02))
+def girdle_end(lean):
+    top = leaning(lean) @ (eowyn.BUCKLE + V(0, -0.006, -0.02))
     half = 0.017
     front = SHAPES['front']
     rows = [[top + V(half, 0, 0), top + V(-half, 0, 0)]]
@@ -145,24 +182,39 @@ def girdle_end():
     verts, faces, _ = loft(rows, closed=False)
     verts.append(V(0, eowyn.surface_y(front, 0, 0.27, -1) - 0.006, 0.27))
     faces.append((len(verts) - 3, len(verts) - 2, len(verts) - 1))
-    part('girdle-end', verts, faces, M['trim'], outward=V(0, -1, 0))
+    with bone('hips'):
+        part('girdle-end', verts, faces, M['trim'], outward=V(0, -1, 0))
 
 
 def sleeves_and_girdle():
     for name in ('pouch', 'pouch-flap', 'belt-end'):
         bpy.data.objects.remove(bpy.data.objects[name])
     bpy.data.objects['belt'].data.materials[0] = M['trim']
-    bpy.data.objects['bracer-right'].data.materials[0] = M['gown']
+    for side in ('right', 'left'):
+        bpy.data.objects[f'bracer-{side}'].data.materials[0] = M['gown']
     bpy.data.objects['bracer-strap-right'].data.materials[0] = M['trim']
 
 
-def main():
+def left_arm(wrist):
+    shoulder = eowyn.L_SHOULDER
+    elbow = legolas.bend(shoulder, wrist, UPPER_ARM, FOREARM, LEFT_ELBOW)
+    ahead = (wrist - elbow).normalized()
+    eowyn.arm('left', shoulder, elbow, wrist, wrist + 0.04 * ahead, V(0, 0, 1) - ahead.z * ahead)
+
+
+def white_lady(wrist, lean):
     eowyn.MAIL_DAG = 0.0
-    eowyn.build(gown=gown, dress=dress, cloak=long_mantle, left=lambda: None, leaning=LEAN)
+    rig = eowyn.build(gown=gown, dress=dress, cloak=long_mantle, left=lambda: left_arm(wrist), leaning=lean)
     sleeves_and_girdle()
-    girdle_end()
-    unbound()
-    finish('eowyn-3', budget=BOOK_BUDGET)
+    girdle_end(lean)
+    return rig
+
+
+def main():
+    moment = stance(lambda: white_lady(IN_THE_MANTLE, STANDING))
+    rig = white_lady(AT_THE_BREAST, eowyn.LEAN)
+    rig.bones.update({'robe': ('root', 'robe_top', 'robe_foot'), **MANTLE_BONES})
+    finish('eowyn-3', budget=BOOK_BUDGET, rig=rig.booked(moment))
 
 
 if __name__ == '__main__':

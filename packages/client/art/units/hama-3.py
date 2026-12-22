@@ -6,7 +6,10 @@ from mathutils import Vector
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [os.path.join(HERE, '..'), HERE]
-from kit import BOOK_BUDGET, V, finish, loft, material, nearest_on_polyline, part, path_rings, strand, unbound, wind
+from book import Stance
+from clips import swaying
+from kit import BOOK_BUDGET, V, bone, finish, loft, material, nearest_on_polyline, part, path_rings, strand, wind
+from rig import joint
 
 hama = importlib.import_module('hama')
 gear = importlib.import_module('hama-2')
@@ -42,6 +45,13 @@ def finery():
 
 
 def tail():
+    with bone('plume'):
+        tail_parts()
+    joint('plume_root', TAIL[0])
+    joint('plume_end', TAIL[-1])
+
+
+def tail_parts():
     rings = path_rings(TAIL, TAIL_RADII, 6, 90, V(1, 0, 0))
     for ring in rings:
         centre = sum(ring, Vector()) / len(ring)
@@ -60,9 +70,10 @@ def tail():
 
 
 def main():
-    hama.build(spaulders=gear.spaulders, dress=finery, tail=tail, skirt=LONG_SKIRT, cloak=LONG_CAPE)
-    unbound()
-    finish('hama-3', budget=BOOK_BUDGET)
+    rig = hama.build(spaulders=gear.spaulders, dress=finery, tail=tail, skirt=LONG_SKIRT, cloak=LONG_CAPE)
+    rig.bones['plume'] = ('head', 'plume_root', 'plume_end')
+    rig.specs.update(swaying(rig.specs, 'plume', share=0.3, lag=3, drag=0.6))
+    finish('hama-3', budget=BOOK_BUDGET, rig=rig.booked(Stance()))
 
 
 if __name__ == '__main__':

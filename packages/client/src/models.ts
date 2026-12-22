@@ -6,11 +6,11 @@ import MODEL_FILES from 'virtual:models';
 import { aimOf } from './aim.js';
 import { assetUrl } from './assets.js';
 import { unitMaterial } from './back-light.js';
-import { CLIPS, clipsNeeded, type ClipLengths, type ClipName, type ClipSet } from './animation.js';
+import { CLIPS, clipsNeeded, type ClipLengths, type ClipName, type ClipSet, type PoseHeights } from './animation.js';
 import { liveryOf } from './livery.js';
 import { modelLoadOrder } from './load-order.js';
 import { OPENING, URGENT, loads } from './load-queue.js';
-import { labelHeight, pickModel, starColour, starScale, victoryRise } from './stars.js';
+import { labelHeight, pickModel, poseRises, starColour, starScale } from './stars.js';
 import { hasAbility, isLarge, modelStar } from './units.js';
 
 const TEAM_MATERIAL = 'team';
@@ -49,7 +49,7 @@ interface Model {
   readonly aim: number;
   readonly bow: BowShot | null;
   readonly strike: number;
-  readonly raised: number;
+  readonly raised: PoseHeights;
   readonly chest: number | null;
   readonly muzzle: Muzzle | null;
 }
@@ -145,17 +145,17 @@ function prepare(name: string, unitId: UnitState['unitId'], scene: THREE.Object3
   scene.updateMatrixWorld(true);
   const rest = measure(scene);
   let strike = rest.top;
-  let raised = rest.top;
+  let raised: PoseHeights = { victory: rest.top, moment: rest.top };
   let reach = rest.reach;
   if (complete !== null) {
     const posed = new PosedCopy(scene, meshes);
     strike = Math.max(rest.top, posed.highest(complete.cast === undefined ? [complete.attack] : [complete.attack, complete.cast]));
-    raised = Math.max(rest.top, posed.highest([complete.victory]));
+    raised = { victory: posed.highest([complete.victory]), moment: complete.moment === undefined ? rest.top : posed.highest([complete.moment]) };
     posed.dispose();
     const extra = armatureReach(scene);
     if (extra === null) console.warn(`The model ${name} has no reach in its armature's extras, so it is bounded by its reach as it stands.`);
     else reach = extra;
-    boundPoses(meshes, reach, Math.max(strike, raised));
+    boundPoses(meshes, reach, Math.max(strike, raised.victory, raised.moment));
   }
   const head = scene.getObjectByName('head');
   return {
@@ -373,7 +373,7 @@ export class ModelCopy {
   readonly lengths: ClipLengths | null;
   readonly scale: number;
   readonly labelHeight: number;
-  readonly labelRise: number;
+  readonly labelRises: PoseHeights;
   readonly chest: number;
   readonly aim: number;
   readonly bow: BowShot | null;
@@ -389,7 +389,7 @@ export class ModelCopy {
     this.lengths = model.lengths;
     this.scale = starScale(star, model.standing);
     this.labelHeight = labelHeight(this.scale, model.top, model.large, model.strike);
-    this.labelRise = victoryRise(this.scale, model.top, model.large, model.strike, model.raised);
+    this.labelRises = poseRises(this.scale, model.top, model.large, model.strike, model.raised);
     this.chest = this.scale * chestOf(model);
     this.aim = model.aim;
     const { bow } = model;

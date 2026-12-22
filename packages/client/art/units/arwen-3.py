@@ -4,7 +4,11 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [os.path.join(HERE, '..'), HERE]
-from kit import MOUNTED_BOOK_BUDGET, V, bone, cone, finish, loft, part, tube, unbound
+from book import marked_leg, stance
+from character.book.arwen import dangling
+from kit import MOUNTED_BOOK_BUDGET, V, bone, cone, finish, loft, part, tube
+from mounts import FORE_RAISED
+from rig import joint
 
 arwen = importlib.import_module('arwen')
 legolas = importlib.import_module('legolas')
@@ -46,22 +50,32 @@ def fillet(_shell):
         cone(f'fillet-stone-{phi}', at, at + 0.014 * out, 0.011, M['gem'], n=3, back=None)
 
 
-def gift():
-    ahead = (RAISED_WRIST - RAISED_ELBOW).normalized()
-    grip = RAISED_WRIST + 0.03 * ahead
+def gift(elbow=arwen.L_ELBOW, wrist=arwen.L_WRIST):
+    ahead = (wrist - elbow).normalized()
+    grip = wrist + 0.03 * ahead
+    top = grip - V(0, 0, arwen.FIST_HALF)
+    end = top - V(0, 0, CHAIN)
     with bone('hand_l'):
-        arwen.fist('left', grip, V(0, 0, 1), RAISED_WRIST - RAISED_ELBOW, V(-1, 0, 0))
-        top = grip - V(0, 0, arwen.FIST_HALF)
-        end = top - V(0, 0, CHAIN)
+        arwen.fist('left', grip, V(0, 0, 1), wrist - elbow, V(-1, 0, 0))
+    with bone('gem'):
         tube('gift-chain', top + V(0, 0, 0.01), end, [(0, 0.004), (1, 0.004)], M['trim'], n=3)
         arwen.jewel(end - V(0, 0, 0.03 * GIFT_SIZE), GIFT_SIZE)
-    arwen.sleeve('left', arwen.L_SHOULDER, RAISED_ELBOW, RAISED_WRIST, grip + 0.036 * ahead)
+    joint('gem_top', top)
+    joint('gem_end', end - V(0, 0, 0.06 * GIFT_SIZE))
+    arwen.sleeve('left', arwen.L_SHOULDER, elbow, wrist, grip + 0.036 * ahead)
+
+
+def giving():
+    arwen.build(raised='left', circlet=fillet, left=lambda: gift(RAISED_ELBOW, RAISED_WRIST), pendant=False)
+    marked_leg('fore_l', [FORE_RAISED[k] + V(0.13, 0, 0) for k in (0, 1, 2, 4)])
 
 
 def main():
-    arwen.build(raised='left', circlet=fillet, left=gift, pendant=False)
-    unbound()
-    finish('arwen-3', budget=MOUNTED_BOOK_BUDGET)
+    moment = stance(giving)
+    rig = arwen.build(circlet=fillet, left=gift, pendant=False)
+    rig.bones['gem'] = ('hand_l', 'gem_top', 'gem_end')
+    rig.specs = dangling(rig.specs)
+    finish('arwen-3', budget=MOUNTED_BOOK_BUDGET, rig=rig.booked(moment))
 
 
 if __name__ == '__main__':

@@ -4,7 +4,8 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [os.path.join(HERE, '..'), HERE]
-from kit import BOOK_BUDGET, V, finish, unbound
+from book import stance
+from kit import BOOK_BUDGET, V, finish
 
 gimli = importlib.import_module('gimli')
 gear = importlib.import_module('gimli-2')
@@ -17,9 +18,9 @@ NOTCH = [(0.2565, 0.065), (0.218, 0.045), (0.2615, 0.025)]
 
 
 def main():
-    gimli.build(cap=gear.war_cap, axe_hand=RAISED, notch=NOTCH)
-    unbound()
-    finish('gimli-3', budget=BOOK_BUDGET)
+    moment = stance(lambda: gimli.build(cap=gear.war_cap, axe_hand=RAISED, notch=NOTCH))
+    rig = gimli.build(cap=gear.war_cap, notch=NOTCH)
+    finish('gimli-3', budget=BOOK_BUDGET, rig=rig.booked(moment))
 
 
 if __name__ == '__main__':

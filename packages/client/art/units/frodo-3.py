@@ -5,7 +5,9 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [os.path.join(HERE, '..'), HERE]
-from kit import BOOK_BUDGET, V, bone, box, cone, finish, loft, material, part, unbound
+from book import stance
+from kit import BOOK_BUDGET, V, bone, box, cone, finish, loft, material, part
+from rig import joint
 
 frodo = importlib.import_module('frodo')
 M = frodo.M
@@ -216,11 +218,17 @@ def clasp():
     cone('leaf-stem', stem + 0.002 * out, stem - 0.014 * up + 0.004 * out, 0.004, M['trim'], n=3, back=None)
 
 
+CAPE_BONES = {'cape': ('spine', 'cape_top', 'cape_hem')}
+
+
 def cloak():
     mantle()
-    cape()
-    hood()
+    with bone('cape'):
+        cape()
+        hood()
     clasp()
+    joint('cape_top', V(0, 0.11, 0.575))
+    joint('cape_hem', V(0, 0.22, 0.27))
 
 
 RAISED = (V(-0.2, -0.165, 0.39), V(-0.4, -0.74, 0.56).normalized())
@@ -228,9 +236,10 @@ SLEEVES = ('mail', 'shirt', 'shirt', 'shirt')
 
 
 def main():
-    frodo.build(coat=coat, sleeves=SLEEVES, cloak=cloak, raised=RAISED)
-    unbound()
-    finish('frodo-3', budget=BOOK_BUDGET)
+    moment = stance(lambda: frodo.build(coat=coat, sleeves=SLEEVES, cloak=cloak, raised=RAISED))
+    rig = frodo.build(coat=coat, sleeves=SLEEVES, cloak=cloak)
+    rig.bones.update(CAPE_BONES)
+    finish('frodo-3', budget=BOOK_BUDGET, rig=rig.booked(moment))
 
 
 if __name__ == '__main__':

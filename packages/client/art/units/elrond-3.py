@@ -3,9 +3,13 @@ import math
 import os
 import sys
 
+import bpy
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [os.path.join(HERE, '..'), HERE]
-from kit import BOOK_BUDGET, MAIL, STEEL, V, finish, loft, material, on_surface, part, unbound
+from book import Stance
+from kit import BOOK_BUDGET, MAIL, STEEL, V, bone, finish, loft, material, on_surface, part
+from rig import joint
 
 elrond = importlib.import_module('elrond')
 gear = importlib.import_module('elrond-2')
@@ -80,6 +84,9 @@ def sword_hand(wrist, _along, _palm, elbow):
     guard = fist + GUARD_ABOVE * SWORD_UP
     blade(guard, width, flat)
     gear.hilt(guard, SWORD_UP, width, flat)
+    joint('sword_grip', fist)
+    joint('sword_tip', guard + BLADE_LENGTH * SWORD_UP)
+    joint('sword_edge', fist + width)
 
 
 def blade(guard, width, flat):
@@ -107,6 +114,7 @@ TABARD = [
     (0.33, 0.097, -0.188, -0.2),
 ]
 TABARD_POINT = V(0, -0.213, 0.245)
+TABARD_BEND = 0.35
 GREAT_STAR = (0.0, 0.645, 0.054)
 SMALL_STARS = [(-0.048, 0.5, 0.022), (0.048, 0.5, 0.022), (0.0, 0.41, 0.022), (0.0, 0.31, 0.02)]
 
@@ -116,7 +124,8 @@ def tabard():
     verts, faces, _ = loft(rows, closed=False)
     verts.append(TABARD_POINT)
     faces += [(6, 7, 9), (7, 8, 9)]
-    part('tabard', verts, faces, M['field'], outward=V(0, -1, 0))
+    with bone('hips', follows=lambda p: 'robe' if p.z < TABARD_BEND else None):
+        part('tabard', verts, faces, M['field'], outward=V(0, -1, 0))
     cloth = []
     for face in faces:
         points = [verts[i] for i in face]
@@ -132,20 +141,44 @@ def tabard():
         rr = r if k % 2 == 0 else 0.4 * r
         rim.append(laid(x + rr * math.cos(a), z + rr * math.sin(a)))
     verts = rim + [laid(x, z)]
-    part('great-star', verts, [(k, (k + 1) % 16, 16) for k in range(16)], M['star'], outward=V(0, -1, 0))
+    with bone('hips'):
+        part('great-star', verts, [(k, (k + 1) % 16, 16) for k in range(16)], M['star'], outward=V(0, -1, 0))
     for n, (x, z, r) in enumerate(SMALL_STARS):
         tips = [(x, z + 1.15 * r), (x - r, z), (x, z - r), (x + r, z)]
         inner = [(x + i * 0.3 * r, z + j * 0.3 * r) for i, j in ((1, 1), (-1, 1), (-1, -1), (1, -1))]
         verts = [laid(*p) for p in tips + inner]
         faces = [(4, 5, 6), (4, 6, 7), (0, 5, 4), (1, 6, 5), (2, 7, 6), (3, 4, 7)]
-        part(f'star-{n}', verts, faces, M['star'], outward=V(0, -1, 0))
+        with bone('robe' if z < TABARD_BEND else 'hips'):
+            part(f'star-{n}', verts, faces, M['star'], outward=V(0, -1, 0))
+
+
+def at_the_hip():
+    with bone('hips'):
+        gear.scabbard()
+
+
+CAPE_BONES = {'cape': ('spine', 'cape_top', 'cape_hem')}
+MANTLE_JOINTS = {'cape_top': V(0, 0.16, 1.06), 'cape_hem': V(0, 0.27, 0.42)}
+MANTLE_HANGS = 1.0
+
+
+def hung(names, below, cape_bone='cape'):
+    for name in names:
+        cloth = bpy.context.scene.objects[name]
+        low = [v.index for v in cloth.data.vertices if (cloth.matrix_world @ v.co).z < below]
+        for group in cloth.vertex_groups:
+            group.remove(low)
+        cloth.vertex_groups.new(name=cape_bone).add(low, 1.0, 'REPLACE')
 
 
 def main():
-    elrond.build(sword=gear.scabbard, helm=helm, ear_tip=EAR_TIP, hand=sword_hand, mail=war_materials,
-                 tabard=tabard)
-    unbound()
-    finish('elrond-3', budget=BOOK_BUDGET)
+    rig = elrond.build(sword=at_the_hip, helm=helm, ear_tip=EAR_TIP, hand=sword_hand, mail=war_materials,
+                       tabard=tabard)
+    hung(['mantle', 'hair-fall', 'back-strand-0', 'back-strand-1', 'back-strand-2'], MANTLE_HANGS)
+    for name, point in MANTLE_JOINTS.items():
+        joint(name, point)
+    rig.bones.update(CAPE_BONES)
+    finish('elrond-3', budget=BOOK_BUDGET, rig=rig.booked(Stance()))
 
 
 if __name__ == '__main__':

@@ -425,14 +425,6 @@ def stoop(objects, low, high, forward, drop=0.0):
             v.co = stooped(v.co, low, high, forward, drop)
 
 
-def unbound() -> None:
-    for obj in list(bpy.context.scene.objects):
-        if obj.get('joint'):
-            bpy.data.objects.remove(obj)
-        elif obj.type == 'MESH':
-            obj.vertex_groups.clear()
-
-
 def finish(name: str, budget: int = UNIT_BUDGET, rig=None) -> bpy.types.Object:
     out = output_path(name)
     scene = bpy.context.scene

@@ -1,4 +1,5 @@
 import type { Star } from '@lotr-tactics/sim';
+import type { PoseHeights } from './animation.js';
 import { HEX_RADIUS } from './layout.js';
 
 export const STAR_GROW = 1.1;
@@ -43,8 +44,10 @@ export function labelHeight(scale: number, top: number, large: boolean, strike: 
   return Math.max(modelLabelHeight(scale, top, large), clearOf(scale, strike));
 }
 
-export function victoryRise(scale: number, top: number, large: boolean, strike: number, raised: number): number {
-  return Math.max(0, clearOf(scale, raised) - labelHeight(scale, top, large, strike));
+export function poseRises(scale: number, top: number, large: boolean, strike: number, raised: PoseHeights): PoseHeights {
+  const height = labelHeight(scale, top, large, strike);
+  const riseTo = (reached: number) => Math.max(0, clearOf(scale, reached) - height);
+  return { victory: riseTo(raised.victory), moment: riseTo(raised.moment) };
 }
 
 function clearOf(scale: number, height: number): number {

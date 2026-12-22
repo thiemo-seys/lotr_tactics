@@ -1,16 +1,17 @@
 import { TICKS_PER_SECOND } from '@lotr-tactics/sim';
 import { facing, type MutablePoint, type Playback, type StepRecord, type UnitHistory } from './playback.js';
 
-export const CLIPS = ['idle', 'move', 'attack', 'cast', 'stun', 'death', 'victory'] as const;
+export const CLIPS = ['idle', 'move', 'attack', 'cast', 'stun', 'death', 'victory', 'moment'] as const;
 export type ClipName = (typeof CLIPS)[number];
-export type ClipSet<T> = Readonly<Record<Exclude<ClipName, 'cast'>, T> & Partial<Record<'cast', T>>>;
+export type ClipSet<T> = Readonly<Record<Exclude<ClipName, 'cast' | 'moment'>, T> & Partial<Record<'cast' | 'moment', T>>>;
 export type ClipLengths = ClipSet<number>;
 export const FADE_TICKS = 3;
 
-const SIX_CLIPS: readonly ClipName[] = CLIPS.filter((clip) => clip !== 'cast');
+const SEVEN_CLIPS: readonly ClipName[] = CLIPS.filter((clip) => clip !== 'moment');
+const SIX_CLIPS: readonly ClipName[] = SEVEN_CLIPS.filter((clip) => clip !== 'cast');
 
 export function clipsNeeded(casts: boolean): readonly ClipName[] {
-  return casts ? CLIPS : SIX_CLIPS;
+  return casts ? SEVEN_CLIPS : SIX_CLIPS;
 }
 
 export interface Pose {
@@ -45,6 +46,8 @@ export function victoryGap(unit: number): number {
   return VICTORY_GAP_TICKS + ((unit * 7) % 10) * VICTORY_STAGGER_TICKS;
 }
 
+export const MOMENT_FADE = 0.3;
+
 const STEP_ATTACK_FADE_TICKS = 2;
 
 const DASH_PACE = 2;
@@ -57,8 +60,8 @@ export function fightPose(playback: Playback, unit: number, lengths: ClipLengths
   return toPose(fightPoseInto(newPose(), playback, unit, lengths, options.time ?? playback.poseTime, options.still ?? false));
 }
 
-export function planningPose(lengths: ClipLengths, seconds: number, key: number, still = false): Pose {
-  return toPose(planningPoseInto(newPose(), lengths, seconds, key, still));
+export function planningPose(lengths: ClipLengths, seconds: number, key: number, still = false, moment = -1): Pose {
+  return toPose(planningPoseInto(newPose(), lengths, seconds, key, still, moment));
 }
 
 export function newPose(): PoseBuffer {
@@ -102,22 +105,36 @@ export function fightPoseInto(
   return out;
 }
 
-export function labelLift(pose: PoseBuffer, rise: number): number {
-  if (pose.clip === 'victory') return rise * pose.weight;
-  if (pose.fromClip === 'victory') return rise * (1 - pose.weight);
-  return 0;
+export type PoseHeights = Readonly<Record<'victory' | 'moment', number>>;
+
+export function labelLift(pose: PoseBuffer, rises: PoseHeights): number {
+  return riseOf(pose.clip, rises) * pose.weight + riseOf(pose.fromClip, rises) * (1 - pose.weight);
+}
+
+function riseOf(clip: ClipName | null, rises: PoseHeights): number {
+  return clip === 'victory' || clip === 'moment' ? rises[clip] : 0;
 }
 
 export function sinkDelay(lengths: ClipLengths | null): number {
   return lengths === null ? 0 : lengths.death * SINK_SHARE;
 }
 
-export function planningPoseInto(out: PoseBuffer, lengths: ClipLengths, seconds: number, key: number, still = false): PoseBuffer {
+export function planningPoseInto(out: PoseBuffer, lengths: ClipLengths, seconds: number, key: number, still = false, moment = -1): PoseBuffer {
   out.clip = 'idle';
   out.time = still ? 0 : wrap(seconds + IDLE_STAGGER * key, lengths.idle);
   out.fromClip = null;
   out.fromTime = 0;
   out.weight = 1;
+  const length = lengths.moment;
+  if (still || moment < 0 || length === undefined || moment >= length + MOMENT_FADE) return out;
+  if (moment < length) {
+    out.clip = 'moment';
+    out.time = moment;
+  } else {
+    out.fromClip = 'moment';
+    out.fromTime = length;
+    out.weight = (moment - length) / MOMENT_FADE;
+  }
   return out;
 }
 

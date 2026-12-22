@@ -3,14 +3,19 @@ import math
 import os
 import sys
 
+import bmesh
 import bpy
+from mathutils import Matrix
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [os.path.join(HERE, '..'), HERE]
-from kit import LARGE_BOOK_BUDGET, V, bent_tube, cone, finish, linear, lump, material, unbound
+from book import stance
+from kit import LARGE_BOOK_BUDGET, V, bent_tube, bone, cone, finish, linear, lump, material
+from rig import joint
 
 shelob = importlib.import_module('shelob')
 gear = importlib.import_module('shelob-2')
+prey = importlib.import_module('character.book.shelob')
 M = shelob.M
 
 CORD = 0x5F5B53
@@ -18,27 +23,20 @@ SKIN = 0xE3B08C
 HAIR = 0x3A2A1E
 EYES_LIT = 3.0
 
-POSE = shelob.fangs_open({'body': (-22, 0, 0), 'body_at': (0, 0, 0.22), 'abdomen': (10, 0, 0),
-                          'sting': (8, 0, 0)}, 30, -16)
-POSE = shelob.legs_set(POSE, shelob.FORE, claw=(-0.08, -0.02, 0.7), foot=(-110, 0, 0))
-POSE = shelob.legs_set(POSE, shelob.both(2), claw=(-0.05, 0.02, 0.24), foot=(-35, 0, 0))
-for _side, _s in shelob.SIDES:
-    POSE[('knee', 1, _side)] = (-_s * 0.15, 0.1, 1)
-
 BUNDLE = [V(0.31, -0.44, 0.056), V(0.2, -0.465, 0.074), V(0.08, -0.485, 0.088), V(-0.04, -0.49, 0.094),
           V(-0.14, -0.48, 0.09), V(-0.2, -0.47, 0.085)]
 BUNDLE_STATIONS = ((0.0, 0.042, 0.036), (0.12, 0.06, 0.05), (0.3, 0.078, 0.064), (0.5, 0.094, 0.078),
                    (0.68, 0.104, 0.086), (0.86, 0.1, 0.082), (1.0, 0.072, 0.06))
 BUNDLE_BANDS = (0, 1, 0, 1, 0, 1)
 ROUND = tuple((45 * k, 1.0) for k in range(8))
-WINDING = (18, 3.2, 40)
+WINDING = (12, 3.2, 40)
 CORD_RADIUS = 0.011
 HEAD = V(-0.272, -0.466, 0.088)
 
 
 def posed(rig):
     rig.read_joints()
-    motions = rig.solve(shelob.channels(rig, POSE))
+    motions = rig.solve(shelob.channels(rig, prey.BOOK))
     for obj in bpy.context.scene.objects:
         if obj.type != 'MESH':
             continue
@@ -93,14 +91,52 @@ def head():
     cone('frodo-nose', nose, nose + V(0.006, 0, 0.018), 0.011, skin, n=3, back=None)
 
 
-def main():
-    rig = shelob.build(gear=gear.web)
-    posed(rig)
-    unbound()
+def bound_prey():
     lit()
-    bundle()
-    head()
-    finish('shelob-3', budget=LARGE_BOOK_BUDGET)
+    with bone('prey'):
+        bundle()
+        head()
+
+
+def reared():
+    posed(shelob.build(gear=gear.web))
+    bound_prey()
+
+
+def ridden(p):
+    return prey.RIDING + prey.RIDING_TURN @ (p - prey.BOUND)
+
+
+def drop_hidden_hips():
+    for n, side in shelob.LEG_IDS:
+        obj = bpy.data.objects[f'femur-{n}-{side}']
+        hip = obj.matrix_world.inverted() @ shelob.leg_joints(n, 1 if side == 'l' else -1)[0]
+        mesh = bmesh.new()
+        mesh.from_mesh(obj.data)
+        cap = min(mesh.verts, key=lambda v: (v.co - hip).length)
+        bmesh.ops.delete(mesh, geom=[cap], context='VERTS')
+        mesh.to_mesh(obj.data)
+        mesh.free()
+
+
+def carrying():
+    rig = shelob.build(gear=gear.web)
+    drop_hidden_hips()
+    before = set(bpy.context.scene.objects)
+    bound_prey()
+    turn = Matrix.Translation(prey.RIDING) @ prey.RIDING_TURN.to_matrix().to_4x4() @ Matrix.Translation(-prey.BOUND)
+    for obj in bpy.context.scene.objects:
+        if obj not in before:
+            obj.data.transform(obj.matrix_world.inverted() @ turn @ obj.matrix_world)
+    joint('prey', prey.RIDING)
+    joint('prey_head', ridden(HEAD))
+    rig.bones['prey'] = ('body', 'prey', 'prey_head')
+    return rig
+
+
+def main():
+    moment = stance(reared)
+    finish('shelob-3', budget=LARGE_BOOK_BUDGET, rig=carrying().booked(moment))
 
 
 if __name__ == '__main__':

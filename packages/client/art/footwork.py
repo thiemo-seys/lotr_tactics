@@ -6,7 +6,7 @@ from mathutils import Vector
 
 def stride_length(rig):
     scale = 1.0
-    if rig.gear:
+    if rig.grown:
         radius = max(np.hypot(p[:, 0], p[:, 1]).max() for p in map(rig.points, rig.bones) if len(p))
         scale = max(1.0, min(1.1, HEX_RADIUS / radius))
     return 0.3 * HEX_SPACING / scale

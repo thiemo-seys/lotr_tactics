@@ -7,7 +7,9 @@ from mathutils import Matrix
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [os.path.join(HERE, '..'), HERE]
-from kit import BOOK_BUDGET, V, ellipse, finish, frame, material, part, tube, unbound
+from book import stance
+from kit import BOOK_BUDGET, V, bone, ellipse, finish, frame, material, part, tube
+from rig import joint
 
 boromir = importlib.import_module('boromir')
 M = boromir.M
@@ -27,14 +29,15 @@ HORN_GRIP = 0.3
 L_POLE = V(1, 0.1, -0.8)
 
 SHIELD_FACE = V(0.5, -0.86, 0.1)
+GUARD_FACE = V(0.12, -0.98, 0.1)
 SHIELD_UP = V(0, 0, 1)
 SHIELD_FROM_ELBOW = (0.1, -0.09, 0.085)
 ARROWS = [
-    (0.12, 30, 0.45, 0.35, 0.3),
-    (0.16, 150, 0.3, -0.45, 0.27),
-    (0.1, 300, -0.15, 0.5, 0.29),
-    (0.17, 85, 0.65, 0.05, 0.28),
-    (0.15, 215, -0.1, -0.2, 0.25),
+    (0.12, 30, 0.35, 0.35, 0.27),
+    (0.16, 150, 0.2, -0.45, 0.24),
+    (0.1, 300, -0.15, 0.5, 0.26),
+    (0.17, 85, 0.5, 0.05, 0.24),
+    (0.15, 215, -0.1, -0.2, 0.22),
 ]
 FLETCH = (0.085, 0.03)
 
@@ -96,16 +99,23 @@ def notched_blade(guard, along, across, thick):
     return boromir.blade_part(rings, guard, along)
 
 
-def arm_shield():
+def arm_shield(curve=HORN_CURVE, grip=HORN_GRIP, pole=L_POLE, face=SHIELD_FACE):
     make_materials()
-    out = SHIELD_FACE.normalized()
+    out = face.normalized()
     top = (SHIELD_UP - SHIELD_UP.dot(out) * out).normalized()
     edge = top.cross(out)
     turn = Matrix((edge, -out, top)).transposed()
     along, up, off = SHIELD_FROM_ELBOW
-    fist, _ = boromir.horn_point(HORN_CURVE, HORN_GRIP)
-    centre = boromir.elbow(boromir.L_SHOULDER, fist, L_POLE) + along * edge + up * top + off * out
-    boromir.round_shield('shield', centre, turn)
+    fist, _ = boromir.horn_point(curve, grip)
+    centre = boromir.elbow(boromir.L_SHOULDER, fist, pole) + along * edge + up * top + off * out
+    with bone('shield'):
+        boromir.round_shield('shield', centre, turn)
+        shot_full(centre, turn, out, top, edge)
+    joint('shield_centre', centre)
+    joint('shield_top', centre + 0.2 * top)
+
+
+def shot_full(centre, turn, out, top, edge):
     for k, (r, angle, lean_out, lean_up, length) in enumerate(ARROWS):
         a = math.radians(angle)
         base = centre + turn @ V(r * math.sin(a), -0.03, r * math.cos(a))
@@ -124,11 +134,19 @@ def arrow(name, start, ahead, length):
         part(f'{name}-feathers-{i}', verts, [(0, 1, 2, 3)], M['feathers'], outward=across.cross(ahead))
 
 
-def main():
+BONES = {'shield': ('forearm_l', 'shield_centre', 'shield_top')}
+
+
+def last_stand():
     boromir.build(belt=golden_belt, shield=arm_shield, sword_hand=(R_FIST, R_POLE, SWORD), blade=notched_blade,
                   horn_hand=(HORN_CURVE, HORN_GRIP, L_POLE))
-    unbound()
-    finish('boromir-3', budget=BOOK_BUDGET)
+
+
+def main():
+    moment = stance(last_stand)
+    rig = boromir.build(belt=golden_belt, shield=lambda: arm_shield(*boromir.HORN_HAND, GUARD_FACE), blade=notched_blade)
+    rig.bones.update(BONES)
+    finish('boromir-3', budget=BOOK_BUDGET, rig=rig.booked(moment))
 
 
 if __name__ == '__main__':

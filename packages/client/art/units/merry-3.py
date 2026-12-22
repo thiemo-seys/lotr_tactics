@@ -8,6 +8,8 @@ from mathutils import Matrix
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [os.path.join(HERE, '..'), HERE]
+from book import stance
+from clips import fit
 from kit import (
     BOOK_BUDGET,
     STEEL,
@@ -21,7 +23,6 @@ from kit import (
     part,
     path_rings,
     tube,
-    unbound,
     wind,
 )
 
@@ -198,8 +199,9 @@ SETTING = 1.3
 
 
 def cloak():
-    cape()
-    hood()
+    with bone('cape'):
+        cape()
+        hood()
     for s in (-1, 1):
         brooch(s)
 
@@ -285,11 +287,19 @@ def shield(fist):
     gear.rohan_shield(SHIELD_TURN, 0.0, SHIELD_GRIP)(grown(fist))
 
 
+def dressed():
+    return merry.build(shield=shield, coat=tunic, sleeves=SLEEVES, helm=helm, cloak=cloak)
+
+
+def held_up(rig):
+    rig.specs.update(fit({name: rig.specs[name] for name in ('move', 'death')}))
+    return rig
+
+
 def main():
     merry.OVER, merry.TAIL = OVER, TAIL
-    merry.build(shield=shield, coat=tunic, sleeves=SLEEVES, helm=helm, cloak=cloak)
-    unbound()
-    finish('merry-3', budget=BOOK_BUDGET)
+    moment = stance(dressed)
+    finish('merry-3', budget=BOOK_BUDGET, rig=held_up(dressed()).booked(moment))
 
 
 if __name__ == '__main__':

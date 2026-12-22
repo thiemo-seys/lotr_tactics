@@ -27,12 +27,8 @@ CLOAK_RAGS = [0.05, 0.02, 0.06, 0.03, 0.045, 0.015, 0.055, 0.025, 0.05, 0.02, 0.
 HUNG = 0.5
 
 
-def hung(p):
-    return 'root' if p.z < HUNG else None
-
-
-def cloak_angles():
-    a0, a1 = CLOAK_SPAN
+def cloak_angles(span):
+    a0, a1 = span
     return [math.radians(a0 + (a1 - a0) * i / (CLOAK_COLUMNS - 1)) for i in range(CLOAK_COLUMNS)]
 
 
@@ -41,18 +37,18 @@ def hem_z(i, a):
     return low + rise * math.cos(a) ** 2 + (0.03 if i % 2 == 0 else 0.0)
 
 
-def cloak_ring(k, z, rx, ry, cy, upright, fold):
+def cloak_ring(k, z, rx, ry, cy, upright, fold, span):
     ring = []
-    for i, a in enumerate(cloak_angles()):
+    for i, a in enumerate(cloak_angles(span)):
         r = 1 + (fold / ry if i % 2 else -0.3 * fold / ry)
         p = V(r * rx * math.cos(a), cy + r * ry * math.sin(a), hem_z(i, a) if k == len(CLOAK_RINGS) - 1 else z)
         ring.append(hunched(p) if upright else p)
     return ring
 
 
-def cloak():
+def cloak(span=CLOAK_SPAN, hem_bone='root'):
     M['cloak'] = material('cloak', BLACK, roughness=0.95)
-    rows = [cloak_ring(k, *level) for k, level in enumerate(CLOAK_RINGS)]
+    rows = [cloak_ring(k, *level, span) for k, level in enumerate(CLOAK_RINGS)]
     verts, faces, _ = loft(rows, closed=False)
     hem = rows[-1]
     first = len(verts) - len(hem)
@@ -61,7 +57,7 @@ def cloak():
         out = V(mid.x, mid.y, 0).normalized()
         verts.append(V(mid.x, mid.y, 0) + 0.008 * out + V(0, 0, max(min(hem[i].z, hem[i + 1].z) - rag, 0.004)))
         faces.append((first + i, first + i + 1, len(verts) - 1))
-    with bone('spine', follows=hung):
+    with bone('spine', follows=lambda p: hem_bone if p.z < HUNG else None):
         part('cloak', verts, faces, M['cloak'], inside=lambda c: V(0, 0.03, c.z))
 
 

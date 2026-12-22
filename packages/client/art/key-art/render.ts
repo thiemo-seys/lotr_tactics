@@ -1,6 +1,8 @@
 import * as THREE from 'three';
 import type { UnitState } from '@lotr-tactics/sim';
-import { copyModel, loadModels } from '../../src/models.js';
+import { newPose } from '../../src/animation.js';
+import { Animator } from '../../src/animator.js';
+import { copyModel, loadModels, type ModelCopy } from '../../src/models.js';
 
 type Figure = { readonly id: UnitState['unitId']; readonly star: 1 | 2 | 3; readonly at: readonly [number, number]; readonly turn?: number; readonly scale?: number; readonly lean?: number };
 
@@ -18,6 +20,7 @@ const WIDTH = 3200;
 const HEIGHT = 1800;
 const MARGIN = 32;
 const LEAN = -0.11;
+const BOOK_POSE_SECONDS = 0.6;
 
 const canvas = document.getElementById('key-art') as HTMLCanvasElement;
 const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true, preserveDrawingBuffer: true });
@@ -56,6 +59,11 @@ function lights(scene: THREE.Scene): void {
   scene.add(crown);
 }
 
+function strikeBookPose(copy: ModelCopy): void {
+  if (copy.clips?.moment === undefined || copy.lengths === null) return;
+  new Animator(copy.model, copy.clips, copy.lengths).pose({ ...newPose(), clip: 'moment', time: BOOK_POSE_SECONDS });
+}
+
 async function keyArt(quality: number): Promise<string> {
   const copies = [];
   for (const figure of FIGURES) {
@@ -75,6 +83,7 @@ async function keyArt(quality: number): Promise<string> {
   floor.receiveShadow = true;
   scene.add(floor);
   for (const { figure, copy } of copies) {
+    strikeBookPose(copy);
     copy.object.position.set(figure.at[0], 0, figure.at[1]);
     copy.model.rotation.set(figure.lean ?? LEAN, figure.turn ?? 0, 0, 'YXZ');
     copy.object.scale.setScalar(figure.scale ?? 1);

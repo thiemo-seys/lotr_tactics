@@ -5,17 +5,23 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [os.path.join(HERE, '..'), HERE]
-from kit import BOOK_BUDGET, V, bent_tube, cone, ellipse, finish, loft, material, part, segment, tube, unbound
+from book import stance
+from clips import made, placed
+from kit import BOOK_BUDGET, V, bent_tube, bone, cone, ellipse, finish, loft, material, part, segment, tube
+from mathutils import Quaternion
+from rig import joint
 
 galadriel = importlib.import_module('galadriel')
 gear = importlib.import_module('galadriel-2')
+hung = importlib.import_module('elrond-3').hung
 M = galadriel.M
 
 SILVER = 0xCDD1D4
 WATER = 0x2C2D2E
 STONE = 0x8A8072
 
-L_WRIST = V(0.375, -0.11, 0.82)
+POURING = (V(0.375, -0.11, 0.82), 58)
+CARRIED = (galadriel.L_WRIST, 8)
 ELBOW_POLE = V(0.3, 0.05, -0.15)
 SLEEVE = [(-0.01, 0.048, 0.0), (0.2, 0.062, 0.03), (0.4, 0.084, 0.1), (0.43, 0.088, 0.11)]
 
@@ -28,24 +34,29 @@ def make_materials():
     )
 
 
-def pouring_arm():
+def ewer_arm(wrist, tip):
     make_materials()
-    shoulder, wrist = galadriel.L_SHOULDER, L_WRIST
+    shoulder = galadriel.L_SHOULDER
     elbow = galadriel.bend(shoulder, wrist, galadriel.UPPER_ARM, galadriel.FOREARM, shoulder + ELBOW_POLE)
     ahead = (wrist - elbow).normalized()
-    galadriel.upper_sleeve('left', shoulder, elbow)
+    with bone('upper_arm_l'):
+        galadriel.upper_sleeve('left', shoulder, elbow)
     starts, rings = [], []
     for t, r, drop in SLEEVE:
         c = elbow + t * (wrist - elbow)
         ring = segment(c, c + ahead, [(0, r)], galadriel.BELL, 22.5)[0]
         rings.append([p + V(0, 0, -drop * max(0.0, -(p - c).normalized().z)) for p in ring])
         starts.append(c)
-    galadriel.bell('sleeve-left', rings, starts)
-    tube('forearm-left', elbow, wrist, [(-0.05, 0.039), (0.55, 0.034), (1.0, 0.029)], M['skin'])
+    with bone('forearm_l'):
+        galadriel.bell('sleeve-left', rings, starts)
+        tube('forearm-left', elbow, wrist, [(-0.05, 0.039), (0.55, 0.034), (1.0, 0.029)], M['skin'])
     grip = wrist + 0.035 * ahead
-    axis, front, _ = ewer_frame(grip)
-    galadriel.fist('left', grip, axis, wrist - elbow, front)
-    ewer(grip)
+    axis, front, _ = ewer_frame(grip, tip)
+    with bone('hand_l'):
+        galadriel.fist('left', grip, axis, wrist - elbow, front)
+        ewer(grip, tip)
+    for name, at in (('shoulder_l', shoulder), ('elbow_l', elbow), ('wrist_l', wrist), ('fist_l', grip)):
+        joint(name, at)
 
 
 EWER = [(0.0, 0.03), (0.012, 0.036), (0.06, 0.056), (0.12, 0.042), (0.158, 0.022), (0.19, 0.032)]
@@ -53,19 +64,18 @@ EWER_BANDS = [1, 0, 0, 0, 1]
 SPOUT = [(0.13, 0.026), (0.2, 0.1)]
 HANDLE = [(0.165, -0.02), (0.17, -0.082), (0.06, -0.074)]
 GRIP = (0.16, -0.084)
-TIP = 58
 
 
-def ewer_frame(hand):
+def ewer_frame(hand, tipped):
     towards = (BASIN - V(hand.x, hand.y, 0)).normalized()
-    tip = math.radians(TIP)
+    tip = math.radians(tipped)
     axis = math.cos(tip) * V(0, 0, 1) + math.sin(tip) * towards
     front = math.cos(tip) * towards - math.sin(tip) * V(0, 0, 1)
     return axis, front, axis.cross(front)
 
 
-def ewer(hand):
-    axis, front, side = ewer_frame(hand)
+def ewer(hand, tipped):
+    axis, front, side = ewer_frame(hand, tipped)
     foot = hand - GRIP[0] * axis - GRIP[1] * front
 
     def at(a, b):
@@ -107,11 +117,48 @@ def mirror_basin():
              back=None)
 
 
+CAPE_BONES = {'cape': ('spine', 'cape_top', 'cape_hem')}
+MIRROR_BONES = {'mirror': ('root', 'mirror_foot', 'mirror_rim')}
+MANTLE_JOINTS = {'cape_top': V(0, 0.11, 1.09), 'cape_hem': V(0, 0.2, 0.6)}
+MANTLE_HANGS = 1.02
+BACK_LOCKS = [f'back-lock-{k}' for k in range(len(galadriel.BACK_LOCKS))]
+UNDER_GOWN = V(0, 0.03, BOWL[-1][1] + 0.004)
+UPSIDE_DOWN = Quaternion((1, 0, 0), math.pi)
+
+
+def leaving_the_mirror(spec):
+    def moving(rig):
+        clip = made(rig, 'move', spec)
+
+        def hidden(f):
+            ch = clip.pose(f)
+            robe = rig.solve(ch)['robe']
+            at = robe.at + V(0, 0, -robe.at.z)
+            return placed(rig, ch, 'mirror', at + UNDER_GOWN, UPSIDE_DOWN)
+
+        return clip.with_pose(hidden)
+
+    return moving
+
+
+def at_the_mirror(wrist, tipped):
+    rig = galadriel.build(circlet=gear.circlet, left=lambda: ewer_arm(wrist, tipped))
+    with bone('mirror'):
+        mirror_basin()
+    joint('mirror_foot', BASIN)
+    joint('mirror_rim', BASIN + V(0, 0, BOWL[-1][1]))
+    hung(['mantle', 'facing-left', 'facing-right', 'hair-fall', *BACK_LOCKS], MANTLE_HANGS)
+    for name, point in MANTLE_JOINTS.items():
+        joint(name, point)
+    return rig
+
+
 def main():
-    galadriel.build(circlet=gear.circlet, left=pouring_arm)
-    mirror_basin()
-    unbound()
-    finish('galadriel-3', budget=BOOK_BUDGET)
+    moment = stance(lambda: at_the_mirror(*POURING))
+    rig = at_the_mirror(*CARRIED)
+    rig.bones.update(CAPE_BONES | MIRROR_BONES)
+    rig.specs['move'] = leaving_the_mirror(rig.specs['move'])
+    finish('galadriel-3', budget=BOOK_BUDGET, rig=rig.booked(moment))
 
 
 if __name__ == '__main__':

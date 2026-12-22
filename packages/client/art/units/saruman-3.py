@@ -8,7 +8,9 @@ import bpy
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [os.path.join(HERE, '..'), HERE]
-from kit import BOOK_BUDGET, V, finish, loft, material, part, unbound
+from book import stance
+from kit import BOOK_BUDGET, V, bone, finish, loft, material, part
+from rig import joint
 
 saruman = importlib.import_module('saruman')
 gear = importlib.import_module('saruman-2')
@@ -32,6 +34,10 @@ GREAT_CLOAK = [
 ]
 GREAT_HEM = 0.016
 LINING_IN = 0.007
+
+CLOAK_SPLITS = (0.7, 0.3)
+CLOAK_BONES = {'cape': ('hips', 'cape_top', 'cape_fold'), 'cape_low': ('cape', 'cape_fold', 'cape_hem')}
+CLOAK_JOINTS = {'cape_top': V(0, 0.12, 0.8), 'cape_fold': V(0, 0.13, 0.5), 'cape_hem': V(0, 0.4, 0.02)}
 
 LONG_STOLE = saruman.STOLE[:5] + [
     (0.56, 0.069, 0.106, 0.142),
@@ -58,13 +64,20 @@ def great_rings(inset=0.0):
     return [great_ring(*level, hem=k == last, inset=inset) for k, level in enumerate(GREAT_CLOAK)]
 
 
+def on_cloak(p):
+    return 'spine' if p.z > CLOAK_SPLITS[0] else 'cape' if p.z > CLOAK_SPLITS[1] else 'cape_low'
+
+
 def great_cloak():
-    verts, faces, _ = loft(great_rings(), closed=False)
-    part('great-cloak', verts, faces, M['robe'], inside=lambda c: V(0, 0, c.z))
-    inner = great_rings(LINING_IN)
-    for side, columns in (('left', slice(0, 2)), ('right', slice(N_GREAT - 2, N_GREAT))):
-        verts, faces, _ = loft([ring[columns] for ring in inner], closed=False)
-        part(f'great-lining-{side}', verts, faces, M['lining'], inside=lambda c: V(0, 0, c.z))
+    with bone('spine', follows=on_cloak):
+        verts, faces, _ = loft(great_rings(), closed=False)
+        part('great-cloak', verts, faces, M['robe'], inside=lambda c: V(0, 0, c.z))
+        inner = great_rings(LINING_IN)
+        for side, columns in (('left', slice(0, 2)), ('right', slice(N_GREAT - 2, N_GREAT))):
+            verts, faces, _ = loft([ring[columns] for ring in inner], closed=False)
+            part(f'great-lining-{side}', verts, faces, M['lining'], inside=lambda c: V(0, 0, c.z))
+    for name, point in CLOAK_JOINTS.items():
+        joint(name, point)
 
 
 def weave(seed=5):
@@ -91,11 +104,22 @@ def weave(seed=5):
             poly.material_index = pick.choice([first + k for k in range(len(hues)) if first + k not in taken])
 
 
-def main():
-    saruman.build(collar=gear.collar, cloak=great_cloak, stole_rows=LONG_STOLE)
+def many_coloured():
+    rig = saruman.build(collar=gear.collar, cloak=great_cloak, stole_rows=LONG_STOLE)
     weave()
-    unbound()
-    finish('saruman-3', budget=BOOK_BUDGET)
+    return rig
+
+
+def main():
+    from character.book.gandalf import billowing
+    from character.book.saruman import of_many_colours
+    from clips import tweened
+
+    moment = stance(many_coloured)
+    rig = many_coloured()
+    rig.bones.update(CLOAK_BONES)
+    rig.specs = billowing(tweened(rig.specs, only=('death',)))
+    finish('saruman-3', budget=BOOK_BUDGET, rig=rig.booked(moment, adjust=of_many_colours))
 
 
 if __name__ == '__main__':

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { HEX_RADIUS } from '../src/layout.js';
-import { LABEL, labelHeight, modelCandidates, modelLabelHeight, pickModel, starColour, starScale, victoryRise } from '../src/stars.js';
+import { LABEL, labelHeight, modelCandidates, modelLabelHeight, pickModel, poseRises, starColour, starScale } from '../src/stars.js';
 
 describe('picking a model for a star level', () => {
   it('tries the book model, then the gear model, then the unit model', () => {
@@ -101,17 +101,18 @@ describe('label height clear of the clips', () => {
   });
 });
 
-describe('a winner’s label', () => {
-  it('stays put when it already clears the victory pose', () => {
-    expect(victoryRise(1, 0.88, false, 0.99, 1.16)).toBe(0);
-    expect(victoryRise(1, 2.03, false, 2.2, 2.15)).toBe(0);
+describe('a label over a victory or book pose (viewer-spec.md section 4, Label height)', () => {
+  it('stays put when it already clears the pose', () => {
+    expect(poseRises(1, 0.88, false, 0.99, { victory: 1.16, moment: 1.16 })).toEqual({ victory: 0, moment: 0 });
+    expect(poseRises(1, 2.03, false, 2.2, { victory: 2.15, moment: 2.15 })).toEqual({ victory: 0, moment: 0 });
   });
 
-  it('rises to clear the victory pose, times the scale', () => {
+  it('rises to clear each pose by itself, times the scale', () => {
     const scale = 1.1;
-    const rise = victoryRise(scale, 1.93, false, 1.93, 2.56);
-    expect(labelHeight(scale, 1.93, false, 1.93) + rise).toBeCloseTo(2.56 * scale + LABEL.clear, 10);
-    expect(rise).toBeGreaterThan(0);
+    const rises = poseRises(scale, 1.93, false, 1.93, { victory: 2.56, moment: 2.9 });
+    expect(labelHeight(scale, 1.93, false, 1.93) + rises.victory).toBeCloseTo(2.56 * scale + LABEL.clear, 10);
+    expect(labelHeight(scale, 1.93, false, 1.93) + rises.moment).toBeCloseTo(2.9 * scale + LABEL.clear, 10);
+    expect(rises.victory).toBeGreaterThan(0);
   });
 });
 

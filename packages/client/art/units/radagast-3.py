@@ -7,7 +7,9 @@ from mathutils import Matrix, Vector
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [os.path.join(HERE, '..'), HERE]
-from kit import BOOK_BUDGET, V, bent_tube, cone, finish, lump, material, part, unbound
+from book import stance
+from kit import BOOK_BUDGET, V, bent_tube, bone, cone, finish, lump, material, part
+from rig import joint
 
 radagast = importlib.import_module('radagast')
 M = radagast.M
@@ -64,16 +66,36 @@ WING_FACES = [
 ]
 
 
+WING_BONES = {f'wing_{side}': ('bird', f'wing_{side}_root', f'wing_{side}_tip') for side in ('l', 'r')}
+
+
 def eagle(perch_top):
     M['eagle'] = material('eagle', EAGLE, roughness=0.9)
     M['eagle_gold'] = material('eagle-gold', EAGLE_GOLD, roughness=0.85)
     M['quills'] = material('quills', QUILLS, roughness=0.85)
     M['bill'] = material('bill', BILL, roughness=0.6)
-    parts = []
+    place = (Matrix.Translation(perch_top) @ Matrix.Rotation(math.radians(EAGLE_YAW), 4, 'Z')
+             @ Matrix.Scale(EAGLE_SIZE, 4))
+    with bone('bird'):
+        parts = eagle_body()
+    for s, side in ((-1, 'r'), (1, 'l')):
+        with bone(f'wing_{side}'):
+            parts.append(wing(s))
+        shoulder = V(s * WING_SHOULDER.x, WING_SHOULDER.y, WING_SHOULDER.z)
+        span = V(s * WING_SPAN.x, WING_SPAN.y, WING_SPAN.z).normalized()
+        joint(f'wing_{side}_root', place @ shoulder)
+        joint(f'wing_{side}_tip', place @ (shoulder + WING_LENGTH * span))
+    joint('bird_seat', perch_top)
+    joint('bird_top', place @ EAGLE_HEAD)
+    for obj in parts:
+        obj.data.transform(place)
+
+
+def eagle_body():
     points = [p for p, _ in EAGLE_BODY]
     radii = [r for _, r in EAGLE_BODY]
-    parts.append(bent_tube('eagle-body', points, radii, [M['eagle'], M['eagle_gold']], EAGLE_BODY_BANDS, n=8,
-                           phase=22.5, side=V(1, 0, 0), start=EAGLE_VENT))
+    parts = [bent_tube('eagle-body', points, radii, [M['eagle'], M['eagle_gold']], EAGLE_BODY_BANDS, n=8,
+                       phase=22.5, side=V(1, 0, 0), start=EAGLE_VENT)]
     parts += eagle_head()
     for s in (-1, 1):
         leg = [V(s * p.x, p.y, p.z) for p, _ in LEG]
@@ -84,13 +106,7 @@ def eagle(perch_top):
     verts = [TAIL_ROOT] + TAIL
     faces = [(0, k, k + 1) for k in range(1, len(TAIL))]
     parts.append(part('eagle-tail', verts, faces, M['quills'], outward=V(0, 1, 0.3)))
-    for s in (-1, 1):
-        parts.append(wing(s))
-
-    place = (Matrix.Translation(perch_top) @ Matrix.Rotation(math.radians(EAGLE_YAW), 4, 'Z')
-             @ Matrix.Scale(EAGLE_SIZE, 4))
-    for obj in parts:
-        obj.data.transform(place)
+    return parts
 
 
 def eagle_head():
@@ -130,9 +146,13 @@ def wing(s):
 
 
 def main():
-    radagast.build(reach=(R_ELBOW, R_WRIST, R_FIST), perched=eagle)
-    unbound()
-    finish('radagast-3', budget=BOOK_BUDGET)
+    from character.book.radagast import alighting, beating, perched
+
+    moment = stance(lambda: radagast.build(reach=(R_ELBOW, R_WRIST, R_FIST), perched=eagle))
+    rig = radagast.build(perched=eagle)
+    rig.bones.update(WING_BONES)
+    rig.specs = beating(alighting(perched(rig.specs)))
+    finish('radagast-3', budget=BOOK_BUDGET, rig=rig.booked(moment))
 
 
 if __name__ == '__main__':

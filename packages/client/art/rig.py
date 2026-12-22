@@ -34,6 +34,7 @@ BEASTS = ('beast', 'large-beast')
 CREATURES = ('large-creature',)
 
 CLIPS = ('idle', 'move', 'attack', 'cast', 'stun', 'death', 'victory')
+MOMENT = 'moment'
 LENGTHS = {
     'idle': (1.5, 4.0),
     'move': (0.4, 1.0),
@@ -42,6 +43,7 @@ LENGTHS = {
     'stun': (0.5, 1.5),
     'death': (0.3, 0.5),
     'victory': (0.5, 3.0),
+    'moment': (1.0, 2.5),
 }
 LOOPS = ('idle', 'move', 'stun')
 STRIKE = 7
@@ -49,6 +51,7 @@ SHOT = 3
 MAX_BYTES = {'foot': 330_000, 'large': 600_000, 'mounted': 600_000, 'beast': 330_000,
              'large-beast': 600_000, 'large-creature': 600_000}
 GEAR_BYTES = {kind: limit * 9 // 8 for kind, limit in MAX_BYTES.items()}
+BOOK_BYTES = {kind: limit * 5 // 4 for kind, limit in MAX_BYTES.items()}
 FLOOR = -1e-4
 BETWEEN = 4
 BETWEEN_FLOOR = -0.01
@@ -92,12 +95,13 @@ class Timing:
         return CLIPS if self.ability else tuple(c for c in CLIPS if c != 'cast')
 
 
-def character_clips(unit: str) -> dict:
+def character_clips(unit: str, *folder: str) -> dict:
     module = unit.replace('-', '_')
-    if not os.path.exists(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'character', f'{module}.py')):
+    here = os.path.dirname(os.path.abspath(__file__))
+    if not os.path.exists(os.path.join(here, 'character', *folder, f'{module}.py')):
         return {}
-    clips = importlib.import_module(f'character.{module}').CLIPS
-    return {name: clips[name] for name in ('idle', 'victory')}
+    clips = importlib.import_module('.'.join(('character', *folder, module))).CLIPS
+    return dict(clips)
 
 
 def ticks(seconds: float) -> int:
@@ -324,7 +328,12 @@ class Rig:
                 raise ValueError(f'"{name}" is one of the bones every model has, or its mount\'s')
             self.bones[name] = tuple(spec)
         self.kind = kind
-        self.gear = False
+        self.limits = MAX_BYTES
+        self.grown = False
+        self.book = None
+        self.stances = None
+        self.adjust = None
+        self.flags = {}
         self.timing = None
         self.joints = {}
         self.height = 0.0
@@ -338,8 +347,22 @@ class Rig:
         self._points = {}
 
     def geared(self) -> 'Rig':
-        self.gear = True
+        self.limits = GEAR_BYTES
+        self.grown = True
         return self
+
+    def booked(self, moment, flags=None, adjust=None) -> 'Rig':
+        from book import Stance
+
+        self.limits = BOOK_BYTES
+        self.grown = True
+        self.stances = (Stance(), moment)
+        self.adjust = adjust
+        self.flags = dict(flags or {})
+        return self
+
+    def wanted(self) -> tuple:
+        return self.timing.wanted() + ((MOMENT,) if self.stances is not None else ())
 
 
     def read_joints(self) -> None:
@@ -624,14 +647,24 @@ class Rig:
         self.timing = timing(unit)
         for name, spec in character_clips(unit).items():
             self.specs.setdefault(name, spec)
+        if self.stances is not None:
+            self.specs[MOMENT] = 'pose'
+            self.specs.update(character_clips(unit, 'book'))
         self._check_bones()
         self.check_parts([model])
         self._measure(model)
         self._make_armature(model)
+        if self.stances is not None:
+            import book
+
+            self.book = book.channels(self, *self.stances)
+            if self.adjust is not None:
+                self.book.update(self.adjust(self))
+            book.report(model.name, self, self.book, *self.stances)
         for name, spec in self.specs.items():
             self.clips[name] = self._clip(name, spec)
         self._check_clips()
-        for name in self.timing.wanted():
+        for name in self.wanted():
             self._keyframe(name, self.clips[name])
         self._check_frames(model)
         marks = ', '.join(
@@ -714,6 +747,8 @@ class Rig:
         import clips as library
 
         clip = library.made(self, name, spec)
+        if self.flags:
+            clip = library.flying(self, name, clip, self.flags)
         if name == 'attack' and self.timing.melee and 'landing' not in clip.marks:
             from footwork import on_foot, on_mount
 
@@ -725,7 +760,7 @@ class Rig:
 
     def _check_clips(self) -> None:
         t = self.timing
-        wanted = t.wanted()
+        wanted = self.wanted()
         if sorted(self.clips) != sorted(wanted):
             why = '' if t.ability else f', since {t.unit} has no ability and never casts'
             raise RuntimeError(f'clips must be exactly {", ".join(wanted)}{why}, not {", ".join(sorted(self.clips))}')
@@ -822,7 +857,7 @@ class Rig:
         self.radius, self.bottom = 0.0, math.inf
         self.radius_between, self.bottom_between = 0.0, math.inf
         self.reaches = {}
-        for name in self.timing.wanted():
+        for name in self.wanted():
             clip = self.clips[name]
             ahead = name in ACTIONS
             self._play(name)
@@ -944,7 +979,7 @@ class Rig:
             export_optimize_animation_keep_anim_object=False,
         )
         size = os.path.getsize(out)
-        limit = (GEAR_BYTES if self.gear else MAX_BYTES)[self.kind]
+        limit = self.limits[self.kind]
         print(f'MODEL {model.name}: {size / 1000:.1f} KB (limit {limit / 1000:g} KB)')
         if size >= limit:
             raise RuntimeError(f'{model.name}.glb is {size} bytes, over the limit of {limit}')

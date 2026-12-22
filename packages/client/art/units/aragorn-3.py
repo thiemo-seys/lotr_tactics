@@ -5,7 +5,9 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [os.path.join(HERE, '..'), HERE]
-from kit import BOOK_BUDGET, V, finish, loft, material, part, segment, tube, unbound
+from book import stance
+from kit import BOOK_BUDGET, V, bone, finish, loft, material, part, segment, tube
+from rig import joint
 
 aragorn = importlib.import_module('aragorn')
 M = aragorn.M
@@ -43,6 +45,10 @@ WING_SCALE = 1.15
 POLE_TOP = 2.04
 FLAG = [(0.02, 0.0, 2.0, 1.46), (0.1, 0.022, 1.998, 1.457), (0.3, -0.012, 1.99, 1.45), (0.46, 0.018, 1.975, 1.44)]
 FLAG_NOTCH = 0.39
+FLAG_JOINTS = (0.1, 0.3)
+FLAG_MIDDLE = 1.72
+FLAG_BONES = {'flag_1': ('hand_l', 'flag_root', 'flag_fold'), 'flag_2': ('flag_1', 'flag_fold', 'flag_end')}
+FLYING = {'flag_1': (9, 0.0, 40), 'flag_2': (14, 0.2, 14)}
 DEVICE_U, DEVICE_RISE, DEVICE_LIFT = 0.2, 0.117, 0.005
 
 
@@ -144,23 +150,32 @@ def standard():
     faces = [(i, (i + 1) % 4, 4) for i in range(4)] + [(i, (i + 1) % 4, 5) for i in range(4)]
     part('finial', verts, faces, M['trim'], inside=top + V(0, 0, 0.02))
 
+    def panel(p):
+        u = p.x - pole.x
+        return 'hand_l' if u < FLAG_JOINTS[0] - 0.01 else 'flag_1' if u < FLAG_JOINTS[1] + 0.01 else 'flag_2'
+
     columns = []
     for k, (u, _, high, low) in enumerate(FLAG):
         middle = FLAG_NOTCH if k == len(FLAG) - 1 else u
         columns.append([on_flag(u, high), on_flag(middle, (high + low) / 2), on_flag(u, low)])
     verts, faces, _ = loft(columns, closed=False)
-    part('flag', verts, faces, M['sable'], outward=V(0, -1, 0))
+    with bone('hand_l', follows=panel):
+        part('flag', verts, faces, M['sable'], outward=V(0, -1, 0))
 
     for side, lift, normal in (('front', -DEVICE_LIFT, V(0, -1, 0)), ('back', DEVICE_LIFT, V(0, 1, 0))):
         for name, points, faces in aragorn.emblem():
             placed = [on_flag(DEVICE_U + u, z + DEVICE_RISE, lift) for u, z in points]
-            part(f'{name}-{side}', placed, faces, M['mithril'], outward=normal)
+            with bone('flag_1'):
+                part(f'{name}-{side}', placed, faces, M['mithril'], outward=normal)
+    for name, u in (('flag_root', FLAG[0][0]), ('flag_fold', FLAG_JOINTS[1]), ('flag_end', FLAG[-1][0])):
+        joint(name, on_flag(u, FLAG_MIDDLE))
 
 
 def main():
-    aragorn.build(crown=crown, flag=standard)
-    unbound()
-    finish('aragorn-3', budget=BOOK_BUDGET)
+    moment = stance(lambda: aragorn.build(crown=crown, flag=standard))
+    rig = aragorn.build(crown=crown, flag=standard)
+    rig.bones.update(FLAG_BONES)
+    finish('aragorn-3', budget=BOOK_BUDGET, rig=rig.booked(moment, flags=FLYING))
 
 
 if __name__ == '__main__':

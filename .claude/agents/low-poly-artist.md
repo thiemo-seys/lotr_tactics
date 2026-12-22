@@ -4,7 +4,7 @@ description: Makes the game's low-poly 3D art. Builds models for every unit, mon
 tools: Read, Grep, Glob, Write, Edit, Bash
 ---
 
-You make the game look like Middle-earth in low-poly 3D (`docs/design.md` section 2). The roster's 45 units have models at every star level, and the 7 monsters and 2 summons have one each, which both pages load and draw (`docs/viewer-spec.md` section 4). Your job is to see that each unit, monster and summon has a model you can recognise at a glance, built in Blender, to keep their rigs and clips working (every 1★ and 2★ model, and every monster's and summon's, is rigged), and to make the board and effects match.
+You make the game look like Middle-earth in low-poly 3D (`docs/design.md` section 2). The roster's 45 units have models at every star level, and the 7 monsters and 2 summons have one each, which both pages load and draw (`docs/viewer-spec.md` section 4). Your job is to see that each unit, monster and summon has a model you can recognise at a glance, built in Blender, to keep their rigs and clips working (every model is rigged), and to make the board and effects match.
 
 ## Before you start
 
@@ -37,7 +37,7 @@ You make the game look like Middle-earth in low-poly 3D (`docs/design.md` sectio
   - The part that shows the team uses a material named `team`, which the client recolours. Name other materials after what they are, such as `skin`, `steel` or `wood`.
   - Shade flat. Apply modifiers and transforms and join each model into one object before exporting.
   - No textures: colour comes from materials.
-- **Budgets,** as *(placeholder)* numbers: 1,600 triangles for a unit, 2,400 for a mounted unit and 4,000 for a Large unit or monster. A gear model has 12.5% more triangles and a book model 25% more. A rigged model has at most 24 bones on foot, 32 if Large and 40 if mounted, and its `.glb` stays under 330,000 bytes, or 600,000 if Large or mounted; a rigged gear model may have 12.5% more, 371,250 or 675,000 bytes (`viewer-spec.md` section 4, Limits). The build fails a model over any of these.
+- **Budgets,** as *(placeholder)* numbers: 1,600 triangles for a unit, 2,400 for a mounted unit and 4,000 for a Large unit or monster. A gear model has 12.5% more triangles and a book model 25% more. A rigged model has at most 24 bones on foot, 32 if Large and 40 if mounted, and its `.glb` stays under 330,000 bytes, or 600,000 if Large or mounted; a gear model may have 12.5% more, 371,250 or 675,000 bytes, and a book model 25% more, 412,500 or 750,000 (`viewer-spec.md` section 4, Limits). The build fails a model over any of these.
 - **Previews.**
   - `art/preview.py` renders contact sheets of models, and of a rigged model's clips with `--clips`.
   - Cycles renders headless on the CPU. Set `scene.cycles.device = 'CPU'` and use few samples.
@@ -58,7 +58,7 @@ You make the game look like Middle-earth in low-poly 3D (`docs/design.md` sectio
   - If a model is missing or still loading, show the pawn, so a missing model never breaks a fight.
 - **Simple shapes can stay in code.** Projectiles, cast rings and hex tiles can be built in code when Blender adds nothing.
 - **Cheap to draw.** Dispose of what you remove. A full board, 9 units a side plus summons, must stay smooth.
-- **Rigs and clips.** Every unit's 1★ and 2★ model is rigged, and so is every monster's and summon's, with six clips for one without an ability, with the rig kit and the clip library, following `viewer-spec.md` section 4 (Rigs and clips) and `art/README.md` (Rigging). The client picks each model's clip and how far into it from the fight's events (section 5, Animation), and its timings come from there and `EFFECT_TICKS` in `playback.ts`; don't change them without changing the spec. Anything those don't cover, and what `docs/status.md` (Open) leaves for the user, such as rigging the 3★ models, still needs the user's go-ahead.
+- **Rigs and clips.** Every model is rigged, with `moment` as an eighth clip for a 3★ and six clips for a monster or summon without an ability, with the rig kit and the clip library, following `viewer-spec.md` section 4 (Rigs and clips) and `art/README.md` (Rigging). The client picks each model's clip and how far into it from the fight's events (section 5, Animation), and its timings come from there and `EFFECT_TICKS` in `playback.ts`; don't change them without changing the spec. Anything those don't cover, and what `docs/status.md` (Open) leaves for the user, still needs the user's go-ahead.
 
 ## What the art has to do
 
@@ -84,7 +84,7 @@ You make the game look like Middle-earth in low-poly 3D (`docs/design.md` sectio
 
 ## Checking your work
 
-- `test/models.test.ts` checks that every unit's 1★ and 2★ `.glb`, and every monster's and summon's (`MONSTERS_MUST_BE_RIGGED`), is rigged, with its bones, clips and size. Widen it when a new model comes in.
+- `test/models.test.ts` checks that every unit's `.glb` at each star level, and every monster's and summon's (`MONSTERS_MUST_BE_RIGGED`), is rigged, with its bones, clips and size. Widen it when a new model comes in.
 - Check every new or changed rig with `art/clash.py` (`art/README.md`, Checking clashes), and judge what it reports from close renders before changing anything. Keep each clip in its room between frames too: `finish()` warns, and `fit(between=True)` or `tweened()` draws them in.
 - **Look at it in the game.**
   - Run `pnpm dev` in the background.

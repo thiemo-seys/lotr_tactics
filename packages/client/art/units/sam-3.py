@@ -7,7 +7,9 @@ from mathutils import Matrix
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [os.path.join(HERE, '..'), HERE]
-from kit import BOOK_BUDGET, V, bent_tube, cone, finish, icosphere, loft, material, part, tube, unbound
+from book import stance
+from kit import BOOK_BUDGET, V, bent_tube, bone, cone, finish, icosphere, loft, material, part, tube
+from rig import hold, joint
 
 sam = importlib.import_module('sam')
 gear = importlib.import_module('sam-2')
@@ -60,10 +62,20 @@ def hood():
     part('hood', verts, faces, [M['cloak'], M['lining']], face_mats, inside=V(0, 0.14, 0.55))
 
 
+HEM = 0.36
+CAPE_BONES = {'cape': ('spine', 'cape_top', 'cape_hem')}
+
+
 def cloak():
-    gear.cloak()
+    gear.make_materials()
     make_materials()
+    gear.mantle()
+    with bone('spine', follows=lambda p: 'cape' if p.z < HEM else None):
+        gear.cape()
+    gear.clasp()
     hood()
+    joint('cape_top', V(0, 0.2, 0.42))
+    joint('cape_hem', V(0, 0.23, 0.235))
 
 
 RAISED_ELBOW, RAISED_WRIST = V(0.245, -0.04, 0.635), V(0.285, -0.085, 0.77)
@@ -72,11 +84,12 @@ STAR_CORE = 0.046
 STAR_RAYS = [(0.9, 0.19), (0.0, 0.135), (-0.9, 0.105), (-2.0, 0.05)]
 STAR_TURN = 18
 STAR_ABOVE = 0.075
+UPRIGHT = V(0, 0, 1)
 
 
-def phial():
-    fist = sam.arm('left', sam.L_SHOULDER, RAISED_ELBOW, RAISED_WRIST, PHIAL_GRIP)
-    centre = fist + STAR_ABOVE * (RAISED_WRIST - RAISED_ELBOW).normalized()
+def phial(elbow=sam.L_ELBOW, wrist=sam.L_WRIST, grip=sam.PAN_UP, above=UPRIGHT):
+    fist = sam.arm('left', sam.L_SHOULDER, elbow, wrist, grip)
+    centre = fist + STAR_ABOVE * above
     unit, faces = icosphere(1)
     upright = unit[0].rotation_difference(V(0, 0, 1))
     spin = Matrix.Rotation(math.radians(STAR_TURN), 3, 'Z')
@@ -85,16 +98,28 @@ def phial():
         q = spin @ (upright @ p)
         length = next(r for z, r in STAR_RAYS if q.z > z) if i < 12 else STAR_CORE
         verts.append(centre + length * q)
-    part('star-glass', verts, faces, M['starlight'], inside=centre)
+    with bone('hand_l'):
+        part('star-glass', verts, faces, M['starlight'], inside=centre)
+    hold('l', fist, centre, centre + V(0, -1, 0))
+
+
+def raised_phial():
+    phial(RAISED_ELBOW, RAISED_WRIST, PHIAL_GRIP, (RAISED_WRIST - RAISED_ELBOW).normalized())
 
 
 STING = V(-0.42, -0.3, 0.86).normalized()
 
 
-def sting():
-    fist = sam.arm('right', sam.R_SHOULDER, sam.R_ELBOW, sam.R_WRIST, STING)
-    blade(fist, STING)
-    hilt(fist, STING)
+def sting(along=sam.SWORD):
+    fist = sam.arm('right', sam.R_SHOULDER, sam.R_ELBOW, sam.R_WRIST, along)
+    with bone('hand_r'):
+        point, edge = blade(fist, along)
+        hilt(fist, along)
+    hold('r', fist, point, point + edge)
+
+
+def ready_sting():
+    sting(STING)
 
 
 def blade(fist, along):
@@ -115,6 +140,7 @@ def blade(fist, along):
     mats += [0] * 6
     part('sting', verts, faces, [M['steel'], M['fuller']], mats,
          inside=lambda c: guard + (c - guard).dot(along) * along)
+    return guard + frodo.STING_LENGTH * along, width
 
 
 def hilt(fist, along):
@@ -132,9 +158,10 @@ def hilt(fist, along):
 
 
 def main():
-    sam.build(cloak=cloak, left=phial, right=sting, hat=False)
-    unbound()
-    finish('sam-3', budget=BOOK_BUDGET)
+    moment = stance(lambda: sam.build(cloak=cloak, left=raised_phial, right=ready_sting, hat=False))
+    rig = sam.build(cloak=cloak, left=phial, right=sting, hat=False)
+    rig.bones.update(CAPE_BONES)
+    finish('sam-3', budget=BOOK_BUDGET, rig=rig.booked(moment))
 
 
 if __name__ == '__main__':

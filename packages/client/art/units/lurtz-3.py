@@ -8,7 +8,10 @@ import bpy
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [os.path.join(HERE, '..'), HERE]
-from kit import BOOK_BUDGET, V, cone, finish, loft, material, part, unbound
+from book import Stance
+from character.book.lurtz import CLOTHS, rebound, trailing
+from kit import BOOK_BUDGET, V, cone, finish, loft, material, part
+from rig import joint
 
 lurtz = importlib.import_module('lurtz')
 gear = importlib.import_module('lurtz-2')
@@ -49,6 +52,11 @@ CHEEK = ((-16, -32, -48), [(None, 1.0), (0.12, 0.92), (0.045, 0.62)])
 NAPE = (4, 8, 1.22, 0.09)
 RUNE = [(0.03, 0.338), (-0.02, 0.315), (0.022, 0.294), (-0.03, 0.272)]
 RUNE_WIDTH = 0.01
+
+CAPE_TOP, CAPE_HEM, CAPE_BACK = V(0, 0.16, 0.985), V(0, 0.24, 0.72), 0.07
+FLAPS = {'front': (V(0, -0.125, 0.62), V(0, -0.195, 0.36)), 'back': (V(0, 0.13, 0.62), V(0, 0.2, 0.36))}
+BONES = {'cape': ('spine', 'cape_top', 'cape_hem'), 'flap_front': ('hips', 'flap_front_top', 'flap_front_hem'),
+         'flap_back': ('hips', 'flap_back_top', 'flap_back_hem')}
 
 
 def make_materials():
@@ -198,15 +206,36 @@ def war_gear():
             obj.data.materials[0] = M['fletching']
 
 
+def loose_cloth():
+    front = lurtz.posed(V(0, 1, 0)) - lurtz.posed(V(0, 0, 0))
+    top, back = lurtz.posed(CAPE_TOP), front.normalized()
+    middle = lurtz.posed(V(0, 0, CAPE_TOP.z))
+
+    def hangs(p):
+        return p.z < top.z and (p - middle).dot(back) > CAPE_BACK
+
+    for name in ('cape', 'white-hand-back'):
+        rebound(name, 'cape', hangs)
+    joint('cape_top', top)
+    joint('cape_hem', lurtz.posed(CAPE_HEM))
+    for side, (high, low) in FLAPS.items():
+        for name in (f'kilt-{side}',) + (('white-hand',) if side == 'front' else ()):
+            rebound(name, f'flap_{side}', lambda p: p.z < 0.625)
+        joint(f'flap_{side}_top', lurtz.posed(high))
+        joint(f'flap_{side}_hem', lurtz.posed(low))
+
+
 def main():
     lurtz.AIM_YAW = AIM_YAW
     lurtz.CANT = CANT
     lurtz.STAVE = YEW_STAVE
     gear.BLADE_LENGTH = BLADE_LENGTH
-    lurtz.build(sword=gear.sword, helm=helm, hauberk=hauberk)
+    rig = lurtz.build(sword=gear.sword, helm=helm, hauberk=hauberk)
     war_gear()
-    unbound()
-    finish('lurtz-3', budget=BOOK_BUDGET)
+    loose_cloth()
+    rig.bones.update(BONES)
+    rig.specs = trailing(rig.specs, CLOTHS)
+    finish('lurtz-3', budget=BOOK_BUDGET, rig=rig.booked(Stance()))
 
 
 if __name__ == '__main__':

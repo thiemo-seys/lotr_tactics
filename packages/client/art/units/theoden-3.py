@@ -9,11 +9,14 @@ from mathutils import Matrix
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [os.path.join(HERE, '..'), HERE]
-from kit import MOUNTED_BOOK_BUDGET, V, bent_tube, finish, loft, material, part, strand, unbound, wind
+from book import marked_leg, stance
+from kit import MOUNTED_BOOK_BUDGET, V, bent_tube, bone, finish, loft, material, part, strand, wind
 from mounts import FORE_RADII, HIND_RADII, LEG_BANDS, Horse, horse
 from mounts import M as HORSE
+from rig import joint
 
 theoden = importlib.import_module('theoden')
+gear = importlib.import_module('theoden-2')
 M = theoden.M
 
 SUN = 0xD8C07E
@@ -55,14 +58,17 @@ def streaming_hair():
                    M['hair'], bulge=bulge)
 
 
-N_CLOAK = 13
+N_CLOAK = gear.N_CLOAK
 CLOAK_TOP = (1.13, 0.27, 0.20, 0.05, 30)
 CLOAK_ROWS = [
     (0.31, 0.15, 0.10, 1.07, 1.15, 22, 0.025),
     (0.35, 0.33, 0.09, 1.09, 1.25, 16, 0.032),
     (0.37, 0.49, 0.07, 1.01, 1.13, 12, 0.04),
 ]
-CLOAK_DAGS = V(0, 0.07, -0.02)
+ROW_BONES = ['cape', 'cape', 'cloak_mid', 'cloak_end', 'cloak_end']
+CLOAK_JOINTS = {'cloak_waist': V(0, 0.27, 0.86), 'cloak_croup': V(0, 0.36, 0.78), 'cloak_hem': V(0, 0.55, 0.7)}
+CLOAK_BONES = {'cloak_mid': ('hips', 'cloak_waist', 'cloak_croup'),
+               'cloak_end': ('mount_body', 'cloak_croup', 'cloak_hem')}
 
 
 def streaming_cloak():
@@ -77,13 +83,14 @@ def streaming_cloak():
             row.append(V(half * math.cos(a), centre + behind * math.sin(a),
                          edge + (middle - edge) * math.sin(a) ** 2 + lift))
         rows.append(row)
-    verts, faces, _ = loft(rows, closed=False)
-    start = (len(rows) - 1) * N_CLOAK
-    for i in range(0, N_CLOAK - 1, 2):
-        mid = (verts[start + i] + verts[start + i + 1]) / 2
-        verts.append(mid + CLOAK_DAGS)
-        faces.append((start + i, start + i + 1, len(verts) - 1))
-    part('cloak', verts, faces, M['team'], inside=lambda c: V(0, c.y, c.z - 0.3))
+    rows.insert(1, [a.lerp(b, 0.5) for a, b in zip(rows[0], rows[1])])
+    gear.cloak(rows, ROW_BONES, inside=lambda c: V(0, c.y, c.z - 0.3))
+
+
+def hanging_cloak():
+    gear.cloak(row_bones=ROW_BONES)
+    for name, point in CLOAK_JOINTS.items():
+        joint(name, point)
 
 
 SHIELD_CENTRE = V(0.29, -0.125, 1.027)
@@ -95,7 +102,7 @@ SUN_RING = (0.062, -0.056)
 BOSS = -0.1
 
 
-def sun_shield():
+def sun_shield(centre=theoden.SHIELD_CENTRE, turn=theoden.SHIELD_TURN):
     M['sun'] = material('sun', SUN, roughness=0.5, metallic=0.1)
     n = 2 * RAYS
 
@@ -124,9 +131,10 @@ def sun_shield():
     face_mats += [4] * RAYS
     faces.append(tuple(reversed(range(n))))
     face_mats.append(2)
-    verts = [SHIELD_CENTRE + SHIELD_TURN @ v for v in verts]
-    part('shield', verts, faces, [M['gold'], M['sun'], M['wood'], M['trim'], M['steel']], face_mats,
-         inside=SHIELD_CENTRE)
+    verts = [centre + turn @ v for v in verts]
+    with bone('forearm_l'):
+        part('shield', verts, faces, [M['gold'], M['sun'], M['wood'], M['trim'], M['steel']], face_mats,
+             inside=centre)
 
 
 GALLOP_FORE = {
@@ -181,6 +189,9 @@ def gallop():
     for k, v in enumerate(bpy.context.scene.objects['horse-mane'].data.vertices):
         if k % 3 == 2:
             v.co += STREAM
+    for s, side in ((1, 'l'), (-1, 'r')):
+        for leg, points, x in (('fore', GALLOP_FORE, 0.13), ('hind', GALLOP_HIND, 0.14)):
+            marked_leg(f'{leg}_{side}', [points[s][k] + V(s * x, 0, 0) for k in (0, 1, 2, 4)])
     for name in NECK:
         bpy.context.scene.objects[name].data.transform(STRETCHING)
 
@@ -192,20 +203,17 @@ def galloping():
                      turn=mount.turn, rig=mount.rig, scale=mount.scale)
 
 
-def planted():
-    joints = [j + V(0.14, 0.03, 0) for j in GALLOP_HIND[1]]
-    bounded = [BOUNDING @ j for j in joints[:-1]] + [joints[-1]]
-    bent_tube('horse-hind-1', bounded, HIND_RADII, [HORSE['coat'], HORSE['horsehair']], LEG_BANDS,
-              phase=30, side=V(1, 0, 0), level_end=True)
+def charging():
+    theoden.build(cloak=streaming_cloak, shield=lambda: sun_shield(SHIELD_CENTRE, SHIELD_TURN), hair=streaming_hair,
+                  mount=galloping, seat=CHARGE)
 
 
 def main():
-    theoden.build(cloak=streaming_cloak, shield=sun_shield, hair=streaming_hair, mount=galloping, seat=CHARGE)
-    unbound()
-    for obj in bpy.context.scene.objects:
-        obj.data.transform(BOUNDING)
-    planted()
-    finish('theoden-3', budget=MOUNTED_BOOK_BUDGET)
+    moment = stance(charging).move(BOUNDING)
+    rig = theoden.build(cloak=hanging_cloak, shield=sun_shield)
+    rig.bones.update(CLOAK_BONES)
+    finish('theoden-3', budget=MOUNTED_BOOK_BUDGET, rig=rig.booked(moment))
 
 
-main()
+if __name__ == '__main__':
+    main()

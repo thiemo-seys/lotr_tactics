@@ -409,7 +409,17 @@ describe('a star-up at a time', () => {
     expect(cracked.medalTurn).toBeGreaterThan(0);
     expect(at(s, crack + hitStop + STAR_UP.medal.seconds[3] / 2 - 0.001).medalTurn).toBeCloseTo(450, -1);
     expect(at(s, crack + hitStop + STAR_UP.medal.seconds[3] / 2 + 0.001).badge).toBe(3);
-    expect(starUpLength(s)).toBeCloseTo(crack + hitStop + STAR_UP.pillar.seconds);
+    expect(starUpLength(s)).toBeCloseTo(crack + hitStop + STAR_UP.moment);
+  });
+
+  it('strikes the book pose from the crack, held through the hit-stop, and never at 2★ or under reduced motion (viewer-spec.md section 4, Star-up)', () => {
+    const { at: crack, hitStop } = STAR_UP.crack;
+    const s = starUp(3);
+    expect(at(s, crack + hitStop - 0.001).moment).toBe(-1);
+    expect(at(s, crack + hitStop + 0.4).moment).toBeCloseTo(0.4);
+    expect(at(starUp(3, { calm: true }), crack + 0.4).moment).toBeCloseTo(0.4);
+    expect(at(starUp(2), STAR_UP.swap + 0.4).moment).toBe(-1);
+    expect(at(starUp(3, { still: true }), 0.2).moment).toBe(-1);
   });
 
   it('under reduced motion, fades the old model out as the new one fades in, with the medallion swapped, and nothing else', () => {

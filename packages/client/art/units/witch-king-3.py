@@ -7,10 +7,13 @@ import bpy
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [os.path.join(HERE, '..'), HERE]
-from kit import MOUNTED_BOOK_BUDGET, V, bone, finish, loft, material, nearest_on_polyline, part, unbound, wind
+from book import stance
+from kit import MOUNTED_BOOK_BUDGET, V, bone, finish, loft, material, nearest_on_polyline, part, wind
 from mounts import Surface
+from rig import aligning, joint
 
 witch_king = importlib.import_module('witch-king')
+khamul_book = importlib.import_module('khamul-3')
 ringwraith = witch_king.ringwraith
 M = witch_king.M
 hood_point = witch_king.hood_point
@@ -133,7 +136,8 @@ def flaming_sword(wrist, elbow):
     ahead = (wrist - elbow).normalized()
     grip = wrist + witch_king.GRIP * ahead
     ringwraith.gauntlet_fist('right', grip, SWORD, wrist - elbow)
-    width = V(0, 1, 0).cross(SWORD).normalized()
+    book = witch_king.LEANING.to_3x3() @ (RAISED[1] - RAISED[0])
+    width = aligning(SWORD, book, SWORD, wrist - elbow) @ V(0, 1, 0).cross(SWORD).normalized()
     side = SWORD.cross(width)
     guard = grip + GUARD * SWORD
     point = ringwraith.blade('blade', guard, SWORD, width, side, BLADE_LENGTH, BLADE_STATIONS,
@@ -173,11 +177,25 @@ def flames(guard, width, side):
         part(f'flame-{k}', verts, [(0, 1, 4), (1, 2, 4), (2, 3, 4)], M['flame'], outward=facing)
 
 
+CLOAK_TOP, CLOAK_HEM = V(0, 0.24, 1.08), V(0, 0.3, 0.82)
+CLOAK_FROM = 0.12
+
+
+def build(raised=None, rigged=True):
+    rig = witch_king.build(head=crowned_darkness, cowl=fallen_hood, weapon=flaming_sword, raised=raised, vast=1.1,
+                           rigged=rigged)
+    top = witch_king.leaned(CLOAK_TOP)
+    khamul_book.hung_from(('mantle', 'mantle-rags'), top, CLOAK_FROM)
+    joint('cape_top', top)
+    joint('cape_hem', witch_king.leaned(CLOAK_HEM))
+    return rig
+
+
 def main():
-    witch_king.build(head=crowned_darkness, cowl=fallen_hood, weapon=flaming_sword, raised=RAISED, vast=1.1,
-                     rigged=False)
-    unbound()
-    finish('witch-king-3', budget=MOUNTED_BOOK_BUDGET)
+    moment = stance(lambda: build(RAISED, rigged=False))
+    rig = build()
+    rig.bones['cape'] = ('spine', 'cape_top', 'cape_hem')
+    finish('witch-king-3', budget=MOUNTED_BOOK_BUDGET, rig=rig.booked(moment))
 
 
 if __name__ == '__main__':

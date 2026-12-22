@@ -4,7 +4,10 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [os.path.join(HERE, '..'), HERE]
-from kit import BOOK_BUDGET, V, bent_tube, bone, box, cone, ellipse, finish, loft, material, part, tube, unbound
+from book import stance
+from character.book.gloin import draped, envoy
+from kit import BOOK_BUDGET, V, bent_tube, bone, box, cone, ellipse, finish, loft, material, part, tube
+from rig import joint
 
 gloin = importlib.import_module('gloin')
 M = gloin.M
@@ -49,7 +52,8 @@ def bare_head():
     cap()
     gloin.hair_layer('hair-fall', FALL)
     tail()
-    hood_back()
+    with bone('spine'):
+        hood_back()
 
 
 def cap():
@@ -108,7 +112,9 @@ def along(points, t):
 
 
 def riches():
-    with bone('spine'):
+    joint('chain_top', (CHAIN[0] + V(-CHAIN[0].x, CHAIN[0].y, CHAIN[0].z)) / 2)
+    joint('chain_foot', PENDANT)
+    with bone('chain'):
         points = chain_path()
         for k in range(LINKS):
             at, way = along(points, (k + 0.5) / LINKS)
@@ -134,9 +140,11 @@ def riches():
 
 
 def main():
-    gloin.build(hood_made=bare_head, attire=riches)
-    unbound()
-    finish('gloin-3', budget=BOOK_BUDGET)
+    moment = stance(lambda: gloin.build(hood_made=bare_head, attire=riches))
+    rig = gloin.build(hood_made=bare_head, attire=riches)
+    rig.bones['chain'] = ('spine', 'chain_top', 'chain_foot')
+    rig.specs = draped(rig.specs)
+    finish('gloin-3', budget=BOOK_BUDGET, rig=rig.booked(moment, adjust=envoy))
 
 
 if __name__ == '__main__':

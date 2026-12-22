@@ -649,8 +649,10 @@ STAR = [(0.0, 1.0), (0.55, 0.0), (0.0, -1.0), (-0.55, 0.0)]
 STARS_AT, STARS_RADIUS, STAR_SIZE = (0.0, 0.72), 0.5, 0.06
 
 
-def standard():
+def standard(cloth=None):
     with bone('hand_l'):
+        banner_pole()
+    with bone('hand_l', follows=cloth):
         banner()
     shoulder = leaned(L_SHOULDER)
     wrist = L_FIST + (L_ELBOW - L_FIST).normalized() * 0.045
@@ -666,7 +668,7 @@ def flag_y(u):
     return FLAG_FOLD[-1]
 
 
-def banner():
+def banner_pole():
     tube('pole', POLE, POLE + V(0, 0, POLE_TOP), [(0, 0.021), (1, 0.018)], M['wood'])
     tube('ferrule', POLE, POLE + V(0, 0, 0.07), [(0, 0.025), (1, 0.024)], M['trim'], phase=30)
     top = POLE + V(0, 0, POLE_TOP)
@@ -679,6 +681,8 @@ def banner():
     tube('bar', POLE + V(0, 0, BAR + 0.012), bar_end, [(0, 0.015), (1, 0.013)], M['wood'], n=4, phase=45)
     cone('bar-knob', bar_end - V(0.03, 0, 0), bar_end, 0.02, M['trim'], n=4, phase=45)
 
+
+def banner():
     def at(u, z, lift=0.0):
         return V(POLE.x + u, POLE.y + flag_y(u) + lift, z)
 
@@ -714,7 +718,7 @@ CLIPS = hanging(fit({
 }, pole='l', free=('cast',)))
 
 
-def build(girdle=None, coat=None, dress=None, mantle=None, crown=None, beard_rows=None):
+def build(girdle=None, coat=None, dress=None, mantle=None, crown=None, beard_rows=None, cloth=None):
     reset()
     make_materials()
     if dress is not None:
@@ -731,7 +735,7 @@ def build(girdle=None, coat=None, dress=None, mantle=None, crown=None, beard_row
     beard(beard_rows or BEARD_ROWS)
     axe()
     lean([o for o in bpy.context.scene.objects if o not in lower], PIVOT, LEAN)
-    standard()
+    standard(cloth)
     return Rig(bones={'beard': ('head', 'beard_root', 'beard_tip')}, clips=CLIPS)
 
 

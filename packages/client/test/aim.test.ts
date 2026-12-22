@@ -14,14 +14,14 @@ const SCRIPTS = readdirSync(UNITS_DIR)
   .map((file) => file.slice(0, -3));
 
 describe('AIM_YAWS', () => {
-  it("holds each 1★ and 3★ model's AIM_YAW from its script, and each gear model its 1★ model's", () => {
+  it("holds each 1★ model's AIM_YAW from its script, and it for its gear and book models, which stand as it does, unless theirs gives one", () => {
     const expected: Record<string, number> = {};
     for (const name of SCRIPTS) {
-      if (name.endsWith('-2')) continue;
+      if (/-[23]$/.test(name)) continue;
       const aim = scriptAim(name);
       if (aim === null) continue;
       expected[name] = aim;
-      if (!name.endsWith('-3') && SCRIPTS.includes(`${name}-2`)) expected[`${name}-2`] = scriptAim(`${name}-2`) ?? aim;
+      for (const level of [`${name}-2`, `${name}-3`]) if (SCRIPTS.includes(level)) expected[level] = scriptAim(level) ?? aim;
     }
     expect(Object.keys(expected).length).toBeGreaterThan(0);
     expect(AIM_YAWS).toEqual(expected);

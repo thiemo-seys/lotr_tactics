@@ -8,7 +8,9 @@ from mathutils.geometry import tessellate_polygon
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [os.path.join(HERE, '..'), HERE]
-from kit import MOUNTED_BOOK_BUDGET, V, ellipse, finish, loft, material, part, unbound
+from book import stance
+from kit import MOUNTED_BOOK_BUDGET, V, bone, ellipse, finish, loft, material, part
+from rig import joint
 
 eomer = importlib.import_module('eomer')
 M = eomer.M
@@ -51,11 +53,28 @@ HORSE = [
 BANNER_WIDE, BANNER_HIGH = 0.5, 0.42
 BANNER_OUT = V(-0.86, 0.5, 0).normalized()
 BANNER_FROM = 0.42
-BANNER_COLUMNS = (0.0, 0.2, 0.4, 0.6, 0.8, 1.0)
+BANNER_HINGE = 0.52
+BANNER_COLUMNS = (0.0, 0.03, 0.26, BANNER_HINGE, 0.56, 0.78, 1.0)
 BANNER_ROWS = (0.0, 0.5, 1.0)
 WAVE = 0.03
 FLY_DROP = 0.03
 DEVICE_LIFT = 0.006
+
+
+BANNER_BONES = {'flag_1': ('hand_r', 'flag_root', 'flag_fold'), 'flag_2': ('flag_1', 'flag_fold', 'flag_end')}
+FLYING = {'flag_1': (9, 0.0, -30), 'flag_2': (15, 0.2, -14)}
+
+
+def split(outline, at):
+    halves = ([], [])
+    for a, b in zip(outline, outline[1:] + outline[:1]):
+        for side, half in zip((-1, 1), halves):
+            if side * (a[0] - at) >= 0:
+                half.append(a)
+            if (a[0] - at) * (b[0] - at) < 0:
+                t = (at - a[0]) / (b[0] - a[0])
+                half.append((at, a[1] + t * (b[1] - a[1])))
+    return halves
 
 
 def royal_banner():
@@ -69,23 +88,37 @@ def royal_banner():
         sag = -FLY_DROP * s * (1 - t)
         return hoist + s * BANNER_WIDE * BANNER_OUT + (t * BANNER_HIGH + sag) * along + (ripple + lift) * normal
 
+    def panel(p):
+        s = (p - hoist).dot(BANNER_OUT) / BANNER_WIDE
+        return 'hand_r' if s < 0.015 else 'flag_1' if s < BANNER_HINGE + 0.005 else 'flag_2'
+
     columns = [[place(s, t) for t in BANNER_ROWS] for s in BANNER_COLUMNS]
     verts, faces, _ = loft(columns, closed=False)
     M['banner'] = material('banner', BANNER, roughness=0.9)
-    part('banner', verts, faces, M['banner'], outward=normal)
+    with bone('hand_r', follows=panel):
+        part('banner', verts, faces, M['banner'], outward=normal)
 
-    outline = [Vector((s, t)) for s, t in HORSE]
-    triangles = [tuple(t) for t in tessellate_polygon([outline])]
     for side, lift in (('front', -DEVICE_LIFT), ('back', DEVICE_LIFT)):
-        verts = [place(s, t, lift) for s, t in HORSE]
-        part(f'white-horse-{side}', verts, triangles, M['plume'], outward=normal * math.copysign(1, lift))
+        for half, outline in zip(('fore', 'hind'), split(HORSE, BANNER_HINGE)):
+            verts = [place(s, t, lift) for s, t in outline]
+            triangles = [tuple(t) for t in tessellate_polygon([[Vector(p) for p in outline]])]
+            with bone('flag_1', follows=panel):
+                part(f'white-horse-{half}-{side}', verts, triangles, M['plume'],
+                     outward=normal * math.copysign(1, lift))
+    for name, s in (('flag_root', 0.0), ('flag_fold', BANNER_HINGE), ('flag_end', 1.0)):
+        joint(name, place(s, 0.5))
     return point, u
 
 
+def build(rigged=True):
+    return eomer.build(crown=crown, banner=royal_banner, rigged=rigged)
+
+
 def main():
-    eomer.build(crown=crown, banner=royal_banner, rigged=False)
-    unbound()
-    finish('eomer-3', budget=MOUNTED_BOOK_BUDGET)
+    moment = stance(lambda: build(rigged=False))
+    rig = build()
+    rig.bones.update(BANNER_BONES)
+    finish('eomer-3', budget=MOUNTED_BOOK_BUDGET, rig=rig.booked(moment, flags=FLYING))
 
 
 if __name__ == '__main__':

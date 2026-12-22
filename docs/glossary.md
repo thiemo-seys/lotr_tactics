@@ -337,7 +337,8 @@ The words `design.md` and the specs use, each with one meaning. Section 11 lists
 | Arena (client) | The scenery round the board in the viewer, one of eight the person picks, such as the ruins. It never changes a fight. See section 11. | `viewer-spec.md` 3 |
 | Model | A unit's 3D model for its star level, or a monster's or summon's, which is always its 1★ model. | `viewer-spec.md` 4 |
 | Gear model | A unit's 2★ model (`<id>-2.glb`): its 1★ model with one piece of gear added, with the same rig and clips. | `viewer-spec.md` 4 |
-| Book model | A unit's 3★ model (`<id>-3.glb`): the unit at its height in the books, in a moment from them. | `viewer-spec.md` 4 |
+| Book model | A unit's 3★ model (`<id>-3.glb`): the unit at its height in the books, on its 1★ model's rig. | `viewer-spec.md` 4 |
+| Book pose | A book model's pose from the books, struck in its `moment` clip as its star-up's shell cracks off. | `viewer-spec.md` 4, Star-up |
 | Unit card | A unit's own card: its tooltip, the same card in the shop and the Council, for a unit on a board or bench, and in a fight. See section 11. | `viewer-spec.md` 4 |
 | Shop card | One of the tiles in the shop's slots, each offering a unit for sale with its portrait, cost, name and traits. Hovering one shows the unit's unit card. See section 11. | `game-spec.md` 12 |
 | Trait tracker | The play page's list of the traits on the board on screen, as fights count them, each with its count towards its next breakpoint. | `game-spec.md` 12 |

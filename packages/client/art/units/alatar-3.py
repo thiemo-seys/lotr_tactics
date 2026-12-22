@@ -5,7 +5,9 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [os.path.join(HERE, '..'), HERE]
-from kit import BOOK_BUDGET, V, bone, cone, finish, loft, material, part, unbound
+from book import stance
+from kit import BOOK_BUDGET, V, bone, cone, finish, loft, material, part
+from rig import joint
 
 alatar = importlib.import_module('alatar')
 M = alatar.M
@@ -59,6 +61,20 @@ def cloak_rings(inset=0.0):
     return [cloak_ring(*level, hem=k == last, inset=inset) for k, level in enumerate(CLOAK_LEVELS)]
 
 
+CLOAK_SPLITS = (1.0, 0.56)
+CLOAK_JOINTS = {'cape_top': V(0, 0.08, 1.06), 'cape_fold': V(0, 0.1, 0.7), 'cape_hem': V(0, 0.3, 0.4)}
+BONES = {
+    'cape': ('spine', 'cape_top', 'cape_fold'),
+    'cape_low': ('cape', 'cape_fold', 'cape_hem'),
+    'flame': ('hand_l', 'flame_root', 'flame_tip'),
+    'staff_flame': ('hand_r', 'staff_flame_root', 'staff_flame_tip'),
+}
+
+
+def on_cloak(p):
+    return 'spine' if p.z > CLOAK_SPLITS[0] else 'cape' if p.z > CLOAK_SPLITS[1] else 'cape_low'
+
+
 def cloak():
     verts, faces, _ = loft(cloak_rings(), closed=False)
     part('cloak', verts, faces, M['cloak'], inside=lambda c: V(0, 0.02, c.z))
@@ -87,34 +103,49 @@ def hood():
     part('hood', verts, faces, M['cloak'], outward=V(0, 1, 0.3))
 
 
-def flame(name, base, height, radius, lean):
+def flame(name, to, base, height, radius, lean):
     rise, wide = HEART
-    cone(f'{name}-heart', base - V(0, 0, 0.2 * radius), base + rise * height * V(0, 0, 1), wide * radius,
-         M['light'], n=5)
-    for k, (dx, dy, h, w) in enumerate(TONGUES):
-        root = base + V(dx * radius, dy * radius, 0)
-        flare = V(dx, dy, 0) * 0.45
-        tip = root + h * height * (V(lean.x, lean.y, 1) + flare).normalized()
-        cone(f'{name}-{k}', root, tip, radius * w, M['fire'], n=5, phase=18 * k, back=root - V(0, 0, 0.25 * radius))
+    with bone(to):
+        cone(f'{name}-heart', base - V(0, 0, 0.2 * radius), base + rise * height * V(0, 0, 1), wide * radius,
+             M['light'], n=5)
+        for k, (dx, dy, h, w) in enumerate(TONGUES):
+            root = base + V(dx * radius, dy * radius, 0)
+            flare = V(dx, dy, 0) * 0.45
+            tip = root + h * height * (V(lean.x, lean.y, 1) + flare).normalized()
+            cone(f'{name}-{k}', root, tip, radius * w, M['fire'], n=5, phase=18 * k,
+                 back=root - V(0, 0, 0.25 * radius))
+    joint(f'{to}_root', base)
+    joint(f'{to}_tip', base + V(0, 0, height))
 
 
-def road():
+def road(elbow, wrist):
     M['cloak'] = material('cloak', CLOAK, roughness=0.9)
     M['cloak-lining'] = material('cloak-lining', CLOAK_LINING, roughness=0.95)
     M['fire'] = material('fire', FIRE, roughness=0.5, emission=FIRE, emission_strength=1.5)
-    with bone('spine'):
+    with bone('spine', follows=on_cloak):
         cloak()
+    with bone('spine'):
         hood()
-    palm = alatar.palm_at(RAISED_ELBOW, RAISED_WRIST) + V(0, 0, 0.02)
-    flame('flame', palm, 0.2, 0.04, V(0.0, 0.08, 0))
+    for name, point in CLOAK_JOINTS.items():
+        joint(name, point)
+    flame('flame', 'flame', alatar.palm_at(elbow, wrist) + V(0, 0, 0.02), 0.2, 0.04, V(0.0, 0.08, 0))
     top = alatar.STAFF_GRIP + (alatar.CRYSTAL_AT + 0.02) * alatar.STAFF_UP
-    flame('staff-fire', top, 0.15, 0.03, V(-0.05, 0.05, 0))
+    flame('staff-fire', 'staff_flame', top, 0.15, 0.03, V(-0.05, 0.05, 0))
+
+
+def on_the_road(elbow=alatar.L_ELBOW, wrist=alatar.L_WRIST):
+    return alatar.build(gear=lambda: road(elbow, wrist), raised=(elbow, wrist))
 
 
 def main():
-    alatar.build(gear=road, raised=(RAISED_ELBOW, RAISED_WRIST))
-    unbound()
-    finish('alatar-3', budget=BOOK_BUDGET)
+    from character.book.alatar import WAVES, burning
+    from character.book.gandalf import billowing
+
+    moment = stance(lambda: on_the_road(RAISED_ELBOW, RAISED_WRIST))
+    rig = on_the_road()
+    rig.bones.update(BONES)
+    rig.specs = burning(billowing(rig.specs, waves=WAVES))
+    finish('alatar-3', budget=BOOK_BUDGET, rig=rig.booked(moment))
 
 
 if __name__ == '__main__':

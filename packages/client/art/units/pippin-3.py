@@ -7,7 +7,10 @@ import bpy
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [os.path.join(HERE, '..'), HERE]
-from kit import BOOK_BUDGET, V, bone, ellipse, finish, loft, material, part, unbound
+from book import stance
+from clips import fit
+from kit import BOOK_BUDGET, V, bone, ellipse, finish, loft, material, part
+from rig import hold, joint
 
 pippin = importlib.import_module('pippin')
 gear = importlib.import_module('pippin-2')
@@ -164,10 +167,16 @@ def clasp():
          outward=out)
 
 
+CAPE_BONES = {'cape': ('spine', 'cape_top', 'cape_hem')}
+
+
 def cloak():
     mantle()
-    cape()
+    with bone('cape'):
+        cape()
     clasp()
+    joint('cape_top', V(0, 0.12, 0.52))
+    joint('cape_hem', V(0, 0.2, 0.255))
 
 
 HELM = [
@@ -235,8 +244,27 @@ def untwisted(point):
 
 
 def raised_blade():
-    fist = L_WRIST + 0.03 * (L_WRIST - L_ELBOW).normalized()
-    gear.blade_at(fist, BLADE_ALONG)
+    with bone('hand_l'):
+        gear.blade_at(L_WRIST + 0.03 * (L_WRIST - L_ELBOW).normalized(), BLADE_ALONG)
+
+
+def lowered_blade():
+    wrist, end = pippin.twisted(pippin.L_WRIST), pippin.twisted(pippin.L_FIST)
+    fist = wrist + 0.03 * (end - wrist).normalized()
+    along, width, _ = gear.blade_frame(gear.BLADE_ALONG)
+    point = fist + (gear.GUARD + gear.BLADE_LENGTH) * along
+    with bone('hand_l'):
+        gear.blade_at(fist, gear.BLADE_ALONG)
+    hold('l', fist, point, point + width)
+
+
+FIST = ('fist-left', 'thumb-left')
+
+
+def onto_hand(objects):
+    for obj in objects:
+        if obj.name in FIST:
+            obj.vertex_groups[0].name = 'hand_l'
 
 
 GROW = 0.045
@@ -259,13 +287,32 @@ def grow(objects):
             v.co = v.co + lift if obj in rigid else grown(v.co)
 
 
+def dressed(blade, raised=None):
+    rig = pippin.build(blade=blade, coat=coat, sleeves=SLEEVES, cloak=cloak, helm=helm, raised=raised)
+    objects = [o for o in bpy.context.scene.objects if o.type == 'MESH']
+    onto_hand(objects)
+    grow(objects)
+    return rig
+
+
+def held_up(rig):
+    rig.specs.update(fit({name: rig.specs[name] for name in ('death',)}))
+    return rig
+
+
+RAISED_NEARER, RAISED_ELBOW = V(0.03, 0.06, -0.05), V(0.8, 0.5, -0.6)
+
+
+def tucked(rig):
+    return {'hand_l_at': rig.book['hand_l_at'] + RAISED_NEARER, 'elbow_l': RAISED_ELBOW}
+
+
 def main():
     pippin.BREECHES = BREECHES
-    raised = (untwisted(L_ELBOW), untwisted(L_WRIST), BLADE_ALONG)
-    pippin.build(blade=raised_blade, coat=coat, sleeves=SLEEVES, cloak=cloak, helm=helm, raised=raised)
-    unbound()
-    grow([o for o in bpy.context.scene.objects if o.type == 'MESH'])
-    finish('pippin-3', budget=BOOK_BUDGET)
+    moment = stance(lambda: dressed(raised_blade, (untwisted(L_ELBOW), untwisted(L_WRIST), BLADE_ALONG)))
+    rig = dressed(lowered_blade)
+    rig.bones.update(CAPE_BONES)
+    finish('pippin-3', budget=BOOK_BUDGET, rig=held_up(rig).booked(moment, adjust=tucked))
 
 
 if __name__ == '__main__':

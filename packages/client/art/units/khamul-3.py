@@ -4,14 +4,16 @@ import os
 import sys
 
 import bpy
-from mathutils import Vector
+from mathutils import Matrix, Vector
 from mathutils.geometry import tessellate_polygon
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [os.path.join(HERE, '..'), HERE]
+from book import stance
 from kit import (
     MOUNTED_BOOK_BUDGET,
     V,
+    bone,
     cone,
     finish,
     loft,
@@ -20,9 +22,9 @@ from kit import (
     nearest_on_polyline,
     part,
     tube,
-    unbound,
 )
 from mounts import DOWN_FACE, HEAD_END, HEAD_START, NECK, UP_FACE, head_ring, head_row, neck_ring
+from rig import aligning, joint
 
 khamul = importlib.import_module('khamul')
 ringwraith = khamul.ringwraith
@@ -45,6 +47,14 @@ CRINET_STAND = 0.018
 
 def war_gear(mount):
     make_materials()
+    with bone('mount_head'):
+        chanfron(mount)
+    bpy.data.objects.remove(bpy.data.objects['horse-mane'])
+    with bone('mount_neck'):
+        crinet(mount)
+
+
+def chanfron(mount):
     rows = []
     for t in CHANFRON:
         ring = head_ring(*head_row(t), grow=CHANFRON_STAND)
@@ -58,7 +68,8 @@ def war_gear(mount):
     cone('chanfron-spike', mount.turned(brow - 0.01 * ahead), mount.turned(brow + SPIKE_LENGTH * ahead), 0.024,
          M['iron'], n=4, phase=45, back=None)
 
-    bpy.data.objects.remove(bpy.data.objects['horse-mane'])
+
+def crinet(mount):
     rows, crest = [], []
     for c, t, half in NECK:
         ring = neck_ring(c, t, half)
@@ -116,8 +127,22 @@ HEAD_LENGTH = 0.34
 SHOE = 0.07
 
 
-def lance(grip):
-    make_materials()
+def lance(arm):
+    book, held = (khamul.LEANING.to_3x3() @ (wrist - elbow) for elbow, wrist, _ in (RAISED, arm))
+
+    def made(grip):
+        make_materials()
+        before = set(bpy.context.scene.objects)
+        shaft(grip)
+        turn = aligning(LANCE, book, LANCE, held).to_matrix().to_4x4()
+        for obj in set(bpy.context.scene.objects) - before:
+            obj.data.transform(Matrix.Translation(grip) @ turn @ Matrix.Translation(-grip))
+        pennon(grip)
+
+    return made
+
+
+def shaft(grip):
     butt, socket = grip + BUTT * LANCE, grip + TOP * LANCE
     tube('lance-shaft', butt, socket, [(0, SHAFT_RADII[0]), (1, SHAFT_RADII[1])], M['shaft'], n=6, phase=30)
     neck = socket + SOCKET * LANCE
@@ -126,7 +151,6 @@ def lance(grip):
     width = LANCE.cross(V(0, 1, 0)).normalized()
     side = LANCE.cross(width).normalized()
     ringwraith.blade('lance-head', neck, LANCE, width, side, HEAD_LENGTH, HEAD, [M['blade'], M['fuller']])
-    pennon(grip)
 
 
 PENNON = [
@@ -136,6 +160,10 @@ PENNON = [
 PENNON_FROM, PENNON_HIGH, PENNON_LONG = 0.36, 0.2, 0.31
 FLY = V(-0.8, 0.42, 0)
 RIPPLE = 0.025
+PENNON_HINGES = (0.02, 0.6)
+PENNON_BONES = {'pennon_1': ('hand_r', 'pennon_root', 'pennon_fold'),
+                'pennon_2': ('pennon_1', 'pennon_fold', 'pennon_end')}
+FLYING = {'pennon_1': (12, 0.0, -35), 'pennon_2': (20, 0.22, -16)}
 
 
 def pennon(grip):
@@ -146,15 +174,46 @@ def pennon(grip):
     def place(u, v):
         return hoist + u * PENNON_LONG * out + v * PENNON_HIGH * LANCE + RIPPLE * math.sin(math.pi * 1.5 * u) * normal
 
+    def panel(p):
+        u = (p - hoist).dot(out) / PENNON_LONG
+        return 'hand_r' if u < PENNON_HINGES[0] else 'pennon_1' if u < PENNON_HINGES[1] else 'pennon_2'
+
     verts = [place(u, v) for u, v in PENNON]
     triangles = tessellate_polygon([[Vector((u, v, 0)) for u, v in PENNON]])
-    part('pennon', verts, [tuple(t) for t in triangles], M['cloak'], outward=normal)
+    with bone('hand_r', follows=panel):
+        part('pennon', verts, [tuple(t) for t in triangles], M['cloak'], outward=normal)
+    for name, u in (('pennon_root', 0.0), ('pennon_fold', 0.5), ('pennon_end', 1.0)):
+        joint(name, place(u, 0.5))
+
+
+CLOAK_TOP, CLOAK_HEM = V(0, 0.22, 1.06), V(0, 0.32, 0.8)
+CLOAK_FROM = 0.1
+
+
+def hung_from(names, top, back):
+    for name in names:
+        obj = bpy.data.objects[name]
+        loose = [v.index for v in obj.data.vertices if v.co.z < top.z and v.co.y > back]
+        for group in obj.vertex_groups:
+            group.remove(loose)
+        obj.vertex_groups.new(name='cape').add(loose, 1.0, 'REPLACE')
+
+
+def build(arm, rigged=True):
+    rig = khamul.build(lance=lance(arm), helm=war_helm, barding=war_gear, arm=arm, rigged=rigged)
+    top = khamul.leaned(CLOAK_TOP)
+    hung_from(('mantle', 'mantle-rags'), top, CLOAK_FROM)
+    joint('cape_top', top)
+    joint('cape_hem', khamul.leaned(CLOAK_HEM))
+    return rig
 
 
 def main():
-    khamul.build(lance=lance, helm=war_helm, barding=war_gear, arm=RAISED, rigged=False)
-    unbound()
-    finish('khamul-3', budget=MOUNTED_BOOK_BUDGET)
+    khamul.SWORD, khamul.BLADE_LENGTH = LANCE, TOP + SOCKET + HEAD_LENGTH - khamul.GUARD
+    moment = stance(lambda: build(RAISED, rigged=False))
+    rig = build((khamul.R_ELBOW, khamul.R_WRIST, LANCE))
+    rig.bones.update(PENNON_BONES, cape=('spine', 'cape_top', 'cape_hem'))
+    finish('khamul-3', budget=MOUNTED_BOOK_BUDGET, rig=rig.booked(moment, flags=FLYING))
 
 
 if __name__ == '__main__':
