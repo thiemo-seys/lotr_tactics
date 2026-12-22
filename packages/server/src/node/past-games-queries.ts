@@ -2,7 +2,7 @@ import { howItEnded, pastSeats, type PastGame, type PastGames, type SeatFacts, t
 import type { Sql } from './sql.js';
 
 export const GAMES_AT_ONCE = 20;
-const UUID = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
+export const UUID = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
 
 interface GameRow {
   readonly id: string;

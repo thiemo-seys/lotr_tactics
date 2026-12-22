@@ -16,6 +16,8 @@ Implementation spec for accounts: signing in, names, and which games belong to w
 - Which stored games belong to an account, and adding one played as a guest.
 - An account's past games, to look back at (section 8).
 
+How accounts are rated and ranked is in `ratings-spec.md`.
+
 **Out of scope (later)**
 
 - A second way to sign in. An account is the game's own, with Discord linked to it (`player_identities`), so another can be linked beside it. Apple's App Store would ask for one.

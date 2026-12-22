@@ -4,6 +4,7 @@ import type { PageCount } from '../stats/page-counts.js';
 import { stageNumbers } from '../stats/play.js';
 import { forgetExpired } from './accounts.js';
 import { migrate } from './migrations.js';
+import { lockRatings, rateAgainIfChanged, rateNewGame } from './ratings.js';
 import { willNeverWork, type Database, type Sql } from './sql.js';
 import { tokenHash } from './tokens.js';
 
@@ -122,6 +123,7 @@ export class Storage {
         await migrate(this.options.database);
         await this.options.database.query('delete from game_records using games where games.id = game_records.game_id and games.version <> $1', [this.options.version]);
         await forgetExpired(this.options.database, this.now());
+        await this.options.database.transaction(rateAgainIfChanged);
         this.migrated = true;
         this.options.log({ level: 'info', event: 'storage-ready' });
       }
@@ -151,6 +153,7 @@ export class Storage {
 
 async function insertGame(sql: Sql, game: PlayedGame, startedAt: Date): Promise<void> {
   const { summary } = game;
+  await lockRatings(sql);
   const added = await sql.query(
     `insert into games (id, started_at, version, build, kind, practice, ended, people, seconds, stage, round)
      values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11) on conflict do nothing returning id`,
@@ -192,6 +195,7 @@ async function insertGame(sql: Sql, game: PlayedGame, startedAt: Date): Promise<
     );
   }
   await sql.query('insert into game_records (game_id, record) values ($1, $2)', [game.id, JSON.stringify(game.record)]);
+  await rateNewGame(sql, game.id);
 }
 
 async function stillThere(sql: Sql, player: string): Promise<string | null> {

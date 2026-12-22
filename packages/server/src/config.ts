@@ -48,6 +48,13 @@ export const LOBBY = {
   listSeconds: 1,
 } as const;
 
+export const RATING = {
+  start: 1500,
+  startMu: 25,
+  perMu: 40,
+  provisionalGames: 5,
+} as const;
+
 export const SERVER = {
   port: 8080,
   updateSeconds: 0.1,

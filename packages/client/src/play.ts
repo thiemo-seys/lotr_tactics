@@ -21,6 +21,8 @@ import { clickSounds } from './play/click-sounds.js';
 import { DragAndDrop } from './play/drag.js';
 import { HudBar } from './play/hud-bar.js';
 import { renderLobby, renderMenu, setUpMenu } from './play/menu.js';
+import { GameRatings } from './play/game-rating.js';
+import { LeaderboardScreen } from './play/leaderboard.js';
 import { MatchHistory } from './play/match-history.js';
 import { MenuScreens } from './play/menu-screens.js';
 import { GiftOffer } from './play/gift-offer.js';
@@ -201,8 +203,11 @@ copyFight.addEventListener('click', () => {
   }, byHand);
 });
 const matchHistory = new MatchHistory();
+const leaderboard = new LeaderboardScreen();
+const gameRatings = new GameRatings();
 const menuScreens = new MenuScreens([
   { screen: 'about', opener: 'about-open', closer: 'about-close' },
+  { screen: 'leaderboard', opener: 'leaderboard-open', closer: 'leaderboard-close', opened: () => leaderboard.opened() },
   { screen: 'history', opener: 'history-open', closer: 'history-close', opened: () => matchHistory.opened() },
 ]);
 element('copy-link').addEventListener('click', () => {
@@ -455,7 +460,9 @@ function render(now: number): void {
   } else if (recap !== null) {
     renderResults(result, flow, recap.round, recap.kind === 'waiting');
   } else if (step.kind === 'over') {
-    renderOver(result, flow, flow.alone, boards, lastFight, account.offer(flow.lobby, flow.you), { keep: () => account.keep(), newGame: () => { leave(); playBots(); }, menu: leave });
+    const offer = account.offer(flow.lobby, flow.you);
+    const rating = gameRatings.of(flow.lobby?.gameId ?? null, flow.state?.step.kind === 'over', account.signedIn && (offer === null || offer.state === 'kept'));
+    renderOver(result, flow, flow.alone, boards, lastFight, offer, rating, { keep: () => account.keep(), newGame: () => { leave(); playBots(); }, menu: leave });
   }
   show(banner, bannerShown);
   if (!traitsPanel.hidden) {

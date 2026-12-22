@@ -1,0 +1,125 @@
+.board-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+
+.board-rule {
+  margin: 0;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+#leaderboard-table {
+  width: 100%;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+  border-collapse: collapse;
+}
+
+#leaderboard-table :is(td, th) {
+  padding: 9px 10px;
+  text-align: right;
+}
+
+#leaderboard-table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-muted);
+  background: var(--surface-2);
+}
+
+#leaderboard-table tbody tr {
+  border-top: 1px solid var(--border);
+}
+
+#leaderboard-table :is(.who, .rank, thead th:nth-child(-n + 2)) {
+  text-align: left;
+}
+
+#leaderboard-table .who {
+  width: 100%;
+  max-width: 0;
+  font-weight: 600;
+  color: var(--text-strong);
+}
+
+#leaderboard-table .who-line {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+#leaderboard-table .name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+#leaderboard-table .rank {
+  font: 700 16px/1.2 var(--font-display);
+  white-space: nowrap;
+}
+
+#leaderboard-table .rank .icon {
+  width: 15px;
+  height: 15px;
+  margin-right: 5px;
+  vertical-align: -2px;
+}
+
+#leaderboard-table .medal-gold {
+  color: var(--gold-bright);
+}
+
+#leaderboard-table .medal-silver {
+  color: var(--silver);
+}
+
+#leaderboard-table .medal-bronze {
+  color: var(--bronze);
+}
+
+#leaderboard-table tr.you {
+  background: rgba(233, 200, 115, 0.12);
+}
+
+#leaderboard-table .you-tag {
+  flex: none;
+  padding: 2px 5px;
+  font: 700 10px/1.2 var(--font-body);
+  color: var(--gold-ink);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  background: var(--gold);
+  border-radius: 4px;
+}
+
+#leaderboard-table .provisional th {
+  padding-top: 18px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-muted);
+  text-align: left;
+}
+
+#result.over .game-rating {
+  margin: 14px 0 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-strong);
+}
+
+@media (max-width: 700px) {
+  #leaderboard-table :is(td, th) {
+    padding: 8px 5px;
+  }
+
+  #leaderboard-table thead th {
+    font-size: 11px;
+  }
+}
