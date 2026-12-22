@@ -660,11 +660,11 @@ Items, the One Ring, Rings of Power, Gifts, traits, units, shop cards and button
 - **Other players' boards:** in a Council and in planning, clicking a player still in the game, or Enter on their row, shows their board and bench in place of the person's, live (`MatchView.players`, `server-spec.md` section 6).
   - Their units stand where they placed them, in their own perspective, with their items and the Ring. The trait tracker counts their board and crest Gifts, and names them.
   - A bar names them, with their HP, level, board count, gold, and items, Ring and Smith's Tongs not on a unit. Their row is marked, with an eye.
-  - Your board, Escape and the person's own row bring the person's board back. So do the fights and a Council's end, so each round starts on the person's own board, and each fight step on their own fight.
+  - Your board, Escape and the person's own row bring the person's board back. So do the fights and a Council's end, so each round starts on the person's own board, and each fight step on their own fight, or their board without one.
   - Looking changes nothing in the game. The HUD and shop stay the person's and work as usual, but nothing can be dragged and a Gift offer waits until the person's board is back.
 - **Other players' fights:** in a fight step, clicking a player in one of the round's fights, or Enter on their row, shows it in place of the person's, from that player's side with their bench, at the moment it has reached. The person can switch at any time, also while their own fight plays.
-  - The bar and the marked row are as for boards. The trait tracker, the damage meter, hovered units, the fight's sounds and Copy fight link follow the fight on screen. Its banner names the player, under the bar.
-  - Your fight, Escape and the person's own row bring their fight back, at the moment it has reached or as it ended. So do the results, which open when they would have anyway.
+  - The bar is a card beside the trait tracker, clear of the units. The trait tracker, the damage meter, hovered units, the fight's sounds and Copy fight link follow the fight on screen. Its banner names the player.
+  - Your fight, Escape and the person's own row bring their fight back, as it stands or ended. So do the results, which open when they would anyway.
   - The person's own fight goes on unseen, and its sting still sounds as it ends. Watching sends the server nothing, so it changes neither the fights nor the step's length.
   - A person who is out, or whose own fight isn't shown (12.10), can watch from the step's start to its end. The bar's button then says Stop watching. For a person who is out, the players list hides the outcomes until the step ends (12.9).
   - A fight the page plays out differently from the server (`server-spec.md` section 10, The fights' check) isn't shown: the click is refused with the soft "no", and its players' tooltips say why.

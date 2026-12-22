@@ -147,6 +147,7 @@ describe("watching other players' fights (game-spec.md section 12.6)", () => {
   it("lets a person who is out watch until the step ends, with the outcomes hidden", () => {
     const { flow, shown, play } = watching(FIGHTS.slice(1), { out: true });
     expect([flow.show.kind, flow.canViewBoard(0), flow.canViewBoard(1), flow.canViewBoard(2)]).toEqual(['results', false, false, true]);
+    expect(shown).toEqual([null]);
     play(4);
     flow.viewBoard(2);
     expect(flow.fights.watched!.playback.poseTime).toBeCloseTo(4 * TICKS_PER_SECOND - flow.fights.watched!.playback.opening.leadTicks, 5);
@@ -155,6 +156,19 @@ describe("watching other players' fights (game-spec.md section 12.6)", () => {
     expect([flow.show.kind, flow.viewed()?.seat, flow.canViewBoard(0)]).toEqual(['waiting', 2, true]);
     flow.viewBoard(0);
     expect([flow.viewed(), shown.at(-1)]).toEqual([null, null]);
+  });
+
+  it("clears the last fight on screen as a round without the person's own starts, once there is a game to show", () => {
+    const { flow, shown, round } = watching(FIGHTS.slice(1), { out: true });
+    flow.viewBoard(2);
+    flow.receive({ type: 'state', state: stateOf('planning', 3, 53, true) }, 1000);
+    expect(shown.at(-1)).not.toBeNull();
+    flow.receive({ type: 'round', round: { ...round, round: 3 } }, 2000);
+    expect(shown.at(-1)).toBeNull();
+    const before = shown.length;
+    flow.reset();
+    flow.receive({ type: 'round', round }, 3000);
+    expect(shown).toHaveLength(before);
   });
 
   it("doesn't show a fight this page plays out differently, and reports it once", () => {

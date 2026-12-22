@@ -280,7 +280,7 @@ describe("while the person's fight plays", () => {
     const sent = good.fights[0]!;
     const bad: RoundRecord = { ...good, fights: [{ ...sent, result: { ...sent.result, outcome: 'A', finalTick: sent.result.finalTick + 1 } }] };
     flow.receive({ type: 'round', round: bad }, 20);
-    expect(calls.fights).toEqual([]);
+    expect(calls.fights).toEqual([null]);
     expect(flow.show).toEqual({ kind: 'results', round: bad, until: 20 + TIMERS.results * 1000 });
     expect(calls.mismatches).toEqual([
       {
@@ -301,7 +301,7 @@ describe("while the person's fight plays", () => {
     flow.receive({ type: 'round', round: next }, 5010);
     flow.receive({ type: 'state', state: state('fight', 2, 2, 93) }, 5010);
     expect(flow.show.kind).toBe('fight');
-    expect(calls.fights).toEqual(['A']);
+    expect(calls.fights).toEqual([null, 'A']);
     expect(calls.mismatches).toHaveLength(1);
     finish(flow, 5020);
     expect(flow.results(next, false).unshown).toBe(false);
