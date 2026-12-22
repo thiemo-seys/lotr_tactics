@@ -77,6 +77,27 @@ export const MIGRATIONS: readonly (readonly string[])[] = [
     'create unique index game_seats_by_player on game_seats (player_id, game_id)',
     'create unique index game_seats_by_claim on game_seats (claim_hash)',
   ],
+  [
+    'alter table games add column number bigint generated always as identity unique',
+    `alter table game_seats
+      add column entered_mu double precision,
+      add column entered_sigma double precision,
+      add column rated_mu double precision`,
+    `create table player_ratings (
+      player_id uuid primary key references players on delete cascade,
+      mu double precision not null,
+      sigma double precision not null,
+      games integer not null,
+      places integer not null,
+      wins integer not null
+    )`,
+    `create table rating_book (
+      single boolean primary key default true check (single),
+      formula integer not null,
+      bot_mu double precision not null,
+      bot_sigma double precision not null
+    )`,
+  ],
 ];
 
 export async function migrate(database: Database, migrations = MIGRATIONS): Promise<void> {

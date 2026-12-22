@@ -8,6 +8,7 @@ export * from './view.js';
 export * from './chronicle.js';
 export * from './played-game.js';
 export * from './past-games.js';
+export * from './leaderboard.js';
 export * from './match.js';
 export * from './lobby.js';
 export * from './lobbies.js';

@@ -32,6 +32,7 @@ export interface LobbyView {
   readonly started: boolean;
   readonly open: boolean;
   readonly practice: boolean;
+  readonly gameId: string | null;
   readonly seats: readonly SeatView[];
 }
 

@@ -53,6 +53,7 @@ What changes in the game for the people who play it: new content, changed rules 
 - **New** Accounts, on a server set up for them: sign in with Discord from the menu, pick a name nobody else can have, and use it on any device. A tick beside a name in a lobby and in the list of open lobbies shows it is an account's. Playing without one works as before.
 - **New** The end screen offers to keep a game you played without an account: sign in there and the game is added to it.
 - **New** Match history on the menu, for someone signed in: your past games with your place, board and traits, each opening to its standings and your final board, level, items, traits and Gifts.
+- **New** Leaderboard on the menu: everyone with an account ranked by a rating, with their average place, wins and games. Games count when at least two people in them are signed in, leaving early counts as 8th, and a rating is provisional for the first 5 games. The end screen shows how a game changed your rating, or why it didn't count.
 - **New** Someone signed in who joins a lobby they already have a seat in gets that seat back, from another device or in a game that has started too.
 - **New** A server can keep data about its games, anonymous unless you are signed in, such as boards, places and how long they took, to balance and improve the game. The menu says so when it does, with a link to a Privacy page.
 

@@ -1,4 +1,4 @@
-import type { PastGame, PastSeat } from '@lotr-tactics/server';
+import type { GameRating, PastGame, PastSeat } from '@lotr-tactics/server';
 import { GIFTS, UNITS, type OwnedUnit } from '@lotr-tactics/sim';
 import { endPlayers, mvpIndex, podiumOrder, podiumStep, type EndPlayer, type EndTrait, type LastBoards, type LastFight, type Mvp } from '../end.js';
 import { ordinal, type PlayFlow } from '../flow.js';
@@ -9,6 +9,7 @@ import { giftName, isGift, isItem, isTrait, isUnit, itemName, traitName, unitCos
 import { outcomeLabel, pastGameWords, pastPlayer } from '../past-game.js';
 import { medal } from '../players.js';
 import { portraitUrl } from '../portraits.js';
+import { ratingWords } from '../rating-words.js';
 import { giftTip, ownedUnitTip, traitTip } from '../tips.js';
 import { el, icon, rebuild } from '../ui/dom.js';
 import { setTip } from '../ui/tooltip.js';
@@ -19,7 +20,7 @@ export interface OverActions {
   readonly keep: () => void;
 }
 
-export function renderOver(panel: HTMLElement, flow: PlayFlow, alone: boolean, boards: LastBoards, last: LastFight, keep: KeepOffer | null, actions: OverActions): void {
+export function renderOver(panel: HTMLElement, flow: PlayFlow, alone: boolean, boards: LastBoards, last: LastFight, keep: KeepOffer | null, rating: GameRating | null, actions: OverActions): void {
   const s = flow.state!;
   const placement = s.me.placement!;
   const finished = s.step.kind === 'over';
@@ -27,7 +28,7 @@ export function renderOver(panel: HTMLElement, flow: PlayFlow, alone: boolean, b
   const seats = flow.lobby?.seats;
   const round = finished ? `${s.stage}-${s.round}` : last.out === null ? null : `${last.out.stage}-${last.out.round}`;
   const beaten = placement === 1 ? null : last.beatenBy(flow.you);
-  const key = JSON.stringify(['over', placement, finished, round, beaten, alone, keep, seats, players.map((p) => [p.seat, p.placement, p.hp, p.level, p.units])]);
+  const key = JSON.stringify(['over', placement, finished, round, beaten, alone, keep, rating, seats, players.map((p) => [p.seat, p.placement, p.hp, p.level, p.units])]);
   rebuild(panel, key, () => {
     const mine = players.find((p) => p.seat === flow.you)!;
     const shown = mine.units.length > 0;
@@ -37,7 +38,7 @@ export function renderOver(panel: HTMLElement, flow: PlayFlow, alone: boolean, b
     const beatenBy = beaten === null ? null : `Beaten by ${flow.seatName(beaten)} in the final fight`;
     const head = { placement, title: `${ordinal(placement)} of ${players.length}`, eyebrow: round === null ? eyebrow : `${eyebrow} · ${round}`, line: beatenBy };
     const buttons = actionsView(alone, actions);
-    const kept = keepView(keep, actions.keep);
+    const kept = el('div', 'after-game', rating === null ? null : el('p', 'game-rating', ratingWords(rating)), keepView(keep, actions.keep));
     return shown ? [standingsView(players, head, who, kept), fellowship(mine, last.mvp(), buttons)] : [standingsView(players, head, who, kept, buttons)];
   });
 }

@@ -1,9 +1,11 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { WebSocket } from 'ws';
 import { accountName, nameKey, nameRefusal } from '../src/account.js';
+import type { Leaderboard } from '../src/leaderboard.js';
 import { SILENT } from '../src/log.js';
 import { Accounts, CLAIM_HOURS, SESSION_DAYS, forgetExpired } from '../src/node/accounts.js';
 import { discord, parseDiscordSettings } from '../src/node/discord.js';
+import { rateEveryGame } from '../src/node/ratings.js';
 import { Storage } from '../src/node/storage.js';
 import type { PastGames } from '../src/past-games.js';
 import { PROTOCOL_VERSION, type ClientMessage, type LobbyView, type ServerMessage } from '../src/protocol.js';
@@ -401,5 +403,39 @@ describe('a server without Discord settings (accounts-spec section 1)', () => {
     expect(await (await get('/api/info')).json()).toEqual({ collects: false, signIn: false });
     for (const path of ['/api/account', '/auth/discord', '/auth/discord/callback']) expect((await get(path)).status, path).toBe(404);
     await plain.close();
+  });
+});
+
+describe('the leaderboard over HTTP (ratings-spec section 6)', () => {
+  const games = async (browser: Browser, path: string) => browser.fetch(`/api/account/games/${path}`);
+
+  it('is open to anyone, marks the row of whoever asks, and rates a finished game of two accounts', async () => {
+    await clear();
+    const [frodo, sam] = [await new Browser().named(FRODO, 'Frodo'), await new Browser().named(SAM, 'Sam')];
+    const [host, friend] = [await frodo.play(), await sam.play()];
+    host.say({ type: 'create', name: '' });
+    const { code, gameId } = await host.lobby();
+    expect(gameId).toBeNull();
+    friend.say({ type: 'join', code, name: '' });
+    await host.lobby((lobby) => lobby.seats[1]!.kind === 'person');
+    host.say({ type: 'start' });
+    const id = (await friend.lobby((lobby) => lobby.gameId !== null)).gameId!;
+    expect((await games(frodo, `${id}/rating`)).status).toBe(404);
+    for (const player of [host, friend]) player.say({ type: 'leave' });
+    await expect.poll(async () => (await games(frodo, `${id}/rating`)).status).toBe(200);
+    expect(await (await games(frodo, `${id}/rating`)).json()).toEqual({ notRated: 'called-off' });
+    expect((await games(new Browser(), `${id}/rating`)).status).toBe(401);
+    await database.query("update games set ended = 'finished' where id = $1", [id]);
+    await database.query('update game_seats set place = seat + 1, left_stage = null, left_round = null where game_id = $1', [id]);
+    await database.transaction(rateEveryGame);
+    expect(await (await games(frodo, `${id}/rating`)).json()).toMatchObject({ provisional: true });
+    const rows = async (browser: Browser) => ((await (await browser.fetch('/api/leaderboard')).json()) as Leaderboard).rows.map(({ name, you }) => [name, you]);
+    expect(await rows(sam)).toEqual([['Frodo', false], ['Sam', true]]);
+    expect(await rows(new Browser())).toEqual([['Frodo', false], ['Sam', false]]);
+    database.down = true;
+    await new Promise((done) => setTimeout(done, 0));
+    expect((await frodo.fetch('/api/leaderboard')).status).toBe(503);
+    database.down = false;
+    for (const player of [host, friend]) player.ws.close();
   });
 });

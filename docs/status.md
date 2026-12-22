@@ -78,6 +78,7 @@ The milestone in `server-spec.md` is built. Everything here but `server.ts`, `ma
 | Game data and the owner's statistics: every game's summary and the page's counts in Postgres, and three pages of numbers behind a password | built | `data-spec.md` | `chronicle.ts`, `stats/`, `node/`; the client's `page-counter.ts`, `play/page-counts.ts`, `stats.html`, `stats/` and `privacy.html` |
 | Accounts: signing in with Discord, a name of one's own, and adding a game played as a guest | built | `accounts-spec.md` | `account.ts`, `node/accounts.ts`, `node/account-api.ts`, `node/discord.ts`; the client's `play/account.ts`, `keep-game.ts`, `styles/account.css` |
 | Match history: an account's past games, each in the end screen's look | built | `accounts-spec.md` 8 | `past-games.ts`, `node/past-games-queries.ts`; the client's `play/match-history.ts`, `past-game.ts`, `past-content.ts`, `play/menu-screens.ts`, `styles/match-history.css` |
+| Leaderboard: ratings from the games people play together | built | `ratings-spec.md` | `leaderboard.ts`, `node/skill.ts`, `node/rating-book.ts`, `node/ratings.ts`; the client's `play/leaderboard.ts`, `play/game-rating.ts`, `rating-words.ts`, `styles/leaderboard.css` |
 | Backups of the database | open | `data-spec.md` 1 | |
 
 ## Client pages (`packages/client`)

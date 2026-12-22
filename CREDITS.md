@@ -59,6 +59,10 @@ The six pieces in `packages/client/public/music/` (`calm.mp3`, `fight-start.mp3`
 
 There are no sound files. The interface's sounds and every unit's ability sound are synthesized in the browser with Web Audio, from tones written as code: sine, triangle, square and sawtooth waves and band-passed noise, each with a pitch glide, an attack, a decay and an optional low-pass (`packages/client/src/sound.ts`, `ability-sounds.ts`). The ability sounds' takes were written as code in the ability-sound study (`packages/client/art/sound-study/takes.ts`) and chosen by ear there (its `README.md`); no recordings, samples or generation service went into them. They are the project's own.
 
+## Methods
+
+Ratings use OpenSkill's method, written out in `packages/server/src/node/skill.ts` without its code: the Plackett-Luce model of Ruby C. Weng and Chih-Jen Lin, [*A Bayesian Approximation Method for Online Ranking*](https://www.csie.ntu.edu.tw/~cjlin/papers/online_ranking/online_journal.pdf) (2011), with the default numbers of [`openskill.js`](https://github.com/philihp/openskill.js) (MIT), whose documented examples are in the tests.
+
 ## The project's own files
 
 Made for the game by its own scripts or by hand, and covered by `LICENSE` as far as the project's rights go. Many of them depict The Lord of the Rings, which `LICENSE` doesn't cover (`NOTICE.md`).

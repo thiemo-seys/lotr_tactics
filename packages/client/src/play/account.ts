@@ -47,6 +47,10 @@ export class AccountPanel {
     return this.name ?? this.typed.value;
   }
 
+  get signedIn(): boolean {
+    return this.name !== null;
+  }
+
   get returning(): boolean {
     return this.claiming !== null;
   }
@@ -74,6 +78,7 @@ export class AccountPanel {
   private async load(): Promise<void> {
     const info = await serverInfo();
     this.signIn = info?.signIn === true;
+    show(element('leaderboard-open'), this.signIn);
     const response = this.signIn ? await ask('GET', '') : null;
     const answer = response?.ok === true ? ((await response.json()) as AccountAnswer) : null;
     if (this.signIn) this.signedInAs(answer?.name ?? null);

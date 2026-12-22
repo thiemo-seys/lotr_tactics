@@ -46,6 +46,7 @@ export class Lobby {
   private match: Match | null = null;
   idleSince: number | null = null;
   private kept = false;
+  private gameId: string | null = null;
 
   constructor(
     readonly code: string,
@@ -168,6 +169,7 @@ export class Lobby {
   start(seat: number): string | null {
     if (this.match !== null) return 'The game has already started.';
     if (seat !== this.hostSeat) return 'Only the host can start the game.';
+    this.gameId = this.host.token();
     this.match = new Match({
       seed: this.seed,
       people: this.members.map((m) => m !== null),
@@ -204,7 +206,7 @@ export class Lobby {
     if (this.match === null || this.kept) return null;
     this.kept = true;
     return {
-      id: this.host.token(),
+      id: this.gameId!,
       ...server,
       ...this.game!,
       end: this.over ? 'finished' : end,
@@ -234,7 +236,7 @@ export class Lobby {
       if (this.started) return { kind: 'bot', name: `Bot ${++bots}`, account: false, connected: false };
       return { kind: 'empty', name: '', account: false, connected: false };
     });
-    return { code: this.code, host: this.hostSeat, started: this.started, open: this.open, practice: this.practice, seats };
+    return { code: this.code, host: this.hostSeat, started: this.started, open: this.open, practice: this.practice, gameId: this.gameId, seats };
   }
 
   private broadcast(): void {

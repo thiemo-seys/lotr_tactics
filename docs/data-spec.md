@@ -82,6 +82,7 @@ A match record plays again only on the version it was played on, so when a serve
 | `game_seats` | A row for each of its seats, bots too: place, last board, traits, Gifts, Council picks, numbers by stage, and every round |
 | `game_records` | The match records of the running version |
 | `players`, `player_identities`, `sessions` | Accounts (`accounts-spec.md` section 7) |
+| `player_ratings`, `rating_book` | Ratings (`ratings-spec.md` section 5) |
 | `page_counts` | How often each thing was counted, by day (UTC), version and kind of game |
 
 ---

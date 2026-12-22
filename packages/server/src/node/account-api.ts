@@ -22,6 +22,8 @@ export interface AccountApiOptions {
 export const SIGN_IN_PATH = '/auth/discord';
 export const RETURN_PATH = `${SIGN_IN_PATH}/callback`;
 const GAMES_PATH = '/api/account/games';
+const RATING_PATH = /^\/api\/account\/games\/([^/]+)\/rating$/;
+export const LEADERBOARD_PATH = '/api/leaderboard';
 const SESSION = 'tactics-session';
 const STATE = 'tactics-sign-in';
 const CHOOSING = 'tactics-new-account';
@@ -59,6 +61,7 @@ export class AccountApi {
     }
     if (request.method === 'GET') {
       if (path === '/api/account') await this.show(request, response);
+      else if (path === LEADERBOARD_PATH) await this.leaderboard(request, response);
       else if (path === GAMES_PATH || path.startsWith(`${GAMES_PATH}/`)) await this.pastGames(request, response, path);
       else sendStatus(response, 404);
       return;
@@ -130,9 +133,16 @@ export class AccountApi {
     const account = await this.signedInAs(request);
     if (account === null) return sendStatus(response, 401);
     if (path === GAMES_PATH) return sendJson(response, await accounts.pastGames(account, new URL(request.url ?? '/', 'http://host').searchParams.get('after')));
-    const game = await accounts.pastGame(account, path.slice(GAMES_PATH.length + 1));
-    if (game === null) sendStatus(response, 404);
-    else sendJson(response, game);
+    const rated = RATING_PATH.exec(path)?.[1];
+    const answer = rated === undefined ? await accounts.pastGame(account, path.slice(GAMES_PATH.length + 1)) : await accounts.gameRating(account, rated);
+    if (answer === null) sendStatus(response, 404);
+    else sendJson(response, answer);
+  }
+
+  private async leaderboard(request: IncomingMessage, response: ServerResponse): Promise<void> {
+    const { accounts } = this.options;
+    if (!accounts.ready) return sendStatus(response, 503);
+    sendJson(response, await accounts.leaderboard(await this.signedInAs(request)));
   }
 
   private async name(request: IncomingMessage, response: ServerResponse): Promise<void> {

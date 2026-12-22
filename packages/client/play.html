@@ -101,6 +101,7 @@
           </button>
           <div class="menu-row">
             <button id="learn" class="learn-button"><span data-icon="mentor"></span>Learn to play</button>
+            <button id="leaderboard-open" class="learn-button plain" hidden><span data-icon="trophy"></span>Leaderboard</button>
             <button id="history-open" class="learn-button plain" hidden><span data-icon="book"></span>Match history</button>
           </div>
           <section class="online" aria-labelledby="online-title">
@@ -164,6 +165,18 @@
         <ol id="history-list" class="menu-screen-list"></ol>
         <button id="history-more" class="btn btn-secondary" hidden>Show more</button>
         <button id="history-close" class="btn btn-secondary btn-block">Back</button>
+      </section>
+      <section id="leaderboard" class="panel menu-screen" aria-labelledby="leaderboard-title" hidden>
+        <h2 id="leaderboard-title">Leaderboard</h2>
+        <p class="board-rule">A game counts when at least two people in it are signed in.</p>
+        <p id="leaderboard-message" class="message" role="status" hidden></p>
+        <div class="board-scroll">
+          <table id="leaderboard-table" aria-labelledby="leaderboard-title" hidden>
+            <thead><tr><th scope="col">Rank</th><th scope="col">Name</th><th scope="col">Rating</th><th scope="col">Average place</th><th scope="col">Wins</th><th scope="col">Games</th></tr></thead>
+            <tbody id="leaderboard-rows"></tbody>
+          </table>
+        </div>
+        <button id="leaderboard-close" class="btn btn-secondary btn-block">Back</button>
       </section>
       <section id="past-game" class="panel over" aria-label="A past game" hidden></section>
       <section id="lobby" class="panel" aria-labelledby="lobby-title" hidden>

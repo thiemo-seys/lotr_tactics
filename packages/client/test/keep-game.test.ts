@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { claimStep, keepOffer, type Keeper, type Keeping } from '../src/keep-game.js';
 
 const lobby = (more: Partial<LobbyView> = {}, account = false): LobbyView => ({
-  code: 'ABCDE', host: 0, started: true, open: false, practice: false,
+  code: 'ABCDE', host: 0, started: true, open: false, practice: false, gameId: null,
   seats: [{ kind: 'person', name: 'Ann', account, connected: true }],
   ...more,
 });

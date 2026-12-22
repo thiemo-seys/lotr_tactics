@@ -5,7 +5,7 @@ import { errorInfo, type Logger } from '../log.js';
 import { GAME_KINDS } from '../played-game.js';
 import { originAllowed } from '../security.js';
 import { parsePageCounts, type StatsAnswer } from '../stats/index.js';
-import type { AccountApi } from './account-api.js';
+import { LEADERBOARD_PATH, type AccountApi } from './account-api.js';
 import { readBody, refuse, sendJson, sendStatus } from './answers.js';
 import { passwordGiven } from './password.js';
 import { RequestWindow } from './request-window.js';
@@ -44,7 +44,7 @@ export class Api {
   }
 
   private async answer(request: IncomingMessage, response: ServerResponse, path: string): Promise<void> {
-    if (/^\/(?:auth|api\/account)(?:\/|$)/.test(path)) {
+    if (path === LEADERBOARD_PATH || /^\/(?:auth|api\/account)(?:\/|$)/.test(path)) {
       const { accounts } = this.options;
       return accounts === null ? refuse(request, response, 404) : accounts.answer(request, response, path);
     }

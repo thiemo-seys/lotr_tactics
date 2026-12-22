@@ -334,6 +334,10 @@ The words `design.md` and the specs use, each with one meaning. Section 11 lists
 | Unnamed sign-in | Someone back from Discord whose Discord ID has no account yet, while they choose a name. | `accounts-spec.md` 2 |
 | Guest | A person playing without an account, under a name they type. | `accounts-spec.md` 1 |
 | Past game, match history | A stored game an account had a seat in, and the menu's list of them (`PastGame`). Practice games aren't in it. | `accounts-spec.md` 8 |
+| Rating | A number for how well an account does against the people and bots it plays, 1500 for a new player. | `ratings-spec.md` 2 |
+| Rated game | A game that counts for ratings: at least two people in it have accounts, and it wasn't practice, stopped by the server or called off. | `ratings-spec.md` 3 |
+| Provisional | Of a rating: from fewer than 5 rated games, and so without a rank. | `ratings-spec.md` 2 |
+| Called off | Of a game: everyone left before any person was knocked out. | `ratings-spec.md` 3 |
 | Seat token | What a page gets for the seat it takes in a lobby, to rejoin it, and to add its game to an account. | `server-spec.md` 7 |
 | Practice game | A game from a chosen seed or a test start, stored but left out of the statistics. | `data-spec.md` 2.2 |
 | Played to the end | Of a seat: a person's, with a place, who didn't leave early. Of a game: one with such a seat. | `data-spec.md` 5 |

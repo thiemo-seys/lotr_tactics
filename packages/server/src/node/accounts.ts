@@ -1,8 +1,10 @@
 import { randomUUID } from 'node:crypto';
 import { accountName, nameKey, nameRefusal, type Account } from '../account.js';
 import type { PastGame, PastGames } from '../past-games.js';
+import type { GameRating, Leaderboard } from '../leaderboard.js';
 import type { Identity } from './discord.js';
-import { queryPastGame, queryPastGames } from './past-games-queries.js';
+import { UUID, queryPastGame, queryPastGames } from './past-games-queries.js';
+import { lockRatings, queryGameRating, queryLeaderboard, rateEveryGame } from './ratings.js';
 import type { Sql } from './sql.js';
 import type { Storage } from './storage.js';
 import { newToken, tokenHash } from './tokens.js';
@@ -108,6 +110,7 @@ export class Accounts {
 
   async delete(account: Account): Promise<void> {
     await this.storage.sql.transaction(async (sql) => {
+      await lockRatings(sql);
       await sql.query('update game_seats set player_id = null, player_deleted = true where player_id = $1', [account.id]);
       await sql.query('delete from players where id = $1', [account.id]);
     });
@@ -123,14 +126,26 @@ export class Accounts {
 
   async claim(account: Account, seatToken: string): Promise<boolean> {
     await this.storage.settled();
-    const claimed = await this.storage.sql.query(
-      `update game_seats set player_id = $1, claim_hash = null from games
-       where games.id = game_seats.game_id and claim_hash = $2 and games.started_at + make_interval(secs => games.seconds) > $3
-         and not exists (select 1 from game_seats other where other.game_id = game_seats.game_id and other.player_id = $1)
-       returning game_seats.game_id`,
-      [account.id, tokenHash(seatToken), claimableSince(this.now())],
-    );
-    return claimed.length > 0;
+    return this.storage.sql.transaction(async (sql) => {
+      await lockRatings(sql);
+      const claimed = await sql.query(
+        `update game_seats set player_id = $1, claim_hash = null from games
+         where games.id = game_seats.game_id and claim_hash = $2 and games.started_at + make_interval(secs => games.seconds) > $3
+           and not exists (select 1 from game_seats other where other.game_id = game_seats.game_id and other.player_id = $1)
+         returning game_seats.game_id`,
+        [account.id, tokenHash(seatToken), claimableSince(this.now())],
+      );
+      if (claimed.length > 0) await rateEveryGame(sql);
+      return claimed.length > 0;
+    });
+  }
+
+  leaderboard(account: Account | null): Promise<Leaderboard> {
+    return queryLeaderboard(this.storage.sql, account?.id ?? null);
+  }
+
+  gameRating(account: Account, id: string): Promise<GameRating | null> {
+    return UUID.test(id) ? queryGameRating(this.storage.sql, account.id, id) : Promise.resolve(null);
   }
 
   private unnamed(token: string): Identity | null {
