@@ -71,10 +71,10 @@ export async function rateAgainIfChanged(sql: Sql): Promise<void> {
 }
 
 export async function queryLeaderboard(sql: Sql, me: string | null): Promise<Leaderboard> {
-  const rows = await sql.query<Omit<PlayerRow, 'player_id' | 'sigma'> & { readonly name: string; readonly you: boolean; readonly rank: number | null }>(
-    `select name, mu, games, places, wins, you, case when provisional then null else place end as rank
+  const rows = await sql.query<Omit<PlayerRow, 'player_id' | 'sigma'> & { readonly name: string; readonly picture: string; readonly you: boolean; readonly rank: number | null }>(
+    `select name, picture, mu, games, places, wins, you, case when provisional then null else place end as rank
      from (
-       select name, mu, games, places, wins, provisional, players.id is not distinct from $1::uuid as you,
+       select name, picture, mu, games, places, wins, provisional, players.id is not distinct from $1::uuid as you,
          rank() over (partition by provisional order by mu desc)::int as place
        from (select *, games < $2 as provisional from player_ratings) as rated join players on players.id = player_id
      ) as ranked
@@ -82,7 +82,7 @@ export async function queryLeaderboard(sql: Sql, me: string | null): Promise<Lea
     [me, RATING.provisionalGames, LISTED],
   );
   return {
-    rows: rows.map(({ rank, name, you, mu, games, places, wins }): LeaderboardRow => ({ rank, name, you, rating: shownRating(mu), averagePlace: places / games, wins, games })),
+    rows: rows.map(({ rank, name, picture, you, mu, games, places, wins }): LeaderboardRow => ({ rank, name, picture, you, rating: shownRating(mu), averagePlace: places / games, wins, games })),
   };
 }
 

@@ -11,8 +11,8 @@ Implementation spec for accounts: signing in, names, and which games belong to w
 
 **In scope**
 
-- Signing in with Discord, and the account's name, renaming, signing out and deleting.
-- An account's name and mark in lobbies.
+- Signing in with Discord, and the account's name and picture, changing them, signing out and deleting.
+- An account's name and mark in lobbies, and its picture in the list of open ones.
 - Which stored games belong to an account, and adding one played as a guest.
 - An account's past games, to look back at (section 8).
 
@@ -21,7 +21,8 @@ How accounts are rated and ranked is in `ratings-spec.md`.
 **Out of scope (later)**
 
 - A second way to sign in. An account is the game's own, with Discord linked to it (`player_identities`), so another can be linked beside it. Apple's App Store would ask for one.
-- Friends lists, pictures, cosmetics, chat, synced settings and moderation.
+- Friends lists, cosmetics, chat, synced settings and moderation.
+- Pictures during a game, uploading one, using Discord's and unlocking them. An uploaded one would need moderation.
 
 **What it needs:** `DATABASE_URL`, `DISCORD_CLIENT_ID` and `DISCORD_CLIENT_SECRET`. Without all three the page shows nothing about accounts and their addresses are 404, so `pnpm dev` needs no setup. A server given only one of the Discord settings doesn't start.
 
@@ -43,19 +44,26 @@ How accounts are rated and ranked is in `ratings-spec.md`.
 
 ---
 
-## 3. Names
+## 3. Names and pictures
 
 - 1 to 20 characters, with control and invisible characters removed and runs of spaces made one. At least one is a letter or a number.
 - **Unique**, whatever the capitals and however wide the letters: names are compared by their `nameKey`, Unicode's NFKC form in lower case. Letters of other alphabets that look alike count as different.
 - The names the game gives itself are refused: Bot and Player with a number, Guest, Deleted player and Empty.
 - A rename shows from the next lobby on, and in every past game, since games hold the account and not its name. The old name is free at once.
 
+**Profile picture:** an account has one of the 24 characters in `PICTURES` (`packages/server/src/account.ts`), all free from the start. A new account gets one at random.
+
+- The server refuses a picture that isn't on the list.
+- It shows in the top right corner of the menu, on the leaderboard and beside a lobby host in the list of open lobbies, there from the next lobby on, as with a rename.
+- It is the head from the unit's portrait, cut out by the page (`HEADS` in the client's `pictures.ts`), so there are no files of its own.
+- A picture taken off the list shows as an empty circle until its owner chooses another. An older page shows a new one that way too.
+
 ---
 
 ## 4. Playing
 
 - The server reads the session as a WebSocket opens, and waits at most 2 seconds for the database. `create` and `join` then use the account's name, whatever name the message gives.
-- `SeatView.account` and `OpenLobby.hostAccount` say a name is an account's. The page puts a tick in a circle beside it, since a guest can type the same name.
+- `SeatView.account`, and an `OpenLobby.hostPicture` that isn't null, say a name is an account's. The page puts a tick in a circle beside it, since a guest can type the same name.
 - **An account has one seat in a lobby.** Joining one it already sits in gives that seat back, as `rejoin` does, from another device or after the start too.
 
 ---
@@ -83,8 +91,9 @@ How accounts are rated and ranked is in `ratings-spec.md`.
 | Request | Does |
 |---|---|
 | `GET /api/info` | `signIn`: whether this server has accounts |
-| `GET /api/account` | `name`, or null for a guest; `choosing`: an unnamed sign-in's Discord name, or null. Makes the session last again |
+| `GET /api/account` | `name` and `picture`, or null for a guest; `choosing`: an unnamed sign-in's Discord name, or null. Makes the session last again |
 | `POST /api/account` | `{ name }`: an unnamed sign-in's account, or a rename. 409 with `refused`, why the name can't be had |
+| `POST /api/account/picture` | `{ picture }`: changes the picture. 400 for one that isn't in `PICTURES` |
 | `DELETE /api/account` | Deletes it |
 | `POST /api/account/sign-out` | Ends the session, or an unnamed sign-in |
 | `POST /api/account/claim` | `{ token }`: adds a game. 409 when it can't be |
@@ -95,7 +104,7 @@ How accounts are rated and ranked is in `ratings-spec.md`.
 
 | Table | Holds |
 |---|---|
-| `players` | An account: its id, name and `nameKey` |
+| `players` | An account: its id, name, `nameKey` and picture |
 | `player_identities` | The Discord ID it signs in with |
 | `sessions` | The hash of each session and when it ends |
 | `game_seats` | `player_id`; `player_deleted`; `claim_hash`, of a guest's seat token |
@@ -106,7 +115,7 @@ Sessions and claim hashes that have run out are deleted every hour, and as the s
 
 ## 8. Match history
 
-**Match history** on the menu, there for someone signed in, lists the account's **past games**, newest first. Each opens in the look of the end screen (`game-spec.md` section 12.11).
+**Match history** in the profile menu, there for someone signed in, lists the account's **past games**, newest first. Each opens in the look of the end screen (`game-spec.md` section 12.11).
 
 - **Only the account's own.** The list and each game are read for the account of the session.
 - **Not practice games**, as `data-spec.md` section 2.2 leaves them out of the statistics.
@@ -121,4 +130,4 @@ Sessions and claim hashes that have run out are deleted every hour, and as the s
 
 ## 9. Tests
 
-`past-games.test.ts` has what an account can read of its past games, and the client's `past-game.test.ts` plays games through and compares each with its end screen. `accounts.test.ts` runs a server against PGlite and a fake Discord (`test/discord.ts`) over HTTP, and goes through signing in as a browser does. The client's `keep-game.test.ts` has the end screen's offer.
+`past-games.test.ts` has what an account can read of its past games, and the client's `past-game.test.ts` plays games through and compares each with its end screen. `accounts.test.ts` runs a server against PGlite and a fake Discord (`test/discord.ts`) over HTTP, and goes through signing in as a browser does. The client's `keep-game.test.ts` has the end screen's offer, and `pictures.test.ts` the pictures.

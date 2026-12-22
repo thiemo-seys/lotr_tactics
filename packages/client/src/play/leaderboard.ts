@@ -2,9 +2,10 @@ import type { Leaderboard, LeaderboardRow } from '@lotr-tactics/server';
 import { medal } from '../players.js';
 import { PROVISIONAL, rowCells } from '../rating-words.js';
 import { el, icon, setText, show } from '../ui/dom.js';
+import { picture } from '../ui/picture.js';
 import '../styles/leaderboard.css';
 
-const DOWN = "The server can't reach the leaderboard right now. Try again in a moment.";
+export const DOWN = "The server can't reach the leaderboard right now.";
 const NONE = 'No game has counted yet.';
 const COLUMNS = 6;
 
@@ -22,7 +23,7 @@ export class LeaderboardScreen {
 
   private async load(): Promise<void> {
     const asked = ++this.asked;
-    const board = await ask();
+    const board = await askLeaderboard();
     if (asked !== this.asked) return;
     if (board === null) return this.say(DOWN);
     const { rows } = board;
@@ -49,15 +50,24 @@ function heading(): HTMLElement {
 }
 
 function rowView(row: LeaderboardRow): HTMLElement {
-  const [rank, ...numbers] = rowCells(row);
-  const prize = row.rank === null ? null : medal(row.rank);
-  const name = el('th', 'who', el('span', 'who-line', el('span', 'name', row.name), row.you ? el('span', 'you-tag', 'You') : null));
+  const line = nameLine(row);
+  line.prepend(picture(row.picture));
+  const name = el('th', 'who', line);
   name.scope = 'row';
-  const mark = prize === null ? null : icon(row.rank === 1 ? 'trophy' : 'medal');
-  return el('tr', row.you ? 'you' : '', el('td', `rank${prize === null ? '' : ` medal-${prize}`}`, mark, rank!), name, ...numbers.map((text) => el('td', '', text)));
+  return el('tr', row.you ? 'you' : '', rankCell('td', row), name, ...rowCells(row).slice(1).map((text) => el('td', '', text)));
 }
 
-async function ask(): Promise<Leaderboard | null> {
+export function rankCell(tag: 'td' | 'span', row: LeaderboardRow): HTMLElement {
+  const prize = row.rank === null ? null : medal(row.rank);
+  const mark = prize === null ? null : icon(row.rank === 1 ? 'trophy' : 'medal');
+  return el(tag, `rank${prize === null ? '' : ` medal-${prize}`}`, mark, rowCells(row)[0]!);
+}
+
+export function nameLine(row: LeaderboardRow): HTMLElement {
+  return el('span', 'who-line', el('span', 'name', row.name), row.you ? el('span', 'you-tag', 'You') : null);
+}
+
+export async function askLeaderboard(): Promise<Leaderboard | null> {
   try {
     const response = await fetch('/api/leaderboard');
     return response.ok ? ((await response.json()) as Leaderboard) : null;

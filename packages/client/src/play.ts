@@ -22,9 +22,13 @@ import { DragAndDrop } from './play/drag.js';
 import { HudBar } from './play/hud-bar.js';
 import { renderLobby, renderMenu, setUpMenu } from './play/menu.js';
 import { GameRatings } from './play/game-rating.js';
+import { LeaderboardRail } from './play/leaderboard-rail.js';
 import { LeaderboardScreen } from './play/leaderboard.js';
 import { MatchHistory } from './play/match-history.js';
+import { MenuPanels } from './play/menu-panels.js';
 import { MenuScreens } from './play/menu-screens.js';
+import { NewsPanel } from './play/news-panel.js';
+import { PicturePicker } from './play/picture-picker.js';
 import { GiftOffer } from './play/gift-offer.js';
 import { OpenLobbyList, openSwitch } from './play/open-lobbies.js';
 import { councilSeeBoard, renderBanner, renderCouncil, renderOver, setUpCouncil, showCouncil } from './play/panels.js';
@@ -79,7 +83,8 @@ const traitsPanel = element('traits');
 const playersPanel = element('players');
 const nameInput = element<HTMLInputElement>('name');
 const codeInput = element<HTMLInputElement>('code');
-nameInput.maxLength = LOBBY.nameLength;
+const friendsName = element<HTMLInputElement>('friends-name');
+for (const input of [nameInput, friendsName]) input.maxLength = LOBBY.nameLength;
 codeInput.maxLength = LOBBY.codeLength;
 const meter = new MeterPanel(element('meter'), null, false);
 const sound = new SoundSystem(DEFAULT_SOUND);
@@ -159,8 +164,20 @@ const lessons = new LessonCard(scene, book);
 setTipBeside((out) => lessons.boxInto(out));
 setUpCouncil();
 
-rememberName(nameInput);
-const account = new AccountPanel(nameInput);
+rememberName([nameInput, friendsName]);
+const rail = new LeaderboardRail();
+const account: AccountPanel = new AccountPanel(nameInput, () => rail.account(account.signIn));
+new PicturePicker(account);
+const news = new NewsPanel(__APP_VERSION__);
+const menuPanels = new MenuPanels([
+  { opener: 'friends-open', panel: 'friends', closed: () => (flow.menuMessage = '') },
+  { opener: 'news-open', panel: 'news', opened: () => news.opened() },
+  { opener: 'profile-open', panel: 'profile' },
+]);
+element('menu-settings').addEventListener('click', () => {
+  element('settings').click();
+  element('settings-panel').querySelector<HTMLElement>('[aria-selected="true"]')?.focus();
+});
 const firstGame = firstGameMenu((first) => playBots({ seed: null, testStart: null, firstGame: first }));
 element('create').addEventListener('click', () => {
   rememberTestStart(false);
@@ -208,7 +225,7 @@ const gameRatings = new GameRatings();
 const menuScreens = new MenuScreens([
   { screen: 'about', opener: 'about-open', closer: 'about-close' },
   { screen: 'leaderboard', opener: 'leaderboard-open', closer: 'leaderboard-close', opened: () => leaderboard.opened() },
-  { screen: 'history', opener: 'history-open', closer: 'history-close', opened: () => matchHistory.opened() },
+  { screen: 'history', opener: 'history-open', closer: 'history-close', home: 'profile-open', opened: () => matchHistory.opened() },
 ]);
 element('copy-link').addEventListener('click', () => {
   if (flow.lobby === null) return;
@@ -298,6 +315,7 @@ function startPage(): void {
   else if (seat !== null) goOnline().send({ type: 'rejoin', ...seat });
   else {
     codeInput.value = hash.get('lobby') ?? '';
+    if (codeInput.value !== '') menuPanels.open('friends');
     if (updated) flow.menuMessage = 'The game was updated, so the page reloaded.';
   }
 }
@@ -394,6 +412,8 @@ function render(now: number): void {
   const fight = inGame ? flow.onScreen() : null;
   const recap = (step.kind === 'results' || step.kind === 'waiting') && viewed === null && yourFight(step.round, flow.you) !== null ? step : null;
   menuScreens.render(step.kind === 'menu');
+  if (element('menu').hidden) menuPanels.closeAll();
+  rail.see(step.kind === 'menu');
   show(lobbyPanel, step.kind === 'lobby' && !botsGame);
   show(backdrop, step.kind === 'menu' || step.kind === 'lobby');
   const shopping = flow.canShop;
@@ -422,7 +442,7 @@ function render(now: number): void {
   if (step.kind !== 'menu') lobbyWatch.stop();
   else if (connection === null && pendingBots === false) lobbyWatch.start();
   if (step.kind === 'menu') {
-    renderMenu(flow);
+    renderMenu(flow, menuPanels.shows('friends'));
     openLobbies.render(lobbyWatch.lobbies);
   } else if (step.kind === 'lobby') {
     renderLobby(flow);

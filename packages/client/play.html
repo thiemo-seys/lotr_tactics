@@ -69,60 +69,69 @@
           <img id="key-art" class="key-art" alt="" decoding="async" />
           <span class="embers"></span>
         </div>
-        <div class="menu-main">
+        <div class="menu-stage">
           <div class="title-block">
             <p class="eyebrow">%GAME_TAGLINE%</p>
             <h1 id="menu-title" class="game-title">%GAME_NAME%</h1>
-            <div class="flourish" aria-hidden="true"><i></i><span data-icon="one-ring"></span><i></i></div>
           </div>
-          <p id="menu-message" class="message" role="status"></p>
-          <p id="account-notice" class="message" role="status" hidden></p>
-          <div class="player-line">
-            <label id="guest-card" class="player-card">
-              <span class="player-seal" aria-hidden="true"><span data-icon="person"></span></span>
-              <span class="player-field">
-                <span class="field-label">Your name</span>
-                <input id="name" class="player-name" autocomplete="nickname" placeholder="Wanderer" />
-              </span>
-            </label>
-            <button id="account-open" class="player-card account-card" aria-haspopup="dialog" hidden>
-              <span class="player-seal" aria-hidden="true"><span data-icon="account"></span></span>
-              <span class="player-field">
-                <span class="field-label">Your account</span>
-                <span id="account-name" class="player-name"></span>
-              </span>
-              <span data-icon="settings"></span>
-            </button>
-            <button id="sign-in" class="sign-in" hidden>Sign in <span>with Discord</span></button>
+          <div class="menu-messages">
+            <p id="menu-message" class="message" role="status"></p>
+            <p id="account-notice" class="message" role="status" hidden></p>
           </div>
-          <button id="play-bots" class="play-button">
-            <span data-icon="pvp"></span>
-            <span class="play-text"><span class="play-label">Play</span><span class="play-sub">Against bots</span></span>
-          </button>
-          <div class="menu-row">
-            <button id="learn" class="learn-button"><span data-icon="mentor"></span>Learn to play</button>
-            <button id="leaderboard-open" class="learn-button plain" hidden><span data-icon="trophy"></span>Leaderboard</button>
-            <button id="history-open" class="learn-button plain" hidden><span data-icon="book"></span>Match history</button>
-          </div>
-          <section class="online" aria-labelledby="online-title">
-            <h2 id="online-title" class="online-title">Play online</h2>
-            <div class="online-row">
-              <button id="create" class="menu-button"><span data-icon="host"></span>Create lobby</button>
+          <div class="menu-doors">
+            <button id="play-bots" class="door play-door"><span data-icon="pvp"></span><span class="door-text"><span class="door-label">Play</span><span class="door-sub">Against bots</span></span></button>
+            <button id="friends-open" class="door friends-door" aria-expanded="false" aria-controls="friends"><span data-icon="council"></span><span class="door-text"><span class="door-label">With friends</span><span id="friends-count" class="door-sub"></span></span></button>
+            <section id="friends" class="menu-popup friends-panel" aria-labelledby="friends-title" hidden>
+              <div class="popup-head"><h2 id="friends-title">With friends</h2><button class="popup-close" aria-label="Close" data-close><span data-icon="cross"></span></button></div>
+              <p id="friends-message" class="message" role="status"></p>
+              <label id="friends-guest" class="name-field"><span>Your name</span><input id="friends-name" class="menu-input" autocomplete="nickname" placeholder="Wanderer" /></label>
+              <button id="create" class="menu-button gold" data-stay><span data-icon="host"></span>Create lobby</button>
               <div class="join">
                 <input id="code" class="code-input" placeholder="CODE" autocomplete="off" aria-label="Lobby code" />
-                <button id="join" class="menu-button join-button"><span data-icon="link"></span>Join</button>
+                <button id="join" class="menu-button join-button" data-stay><span data-icon="link"></span>Join</button>
               </div>
-            </div>
-            <div id="open-lobbies" class="unknown" role="group" aria-label="Open lobbies">
-              <p class="no-lobbies" hidden>No open lobbies</p>
-              <ul></ul>
-            </div>
-          </section>
+              <h3 class="popup-section">Open lobbies</h3>
+              <div id="open-lobbies" class="unknown" role="group" aria-label="Open lobbies">
+                <p class="no-lobbies" hidden>No open lobbies</p>
+                <ul></ul>
+              </div>
+            </section>
+          </div>
+          <div class="menu-links">
+            <button id="learn" class="menu-link"><span data-icon="mentor"></span>Learn to play</button>
+            <button id="news-open" class="menu-link" aria-expanded="false" aria-controls="news" hidden><span data-icon="book"></span>News<span id="news-unread" class="unread" hidden><span class="hidden-label">, a new post</span></span></button>
+            <section id="news" class="menu-popup news-panel" aria-labelledby="news-title" hidden>
+              <div class="popup-head"><h2 id="news-title">News</h2><button class="popup-close" aria-label="Close" data-close><span data-icon="cross"></span></button></div>
+              <ol id="news-list"></ol>
+              <a class="news-changelog" href="%GAME_SOURCE%/blob/main/CHANGELOG.md" target="_blank" rel="noopener">Full changelog</a>
+            </section>
+          </div>
         </div>
-        <aside id="news" class="news" aria-labelledby="news-title" hidden>
-          <h2 id="news-title">News</h2>
-          <ol id="news-list"></ol>
-          <a class="news-changelog" href="%GAME_SOURCE%/blob/main/CHANGELOG.md" target="_blank" rel="noopener">Full changelog</a>
+        <div class="menu-corner">
+          <button id="sign-in" class="sign-in" aria-label="Sign in with Discord" hidden>Sign in</button>
+          <button id="profile-open" class="profile-open" aria-label="Your name and settings" aria-expanded="false" aria-controls="profile"><span id="profile-picture" class="picture blank" aria-hidden="true"><span data-icon="person"></span></span></button>
+          <div id="profile" class="menu-popup profile-menu" role="group" aria-label="Your profile" hidden>
+            <label id="profile-guest" class="name-field"><span>Your name</span><input id="name" class="menu-input" autocomplete="nickname" placeholder="Wanderer" /></label>
+            <p id="profile-account" class="profile-name" hidden><span id="account-name"></span></p>
+            <button id="history-open" class="profile-item" hidden><span data-icon="book"></span>Match history</button>
+            <button id="menu-settings" class="profile-item"><span data-icon="settings"></span>Settings</button>
+            <div id="profile-own" class="profile-own" hidden>
+              <button id="change-picture" class="profile-item"><span data-icon="account"></span>Change picture</button>
+              <button id="change-name" class="profile-item"><span data-icon="person"></span>Change name</button>
+              <button id="sign-out" class="profile-item"><span data-icon="leave"></span>Sign out</button>
+            </div>
+          </div>
+        </div>
+        <aside id="rail" class="menu-rail" aria-labelledby="rail-title">
+          <h2 id="rail-title">Leaderboard</h2>
+          <div id="rail-rows" class="rail-rows" hidden>
+            <ol id="rail-ranked"></ol>
+            <h3 id="rail-provisional-title" hidden>Provisional</h3>
+            <ol id="rail-provisional" aria-labelledby="rail-provisional-title"></ol>
+          </div>
+          <button id="leaderboard-open" class="rail-link" hidden>Wins, games and average place</button>
+          <div id="rail-empty" class="rail-note" hidden><span data-icon="trophy"></span><b>No game has counted yet</b><p>A game counts when at least two people in it are signed in.</p></div>
+          <div id="rail-down" class="rail-note" hidden><p id="rail-problem" role="status"></p><button id="rail-retry" class="rail-link">Try again</button></div>
         </aside>
         <p class="version"><span id="version"></span> · <button id="about-open" class="version-link" aria-controls="about">About</button><span id="collects" hidden> · <span id="collected">Anonymous game data</span> is collected: <a class="version-link" href="./privacy.html">Privacy</a></span></p>
       </section>
@@ -144,10 +153,14 @@
           <p id="account-note" class="account-note">Friends know you by it, and nobody else can take it. <a href="./privacy.html" target="_blank">What an account keeps</a></p>
         </form>
         <div class="account-actions">
-          <button id="account-sign-out" class="btn btn-secondary"><span data-icon="leave"></span>Sign out</button>
           <button id="account-delete" class="btn btn-danger">Delete account</button>
           <button id="account-close" class="btn btn-ghost"></button>
         </div>
+      </dialog>
+      <dialog id="pictures" class="panel" aria-labelledby="pictures-title">
+        <div class="popup-head"><h2 id="pictures-title">Your picture</h2><button id="pictures-close" class="popup-close" aria-label="Close"><span data-icon="cross"></span></button></div>
+        <div id="picture-list" class="picture-list"></div>
+        <p id="picture-problem" class="account-problem" role="alert"></p>
       </dialog>
       <section id="about" class="panel" aria-labelledby="about-title" hidden>
         <h2 id="about-title">About</h2>

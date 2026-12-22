@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { UNITS } from '@lotr-tactics/sim';
-import { NEWS, NEWS_SHOWN, menuNews, newUnits, newsDate, versionAfter, versionTag } from '../src/news.js';
+import { NEWS, NEWS_SHOWN, menuNews, newUnits, newsDate, newsKey, versionAfter, versionTag } from '../src/news.js';
 
 const CHANGELOG = readFileSync(new URL('../../../CHANGELOG.md', import.meta.url), 'utf8');
 const GAME_VERSION = (JSON.parse(readFileSync(new URL('../../../package.json', import.meta.url), 'utf8')) as { version: string }).version;
@@ -58,6 +58,13 @@ describe('news', () => {
     expect(menuNews()).toEqual(NEWS.slice(0, NEWS_SHOWN));
     const many = Array.from({ length: NEWS_SHOWN + 2 }, (_, i) => ({ date: '2026-12-01', title: `Post ${i}`, text: '' }));
     expect(menuNews(many).map((post) => post.title)).toEqual(many.slice(0, NEWS_SHOWN).map((post) => post.title));
+  });
+
+  it('tells posts apart by version, or by day and title, and keeps a version’s post the same through its release', () => {
+    expect(new Set(NEWS.map(newsKey)).size).toBe(NEWS.length);
+    const post = { date: '2026-12-01', title: 'Soon', version: '9.0.0', text: '' };
+    expect(newsKey({ ...post, date: '2027-01-01', title: 'Out now' })).toBe(newsKey(post));
+    expect(newsKey({ date: '2026-12-01', title: 'a', text: '' })).not.toBe(newsKey({ date: '2026-12-01', title: 'b', text: '' }));
   });
 
   it('writes dates the same in every locale', () => {

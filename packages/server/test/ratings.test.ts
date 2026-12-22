@@ -12,8 +12,8 @@ import type { PlayedGame } from '../src/played-game.js';
 import { testDatabase, type TestDatabase } from './database.js';
 import { testMatch } from './helpers.js';
 
-const [FRODO, SAM, PIPPIN] = ['f', 'a', 'b'].map((end) => ({ id: `00000000-0000-4000-8000-00000000000${end}`, name: '' })) as [Who, Who, Who];
-interface Who { readonly id: string; readonly name: string }
+const [FRODO, SAM, PIPPIN] = ['f', 'a', 'b'].map((end) => ({ id: `00000000-0000-4000-8000-00000000000${end}`, name: '', picture: 'frodo' })) as [Who, Who, Who];
+interface Who { readonly id: string; readonly name: string; readonly picture: string }
 type Sitting = Who | 'guest' | 'bot';
 type Ending = number | 'left' | 'dropped' | 'in';
 
@@ -70,7 +70,7 @@ beforeAll(async () => {
 afterAll(() => storage.close());
 beforeEach(async () => {
   for (const table of ['games', 'players', 'rating_book']) await database.query(`delete from ${table}`);
-  await database.query("insert into players (id, name, name_key) values ($1, 'Frodo', 'frodo'), ($2, 'Sam', 'sam'), ($3, 'Pippin', 'pippin')", [FRODO.id, SAM.id, PIPPIN.id]);
+  await database.query("insert into players (id, name, name_key, picture) values ($1, 'Frodo', 'frodo', 'frodo'), ($2, 'Sam', 'sam', 'sam'), ($3, 'Pippin', 'pippin', 'pippin')", [FRODO.id, SAM.id, PIPPIN.id]);
 });
 
 describe('the rating method (ratings-spec section 2)', () => {

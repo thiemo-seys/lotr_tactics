@@ -1,6 +1,6 @@
-import { PROTOCOL_VERSION, type ClientMessage, type ServerMessage } from '@lotr-tactics/server';
+import { LOBBY, PROTOCOL_VERSION, type ClientMessage, type ServerMessage } from '@lotr-tactics/server';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { LobbyWatch, WATCH_RETRY_SECONDS } from '../src/lobby-watch.js';
+import { LobbyWatch, lobbyCount, WATCH_RETRY_SECONDS } from '../src/lobby-watch.js';
 
 class FakeSocket {
   static all: FakeSocket[] = [];
@@ -35,7 +35,7 @@ class FakeSocket {
   }
 }
 
-const LOBBIES = [{ code: 'ABCDE', hostName: 'Frodo', hostAccount: false, people: 3 }];
+const LOBBIES = [{ code: 'ABCDE', hostName: 'Frodo', hostPicture: null, people: 3 }];
 const newest = () => FakeSocket.all.at(-1)!;
 
 function answer(protocol = PROTOCOL_VERSION): FakeSocket {
@@ -121,5 +121,13 @@ describe("the menu's watch on the open lobbies (server-spec.md section 10, Open 
     vi.advanceTimersByTime(600_000);
     expect(FakeSocket.all).toHaveLength(1);
     expect(watch.lobbies).toBeNull();
+  });
+});
+
+describe('how many lobbies are open, on With friends (server-spec section 10)', () => {
+  it('counts them, and says nothing while the list is unknown', () => {
+    const list = (length: number) => Array.from({ length }, () => LOBBIES[0]!);
+    expect([null, list(0), list(1), list(2)].map(lobbyCount)).toEqual(['', 'No open lobbies', '1 open lobby', '2 open lobbies']);
+    expect(lobbyCount(list(LOBBY.listed))).toBe(`${LOBBY.listed}+ open lobbies`);
   });
 });

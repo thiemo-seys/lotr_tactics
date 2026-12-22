@@ -39,7 +39,7 @@ export interface LobbyView {
 export interface OpenLobby {
   readonly code: string;
   readonly hostName: string;
-  readonly hostAccount: boolean;
+  readonly hostPicture: string | null;
   readonly people: number;
 }
 

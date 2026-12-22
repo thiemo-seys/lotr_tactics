@@ -251,10 +251,10 @@ describe('the Node server', () => {
     host.send({ type: 'create', name: 'Frodo' });
     host.send({ type: 'setOpen', open: true });
     const [listed] = (await menu.next('openLobbies')).lobbies;
-    expect(listed).toMatchObject({ hostName: 'Frodo', hostAccount: false, people: 1 });
+    expect(listed).toMatchObject({ hostName: 'Frodo', hostPicture: null, people: 1 });
     guest.send({ type: 'join', code: listed!.code, name: 'Sam' });
     expect((await guest.next('joined')).seat).toBe(1);
-    expect((await menu.next('openLobbies')).lobbies).toMatchObject([{ hostName: 'Frodo', hostAccount: false, people: 2 }]);
+    expect((await menu.next('openLobbies')).lobbies).toMatchObject([{ hostName: 'Frodo', hostPicture: null, people: 2 }]);
     host.send({ type: 'start' });
     expect((await menu.next('openLobbies')).lobbies).toEqual([]);
     for (const c of [host, menu, guest]) c.close();

@@ -3,6 +3,7 @@ import { RATING } from './config.js';
 export interface LeaderboardRow {
   readonly rank: number | null;
   readonly name: string;
+  readonly picture: string;
   readonly you: boolean;
   readonly rating: number;
   readonly averagePlace: number;

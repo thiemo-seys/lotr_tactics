@@ -1,6 +1,12 @@
-import { PROTOCOL_VERSION, type ClientMessage, type OpenLobby, type ServerMessage } from '@lotr-tactics/server';
+import { LOBBY, PROTOCOL_VERSION, type ClientMessage, type OpenLobby, type ServerMessage } from '@lotr-tactics/server';
 
 export const WATCH_RETRY_SECONDS = [5, 15, 30, 60];
+
+export function lobbyCount(lobbies: readonly OpenLobby[] | null): string {
+  if (lobbies === null) return '';
+  const { length } = lobbies;
+  return length === 0 ? 'No open lobbies' : length === 1 ? '1 open lobby' : `${length}${length === LOBBY.listed ? '+' : ''} open lobbies`;
+}
 
 export class LobbyWatch {
   lobbies: readonly OpenLobby[] | null = null;

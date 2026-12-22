@@ -25,9 +25,9 @@ describe('keeping a game from the end screen (accounts-spec section 5)', () => {
 
   it('gives up the game once back from Discord only on a clear answer, not on a failed request', () => {
     const [on, off] = [{ collects: true, signIn: true }, { collects: true, signIn: false }];
-    expect(claimStep(on, { name: 'Ann', choosing: null })).toBe('add');
-    expect(claimStep(on, { name: null, choosing: 'ann' })).toBe('choose-name');
-    expect(claimStep(on, { name: null, choosing: null })).toBe('drop');
+    expect(claimStep(on, { name: 'Ann', picture: 'frodo', choosing: null })).toBe('add');
+    expect(claimStep(on, { name: null, picture: null, choosing: 'ann' })).toBe('choose-name');
+    expect(claimStep(on, { name: null, picture: null, choosing: null })).toBe('drop');
     expect(claimStep(off, null)).toBe('drop');
     expect(claimStep(null, null)).toBe('later');
     expect(claimStep(on, null)).toBe('later');

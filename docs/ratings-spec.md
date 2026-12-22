@@ -58,8 +58,11 @@ All 8 seats of a game that counts are rated against each other:
 
 ## 4. The leaderboard
 
-**Leaderboard** on the menu, for anyone on a server with accounts, lists the 100 best ranked players with their rank, name, rating, average place, wins and games. Those are of the games that counted.
+**Leaderboard**, always open on the right of the menu for anyone on a server with accounts, lists the 100 best ranked players with their rank, profile picture, name and rating. "Wins, games and average place" opens the full table, which has those too, of the games that counted.
 
+- **Up to date:** the menu asks for it again whenever it comes back after a game, and when the person signs in or out or changes their name or picture.
+- **Empty:** "No game has counted yet", and what makes one count.
+- **With the database down** it says so, with Try again.
 - **Order:** by `mu`. Players with the same one share a rank.
 - **Provisional** players have no rank and are listed under a heading of their own, below the others and also up to 100.
 - **Your own row** is tagged You, and is listed wherever it ranks.
