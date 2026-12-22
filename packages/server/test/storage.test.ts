@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { PICTURES } from '../src/account.js';
 import type { LogEntry } from '../src/log.js';
 import { migrate, MIGRATIONS } from '../src/node/migrations.js';
 import { willNeverWork, type Database } from '../src/node/sql.js';
@@ -150,5 +151,16 @@ describe('storing games in Postgres (data-spec section 3)', () => {
     await migrate(database, [...MIGRATIONS, ['create table later (id integer)']]);
     expect(await database.query('select id from migrations order by id')).toEqual([...MIGRATIONS.map((_, i) => ({ id: i + 1 })), { id: MIGRATIONS.length + 1 }]);
     await expect(migrate(database)).rejects.toThrow('newer than this server');
+  });
+
+  it('gives the accounts made before there were pictures one from the list each (accounts-spec section 3)', async () => {
+    const database = await testDatabase();
+    const before = MIGRATIONS.findIndex((statements) => statements.some((sql) => sql.includes('add column picture')));
+    await migrate(database, MIGRATIONS.slice(0, before));
+    await database.query("insert into players (id, name, name_key) select gen_random_uuid(), n::text, n::text from generate_series(1, 200) as n");
+    await migrate(database);
+    const given = (await database.query<{ picture: string }>('select distinct picture from players')).map(({ picture }) => picture);
+    expect(given.length).toBeGreaterThan(1);
+    for (const picture of given) expect(PICTURES).toContain(picture);
   });
 });

@@ -79,7 +79,9 @@ export class HudBar {
   private badged = "";
 
   constructor(private readonly flow: PlayFlow) {
-    dropdown(element("settings"), element("settings-panel"));
+    dropdown(element("settings"), element("settings-panel"), {
+      home: () => element(element("menu").hidden ? "settings" : "profile-open"),
+    });
     for (const piece of ["reroll", "level", "gold"] as const) {
       setTip(this.badges[piece], () => {
         const badge = giftBadges(flow.shownView().me.gifts).find(

@@ -1,0 +1,20 @@
+.picture {
+  display: grid;
+  flex: none;
+  place-items: center;
+  box-sizing: border-box;
+  width: var(--picture-size, 30px);
+  height: var(--picture-size, 30px);
+  border: 1px solid #c79f52;
+  border-radius: 50%;
+}
+
+.picture.blank {
+  color: #d9c79c;
+  border: 1px dashed #b9aa88;
+}
+
+.picture .icon {
+  width: 55%;
+  height: 55%;
+}

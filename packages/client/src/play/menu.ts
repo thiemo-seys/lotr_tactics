@@ -1,9 +1,7 @@
 import { assetUrl } from '../assets.js';
 import type { PlayFlow } from '../flow.js';
-import { menuNews, newUnits, newsDate, versionTag, type NewsPost } from '../news.js';
 import { el, icon, rebuild, setText, show } from '../ui/dom.js';
 import { setTip } from '../ui/tooltip.js';
-import { portraitOrEmblem } from '../ui/tip-card.js';
 
 const element = (id: string) => document.getElementById(id) as HTMLElement;
 
@@ -14,43 +12,6 @@ export function setUpMenu(version: string, protocol: number): void {
   const name = title.textContent.trim();
   const split = name.lastIndexOf(' ');
   if (split > 0) title.replaceChildren(el('span', 'game-title-main', name.slice(0, split)), ' ', el('span', 'game-title-sub', name.slice(split + 1)));
-  const posts = menuNews();
-  element('news-list').replaceChildren(...posts.map((post, i) => el('li', '', newsPost(post, version, i === 0))));
-  show(element('news'), posts.length > 0);
-}
-
-function newsPost(post: NewsPost, version: string, open: boolean): HTMLDetailsElement {
-  const details = el(
-    'details',
-    'news-post',
-    el(
-      'summary',
-      '',
-      el('span', 'news-post-title', post.title),
-      el(
-        'span',
-        'news-post-meta',
-        el('time', '', newsDate(post.date)),
-        post.version === undefined ? null : el('span', 'news-post-version', versionTag(post.version, version)),
-      ),
-    ),
-    el('p', 'news-post-text', post.text),
-    post.points === undefined ? null : el('ul', 'news-post-points', ...post.points.map((point) => el('li', '', point))),
-    post.units === undefined ? null : el('ol', 'news-units', ...newUnits(post.units).map(newUnit)),
-  );
-  details.querySelector('time')!.dateTime = post.date;
-  details.open = open;
-  return details;
-}
-
-function newUnit(unit: ReturnType<typeof newUnits>[number]): HTMLLIElement {
-  return el(
-    'li',
-    `new-unit cost-${unit.cost}`,
-    el('span', 'new-unit-face', portraitOrEmblem(unit.id)),
-    el('span', 'new-unit-text', el('span', 'new-unit-name', unit.name), el('span', 'new-unit-traits', unit.traits.join(' · '))),
-    el('span', 'new-unit-cost', icon('coin'), el('span', 'hidden-label', 'Cost '), String(unit.cost)),
-  );
 }
 
 export function accountMark(): HTMLElement {
@@ -59,10 +20,13 @@ export function accountMark(): HTMLElement {
   return mark;
 }
 
-export function renderMenu(flow: PlayFlow): void {
-  const message = element('menu-message');
-  setText(message, flow.menuMessage);
-  show(message, flow.menuMessage !== '');
+export function renderMenu(flow: PlayFlow, withFriends: boolean): void {
+  for (const [id, here] of [['menu-message', !withFriends], ['friends-message', withFriends]] as const) {
+    const message = element(id);
+    const text = here ? flow.menuMessage : '';
+    setText(message, text);
+    show(message, text !== '');
+  }
 }
 
 export function renderLobby(flow: PlayFlow): void {

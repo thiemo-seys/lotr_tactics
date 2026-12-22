@@ -327,13 +327,15 @@ The words `design.md` and the specs use, each with one meaning. Section 11 lists
 | Error report, game report | What the server or a page records when something goes wrong: the versions, where the game was, the error and, from the server only, the match record (`GameReport`). | `server-spec.md` 13.3 |
 | Fingerprint | A short hash of a game's state, in a game report, which playing its match record again should reach. | `server-spec.md` 13.3 |
 | Key art | The menu's picture of heroes before the Balrog, rendered from the game's models (`public/key-art/menu.webp`). | `server-spec.md` 10 |
-| News, post | The menu's news: posts written by hand for the people who play, newest first, with one for each released version in `CHANGELOG.md` and maybe one for the unreleased version (`NEWS`). A version's post can show at most 3 of the units that version adds. | `server-spec.md` 10 |
+| News, post | The menu's news, behind its News button: posts written by hand for the people who play, newest first, with one for each released version in `CHANGELOG.md` and maybe one for the unreleased version (`NEWS`). A version's post can show at most 3 of the units that version adds. | `server-spec.md` 10 |
 | Game version | The game's version, such as 0.2.0: the root `package.json`'s, shown on the menu, raised when a version is released and listed in `CHANGELOG.md`. | `server-spec.md` 10 |
 | Game summary | What a server stores of a game that has ended: how it went for each seat, without who sat there (`GameSummary`). Its match record is stored beside it. | `data-spec.md` 2 |
-| Account | What a person who signs in has: a name nobody else can have, and the games they play with it. | `accounts-spec.md` 1 |
+| Account | What a person who signs in has: a name nobody else can have, a profile picture, and the games they play with it. | `accounts-spec.md` 1 |
+| Profile picture | The character's head an account shows as, chosen from a fixed list (`PICTURES`). | `accounts-spec.md` 3 |
+| Profile menu | What the picture in the menu's top right corner opens: match history, settings, and changing the picture and name. For a guest, their name and settings. | `server-spec.md` 10 |
 | Unnamed sign-in | Someone back from Discord whose Discord ID has no account yet, while they choose a name. | `accounts-spec.md` 2 |
 | Guest | A person playing without an account, under a name they type. | `accounts-spec.md` 1 |
-| Past game, match history | A stored game an account had a seat in, and the menu's list of them (`PastGame`). Practice games aren't in it. | `accounts-spec.md` 8 |
+| Past game, match history | A stored game an account had a seat in, and the profile menu's list of them (`PastGame`). Practice games aren't in it. | `accounts-spec.md` 8 |
 | Rating | A number for how well an account does against the people and bots it plays, 1500 for a new player. | `ratings-spec.md` 2 |
 | Rated game | A game that counts for ratings: at least two people in it have accounts, and it wasn't practice, stopped by the server or called off. | `ratings-spec.md` 3 |
 | Provisional | Of a rating: from fewer than 5 rated games, and so without a rank. | `ratings-spec.md` 2 |

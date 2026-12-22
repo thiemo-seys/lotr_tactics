@@ -1,5 +1,5 @@
-import { randomUUID } from 'node:crypto';
-import { accountName, nameKey, nameRefusal, type Account } from '../account.js';
+import { randomInt, randomUUID } from 'node:crypto';
+import { PICTURES, accountName, nameKey, nameRefusal, type Account } from '../account.js';
 import type { PastGame, PastGames } from '../past-games.js';
 import type { GameRating, Leaderboard } from '../leaderboard.js';
 import type { Identity } from './discord.js';
@@ -36,7 +36,7 @@ export class Accounts {
 
   async bySession(token: string): Promise<Account | null> {
     const [account] = await this.storage.sql.query<Account>(
-      'select players.id, players.name from sessions join players on players.id = sessions.player_id where token_hash = $1 and expires_at > $2',
+      'select players.id, players.name, players.picture from sessions join players on players.id = sessions.player_id where token_hash = $1 and expires_at > $2',
       [tokenHash(token), this.now()],
     );
     return account ?? null;
@@ -76,10 +76,10 @@ export class Accounts {
     const name = accountName(text);
     const refused = nameRefusal(name);
     if (refused !== null) return { refused };
-    const account = { id: randomUUID(), name };
+    const account = { id: randomUUID(), name, picture: PICTURES[randomInt(PICTURES.length)]! };
     try {
       const session = await this.storage.sql.transaction(async (sql) => {
-        await sql.query('insert into players (id, name, name_key) values ($1, $2, $3)', [account.id, name, nameKey(name)]);
+        await sql.query('insert into players (id, name, name_key, picture) values ($1, $2, $3, $4)', [account.id, name, nameKey(name), account.picture]);
         await sql.query('insert into player_identities (provider, provider_id, player_id) values ($1, $2, $3)', [identity.provider, identity.id, account.id]);
         return this.startSession(sql, account.id);
       });
@@ -97,11 +97,17 @@ export class Accounts {
     if (refused !== null) return { refused };
     try {
       await this.storage.sql.query('update players set name = $2, name_key = $3 where id = $1', [account.id, name, nameKey(name)]);
-      return { account: { id: account.id, name } };
+      return { account: { ...account, name } };
     } catch (error) {
       if (isTaken(error)) return { refused: NAME_TAKEN };
       throw error;
     }
+  }
+
+  async setPicture(account: Account, picture: string): Promise<boolean> {
+    if (!PICTURES.some((id) => id === picture)) return false;
+    await this.storage.sql.query('update players set picture = $2 where id = $1', [account.id, picture]);
+    return true;
   }
 
   async signOut(token: string): Promise<void> {

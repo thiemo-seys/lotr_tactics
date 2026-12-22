@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { WebSocket } from 'ws';
-import { accountName, nameKey, nameRefusal } from '../src/account.js';
+import { PICTURES, accountName, nameKey, nameRefusal } from '../src/account.js';
 import type { Leaderboard } from '../src/leaderboard.js';
 import { SILENT } from '../src/log.js';
 import { Accounts, CLAIM_HOURS, SESSION_DAYS, forgetExpired } from '../src/node/accounts.js';
@@ -133,10 +133,10 @@ describe('signing in with Discord (accounts-spec section 2)', () => {
     await clear();
     const browser = new Browser();
     expect(await browser.signIn(FRODO)).toBe('/play.html');
-    expect(await browser.me()).toEqual({ name: null, choosing: 'Frodo' });
+    expect(await browser.me()).toEqual({ name: null, picture: null, choosing: 'Frodo' });
     expect(await database.query('select * from player_identities')).toEqual([]);
     expect(await browser.call('POST', '', { name: '  Frodo   of the Shire ' })).toBe(200);
-    expect(await browser.me()).toEqual({ name: 'Frodo of the Shire', choosing: null });
+    expect(await browser.me()).toEqual({ name: 'Frodo of the Shire', picture: expect.any(String), choosing: null });
   });
 
   it('gives the same account on another device, and keeps the Discord id, the name and hashed sessions alone', async () => {
@@ -144,7 +144,7 @@ describe('signing in with Discord (accounts-spec section 2)', () => {
     await new Browser().named(FRODO, 'Frodo');
     const phone = new Browser();
     expect(await phone.signIn({ ...FRODO, global_name: 'Mr. Underhill' })).toBe('/play.html');
-    expect(await phone.me()).toEqual({ name: 'Frodo', choosing: null });
+    expect(await phone.me()).toEqual({ name: 'Frodo', picture: expect.any(String), choosing: null });
     const stored = JSON.stringify([
       await database.query('select * from players'),
       await database.query('select * from player_identities'),
@@ -164,7 +164,7 @@ describe('signing in with Discord (accounts-spec section 2)', () => {
     for (const setUp of [() => Promise.resolve(), () => victim.fetch('/auth/discord')]) {
       await setUp();
       expect((await victim.fetch(back)).headers.get('location')).toBe('/play.html#sign-in=failed');
-      expect(await victim.me()).toEqual({ name: null, choosing: null });
+      expect(await victim.me()).toEqual({ name: null, picture: null, choosing: null });
     }
     expect((await attacker.fetch(back)).headers.get('location')).toBe('/play.html');
     expect((await attacker.fetch(back)).headers.get('location')).toBe('/play.html#sign-in=failed');
@@ -203,12 +203,12 @@ describe('account names (accounts-spec section 3)', () => {
     const frodo = await new Browser().named(FRODO, 'Frodo');
     const sam = new Browser();
     await sam.signIn(SAM);
-    expect(await sam.me()).toEqual({ name: null, choosing: 'samwise' });
+    expect(await sam.me()).toEqual({ name: null, picture: null, choosing: 'samwise' });
     expect(await sam.call('POST', '', { name: 'FRODO' })).toBe(409);
     expect(await sam.call('POST', '', { name: 'Sam' })).toBe(200);
     expect(await sam.call('POST', '', { name: 'fRoDo' })).toBe(409);
     expect(await frodo.call('POST', '', { name: 'FRODO' })).toBe(200);
-    expect(await frodo.me()).toEqual({ name: 'FRODO', choosing: null });
+    expect(await frodo.me()).toEqual({ name: 'FRODO', picture: expect.any(String), choosing: null });
   });
 
   it('refuses the names the game gives, and cleans and shortens the rest', () => {
@@ -221,10 +221,32 @@ describe('account names (accounts-spec section 3)', () => {
   });
 });
 
+describe('profile pictures (accounts-spec section 3)', () => {
+  const picture = async (browser: Browser) => ((await browser.me()) as { picture: string | null }).picture;
+
+  it('gives a new account one from the list, keeps the one chosen on every device and through a rename, and refuses any other', async () => {
+    await clear();
+    const frodo = await new Browser().named(FRODO, 'Frodo');
+    expect(PICTURES).toContain(await picture(frodo));
+    for (const chosen of ['gollum', 'arwen']) {
+      expect(await frodo.call('POST', '/picture', { picture: chosen })).toBe(204);
+      expect(await picture(frodo)).toBe(chosen);
+    }
+    for (const body of [{ picture: 'balin' }, { picture: '' }, { picture: 7 }, {}]) expect(await frodo.call('POST', '/picture', body), JSON.stringify(body)).toBe(400);
+    expect(await frodo.call('POST', '', { name: 'Frodo Baggins' })).toBe(200);
+    const phone = new Browser();
+    await phone.signIn(FRODO);
+    expect(await picture(phone)).toBe('arwen');
+    expect(await new Browser().call('POST', '/picture', { picture: 'sam' })).toBe(401);
+  });
+});
+
 describe('playing with an account (accounts-spec section 4)', () => {
   it('uses the account name with a mark, whatever the page sends, and leaves a guest as they were', async () => {
     await clear();
-    const frodo = await (await new Browser().named(FRODO, 'Frodo')).play();
+    const browser = await new Browser().named(FRODO, 'Frodo');
+    expect(await browser.call('POST', '/picture', { picture: 'treebeard' })).toBe(204);
+    const frodo = await browser.play();
     frodo.say({ type: 'create', name: 'Gandalf' });
     const { code } = await frodo.lobby();
     const guest = await new Browser().play();
@@ -237,7 +259,7 @@ describe('playing with an account (accounts-spec section 4)', () => {
     frodo.say({ type: 'setOpen', open: true });
     const watcher = await new Browser().play();
     watcher.say({ type: 'watchLobbies' });
-    expect((await watcher.got('openLobbies')).lobbies).toEqual([{ code, hostName: 'Frodo', hostAccount: true, people: 2 }]);
+    expect((await watcher.got('openLobbies')).lobbies).toEqual([{ code, hostName: 'Frodo', hostPicture: 'treebeard', people: 2 }]);
     for (const player of [frodo, guest, watcher]) {
       player.say({ type: 'leave' });
       player.ws.close();
@@ -334,7 +356,7 @@ describe('keeping a game played without an account (accounts-spec section 5)', (
     await new Browser().named(FRODO, 'Frodo');
     const inHours = (hours: number) => new Date(Date.now() + hours * 3_600_000);
     const [{ id }] = (await database.query<{ id: string }>('select id from players')) as [{ id: string }];
-    expect(await new Accounts(storage, () => inHours(CLAIM_HOURS + 1)).claim({ id, name: 'Frodo' }, token)).toBe(false);
+    expect(await new Accounts(storage, () => inHours(CLAIM_HOURS + 1)).claim({ id, name: 'Frodo', picture: 'frodo' }, token)).toBe(false);
     await forgetExpired(database, inHours(CLAIM_HOURS - 1));
     expect((await seats())[0]!.claim_hash).not.toBeNull();
     await forgetExpired(database, inHours(CLAIM_HOURS + 1));
@@ -369,8 +391,8 @@ describe('signing out and deleting (accounts-spec section 6)', () => {
     await phone.signIn(FRODO);
     expect(await laptop.call('POST', '/sign-out')).toBe(204);
     expect(laptop.cookies).toBe('');
-    expect(await (await new Browser().fetch('/api/account', { headers: { cookie: stolen } })).json()).toEqual({ name: null, choosing: null });
-    expect(await phone.me()).toEqual({ name: 'Frodo', choosing: null });
+    expect(await (await new Browser().fetch('/api/account', { headers: { cookie: stolen } })).json()).toEqual({ name: null, picture: null, choosing: null });
+    expect(await phone.me()).toEqual({ name: 'Frodo', picture: expect.any(String), choosing: null });
   });
 
   it('leaves no Discord id or name after deleting, and past games and one still going without a player', async () => {
@@ -392,7 +414,7 @@ describe('signing out and deleting (accounts-spec section 6)', () => {
     for (const table of ['players', 'player_identities', 'sessions']) expect(await database.query(`select * from ${table}`), table).toEqual([]);
     player.ws.close();
     await browser.signIn(FRODO);
-    expect(await browser.me()).toEqual({ name: null, choosing: 'Frodo' });
+    expect(await browser.me()).toEqual({ name: null, picture: null, choosing: 'Frodo' });
   });
 });
 
@@ -429,9 +451,10 @@ describe('the leaderboard over HTTP (ratings-spec section 6)', () => {
     await database.query('update game_seats set place = seat + 1, left_stage = null, left_round = null where game_id = $1', [id]);
     await database.transaction(rateEveryGame);
     expect(await (await games(frodo, `${id}/rating`)).json()).toMatchObject({ provisional: true });
-    const rows = async (browser: Browser) => ((await (await browser.fetch('/api/leaderboard')).json()) as Leaderboard).rows.map(({ name, you }) => [name, you]);
-    expect(await rows(sam)).toEqual([['Frodo', false], ['Sam', true]]);
-    expect(await rows(new Browser())).toEqual([['Frodo', false], ['Sam', false]]);
+    for (const [browser, picture] of [[frodo, 'bilbo'], [sam, 'gimli']] as const) await browser.call('POST', '/picture', { picture });
+    const rows = async (browser: Browser) => ((await (await browser.fetch('/api/leaderboard')).json()) as Leaderboard).rows.map(({ name, picture, you }) => [name, picture, you]);
+    expect(await rows(sam)).toEqual([['Frodo', 'bilbo', false], ['Sam', 'gimli', true]]);
+    expect(await rows(new Browser())).toEqual([['Frodo', 'bilbo', false], ['Sam', 'gimli', false]]);
     database.down = true;
     await new Promise((done) => setTimeout(done, 0));
     expect((await frodo.fetch('/api/leaderboard')).status).toBe(503);

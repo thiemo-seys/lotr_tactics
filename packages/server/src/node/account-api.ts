@@ -74,6 +74,8 @@ export class AccountApi {
         return this.name(request, response);
       case 'DELETE /api/account':
         return this.delete(request, response);
+      case 'POST /api/account/picture':
+        return this.picture(request, response);
       case 'POST /api/account/sign-out':
         return this.signOut(request, response);
       case 'POST /api/account/claim':
@@ -124,7 +126,7 @@ export class AccountApi {
       setCookie(request, response, SESSION, session, SESSION_SECONDS);
     }
     const choosing = account === null ? cookie(request, CHOOSING) : null;
-    sendJson(response, { name: account?.name ?? null, choosing: choosing === null ? null : accounts.suggestedName(choosing) } satisfies AccountAnswer);
+    sendJson(response, { name: account?.name ?? null, picture: account?.picture ?? null, choosing: choosing === null ? null : accounts.suggestedName(choosing) } satisfies AccountAnswer);
   }
 
   private async pastGames(request: IncomingMessage, response: ServerResponse, path: string): Promise<void> {
@@ -156,6 +158,14 @@ export class AccountApi {
     if (made === null) return sendStatus(response, 401);
     if (made.session !== undefined) this.signedIn(request, response, made.session);
     named(response, made);
+  }
+
+  private async picture(request: IncomingMessage, response: ServerResponse): Promise<void> {
+    const picture = await textIn(request, 'picture');
+    if (picture === null) return refuse(request, response, 400);
+    const account = await this.signedInAs(request);
+    if (account === null) return sendStatus(response, 401);
+    sendStatus(response, (await this.options.accounts.setPicture(account, picture)) ? 204 : 400);
   }
 
   private async delete(request: IncomingMessage, response: ServerResponse): Promise<void> {
@@ -199,7 +209,7 @@ export class AccountApi {
 
 function named(response: ServerResponse, result: Named): void {
   if ('refused' in result) sendJson(response, { refused: result.refused }, 409);
-  else sendJson(response, { name: result.account.name });
+  else sendJson(response, { name: result.account.name, picture: result.account.picture });
 }
 
 async function textIn(request: IncomingMessage, field: string): Promise<string | null> {

@@ -163,7 +163,7 @@ export class Lobby {
     const host = this.members[this.hostSeat];
     if (!this.open || this.started || host?.client == null) return null;
     const people = this.members.filter((m) => m !== null).length;
-    return people === LOBBY.seats ? null : { code: this.code, hostName: host.name, hostAccount: host.account !== null, people };
+    return people === LOBBY.seats ? null : { code: this.code, hostName: host.name, hostPicture: host.account?.picture ?? null, people };
   }
 
   start(seat: number): string | null {

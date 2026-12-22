@@ -1,0 +1,141 @@
+.menu-rail {
+  position: absolute;
+  inset: 0 0 0 auto;
+  z-index: 2;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  width: var(--rail);
+  padding: 18px 20px 16px;
+  background: linear-gradient(180deg, rgba(16, 17, 21, 0.96), rgba(8, 8, 11, 0.97));
+  border-left: 1px solid rgba(233, 200, 115, 0.4);
+}
+
+.menu-rail h2 {
+  display: flex;
+  flex: none;
+  align-items: center;
+  height: 52px;
+  margin: 0 0 12px;
+  font: 700 20px/1 var(--font-display);
+  color: #f3e5c1;
+  letter-spacing: 0.04em;
+}
+
+.rail-rows {
+  flex: 0 1 auto;
+  min-height: 0;
+  margin-right: -8px;
+  padding-right: 8px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(233, 200, 115, 0.45) transparent;
+}
+
+.rail-rows ol {
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.rail-rows h3 {
+  padding: 14px 8px 6px;
+  margin: 0;
+  font: 500 13px/1 var(--font-body);
+  color: #b9aa88;
+}
+
+.rail-row {
+  display: grid;
+  grid-template-columns: 40px 30px minmax(0, 1fr) auto;
+  gap: 10px;
+  align-items: center;
+  box-sizing: border-box;
+  height: 48px;
+  padding: 0 10px 0 8px;
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+  color: #fff4d8;
+  border-top: 1px solid rgba(233, 200, 115, 0.12);
+}
+
+.rail-row.you {
+  background: rgba(233, 200, 115, 0.17);
+  box-shadow: inset 3px 0 #f3d27a;
+}
+
+.rail-link {
+  align-self: flex-start;
+  flex: none;
+  padding: 0;
+  margin-top: 14px;
+  font: 500 14px/1.4 var(--font-body);
+  color: #d9c79c;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+  background: none;
+  border: 0;
+}
+
+.rail-link:hover,
+.rail-link:active {
+  color: #ffe9a8;
+}
+
+.rail-note {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  max-width: 240px;
+  margin: 130px auto 0;
+  font-size: 14px;
+  line-height: 1.45;
+  color: #cdbf9f;
+  text-align: center;
+}
+
+.rail-note > .icon {
+  width: 44px;
+  height: 44px;
+  margin-bottom: 14px;
+  color: #a58d59;
+}
+
+.rail-note b {
+  font: 700 17px/1.2 var(--font-display);
+  color: #f3e5c1;
+}
+
+.rail-note p {
+  margin: 8px 0 0;
+}
+
+.rail-note .rail-link {
+  align-self: center;
+}
+
+@media (max-width: 960px) {
+  .menu-rail {
+    position: static;
+    flex: none;
+    width: auto;
+    padding: 6px 12px 16px;
+    margin: 12px 16px 0;
+    border: 1px solid rgba(233, 200, 115, 0.3);
+    border-top: 2px solid #e9c873;
+    border-radius: 4px;
+  }
+
+  .menu-rail h2 {
+    margin-bottom: 0;
+  }
+
+  .rail-rows {
+    max-height: max(340px, 60vh);
+  }
+
+  .rail-note {
+    margin: 24px auto;
+  }
+}

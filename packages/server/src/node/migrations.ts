@@ -98,6 +98,14 @@ export const MIGRATIONS: readonly (readonly string[])[] = [
       bot_sigma double precision not null
     )`,
   ],
+  [
+    'alter table players add column picture text',
+    `update players set picture = (array[
+      'frodo', 'sam', 'merry', 'pippin', 'bilbo', 'gandalf', 'aragorn', 'legolas', 'gimli', 'boromir', 'eowyn', 'arwen',
+      'galadriel', 'elrond', 'faramir', 'theoden', 'eomer', 'treebeard', 'gollum', 'saruman', 'sauron', 'witch-king', 'ringwraith', 'gothmog'
+    ])[1 + floor(random() * 24)::int]`,
+    'alter table players alter column picture set not null',
+  ],
 ];
 
 export async function migrate(database: Database, migrations = MIGRATIONS): Promise<void> {

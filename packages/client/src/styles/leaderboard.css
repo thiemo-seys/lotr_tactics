@@ -48,47 +48,43 @@
   color: var(--text-strong);
 }
 
-#leaderboard-table .who-line {
+:is(#leaderboard-table, .menu-rail) .who-line {
   display: flex;
   gap: 8px;
   align-items: center;
 }
 
-#leaderboard-table .name {
+:is(#leaderboard-table, .menu-rail) .name {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-#leaderboard-table .rank {
+:is(#leaderboard-table, .menu-rail) .rank {
   font: 700 16px/1.2 var(--font-display);
   white-space: nowrap;
 }
 
-#leaderboard-table .rank .icon {
+:is(#leaderboard-table, .menu-rail) .rank .icon {
   width: 15px;
   height: 15px;
   margin-right: 5px;
   vertical-align: -2px;
 }
 
-#leaderboard-table .medal-gold {
+:is(#leaderboard-table, .menu-rail) .medal-gold {
   color: var(--gold-bright);
 }
 
-#leaderboard-table .medal-silver {
+:is(#leaderboard-table, .menu-rail) .medal-silver {
   color: var(--silver);
 }
 
-#leaderboard-table .medal-bronze {
+:is(#leaderboard-table, .menu-rail) .medal-bronze {
   color: var(--bronze);
 }
 
-#leaderboard-table tr.you {
-  background: rgba(233, 200, 115, 0.12);
-}
-
-#leaderboard-table .you-tag {
+:is(#leaderboard-table, .menu-rail) .you-tag {
   flex: none;
   padding: 2px 5px;
   font: 700 10px/1.2 var(--font-body);
@@ -97,6 +93,10 @@
   letter-spacing: 0.08em;
   background: var(--gold);
   border-radius: 4px;
+}
+
+#leaderboard-table tr.you {
+  background: rgba(233, 200, 115, 0.12);
 }
 
 #leaderboard-table .provisional th {

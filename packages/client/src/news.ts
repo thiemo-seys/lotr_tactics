@@ -42,6 +42,10 @@ export function menuNews(posts: readonly NewsPost[] = NEWS): readonly NewsPost[]
   return posts.slice(0, NEWS_SHOWN);
 }
 
+export function newsKey({ version, date, title }: NewsPost): string {
+  return version ?? `${date} ${title}`;
+}
+
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
 export function newsDate(date: string): string {

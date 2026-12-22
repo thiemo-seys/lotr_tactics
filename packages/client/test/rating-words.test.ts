@@ -18,7 +18,7 @@ describe("a game's rating on the end screen (ratings-spec section 6)", () => {
 
 describe('the leaderboard (ratings-spec section 4)', () => {
   it('has a dash for a provisional player and the average place to a tenth', () => {
-    const row = { rank: null, name: 'Sam', you: false, rating: 1693, averagePlace: (5 + 1 + 1) / 3, wins: 2, games: 3 };
+    const row = { rank: null, name: 'Sam', picture: 'sam', you: false, rating: 1693, averagePlace: (5 + 1 + 1) / 3, wins: 2, games: 3 };
     expect(rowCells(row)).toEqual(['–', '1693', '2.3', '2', '3']);
     expect(rowCells({ ...row, rank: 1 })[0]).toBe('1');
   });

@@ -47,13 +47,18 @@ What changes in the game for the people who play it: new content, changed rules 
 
 ## 0.3.0 (unreleased)
 
+### Interface
+
+- **Changed** The menu has two large buttons, Play against bots and With friends, which has Create lobby, joining with a code and the open lobbies. Your name and the settings, sound among them, are behind the circle in the top right corner. The news is behind its own button, with a dot while there is a post you haven't opened. In a narrow window the menu is one column that scrolls.
+
 ### Online play
 
-- **New** Open lobbies: a lobby's host can open it to everyone, and the menu lists the open lobbies with their host and how many of the 8 seats are taken, to join with a click. Lobbies start unlisted, and codes and links work as before.
+- **New** Open lobbies: a lobby's host can open it to everyone, and With friends on the menu lists the open lobbies with their host and how many of the 8 seats are taken, to join with a click. Lobbies start unlisted, and codes and links work as before.
 - **New** Accounts, on a server set up for them: sign in with Discord from the menu, pick a name nobody else can have, and use it on any device. A tick beside a name in a lobby and in the list of open lobbies shows it is an account's. Playing without one works as before.
 - **New** The end screen offers to keep a game you played without an account: sign in there and the game is added to it.
-- **New** Match history on the menu, for someone signed in: your past games with your place, board and traits, each opening to its standings and your final board, level, items, traits and Gifts.
-- **New** Leaderboard on the menu: everyone with an account ranked by a rating, with their average place, wins and games. Games count when at least two people in them are signed in, leaving early counts as 8th, and a rating is provisional for the first 5 games. The end screen shows how a game changed your rating, or why it didn't count.
+- **New** Profile pictures: choose one of 24 characters for your account. It shows on the menu, the leaderboard and your open lobbies, and a new account starts with one at random.
+- **New** Match history, behind your picture on the menu: your past games with your place, board and traits, each opening to its standings and your final board, level, items, traits and Gifts.
+- **New** Leaderboard, always open on the menu: everyone with an account ranked by a rating, with a full table of their average place, wins and games. Games count when at least two people in them are signed in, leaving early counts as 8th, and a rating is provisional for the first 5 games. The end screen shows how a game changed your rating, or why it didn't count.
 - **New** Someone signed in who joins a lobby they already have a seat in gets that seat back, from another device or in a game that has started too.
 - **New** A server can keep data about its games, anonymous unless you are signed in, such as boards, places and how long they took, to balance and improve the game. The menu says so when it does, with a link to a Privacy page.
 

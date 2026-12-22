@@ -42,7 +42,7 @@ beforeAll(async () => {
   database = await testDatabase();
   storage = new Storage({ database, version: '1.0.0', log: SILENT, now: () => clock });
   await storage.settled();
-  await database.query("insert into players (id, name, name_key) values ($1, 'Frodo', 'frodo'), ($2, 'Sam', 'sam')", [FRODO, SAM]);
+  await database.query("insert into players (id, name, name_key, picture) values ($1, 'Frodo', 'frodo', 'frodo'), ($2, 'Sam', 'sam', 'sam')", [FRODO, SAM]);
 });
 afterAll(() => storage.close());
 

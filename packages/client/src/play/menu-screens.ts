@@ -4,6 +4,7 @@ export interface MenuScreen {
   readonly screen: string;
   readonly opener: string;
   readonly closer: string;
+  readonly home?: string;
   readonly opened?: () => void;
 }
 
@@ -24,7 +25,7 @@ export class MenuScreens {
     if (open === null) return false;
     this.open = null;
     this.render(true);
-    element(open.opener).focus();
+    element(open.home ?? open.opener).focus();
     return true;
   }
 

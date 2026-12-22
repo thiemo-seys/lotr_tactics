@@ -2,20 +2,28 @@ import { LOBBY, type AccountAnswer, type LobbyView } from '@lotr-tactics/server'
 import { savedSeat } from '../connection.js';
 import { KEEP_LATER, KEPT_ON_MENU, claimStep, keepOffer, type KeepOffer, type Keeping } from '../keep-game.js';
 import { setText, show } from '../ui/dom.js';
+import { setPicture } from '../ui/picture.js';
+import { setTip } from '../ui/tooltip.js';
 import { serverInfo } from './server-info.js';
 import '../styles/account.css';
+import '../styles/profile.css';
 
 const SIGN_IN = '/auth/discord';
 const CLAIM_KEY = 'lotr-tactics-claim';
 const FAILED = "Couldn't sign in with Discord. Try again in a moment.";
 const NO_ANSWER = "The server can't reach its accounts right now. Try again in a moment.";
-const DELETE = 'Delete your account? Your name and the link to Discord are deleted for good, and your games stay without your name.';
+const RUN_OUT = 'Your sign-in has run out. Sign in again.';
+const DELETE = 'Delete your account? Your name, your picture and the link to Discord are deleted for good, and your games stay without your name.';
+
+const GUEST_PARTS = ['profile-guest', 'sign-in', 'friends-guest'];
+const ACCOUNT_PARTS = ['profile-account', 'history-open', 'profile-own'];
 
 const element = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 
 export class AccountPanel {
+  picture: string | null = null;
+  signIn = false;
   private name: string | null = null;
-  private signIn = false;
   private choosing = false;
   private claiming = storedClaim();
   private readonly keeping = new Map<string, Keeping>();
@@ -23,12 +31,16 @@ export class AccountPanel {
   private readonly input = element<HTMLInputElement>('account-name-input');
   private readonly problem = element('account-problem');
 
-  constructor(private readonly typed: HTMLInputElement) {
+  constructor(
+    private readonly typed: HTMLInputElement,
+    private readonly changed: () => void,
+  ) {
     this.input.maxLength = LOBBY.nameLength;
+    setTip(element('sign-in'), { title: 'With Discord' });
     element('sign-in').addEventListener('click', () => this.toDiscord(this.claiming));
-    element('account-open').addEventListener('click', () => this.open(this.name ?? ''));
+    element('change-name').addEventListener('click', () => this.open(this.name ?? ''));
     element('account-close').addEventListener('click', () => this.dialog.close());
-    element('account-sign-out').addEventListener('click', () => void this.signOut());
+    element('sign-out').addEventListener('click', () => void this.signOut());
     element('account-delete').addEventListener('click', () => {
       if (confirm(DELETE)) void this.delete();
     });
@@ -78,10 +90,9 @@ export class AccountPanel {
   private async load(): Promise<void> {
     const info = await serverInfo();
     this.signIn = info?.signIn === true;
-    show(element('leaderboard-open'), this.signIn);
     const response = this.signIn ? await ask('GET', '') : null;
     const answer = response?.ok === true ? ((await response.json()) as AccountAnswer) : null;
-    if (this.signIn) this.signedInAs(answer?.name ?? null);
+    this.signedInAs(answer?.name ?? null, answer?.picture ?? null);
     const step = claimStep(info, answer);
     if (step === 'choose-name') {
       this.choosing = true;
@@ -91,14 +102,26 @@ export class AccountPanel {
     else if (this.claiming !== null) this.tell(KEEP_LATER);
   }
 
-  private signedInAs(name: string | null): void {
+  async choosePicture(picture: string): Promise<string | null> {
+    const response = await ask('POST', '/picture', { picture });
+    if (response?.ok !== true) return response?.status === 401 ? RUN_OUT : NO_ANSWER;
+    if (this.name !== null) this.signedInAs(this.name, picture);
+    return null;
+  }
+
+  private signedInAs(name: string | null, picture: string | null): void {
     this.name = name;
-    show(element('guest-card'), name === null);
-    show(element('sign-in'), name === null);
-    show(element('account-open'), name !== null);
-    show(element('history-open'), name !== null);
+    this.picture = picture;
+    for (const id of GUEST_PARTS) show(element(id), name === null);
+    for (const id of ACCOUNT_PARTS) show(element(id), name !== null);
+    if (!this.signIn) show(element('sign-in'), false);
+    setPicture(element('profile-picture'), picture);
+    const profile = element('profile-open');
+    profile.setAttribute('aria-label', name === null ? 'Your name and settings' : `Your profile, ${name}`);
+    setTip(profile, name === null ? null : { title: name });
     setText(element('account-name'), name ?? '');
     setText(element('collected'), name === null ? 'Anonymous game data' : 'Game data');
+    this.changed();
   }
 
   private open(name: string): void {
@@ -107,7 +130,6 @@ export class AccountPanel {
     setText(element('account-save'), choosing ? 'Create account' : 'Rename');
     setText(element('account-close'), choosing ? 'Cancel' : 'Close');
     show(element('account-note'), choosing);
-    show(element('account-sign-out'), !choosing);
     show(element('account-delete'), !choosing);
     this.input.value = name;
     setText(this.problem, '');
@@ -117,23 +139,20 @@ export class AccountPanel {
 
   private async save(): Promise<void> {
     const response = await ask('POST', '', { name: this.input.value });
-    const answer = response?.status === 200 || response?.status === 409 ? ((await response.json()) as { name?: string; refused?: string }) : null;
+    const answer = response?.status === 200 || response?.status === 409 ? ((await response.json()) as { name?: string; picture?: string; refused?: string }) : null;
     if (answer?.name === undefined) {
-      setText(this.problem, answer?.refused ?? (response?.status === 401 ? 'Your sign-in has run out. Sign in again.' : NO_ANSWER));
+      setText(this.problem, answer?.refused ?? (response?.status === 401 ? RUN_OUT : NO_ANSWER));
       return;
     }
     this.choosing = false;
-    this.signedInAs(answer.name);
+    this.signedInAs(answer.name, answer.picture ?? null);
     this.dialog.close();
     await this.takeClaim();
   }
 
   private async signOut(): Promise<void> {
     const response = await ask('POST', '/sign-out');
-    if (!this.choosing && response?.ok !== true) {
-      setText(this.problem, NO_ANSWER);
-      return;
-    }
+    if (!this.choosing && response?.ok !== true) return this.tell(NO_ANSWER);
     this.gone();
   }
 
@@ -150,7 +169,7 @@ export class AccountPanel {
     this.hush();
     this.choosing = false;
     this.dropClaim();
-    this.signedInAs(null);
+    this.signedInAs(null, null);
     this.dialog.close();
   }
 

@@ -1,13 +1,11 @@
 #open-lobbies {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  height: 134px;
+  flex: none;
+  height: 146px;
   overflow-y: auto;
   scrollbar-width: thin;
   scrollbar-color: rgba(233, 200, 115, 0.45) transparent;
-  background: rgba(14, 14, 20, 0.75);
-  border: 1px solid rgba(233, 200, 115, 0.25);
-  border-radius: 3px;
 }
 
 #open-lobbies.unknown {
@@ -31,8 +29,8 @@
 #open-lobbies .no-lobbies {
   place-self: center;
   margin: 0;
-  font-size: 13px;
-  color: #a89978;
+  font-size: 15px;
+  color: #b9aa88;
 }
 
 .open-lobby {
@@ -40,8 +38,8 @@
   gap: 10px;
   align-items: center;
   width: 100%;
-  height: 40px;
-  padding: 0 14px;
+  height: 48px;
+  padding: 0 8px;
   color: #f3e5c1;
   cursor: pointer;
   background: transparent;
@@ -58,7 +56,7 @@
   outline-offset: -2px;
 }
 
-.open-lobby .icon {
+.open-lobby-seats .icon {
   flex: none;
   width: 15px;
   height: 15px;
@@ -126,28 +124,5 @@
 @media (max-width: 480px) {
   .lobby-head {
     flex-wrap: wrap;
-  }
-}
-
-@media (max-height: 680px) {
-  #open-lobbies {
-    height: 84px;
-  }
-
-  .menu-main {
-    gap: 13px;
-  }
-
-  #menu .game-title-main {
-    font-size: 68px;
-  }
-
-  #menu .game-title {
-    margin-top: 8px;
-    font-size: 32px;
-  }
-
-  .play-button {
-    height: 66px;
   }
 }
