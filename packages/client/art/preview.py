@@ -247,6 +247,8 @@ if clips:
     data = armature.animation_data
     for name in names:
         action = bpy.data.actions[name]
+        for posed in armature.pose.bones:
+            posed.matrix_basis.identity()
         data.action = action
         data.action_slot = action.slots[0]
         last = round(action.frame_range[1])
