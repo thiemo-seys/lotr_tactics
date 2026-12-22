@@ -3,6 +3,7 @@ import { LOBBY, SERVER } from './config.js';
 import type { Host } from './host.js';
 import { SILENT, errorInfo, type Logger } from './log.js';
 import { FIRST_GAME_ALONE, Lobby, type Client } from './lobby.js';
+import { LobbyWatchers, listOpenLobbies } from './open-lobbies.js';
 import { DEV_BUILD, PROTOCOL_VERSION, parseClientMessage, type ClientMessage } from './protocol.js';
 import type { GameReport } from './report.js';
 
@@ -28,6 +29,7 @@ export class Lobbies {
   private readonly version: string;
   private made: Lobby | null = null;
   private readonly welcomed = new WeakSet<Client>();
+  private readonly watchers = new LobbyWatchers(() => listOpenLobbies([...this.lobbies.values()]));
 
   constructor(
     private readonly host: Host,
@@ -72,6 +74,7 @@ export class Lobbies {
   }
 
   disconnect(client: Client): void {
+    this.watchers.delete(client);
     const place = this.places.get(client);
     if (place === undefined) return;
     this.places.delete(client);
@@ -104,6 +107,7 @@ export class Lobbies {
       else if (lobby.idleSince === null) lobby.idleSince = now;
       else if (now - lobby.idleSince >= LOBBY.idleSeconds * 1000) this.remove(lobby, 'idle');
     }
+    this.watchers.update(now);
   }
 
   report(code: string, error?: unknown): GameReport | null {
@@ -123,7 +127,7 @@ export class Lobbies {
       return null;
     }
     const place = this.places.get(client) ?? null;
-    if (message.type === 'create' || message.type === 'join' || message.type === 'rejoin') {
+    if (message.type === 'create' || message.type === 'join' || message.type === 'rejoin' || message.type === 'watchLobbies') {
       if (place !== null) return 'Leave your lobby first.';
     } else if (place === null) {
       return "You aren't in a lobby.";
@@ -155,9 +159,13 @@ export class Lobbies {
           this.places.delete(result.replaced);
           result.replaced.send({ type: 'left', reason: 'You joined this game from somewhere else.' });
         }
-        this.places.set(client, { lobby, seat: result.seat });
-        return null;
+        return this.enter(client, lobby, result.seat);
       }
+      case 'watchLobbies':
+        this.watchers.add(client);
+        return null;
+      case 'setOpen':
+        return place!.lobby.setOpen(place!.seat, message.open);
       case 'start':
         return place!.lobby.start(place!.seat);
       case 'leave':
@@ -186,6 +194,7 @@ export class Lobbies {
 
   private enter(client: Client, lobby: Lobby, seat: number | string): string | null {
     if (typeof seat === 'string') return seat;
+    this.watchers.delete(client);
     this.places.set(client, { lobby, seat });
     return null;
   }

@@ -311,8 +311,9 @@ The words `design.md` and the specs use, each with one meaning. Section 11 lists
 
 | Term | Meaning | Defined in |
 |---|---|---|
-| Lobby | A group of 8 seats that people join with a code before a game. | `server-spec.md` 7 |
+| Lobby | A group of 8 seats that people join before a game. | `server-spec.md` 7 |
 | Lobby host | The person who created the lobby and can start it. See *host* in section 11. | `server-spec.md` 2 |
+| Open lobby | A lobby its lobby host has opened: the menu lists it until it starts, while it has a free seat and its lobby host. Any other is unlisted, and joined with its code. | `server-spec.md` 7 |
 | `Host` | The interface that gives the browser-safe server code its time and randomness. See section 11. | `server-spec.md` 4 |
 | Web origin | A web page's scheme, host name and port, such as `https://tactics.example.com`, which a browser sends in a WebSocket upgrade's `Origin` header. The game server opens WebSockets only for the page's own web origin and those in `ALLOWED_ORIGINS`. See *origin* in section 11. | `server-spec.md` 9 |
 | Seat | One of a lobby's or game's player positions, numbered from 0. A person or a bot plays it. | `server-spec.md` 5.2 |

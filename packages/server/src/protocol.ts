@@ -2,7 +2,7 @@ import { isGameSeed, type Action } from '@lotr-tactics/sim';
 import type { TestStart } from './match.js';
 import type { MatchView, RoundRecord } from './view.js';
 
-export const PROTOCOL_VERSION = 2;
+export const PROTOCOL_VERSION = 3;
 
 export const DEV_BUILD = 'dev';
 
@@ -11,6 +11,8 @@ export type ClientMessage =
   | { readonly type: 'create'; readonly name: string; readonly seed?: string; readonly testStart?: TestStart; readonly firstGame?: boolean }
   | { readonly type: 'join'; readonly code: string; readonly name: string }
   | { readonly type: 'rejoin'; readonly code: string; readonly token: string }
+  | { readonly type: 'watchLobbies' }
+  | { readonly type: 'setOpen'; readonly open: boolean }
   | { readonly type: 'start' }
   | { readonly type: 'leave' }
   | { readonly type: 'act'; readonly action: Action }
@@ -27,13 +29,21 @@ export interface LobbyView {
   readonly code: string;
   readonly host: number;
   readonly started: boolean;
+  readonly open: boolean;
   readonly seats: readonly SeatView[];
+}
+
+export interface OpenLobby {
+  readonly code: string;
+  readonly hostName: string;
+  readonly people: number;
 }
 
 export type ServerMessage =
   | { readonly type: 'welcome'; readonly protocol: number; readonly build: string }
   | { readonly type: 'joined'; readonly code: string; readonly seat: number; readonly token: string }
   | { readonly type: 'lobby'; readonly lobby: LobbyView }
+  | { readonly type: 'openLobbies'; readonly lobbies: readonly OpenLobby[] }
   | { readonly type: 'state'; readonly state: MatchView }
   | { readonly type: 'round'; readonly round: RoundRecord }
   | { readonly type: 'left'; readonly reason: string }
@@ -69,6 +79,9 @@ export function parseClientMessage(text: string): ClientMessage | null {
       return isText(data.code) && isText(data.name) ? { type: 'join', code: data.code, name: data.name } : null;
     case 'rejoin':
       return isText(data.code) && isText(data.token) ? { type: 'rejoin', code: data.code, token: data.token } : null;
+    case 'setOpen':
+      return typeof data.open === 'boolean' ? { type: 'setOpen', open: data.open } : null;
+    case 'watchLobbies':
     case 'start':
     case 'leave':
     case 'ready':

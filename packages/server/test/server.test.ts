@@ -244,6 +244,22 @@ describe('the Node server', () => {
     frodo.close();
   });
 
+  it('pushes open lobbies to someone on the menu, who joins one without being told its code', async () => {
+    const [host, menu, guest] = [await connect(), await connect(), await connect()];
+    menu.send({ type: 'watchLobbies' });
+    expect((await menu.next('openLobbies')).lobbies).toEqual([]);
+    host.send({ type: 'create', name: 'Frodo' });
+    host.send({ type: 'setOpen', open: true });
+    const [listed] = (await menu.next('openLobbies')).lobbies;
+    expect(listed).toMatchObject({ hostName: 'Frodo', people: 1 });
+    guest.send({ type: 'join', code: listed!.code, name: 'Sam' });
+    expect((await guest.next('joined')).seat).toBe(1);
+    expect((await menu.next('openLobbies')).lobbies).toMatchObject([{ hostName: 'Frodo', people: 2 }]);
+    host.send({ type: 'start' });
+    expect((await menu.next('openLobbies')).lobbies).toEqual([]);
+    for (const c of [host, menu, guest]) c.close();
+  });
+
   it('logs connections opening and closing, one line of JSON each, without addresses', async () => {
     const before = lines.length;
     const pippin = await connect();

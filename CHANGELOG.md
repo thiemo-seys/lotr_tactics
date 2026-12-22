@@ -46,6 +46,10 @@ What changes in the game for the people who play it: new content, changed rules 
 
 ## 0.3.0 (unreleased)
 
+### Online play
+
+- **New** Open lobbies: a lobby's host can open it to everyone, and the menu lists the open lobbies with their host and how many of the 8 seats are taken, to join with a click. Lobbies start unlisted, and codes and links work as before.
+
 ## 0.2.0 (2026-12-22)
 
 ### Units

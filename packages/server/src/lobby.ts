@@ -3,7 +3,7 @@ import { LOBBY } from './config.js';
 import type { Host } from './host.js';
 import type { Logger } from './log.js';
 import { Match, type TestStart } from './match.js';
-import type { LobbyView, SeatView, ServerMessage } from './protocol.js';
+import type { LobbyView, OpenLobby, SeatView, ServerMessage } from './protocol.js';
 import { matchReport, type GameReport } from './report.js';
 
 export interface Client {
@@ -37,6 +37,7 @@ export function cleanName(name: string, seat: number): string {
 export class Lobby {
   private readonly members: (Member | null)[] = new Array<Member | null>(LOBBY.seats).fill(null);
   private hostSeat = 0;
+  private open = false;
   private match: Match | null = null;
   idleSince: number | null = null;
 
@@ -115,6 +116,22 @@ export class Lobby {
     this.match?.setConnected(seat, false);
   }
 
+  setOpen(seat: number, open: boolean): string | null {
+    if (this.started) return 'The game has already started.';
+    if (seat !== this.hostSeat) return 'Only the host can open or close the lobby.';
+    if (this.firstGame) return FIRST_GAME_ALONE;
+    this.open = open;
+    this.broadcast();
+    return null;
+  }
+
+  openEntry(): OpenLobby | null {
+    const host = this.members[this.hostSeat];
+    if (!this.open || this.started || host?.client == null) return null;
+    const people = this.members.filter((m) => m !== null).length;
+    return people === LOBBY.seats ? null : { code: this.code, hostName: host.name, people };
+  }
+
   start(seat: number): string | null {
     if (this.match !== null) return 'The game has already started.';
     if (seat !== this.hostSeat) return 'Only the host can start the game.';
@@ -168,7 +185,7 @@ export class Lobby {
       if (this.started) return { kind: 'bot', name: `Bot ${++bots}`, connected: false };
       return { kind: 'empty', name: '', connected: false };
     });
-    return { code: this.code, host: this.hostSeat, started: this.started, seats };
+    return { code: this.code, host: this.hostSeat, started: this.started, open: this.open, seats };
   }
 
   private broadcast(): void {
