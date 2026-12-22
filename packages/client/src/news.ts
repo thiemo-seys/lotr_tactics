@@ -11,21 +11,22 @@ export interface NewsPost {
 
 export const NEWS: readonly NewsPost[] = [
   {
-    date: '2026-12-09',
+    date: '2026-12-22',
     title: 'Isengard and Mordor march',
     version: '0.2.0',
     text: 'Nine new units join the roster, the Orcs split between Isengard and Mordor, and abilities can now push, pull and throw units across the board.',
     points: [
-      'New units: Gríma, Shagrat, the Olog-hai, the Mouth of Sauron, Glóin, Bandobras, Arwen, Alatar and Shelob.',
+      'New units: Gríma, Glóin, Shagrat, Bandobras, Arwen, Alatar, the Olog-hai, the Mouth of Sauron and Shelob.',
       'New traits: Isengard, whose breeding pits grow each round it is active, and Sage, which feeds mana to your carry.',
       'Knockbacks, pulls, throws, Grace, Despair and poison, and Large units that can’t be knocked back, swapped, pulled or thrown.',
-      'A new menu with key art and news, the Gift offer as a reveal, and the Council’s picks as wax seals.',
-      'The Compendium, a book of every unit, trait, item and rule, opened with H; a Recipes grid beside your items; and a trait’s units marked while you hover it.',
-      'Every unit rebuilt with a finer model at every star level, and its portrait redrawn.',
-      'Music as your fight is won or lost, much smoother fights, and a faster start.',
       'A first game for newcomers, from Learn to play: no timers, gentler bots, and Gandalf’s lessons as you play.',
+      'Watch other players’ fights: click a player in the list while the fights play.',
+      'Every unit rebuilt with a finer model and a new portrait, and 3★ units that move and fight in full.',
+      'Six battlefields, each with scenery, ground and a bench of its own, and new effects for shields, heals, horns and spells.',
+      'The Compendium, a book of every unit, trait, item and rule, opened with H, and a Recipes grid beside your items.',
+      'A new menu, Gift offer, Council and end of the game; weapon sounds, and music as your fight is won or lost; and much smoother fights.',
     ],
-    units: ['olog-hai', 'arwen', 'shelob'],
+    units: ['arwen', 'olog-hai', 'shelob'],
   },
   {
     date: '2026-12-06',

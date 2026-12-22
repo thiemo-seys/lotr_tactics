@@ -22,7 +22,7 @@ A client-only change, such as to a panel, a model or a sound, doesn't change the
 
 ---
 
-## Version 2 (unreleased)
+## Version 2 (game 0.2.0)
 
 - **Fights** Nothing follows a fight's `end` event: when Dragon-helm's damage kills the last enemy, its holder's other items and the team's Hands of the King no longer heal or shield that second, so those fights' event logs end sooner.
 - **Content** New unit `shelob`.
