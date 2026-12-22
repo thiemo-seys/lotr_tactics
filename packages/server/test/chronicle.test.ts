@@ -228,6 +228,6 @@ describe('the games a server keeps (data-spec section 2)', () => {
     page.say({ type: 'start' });
     t.lobbies.stop();
     expect(JSON.stringify(t.games)).not.toContain('Bandobras Took');
-    expect(JSON.stringify(t.games)).not.toContain(last(page.client.inbox, 'joined')!.token);
+    expect(t.games[0]!.owners[0]).toEqual({ token: last(page.client.inbox, 'joined')!.token });
   });
 });

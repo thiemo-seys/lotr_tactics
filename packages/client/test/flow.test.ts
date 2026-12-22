@@ -37,7 +37,7 @@ const lobby = (started: boolean): LobbyView => ({
   started,
   open: false,
   practice: false,
-  seats: [{ kind: 'person', name: 'Ann', connected: true }, { kind: 'person', name: 'Bo', connected: false }],
+  seats: [{ kind: 'person', name: 'Ann', account: false, connected: true }, { kind: 'person', name: 'Bo', account: false, connected: false }],
 });
 
 describe('the play flow', () => {
@@ -91,8 +91,8 @@ describe('the play flow', () => {
     expect(flow.alone).toBe(false);
     flow.receive({ type: 'lobby', lobby: lobby(true) }, 0);
     expect(flow.alone).toBe(false);
-    const bot = { kind: 'bot', name: 'Bot 1', connected: false } as const;
-    flow.receive({ type: 'lobby', lobby: { ...lobby(true), seats: [{ kind: 'person', name: 'Ann', connected: true }, bot, { ...bot, name: 'Bot 2' }] } }, 0);
+    const bot = { kind: 'bot', name: 'Bot 1', account: false, connected: false } as const;
+    flow.receive({ type: 'lobby', lobby: { ...lobby(true), seats: [{ kind: 'person', name: 'Ann', account: false, connected: true }, bot, { ...bot, name: 'Bot 2' }] } }, 0);
     expect(flow.alone).toBe(true);
   });
 
@@ -538,7 +538,7 @@ describe('round results', () => {
   function inGame(placements: (number | null)[], mePlacement: number | null = null) {
     const { flow } = recorded();
     flow.you = 1;
-    flow.lobby = { code: 'ABCDE', host: 0, started: true, open: false, practice: false, seats: placements.map((_, i) => ({ kind: 'bot', name: `Bot ${i}`, connected: false })) };
+    flow.lobby = { code: 'ABCDE', host: 0, started: true, open: false, practice: false, seats: placements.map((_, i) => ({ kind: 'bot', name: `Bot ${i}`, account: false, connected: false })) };
     flow.state = {
       step: { kind: 'fight' },
       stage: 3,

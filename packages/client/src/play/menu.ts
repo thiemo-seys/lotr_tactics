@@ -2,6 +2,7 @@ import { assetUrl } from '../assets.js';
 import type { PlayFlow } from '../flow.js';
 import { menuNews, newUnits, newsDate, versionTag, type NewsPost } from '../news.js';
 import { el, icon, rebuild, setText, show } from '../ui/dom.js';
+import { setTip } from '../ui/tooltip.js';
 import { portraitOrEmblem } from '../ui/tip-card.js';
 
 const element = (id: string) => document.getElementById(id) as HTMLElement;
@@ -52,6 +53,12 @@ function newUnit(unit: ReturnType<typeof newUnits>[number]): HTMLLIElement {
   );
 }
 
+export function accountMark(): HTMLElement {
+  const mark = el('span', 'account-mark', icon('account'), el('span', 'hidden-label', 'Signed in'));
+  setTip(mark, { title: 'Signed in' });
+  return mark;
+}
+
 export function renderMenu(flow: PlayFlow): void {
   const message = element('menu-message');
   setText(message, flow.menuMessage);
@@ -73,7 +80,7 @@ export function renderLobby(flow: PlayFlow): void {
         'li',
         `seat ${seat.kind}${you ? ' you' : ''}${away ? ' away' : ''}`,
         el('span', 'seat-icon', icon(kindIcon)),
-        el('span', 'seat-text', el('span', 'seat-name', seat.kind === 'empty' ? 'Empty' : seat.name), el('span', 'seat-status', status)),
+        el('span', 'seat-text', el('span', 'name-line', el('span', 'seat-name', seat.kind === 'empty' ? 'Empty' : seat.name), seat.account ? accountMark() : null), el('span', 'seat-status', status)),
         el(
           'span',
           'seat-badges',

@@ -35,7 +35,7 @@ class FakeSocket {
   }
 }
 
-const LOBBIES = [{ code: 'ABCDE', hostName: 'Frodo', people: 3 }];
+const LOBBIES = [{ code: 'ABCDE', hostName: 'Frodo', hostAccount: false, people: 3 }];
 const newest = () => FakeSocket.all.at(-1)!;
 
 function answer(protocol = PROTOCOL_VERSION): FakeSocket {

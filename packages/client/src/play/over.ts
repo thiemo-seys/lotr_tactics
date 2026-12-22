@@ -1,6 +1,7 @@
 import { ITEMS, TRAITS, UNITS, type OwnedUnit } from '@lotr-tactics/sim';
 import { endPlayers, mvpIndex, podiumOrder, podiumStep, type EndPlayer, type EndTrait, type LastBoards, type LastFight, type Mvp } from '../end.js';
 import { ordinal, type PlayFlow } from '../flow.js';
+import type { KeepOffer } from '../keep-game.js';
 import { plural } from '../hud.js';
 import { TRAIT_ICONS } from '../icons.js';
 import { medal } from '../players.js';
@@ -12,9 +13,10 @@ import { setTip } from '../ui/tooltip.js';
 export interface OverActions {
   readonly newGame: () => void;
   readonly menu: () => void;
+  readonly keep: () => void;
 }
 
-export function renderOver(panel: HTMLElement, flow: PlayFlow, alone: boolean, boards: LastBoards, last: LastFight, actions: OverActions): void {
+export function renderOver(panel: HTMLElement, flow: PlayFlow, alone: boolean, boards: LastBoards, last: LastFight, keep: KeepOffer | null, actions: OverActions): void {
   const s = flow.state!;
   const placement = s.me.placement!;
   const finished = s.step.kind === 'over';
@@ -22,7 +24,7 @@ export function renderOver(panel: HTMLElement, flow: PlayFlow, alone: boolean, b
   const seats = flow.lobby?.seats;
   const round = finished ? `${s.stage}-${s.round}` : last.out === null ? null : `${last.out.stage}-${last.out.round}`;
   const beaten = placement === 1 ? null : last.beatenBy(flow.you);
-  const key = JSON.stringify(['over', placement, finished, round, beaten, alone, seats, players.map((p) => [p.seat, p.placement, p.hp, p.level, p.units])]);
+  const key = JSON.stringify(['over', placement, finished, round, beaten, alone, keep, seats, players.map((p) => [p.seat, p.placement, p.hp, p.level, p.units])]);
   rebuild(panel, key, () => {
     const mine = players.find((p) => p.seat === flow.you)!;
     const shown = mine.units.length > 0;
@@ -30,7 +32,8 @@ export function renderOver(panel: HTMLElement, flow: PlayFlow, alone: boolean, b
     const who = (p: EndPlayer) => ({ name: flow.seatName(p.seat), you: p.seat === flow.you, bot: seats?.[p.seat]?.kind === 'bot' });
     const head = { placement, finished, round, beatenBy: beaten === null ? null : flow.seatName(beaten) };
     const buttons = actionsView(alone, actions);
-    return shown ? [standingsView(players, head, who), fellowship(mine, last.mvp(), buttons)] : [standingsView(players, head, who, buttons)];
+    const kept = keepView(keep, actions.keep);
+    return shown ? [standingsView(players, head, who, kept), fellowship(mine, last.mvp(), buttons)] : [standingsView(players, head, who, kept, buttons)];
   });
 }
 
@@ -43,7 +46,7 @@ interface Head {
   readonly beatenBy: string | null;
 }
 
-function standingsView(players: readonly EndPlayer[], head: Head, who: Who, buttons: HTMLElement | null = null): HTMLElement {
+function standingsView(players: readonly EndPlayer[], head: Head, who: Who, kept: HTMLElement | null, buttons: HTMLElement | null = null): HTMLElement {
   const prize = medal(head.placement);
   const eyebrow = head.finished ? 'The game is over' : 'The game goes on without you';
   return el(
@@ -54,6 +57,7 @@ function standingsView(players: readonly EndPlayer[], head: Head, who: Who, butt
     head.placement === 1 ? el('h2', 'over-title', 'You win!') : head.beatenBy === null ? null : el('p', 'beaten-by', `Beaten by ${head.beatenBy} in the final fight`),
     el('ol', 'podium', ...podiumOrder(players.slice(0, 3)).map((p) => step(p, who(p)))),
     players.length > 3 ? el('ol', 'places', ...players.slice(3).map((p) => placeRow(p, who(p)))) : null,
+    kept,
     buttons,
   );
 }
@@ -132,6 +136,15 @@ function traitPill(t: EndTrait): HTMLElement {
   const pill = el('li', `metal-${t.metal}`, el('b', '', String(t.count)), TRAITS[t.trait].name, pips);
   setTip(pill, () => traitTip(t.trait, { count: t.count, level: t.level }));
   return pill;
+}
+
+function keepView(offer: KeepOffer | null, keep: () => void): HTMLElement | null {
+  if (offer === null) return null;
+  if (offer.state === 'kept' || offer.state === 'refused') return el('p', 'keep-game', offer.state === 'kept' ? icon('account') : null, offer.label);
+  const button = el('button', 'btn btn-secondary keep-game', icon('account'), offer.label);
+  button.disabled = offer.state === 'asking';
+  button.addEventListener('click', keep);
+  return button;
 }
 
 function actionsView(alone: boolean, actions: OverActions): HTMLElement {

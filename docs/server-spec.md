@@ -21,7 +21,7 @@ Implementation spec for online play: lobbies, a server that runs games authorita
 
 **Out of scope (later)**
 
-- Accounts, ranking and a matchmaking queue.
+- Accounts, which `accounts-spec.md` defines, ranking and a matchmaking queue.
 - Resuming games. Lobbies live in memory, so a restart ends every game. What is stored of a game is in `data-spec.md`.
 - Several server processes.
 - Watching a game the person has no seat in.
@@ -75,8 +75,9 @@ packages/server/
     open-lobbies.ts  the list of open lobbies, and who is watching it
     chronicle.ts   notes on each seat, for the stored summary (data-spec.md)
     played-game.ts a game as it is stored
+    account.ts     an account, and which names it can have (accounts-spec.md)
     stats/         the statistics' numbers, and what a page may count
-    node/          Postgres, the API and its password
+    node/          Postgres, the API, signing in and the statistics' password
     security.ts    which web origins may open a WebSocket, and the security headers
     server.ts      the Node server: HTTP, static files and WebSockets
     main.ts        reads PORT, starts the server and writes its logs
@@ -86,7 +87,7 @@ packages/server/
   test/
 ```
 
-- `pnpm dev`'s Vite server passes `/ws`, `/report` and `/api` on to the game server, and `pnpm start`'s server serves `packages/client/dist` too.
+- `pnpm dev`'s Vite server passes `/ws`, `/report`, `/api` and `/auth` on to the game server, and `pnpm start`'s server serves `packages/client/dist` too.
 
 ---
 
@@ -204,7 +205,7 @@ type PublicPlayer = Omit<PlayerView, 'shop' | 'shopLocked' | 'xp' | 'giftOffer' 
 
 - **Codes:** 5 characters from `ABCDEFGHJKMNPQRSTUVWXYZ23456789`, which leaves out characters that look alike. Codes are not case-sensitive and are unique among the server's lobbies.
 - **Seats:** 8, numbered 0 to 7. A person joining takes the lowest free seat. Leaving before the start frees the seat.
-- **Names:** trimmed, with control characters removed, and cut to 20 characters. An empty name becomes "Player n", where n is the seat plus 1.
+- **Names:** trimmed, with control characters removed, and cut to 20 characters. An empty name becomes "Player n", where n is the seat plus 1. Someone signed in has their account's name instead (`accounts-spec.md` section 4).
 - **Tokens:** each person in a lobby gets a token when they join. `rejoin` with the code and the token gives them their seat back on a new connection. If the seat is still connected somewhere else, that older connection is told so and dropped.
 - **Start:** only the lobby host can start, before the game has started. Empty seats become bots, named Bot 1, Bot 2 and so on, in seat order.
 - **Open lobbies:** the lobby host can mark the lobby as open, and change it back, until the start. An open lobby is on the menu's list, with the lobby host's name and how many of its seats are taken, for anyone to join.
@@ -280,12 +281,14 @@ interface LobbyView {
 interface OpenLobby {          // everything people outside a lobby are told of it
   code: string;                // to join it with
   hostName: string;
+  hostAccount: boolean;        // whether that is an account's name
   people: number;              // seats taken, of 8
 }
 
 interface SeatView {
   kind: 'empty' | 'person' | 'bot';
   name: string;                // '' for an empty seat
+  account: boolean;            // whether it is an account's name
   connected: boolean;          // false for bots and empty seats
 }
 ```
@@ -328,7 +331,7 @@ interface SeatView {
   - Connections are pinged every 30 seconds and dropped if they don't answer.
 - A dropped connection counts as a disconnect (section 5.2).
 - **Chosen seeds:** started with `--chosen-seeds`, the server lets `create` choose the game's seed, so a game's start (its shops, Councils and PvE rounds, and the bots) can be played again, for development and the playtester. The person's own actions still make each game its own. `pnpm dev` starts the server with it; for a built server, `pnpm --filter @lotr-tactics/server start --chosen-seeds`. The same flag lets `create` ask for a test start (section 5.4), which starts the game at a later round with extra gold. It is off otherwise, since the seed is hidden information (section 2) and a test start gives gold: a `create` with a seed or a test start is refused with "This server doesn't take chosen seeds." The seed is still never sent to clients.
-- `POST /report` takes the pages' error reports (section 13.3), and `/api/` is in `data-spec.md` sections 4 and 5. Every other path takes only `GET` and `HEAD`, and another method gets 405.
+- `POST /report` takes the pages' error reports (section 13.3), `/api/` is in `data-spec.md` sections 4 and 5, and `/api/account` and `/auth/` in `accounts-spec.md` section 7. Every other path takes only `GET` and `HEAD`, and another method gets 405.
 - A request's path is read without throwing: a target that isn't a URL path, such as `//[`, which Node lets through, is a path the server doesn't know, so it gets 404 (or 405), and a WebSocket upgrade to it is dropped.
 - SIGINT and SIGTERM close the server, which ends every game.
 - **Deployment:** the `Dockerfile` builds the client and runs the server from its source with `tsx`, as the `node` user, on `PORT`. `compose.yaml` runs it behind Caddy (`Caddyfile`), which serves HTTPS for the domain in `DOMAIN`, redirects HTTP, passes `/ws` through with its `Host` header, passes on the game server's caching headers and compressed files, compresses text and `.glb` models for a browser that takes another encoding but not gzip, and sends `Strict-Transport-Security` for a year, not preloaded and not for subdomains. `compose.yaml` passes `ALLOWED_ORIGINS` from `.env` to the game server. Only Caddy's ports 80 and 443 are open on the machine. The steps are in `README.md`. Docker keeps the game's logs in files of 20 MB, the last 5.
@@ -342,7 +345,7 @@ The play page (`game-spec.md` section 12) talks to a `Connection`. The connectio
 - **Menu**, shown when `play.html` opens without a hash: the landing screen, over the whole page under the top bar, whose speaker and Settings buttons stay on it, with the top bar's game name left out, since the menu has its own. Behind it the board is empty, as it is behind the lobby screen, dimmed and blurred, since leaving a game clears it, so nothing there moves or is drawn. The menu has:
   - the **key art** on the right: heroes of the Fellowship at 3★ standing before the Balrog, Gandalf, Aragorn, Legolas, Gimli, Frodo and Éowyn, rendered from the game's own models with their livery by `pnpm key-art` (`packages/client/art/key-art/`) into `public/key-art/menu.webp`, against a dusk sky glowing with the Balrog's fire, and embers rising from it, left out for a person who asks the browser for reduced motion;
   - on the left, the tagline and the game's title, its last word set under the others ("LOTR" in large gold, "Tactics" under it), from `brand.json`; then:
-    - a name field, as a player's card, remembered in local storage;
+    - a name field, as a player's card, remembered in local storage, with Sign in beside it on a server with accounts; signed in, a card with the account's name that opens its panel, to rename, sign out or delete it;
     - Play, the main button, a gold banner saying it is against bots, first asking "First game?" (`game-spec.md` section 12.19), and Learn to play under it, which starts one;
     - under "Play online", Create lobby, and Join with a code field, then the open lobbies (below);
   - the **news**, under the top bar on the right: posts written by hand for the people who play (`NEWS` in `packages/client/src/news.ts`), newest first, the newest 4 shown. Each has a title, the day it was written and, for a version's post, the version, tagged "in development" while it comes after the version being played (it is unreleased); then a paragraph, optional points as a list and at most 3 of the units its version adds, each its portrait framed in its cost's colour, its name, its origin and classes, and its cost. The newest is open and the others are closed to their titles, dates and versions, opening on a click, with a chevron that points right while a post is closed and down while it is open. Under them a link opens the full `CHANGELOG.md` in a new tab. The list scrolls where the window is too low for it. Each released version in `CHANGELOG.md` has a post, and the unreleased version can have one (`CHANGELOG.md`, Versions). The news is left out in a window narrower than 1100 or lower than 680 pixels;
@@ -471,12 +474,15 @@ Two smaller tools from section 9 and `viewer-spec.md` section 6 do part of this:
 
 | Event | Level | Fields |
 |---|---|---|
-| `server-started` | info | `url`, `version`, `protocol`, `client` (whether there is a client build to serve), `chosenSeeds` (whether it takes chosen seeds, section 9) |
+| `server-started` | info | `url`, `version`, `protocol`, `client` (whether there is a client build to serve), `chosenSeeds` (whether it takes chosen seeds, section 9), `storage`, `signIn` |
 | `server-stopping` | info | `signal`, `lobbies` |
 | `connection-opened` | info | `connection` |
 | `connection-closed` | info | `connection`, `code`, `ms` it was open |
 | `connection-error` | warn | `connection`, and the error's `message` |
 | `too-many-messages` | warn | `connection`: it sent more messages than the rate limit allows, and is closed |
+| `signed-in` | info | `known`: whether the Discord ID had an account |
+| `sign-in-failed`, `account-not-checked` | warn | `error`: from Discord or the database |
+| `account-deleted` | info | |
 | `lobby-created` | info | `lobby`, `connection` |
 | `match-started` | info | `lobby`, `seed`, `people`, `bots`: the lobby host started the game |
 | `match-finished` | info | Once, when the game is over, however it ended: `lobby`, `stage`, `round`, `places` by seat, the seats with `people`, `ms` it lasted. A lobby everyone left closes without it, as its game never ends |

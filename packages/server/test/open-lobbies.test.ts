@@ -94,10 +94,10 @@ describe('opening a lobby (server-spec.md section 7)', () => {
     const { client: frodo, code } = lobby('Frodo');
     const sam = join(code, 'Sam');
     const menu = watcher();
-    expect(menu.lists).toEqual([[{ code, hostName: 'Frodo', people: 2 }]]);
+    expect(menu.lists).toEqual([[{ code, hostName: 'Frodo', hostAccount: false, people: 2 }]]);
     frodo.say({ type: 'leave' });
     pass();
-    expect(menu.lists.at(-1)).toEqual([{ code, hostName: 'Sam', people: 1 }]);
+    expect(menu.lists.at(-1)).toEqual([{ code, hostName: 'Sam', hostAccount: false, people: 1 }]);
     sam.say({ type: 'setOpen', open: false });
     pass();
     expect(menu.lists.at(-1)).toEqual([]);
@@ -120,7 +120,7 @@ describe('watching the open lobbies (server-spec.md section 8)', () => {
     bots.say({ type: 'create', name: 'Merry' });
     bots.say({ type: 'start' });
     const { code } = lobby('Sam');
-    expect(watcher().lists).toEqual([[{ code, hostName: 'Sam', people: 1 }]]);
+    expect(watcher().lists).toEqual([[{ code, hostName: 'Sam', hostAccount: false, people: 1 }]]);
   });
 
   it('drops a lobby once full, and lists it again when a seat frees up', () => {
@@ -128,7 +128,7 @@ describe('watching the open lobbies (server-spec.md section 8)', () => {
     const { code } = lobby('Frodo');
     const others = Array.from({ length: LOBBY.seats - 2 }, (_, i) => join(code, `P${i}`));
     const menu = watcher();
-    expect(menu.lists.at(-1)).toEqual([{ code, hostName: 'Frodo', people: LOBBY.seats - 1 }]);
+    expect(menu.lists.at(-1)).toEqual([{ code, hostName: 'Frodo', hostAccount: false, people: LOBBY.seats - 1 }]);
     const last = join(code, 'Last');
     const late = join(code, 'Late');
     expect(last.last('joined')!.seat).toBe(LOBBY.seats - 1);
@@ -137,7 +137,7 @@ describe('watching the open lobbies (server-spec.md section 8)', () => {
     expect(menu.lists.at(-1)).toEqual([]);
     others[0]!.say({ type: 'leave' });
     pass();
-    expect(menu.lists.at(-1)).toEqual([{ code, hostName: 'Frodo', people: LOBBY.seats - 1 }]);
+    expect(menu.lists.at(-1)).toEqual([{ code, hostName: 'Frodo', hostAccount: false, people: LOBBY.seats - 1 }]);
   });
 
   it('drops a lobby once started, or when everyone has left', () => {
@@ -147,7 +147,7 @@ describe('watching the open lobbies (server-spec.md section 8)', () => {
     const menu = watcher();
     frodo.say({ type: 'start' });
     pass();
-    expect(menu.lists.at(-1)).toEqual([{ code, hostName: 'Sam', people: 1 }]);
+    expect(menu.lists.at(-1)).toEqual([{ code, hostName: 'Sam', hostAccount: false, people: 1 }]);
     sam.say({ type: 'leave' });
     pass();
     expect(menu.lists.at(-1)).toEqual([]);
@@ -163,7 +163,7 @@ describe('watching the open lobbies (server-spec.md section 8)', () => {
     expect(menu.lists.at(-1)).toEqual([]);
     person().say({ type: 'rejoin', code, token: frodo.last('joined')!.token });
     pass();
-    expect(menu.lists.at(-1)).toEqual([{ code, hostName: 'Frodo', people: 2 }]);
+    expect(menu.lists.at(-1)).toEqual([{ code, hostName: 'Frodo', hostAccount: false, people: 2 }]);
   });
 
   it('sends a list only when it has changed, and at most once a second', () => {

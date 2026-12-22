@@ -127,7 +127,7 @@ describe('a server with a database and a password (data-spec sections 4 and 5)',
 describe('a server without a database, a password or both (data-spec section 1)', () => {
   it('says it collects nothing, takes no counts and has no statistics', async () => {
     const server = await startServer({ port: 0, clientDir, statsPassword: PASSWORD });
-    expect(JSON.parse((await ask(server, '/api/info')).body)).toEqual({ collects: false });
+    expect(JSON.parse((await ask(server, '/api/info')).body)).toEqual({ collects: false, signIn: false });
     expect((await ask(server, '/api/counts', { method: 'POST', body: '{}' })).status).toBe(404);
     for (const path of ['/stats.html', '/api/stats/play']) expect((await ask(server, path, { headers: basic(PASSWORD) })).status).toBe(404);
     await server.close();
@@ -136,7 +136,7 @@ describe('a server without a database, a password or both (data-spec section 1)'
   it('collects without a password but shows nobody the statistics', async () => {
     const storage = new Storage({ database: unusedDatabase(), version: '1.0.0', log: SILENT });
     const server = await startServer({ port: 0, clientDir, storage });
-    expect(JSON.parse((await ask(server, '/api/info')).body)).toEqual({ collects: true });
+    expect(JSON.parse((await ask(server, '/api/info')).body)).toEqual({ collects: true, signIn: false });
     expect((await ask(server, '/stats.html', { headers: basic('') })).status).toBe(404);
     await server.close();
   });

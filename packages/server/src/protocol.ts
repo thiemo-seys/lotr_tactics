@@ -22,6 +22,7 @@ export type ClientMessage =
 export interface SeatView {
   readonly kind: 'empty' | 'person' | 'bot';
   readonly name: string;
+  readonly account: boolean;
   readonly connected: boolean;
 }
 
@@ -37,6 +38,7 @@ export interface LobbyView {
 export interface OpenLobby {
   readonly code: string;
   readonly hostName: string;
+  readonly hostAccount: boolean;
   readonly people: number;
 }
 

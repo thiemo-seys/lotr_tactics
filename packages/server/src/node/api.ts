@@ -1,24 +1,24 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
-import { performance } from 'node:perf_hooks';
+import type { ServerInfo } from '../account.js';
 import { SERVER } from '../config.js';
 import { errorInfo, type Logger } from '../log.js';
 import { GAME_KINDS } from '../played-game.js';
 import { originAllowed } from '../security.js';
 import { parsePageCounts, type StatsAnswer } from '../stats/index.js';
+import type { AccountApi } from './account-api.js';
+import { readBody, refuse, sendJson, sendStatus } from './answers.js';
 import { passwordGiven } from './password.js';
+import { RequestWindow } from './request-window.js';
 import { countGames, queryHealth, queryPlay, queryUse, queryVersions, type StatsQuery } from './stats-queries.js';
 import type { Storage } from './storage.js';
 import type { Sql } from './sql.js';
 
 export interface ApiOptions {
   readonly storage: Storage | null;
+  readonly accounts: AccountApi | null;
   readonly statsPassword: string | null;
   readonly allowedOrigins: readonly string[];
   readonly log: Logger;
-}
-
-export interface ServerInfo {
-  readonly collects: boolean;
 }
 
 export const STATS_PAGE = 'stats.html';
@@ -29,13 +29,12 @@ const STATS_QUERIES: Readonly<Record<string, (sql: Sql, query: StatsQuery) => Pr
 };
 
 export class Api {
-  private windowStart = performance.now();
-  private taken = 0;
+  private readonly counts = new RequestWindow(SERVER.countsPerWindow, SERVER.countSeconds);
 
   constructor(private readonly options: ApiOptions) {}
 
   handles(request: IncomingMessage, response: ServerResponse, path: string | null): boolean {
-    if (path === null || !path.startsWith('/api/')) return false;
+    if (path === null || !/^\/(?:api|auth)\//.test(path)) return false;
     this.answer(request, response, path).catch((error: unknown) => {
       this.options.log({ level: 'error', event: 'api-failed', path, error: errorInfo(error) });
       if (response.headersSent) response.destroy();
@@ -45,6 +44,10 @@ export class Api {
   }
 
   private async answer(request: IncomingMessage, response: ServerResponse, path: string): Promise<void> {
+    if (/^\/(?:auth|api\/account)(?:\/|$)/.test(path)) {
+      const { accounts } = this.options;
+      return accounts === null ? refuse(request, response, 404) : accounts.answer(request, response, path);
+    }
     const method = path === '/api/counts' ? 'POST' : 'GET';
     if (request.method !== method) {
       response.setHeader('allow', method);
@@ -52,7 +55,7 @@ export class Api {
       return;
     }
     if (path === '/api/info') {
-      sendJson(response, { collects: this.options.storage !== null } satisfies ServerInfo);
+      sendJson(response, { collects: this.options.storage !== null, signIn: this.options.accounts !== null } satisfies ServerInfo);
       return;
     }
     if (path === '/api/counts') {
@@ -96,21 +99,12 @@ export class Api {
     const { storage, allowedOrigins } = this.options;
     if (storage === null) return refuse(request, response, 404);
     if (!originAllowed(request.headers.origin, request.headers.host, allowedOrigins)) return refuse(request, response, 403);
-    if (!this.mayCount()) return refuse(request, response, 429);
+    if (!this.counts.take()) return refuse(request, response, 429);
     const text = await readBody(request, SERVER.maxCountBytes);
     const counts = text === null ? null : parsePageCounts(text);
     if (counts === null) return refuse(request, response, 400);
     storage.count(counts.version, counts.counts);
     sendStatus(response, 204);
-  }
-
-  private mayCount(): boolean {
-    const now = performance.now();
-    if (now - this.windowStart >= SERVER.countSeconds * 1000) {
-      this.windowStart = now;
-      this.taken = 0;
-    }
-    return ++this.taken <= SERVER.countsPerWindow;
   }
 }
 
@@ -140,29 +134,4 @@ function isZone(zone: string): boolean {
   } catch {
     return false;
   }
-}
-
-function refuse(request: IncomingMessage, response: ServerResponse, status: number): void {
-  response.setHeader('connection', 'close');
-  sendStatus(response, status);
-  request.resume();
-}
-
-export function sendStatus(response: ServerResponse, status: number): void {
-  response.writeHead(status, { 'cache-control': 'no-store' }).end();
-}
-
-export function sendJson(response: ServerResponse, value: unknown): void {
-  response.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'no-store' }).end(JSON.stringify(value));
-}
-
-export async function readBody(request: IncomingMessage, maxBytes: number): Promise<string | null> {
-  const chunks: Buffer[] = [];
-  let size = 0;
-  for await (const chunk of request as AsyncIterable<Buffer>) {
-    size += chunk.length;
-    if (size > maxBytes) return null;
-    chunks.push(chunk);
-  }
-  return Buffer.concat(chunks).toString('utf8');
 }

@@ -56,7 +56,8 @@ A `PlayedGame` is the summary with:
 - whether it is a **practice game**: one from a chosen seed or a test start (`server-spec.md` sections 5.4 and 9). These are stored and left out of every statistic;
 - how it **ended**: `finished`; `empty`, everyone left; `idle`, everyone disconnected and nobody came back; `error`; or `stopped`, the server shut down;
 - how many people started it and how long it took;
-- its match record (`server-spec.md` section 13.1).
+- its match record (`server-spec.md` section 13.1);
+- whose each seat was: an account, or a guest's seat token (`accounts-spec.md` section 5). Only the token's hash is stored.
 
 A lobby hands its game over once, when the game is over or as the lobby closes, whichever comes first.
 
@@ -80,6 +81,7 @@ A match record plays again only on the version it was played on, so when a serve
 | `games` | A row for each game |
 | `game_seats` | A row for each of its seats, bots too: place, last board, traits, Gifts, Council picks, numbers by stage, and every round |
 | `game_records` | The match records of the running version |
+| `players`, `player_identities`, `sessions` | Accounts (`accounts-spec.md` section 7) |
 | `page_counts` | How often each thing was counted, by day (UTC), version and kind of game |
 
 ---
@@ -97,7 +99,7 @@ The play page counts what the server can't see, and sends only totals: `POST /ap
 | `fps:…` | For each whole minute of play in sight: the frame rate, in ranges (`FPS_STEPS`). Not with the 30 fps cap on |
 | `fight-mismatch` | A fight the page played back to another result than the server's |
 
-- A page asks `GET /api/info` whether the server collects (`{ "collects": true }`). If not, it sends nothing and the menu's line stays hidden.
+- A page asks `GET /api/info` whether the server collects (`"collects": true`). If not, it sends nothing and the menu's line stays hidden.
 - Nothing in a practice game is counted, errors included. The page goes by the lobby's `practice`, so it and the server agree on what one is.
 - That a tab has been counted is kept in the browser's session storage, and never sent.
 - **The server takes only what it knows**: names from the table above, whole numbers from 1 to 200, at most 80 of them in 8 KB. It checks the origin as it does for a WebSocket (`server-spec.md` section 9), and takes 300 posts a minute from everyone together, since it keeps no addresses to tell people apart by. Anyone can still send made-up counts within those limits. They are for the owner's eyes and decide nothing in the game.
@@ -147,8 +149,8 @@ By version, newest first: games, games that broke, errors on the server and in p
 
 ## 6. Privacy
 
-- **No names, addresses or ids of a browser or person are stored.** A summary has seats, not who sat in them, and nothing links two games to one person.
-- The menu's bottom line says "Anonymous game data is collected" with a link to `/privacy.html`, on a server that collects.
+- **No addresses or ids of a browser are stored, and no name a guest typed.** Nothing links two games of a guest. A game of someone signed in is linked to their account, and only to that (`accounts-spec.md`). The statistics never read whose a seat was.
+- The menu's bottom line says "Anonymous game data is collected", without "Anonymous" for someone signed in, with a link to `/privacy.html`, on a server that collects.
 - The privacy page says what is kept, what isn't, what stays in the browser and what an error report holds. A change to any of those changes the page.
 
 ---

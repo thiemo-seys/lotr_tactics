@@ -1,0 +1,184 @@
+.player-line {
+  display: flex;
+  gap: 10px;
+}
+
+.player-line .player-card {
+  flex: 1;
+  min-width: 0;
+}
+
+.account-card {
+  color: #d9ceb5;
+  text-align: left;
+  cursor: pointer;
+}
+
+.account-card:hover,
+.account-card:active {
+  background: rgba(233, 200, 115, 0.14);
+}
+
+.account-card:focus-visible,
+.sign-in:focus-visible {
+  outline: none;
+  box-shadow: var(--focus);
+}
+
+.account-card > .icon {
+  flex: none;
+  width: 18px;
+  height: 18px;
+}
+
+.account-card .player-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sign-in {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: 4px;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 0 16px;
+  font: 600 14px/1.2 var(--font-body);
+  color: #f3e5c1;
+  cursor: pointer;
+  background: rgba(14, 14, 20, 0.6);
+  border: 1px solid rgba(233, 200, 115, 0.35);
+  border-radius: 4px;
+}
+
+.sign-in:hover,
+.sign-in:active {
+  background: rgba(233, 200, 115, 0.14);
+}
+
+.sign-in span {
+  font-size: 11px;
+  font-weight: 500;
+  color: #a89978;
+}
+
+.player-card[hidden],
+.sign-in[hidden] {
+  display: none;
+}
+
+#account {
+  position: fixed;
+  inset: 0;
+  display: none;
+  flex-direction: column;
+  gap: 16px;
+  width: min(420px, calc(100% - 32px));
+  height: max-content;
+  padding: 24px 30px;
+  margin: auto;
+}
+
+#account[open] {
+  display: flex;
+}
+
+#account::backdrop {
+  background: rgba(5, 5, 8, 0.55);
+}
+
+#account h2,
+#account p {
+  margin: 0;
+}
+
+#account form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px 10px;
+}
+
+#account form > :not(.input, .btn) {
+  grid-column: 1 / -1;
+}
+
+.account-note {
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--text-muted);
+}
+
+.account-problem {
+  font-size: 13px;
+  color: #ffb199;
+}
+
+.account-problem:empty {
+  display: none;
+}
+
+.account-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.account-actions > :last-child {
+  margin-left: auto;
+}
+
+.name-line {
+  display: flex;
+  gap: 5px;
+  align-items: center;
+  min-width: 0;
+}
+
+.account-mark {
+  display: grid;
+  flex: none;
+}
+
+.account-mark .icon,
+.open-lobby .account-mark .icon {
+  width: 15px;
+  height: 15px;
+  color: var(--gold-bright);
+}
+
+.open-lobby-host {
+  display: flex;
+  flex: 1;
+  gap: 6px;
+  align-items: center;
+  min-width: 0;
+}
+
+.open-lobby-host .open-lobby-name {
+  flex: 0 1 auto;
+}
+
+.keep-game {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: center;
+  margin: 18px 0 0;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.keep-game .icon {
+  width: 16px;
+  height: 16px;
+}
+
+.account-mark .hidden-label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}

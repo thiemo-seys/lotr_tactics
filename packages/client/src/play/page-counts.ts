@@ -3,6 +3,7 @@ import type { PlayFlow } from '../flow.js';
 import type { FrameCap } from '../frame-cap.js';
 import { PageCounter, kindOfGame, type PageMoment, type Visit } from '../page-counter.js';
 import { show } from '../ui/dom.js';
+import { serverInfo } from './server-info.js';
 
 const VISIT_KEY = 'lotr-tactics-visit';
 
@@ -24,10 +25,10 @@ export function pageCounts(frameCap: FrameCap): PageCountsPanel {
   const counter = new PageCounter(__APP_VERSION__, visit());
   let collects = false;
   let game: PageMoment['game'] = null;
-  void collected().then((yes) => {
-    collects = yes;
-    show(document.getElementById('collects')!, yes);
-    if (yes) saveVisit('seen');
+  void serverInfo().then((server) => {
+    collects = server?.collects === true;
+    show(document.getElementById('collects')!, collects);
+    if (collects) saveVisit('seen');
   });
   for (const { panel, id, attribute } of OPENED) {
     const element = document.getElementById(id)!;
@@ -51,15 +52,6 @@ export function pageCounts(frameCap: FrameCap): PageCountsPanel {
       if (counter.frame(now, { loading, capped: frameCap.on, game }) && collects) saveVisit('played');
     },
   };
-}
-
-async function collected(): Promise<boolean> {
-  try {
-    const response = await fetch('/api/info');
-    return response.ok && ((await response.json()) as { collects?: unknown }).collects === true;
-  } catch {
-    return false;
-  }
 }
 
 function visit(): Visit {

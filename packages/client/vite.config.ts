@@ -91,7 +91,7 @@ function buildFile(build: string): Plugin {
     plugins: [securityHeadersPlugin(), fileList('virtual:models', 'models'), fileList('virtual:portraits', 'portraits'), fileList('virtual:music', 'music'), buildFile(build)],
     define: { __APP_VERSION__: JSON.stringify(VERSION), __BUILD_ID__: JSON.stringify(build), __ASSET_VERSIONS__: JSON.stringify(command === 'build' ? assetVersions() : {}), ...BRAND_ENV },
     server: {
-      proxy: { '/ws': { target: 'ws://localhost:8080', ws: true }, '/report': { target: 'http://localhost:8080' }, '/api': { target: 'http://localhost:8080' } },
+      proxy: { '/ws': { target: 'ws://localhost:8080', ws: true }, '/report': { target: 'http://localhost:8080' }, '/api': { target: 'http://localhost:8080' }, '/auth': { target: 'http://localhost:8080' } },
     },
     build: {
       chunkSizeWarningLimit: 800,

@@ -2,8 +2,10 @@ import { errorInfo, type Logger } from '../log.js';
 import type { PlayedGame } from '../played-game.js';
 import type { PageCount } from '../stats/page-counts.js';
 import { stageNumbers } from '../stats/play.js';
+import { forgetExpired } from './accounts.js';
 import { migrate } from './migrations.js';
 import { willNeverWork, type Database, type Sql } from './sql.js';
+import { tokenHash } from './tokens.js';
 
 interface Waiting {
   readonly what: string;
@@ -23,12 +25,14 @@ const MAX_WAITING = 200;
 const RETRY_MS = 10_000;
 const COUNT_MS = 30_000;
 const CLOSE_MS = 5000;
+const FORGET_MS = 3_600_000;
 
 export class Storage {
   private readonly waiting: Waiting[] = [];
   private readonly counts = new Map<string, { readonly day: string; readonly version: string; readonly kind: string; readonly name: string; count: number }>();
   private readonly now: () => Date;
   private readonly countTimer: ReturnType<typeof setInterval>;
+  private readonly forgetTimer: ReturnType<typeof setInterval>;
   private retryTimer: ReturnType<typeof setTimeout> | null = null;
   private working: Promise<void> | null = null;
   private migrated = false;
@@ -39,6 +43,8 @@ export class Storage {
     this.now = options.now ?? (() => new Date());
     this.countTimer = setInterval(() => this.writeCounts(), options.countMs ?? COUNT_MS);
     this.countTimer.unref();
+    this.forgetTimer = setInterval(() => this.forget(), FORGET_MS);
+    this.forgetTimer.unref();
     this.work();
   }
 
@@ -72,6 +78,7 @@ export class Storage {
 
   async close(): Promise<void> {
     clearInterval(this.countTimer);
+    clearInterval(this.forgetTimer);
     if (this.retryTimer !== null) clearTimeout(this.retryTimer);
     this.retryTimer = null;
     if (this.waiting.length > 0) this.work();
@@ -81,6 +88,10 @@ export class Storage {
     this.closed = true;
     if (this.waiting.length > 0) this.options.log({ level: 'error', event: 'storage-lost', waiting: this.waiting.length });
     await Promise.race([this.options.database.close().catch(() => {}), new Promise<void>((done) => setTimeout(done, CLOSE_MS).unref())]);
+  }
+
+  private forget(): void {
+    this.add({ what: 'expired sessions and claims', write: (sql) => forgetExpired(sql, this.now()) });
   }
 
   private writeCounts(): void {
@@ -110,6 +121,7 @@ export class Storage {
       if (!this.migrated) {
         await migrate(this.options.database);
         await this.options.database.query('delete from game_records using games where games.id = game_records.game_id and games.version <> $1', [this.options.version]);
+        await forgetExpired(this.options.database, this.now());
         this.migrated = true;
         this.options.log({ level: 'info', event: 'storage-ready' });
       }
@@ -146,10 +158,13 @@ async function insertGame(sql: Sql, game: PlayedGame, startedAt: Date): Promise<
   );
   if (added.length === 0) return;
   for (const seat of summary.seats) {
+    const owner = game.owners[seat.seat] ?? null;
+    const account = owner !== null && 'account' in owner ? owner.account : null;
+    const player = account === null ? null : await stillThere(sql, account);
     await sql.query(
       `insert into game_seats (game_id, seat, person, place, out_stage, out_round, left_stage, left_round, disconnects, rejoins,
-         ready_rounds, level, board, traits, gifts, picks, stages, rounds_played, rounds)
-       values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19)`,
+         ready_rounds, level, board, traits, gifts, picks, stages, rounds_played, rounds, player_id, player_deleted, claim_hash)
+       values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20, $21, $22)`,
       [
         game.id,
         seat.seat,
@@ -170,10 +185,18 @@ async function insertGame(sql: Sql, game: PlayedGame, startedAt: Date): Promise<
         JSON.stringify(stageNumbers(seat.rounds)),
         seat.rounds.length,
         JSON.stringify(seat.rounds),
+        player,
+        account !== null && player === null,
+        owner !== null && 'token' in owner ? tokenHash(owner.token) : null,
       ],
     );
   }
   await sql.query('insert into game_records (game_id, record) values ($1, $2)', [game.id, JSON.stringify(game.record)]);
+}
+
+async function stillThere(sql: Sql, player: string): Promise<string | null> {
+  const [found] = await sql.query<{ id: string }>('select id from players where id = $1 for key share', [player]);
+  return found?.id ?? null;
 }
 
 async function addCounts(sql: Sql, rows: readonly { day: string; version: string; kind: string; name: string; count: number }[]): Promise<void> {

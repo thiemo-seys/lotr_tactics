@@ -1,4 +1,5 @@
 import type { GameSeed } from '@lotr-tactics/sim';
+import type { Account } from './account.js';
 import { LOBBY, SERVER } from './config.js';
 import type { Host } from './host.js';
 import { SILENT, errorInfo, type Logger } from './log.js';
@@ -125,6 +126,14 @@ export class Lobbies {
     return this.lobbies.get(code.trim().toUpperCase())?.game ?? null;
   }
 
+  claim(token: string, account: Account): boolean | null {
+    for (const lobby of this.lobbies.values()) {
+      const claimed = lobby.claim(token, account);
+      if (claimed !== null) return claimed;
+    }
+    return null;
+  }
+
   private handle(client: Client, message: ClientMessage): string | null {
     if (message.type === 'hello') {
       if (message.protocol === PROTOCOL_VERSION) this.welcomed.add(client);
@@ -159,18 +168,14 @@ export class Lobbies {
         const lobby = this.lobbies.get(message.code.trim().toUpperCase());
         if (lobby === undefined) return 'There is no lobby with that code.';
         if (lobby.firstGame) return FIRST_GAME_ALONE;
+        const own = lobby.tokenOf(client.account);
+        if (own !== null) return this.rejoin(client, lobby, own);
         return this.enter(client, lobby, lobby.join(client, message.name));
       }
       case 'rejoin': {
         const lobby = this.lobbies.get(message.code.trim().toUpperCase());
         if (lobby === undefined) return 'That lobby has closed.';
-        const result = lobby.rejoin(client, message.token);
-        if (typeof result === 'string') return result;
-        if (result.replaced !== null) {
-          this.places.delete(result.replaced);
-          result.replaced.send({ type: 'left', reason: 'You joined this game from somewhere else.' });
-        }
-        return this.enter(client, lobby, result.seat);
+        return this.rejoin(client, lobby, message.token);
       }
       case 'watchLobbies':
         this.watchers.add(client);
@@ -193,6 +198,16 @@ export class Lobbies {
         return result.ok ? null : result.reason;
       }
     }
+  }
+
+  private rejoin(client: Client, lobby: Lobby, token: string): string | null {
+    const result = lobby.rejoin(client, token);
+    if (typeof result === 'string') return result;
+    if (result.replaced !== null) {
+      this.places.delete(result.replaced);
+      result.replaced.send({ type: 'left', reason: 'You joined this game from somewhere else.' });
+    }
+    return this.enter(client, lobby, result.seat);
   }
 
   private mayCreate(client: Client): boolean {

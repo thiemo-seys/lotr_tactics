@@ -39,7 +39,8 @@ const PLAYED = (() => {
 
 function playedGame(more: Partial<PlayedGame> = {}): PlayedGame {
   return {
-    id: `00000000-0000-4000-8000-${String(++ids).padStart(12, '0')}`,
+    owners: [{ token: `seat-0-of-${++ids}` }, { token: `seat-1-of-${ids}` }],
+    id: `00000000-0000-4000-8000-${String(ids).padStart(12, '0')}`,
     version: '1.0.0', build: 'b', kind: 'friends', practice: false, end: 'finished', people: 2, seconds: 1800,
     ...PLAYED, ...more,
   };
@@ -60,6 +61,7 @@ describe('storing games in Postgres (data-spec section 3)', () => {
     expect(again.storage.ready).toBe(true);
     const mine = game.summary.seats.map(playedSeat).filter((seat, i) => seat !== null && game.summary.seats[i]!.person).map((seat) => seat!);
     expect(await queryPlay(database, EVERYTHING)).toEqual(playStats(mine));
+    expect(JSON.stringify(await database.query('select * from game_seats'))).not.toContain('seat-0-of');
     const [row] = await database.query<{ record: unknown }>('select record from game_records');
     expect(row!.record).toEqual(JSON.parse(JSON.stringify(game.record)));
   });

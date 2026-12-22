@@ -10,9 +10,9 @@ const player = (seat: number, hp: number, placement: number | null = null, strea
 describe('the players list', () => {
   it('orders by standings and marks you, bots, people away and the Ring holder', () => {
     const seats: SeatView[] = [
-      { kind: 'person', name: 'Ann', connected: true },
-      { kind: 'person', name: 'Bo', connected: false },
-      { kind: 'bot', name: 'Bot 2', connected: false },
+      { kind: 'person', name: 'Ann', account: false, connected: true },
+      { kind: 'person', name: 'Bo', account: false, connected: false },
+      { kind: 'bot', name: 'Bot 2', account: false, connected: false },
     ];
     const ring: RingView = { state: 'held', holder: 2, bearer: null, corruption: 3, hobbitFights: 0 };
     const bot = player(2, 85, null, 4, ['beregond', 'sam'], ['shire-folk']);
