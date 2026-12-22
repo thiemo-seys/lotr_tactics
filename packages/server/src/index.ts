@@ -7,3 +7,4 @@ export * from './view.js';
 export * from './match.js';
 export * from './lobby.js';
 export * from './lobbies.js';
+export * from './open-lobbies.js';

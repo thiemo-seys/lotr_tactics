@@ -98,13 +98,13 @@ body.play:has(#menu:not([hidden])) #round {
 
 .menu-main {
   position: absolute;
-  top: 50%;
+  top: calc(50% - 20px);
   left: clamp(24px, 5vw, 80px);
   display: flex;
   flex-direction: column;
   gap: 24px;
   width: min(440px, calc(100% - 48px));
-  transform: translateY(-46%);
+  transform: translateY(-50%);
 }
 
 #menu .title-block {

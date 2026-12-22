@@ -44,6 +44,8 @@ export const LOBBY = {
   idleSeconds: 60,
   creates: 10,
   createSeconds: 60,
+  listed: 50,
+  listSeconds: 1,
 } as const;
 
 export const SERVER = {

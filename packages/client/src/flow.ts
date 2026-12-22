@@ -153,7 +153,7 @@ export class PlayFlow {
         return;
       case 'refused':
         if (message.request === 'create' || message.request === 'join' || message.request === 'rejoin') this.hooks.menu(message.reason);
-        else if (message.request === 'start') this.lobbyMessage = message.reason;
+        else if (message.request === 'start' || message.request === 'setOpen') this.lobbyMessage = message.reason;
         else if (message.request === 'act') this.refusals++;
         return;
     }

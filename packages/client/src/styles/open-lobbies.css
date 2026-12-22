@@ -1,0 +1,153 @@
+#open-lobbies {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  height: 134px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(233, 200, 115, 0.45) transparent;
+  background: rgba(14, 14, 20, 0.75);
+  border: 1px solid rgba(233, 200, 115, 0.25);
+  border-radius: 3px;
+}
+
+#open-lobbies.unknown {
+  visibility: hidden;
+}
+
+#open-lobbies ul {
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+#open-lobbies > * {
+  grid-area: 1 / 1;
+}
+
+#open-lobbies li + li {
+  border-top: 1px solid rgba(233, 200, 115, 0.14);
+}
+
+#open-lobbies .no-lobbies {
+  place-self: center;
+  margin: 0;
+  font-size: 13px;
+  color: #a89978;
+}
+
+.open-lobby {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  width: 100%;
+  height: 40px;
+  padding: 0 14px;
+  color: #f3e5c1;
+  cursor: pointer;
+  background: transparent;
+  border: 0;
+}
+
+.open-lobby:hover,
+.open-lobby:active {
+  background: rgba(233, 200, 115, 0.14);
+}
+
+.open-lobby:focus-visible {
+  outline: 2px solid #e9c873;
+  outline-offset: -2px;
+}
+
+.open-lobby .icon {
+  flex: none;
+  width: 15px;
+  height: 15px;
+  color: #c9b78f;
+}
+
+.open-lobby-name {
+  flex: 1;
+  overflow: hidden;
+  font: 600 14px/1.3 var(--font-body);
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.open-lobby-seats {
+  display: flex;
+  gap: 5px;
+  align-items: center;
+  font: 600 13px/1 var(--font-body);
+  font-variant-numeric: tabular-nums;
+  color: #d9ceb5;
+}
+
+.open-lobby-join {
+  margin-left: 6px;
+  font: 700 12px/1 var(--font-display);
+  color: #e9c873;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.lobby-actions {
+  display: flex;
+  gap: 8px;
+}
+
+#open-lobby .check {
+  display: grid;
+  place-items: center;
+  width: 15px;
+  height: 15px;
+  border: 1.5px solid var(--gold);
+  border-radius: 3px;
+}
+
+#open-lobby[aria-pressed='true'] {
+  border-color: var(--gold);
+}
+
+#open-lobby[aria-pressed='true'] .check {
+  background: var(--gold);
+}
+
+#open-lobby[aria-pressed='true'] .check::after {
+  width: 4px;
+  height: 8px;
+  margin-top: -2px;
+  content: '';
+  border: solid var(--gold-ink);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+
+@media (max-width: 480px) {
+  .lobby-head {
+    flex-wrap: wrap;
+  }
+}
+
+@media (max-height: 680px) {
+  #open-lobbies {
+    height: 84px;
+  }
+
+  .menu-main {
+    gap: 13px;
+  }
+
+  #menu .game-title-main {
+    font-size: 68px;
+  }
+
+  #menu .game-title {
+    margin-top: 8px;
+    font-size: 32px;
+  }
+
+  .play-button {
+    height: 66px;
+  }
+}

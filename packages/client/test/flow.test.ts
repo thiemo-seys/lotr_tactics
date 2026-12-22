@@ -35,6 +35,7 @@ const lobby = (started: boolean): LobbyView => ({
   code: 'ABCDE',
   host: 0,
   started,
+  open: false,
   seats: [{ kind: 'person', name: 'Ann', connected: true }, { kind: 'person', name: 'Bo', connected: false }],
 });
 
@@ -50,6 +51,8 @@ describe('the play flow', () => {
     expect([flow.seatName(0), flow.seatName(1), flow.seatName(5)]).toEqual(['Ann', 'You', 'Seat 6']);
     flow.receive({ type: 'refused', request: 'start', reason: 'Only the host can start the game.' }, 0);
     expect(flow.lobbyMessage).toBe('Only the host can start the game.');
+    flow.receive({ type: 'refused', request: 'setOpen', reason: 'Only the host can open or close the lobby.' }, 0);
+    expect(flow.lobbyMessage).toBe('Only the host can open or close the lobby.');
     flow.receive({ type: 'lobby', lobby: lobby(true) }, 0);
     expect(flow.show.kind).toBe('lobby');
     expect(flow.refusals).toBe(0);
@@ -534,7 +537,7 @@ describe('round results', () => {
   function inGame(placements: (number | null)[], mePlacement: number | null = null) {
     const { flow } = recorded();
     flow.you = 1;
-    flow.lobby = { code: 'ABCDE', host: 0, started: true, seats: placements.map((_, i) => ({ kind: 'bot', name: `Bot ${i}`, connected: false })) };
+    flow.lobby = { code: 'ABCDE', host: 0, started: true, open: false, seats: placements.map((_, i) => ({ kind: 'bot', name: `Bot ${i}`, connected: false })) };
     flow.state = {
       step: { kind: 'fight' },
       stage: 3,

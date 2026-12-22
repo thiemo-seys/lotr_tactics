@@ -1,0 +1,65 @@
+import { LOBBY, type LobbyView, type OpenLobby } from '@lotr-tactics/server';
+import { el, icon, setText, show, toggle } from '../ui/dom.js';
+import { setTip } from '../ui/tooltip.js';
+import '../styles/open-lobbies.css';
+
+interface Row {
+  readonly item: HTMLLIElement;
+  readonly name: HTMLElement;
+  readonly people: HTMLElement;
+  readonly button: HTMLButtonElement;
+}
+
+export class OpenLobbyList {
+  private readonly panel = document.getElementById('open-lobbies') as HTMLElement;
+  private readonly list = this.panel.querySelector('ul')!;
+  private readonly none = this.panel.querySelector('p')!;
+  private readonly rows = new Map<string, Row>();
+  private shown: readonly OpenLobby[] | null = null;
+
+  constructor(private readonly join: (code: string) => void) {}
+
+  render(lobbies: readonly OpenLobby[] | null): void {
+    if (lobbies === this.shown) return;
+    this.shown = lobbies;
+    toggle(this.panel, 'unknown', lobbies === null);
+    show(this.none, lobbies?.length === 0);
+    const listed = lobbies ?? [];
+    const codes = new Set(listed.map((lobby) => lobby.code));
+    for (const [code, row] of this.rows) {
+      if (codes.has(code)) continue;
+      row.item.remove();
+      this.rows.delete(code);
+    }
+    listed.forEach((lobby, i) => {
+      const row = this.row(lobby.code);
+      setText(row.name, lobby.hostName);
+      setText(row.people, `${lobby.people}/${LOBBY.seats}`);
+      row.button.setAttribute('aria-label', `Join ${lobby.hostName}, ${lobby.people} of ${LOBBY.seats} seats taken`);
+      if (this.list.children[i] !== row.item) this.list.insertBefore(row.item, this.list.children[i] ?? null);
+    });
+  }
+
+  private row(code: string): Row {
+    const known = this.rows.get(code);
+    if (known !== undefined) return known;
+    const name = el('span', 'open-lobby-name');
+    const people = el('span', 'open-lobby-people');
+    const button = el('button', 'open-lobby', icon('host'), name, el('span', 'open-lobby-seats', icon('person'), people), el('span', 'open-lobby-join', 'Join'));
+    button.addEventListener('click', () => this.join(code));
+    const row = { item: el('li', '', button), name, people, button };
+    this.rows.set(code, row);
+    return row;
+  }
+}
+
+export function openSwitch(set: (open: boolean) => void): (lobby: LobbyView, you: number) => void {
+  const button = document.getElementById('open-lobby') as HTMLButtonElement;
+  setTip(button, { title: 'Listed on the menu, to join without the code' });
+  button.addEventListener('click', () => set(button.getAttribute('aria-pressed') !== 'true'));
+  return (lobby, you) => {
+    show(button, lobby.host === you);
+    const pressed = String(lobby.open);
+    if (button.getAttribute('aria-pressed') !== pressed) button.setAttribute('aria-pressed', pressed);
+  };
+}

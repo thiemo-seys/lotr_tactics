@@ -97,6 +97,10 @@
                 <button id="join" class="menu-button join-button"><span data-icon="link"></span>Join</button>
               </div>
             </div>
+            <div id="open-lobbies" class="unknown" role="group" aria-label="Open lobbies">
+              <p class="no-lobbies" hidden>No open lobbies</p>
+              <ul></ul>
+            </div>
           </section>
         </div>
         <aside id="news" class="news" aria-labelledby="news-title" hidden>
@@ -130,7 +134,10 @@
             <p class="eyebrow">Lobby code</p>
             <h2 id="lobby-title" class="lobby-code"><span id="lobby-code"></span></h2>
           </div>
-          <button id="copy-link" class="btn btn-secondary btn-icon" aria-label="Copy the join link"><span data-icon="link"></span></button>
+          <div class="lobby-actions">
+            <button id="open-lobby" class="btn btn-secondary" aria-pressed="false" hidden><span class="check" aria-hidden="true"></span>Open to everyone</button>
+            <button id="copy-link" class="btn btn-secondary btn-icon" aria-label="Copy the join link"><span data-icon="link"></span></button>
+          </div>
         </div>
         <ol id="seats"></ol>
         <p id="lobby-message" class="message" role="status"></p>

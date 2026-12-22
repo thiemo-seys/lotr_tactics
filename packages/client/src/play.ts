@@ -13,6 +13,7 @@ import { ATTACK_SOUNDS } from './attack-sounds.js';
 import { AttackWatch } from './attack-watch.js';
 import { SoundSystem } from './audio.js';
 import { yourFight, yourTeam } from './fights.js';
+import { LobbyWatch } from './lobby-watch.js';
 import { LoadingGate, addProgress } from './loading.js';
 import { imageLoadOrder } from './load-order.js';
 import { clickSounds } from './play/click-sounds.js';
@@ -20,6 +21,7 @@ import { DragAndDrop } from './play/drag.js';
 import { HudBar } from './play/hud-bar.js';
 import { renderLobby, renderMenu, setUpMenu } from './play/menu.js';
 import { GiftOffer } from './play/gift-offer.js';
+import { OpenLobbyList, openSwitch } from './play/open-lobbies.js';
 import { councilSeeBoard, renderBanner, renderCouncil, renderOver, setUpCouncil, showCouncil } from './play/panels.js';
 import { renderResults } from './play/results.js';
 import { RewardFlights } from './play/rewards.js';
@@ -161,9 +163,13 @@ element('join').addEventListener('click', () => {
     codeInput.focus();
     return;
   }
-  rememberTestStart(false);
-  goOnline().send({ type: 'join', code, name: nameInput.value });
+  joinLobby(code);
 });
+const lobbyWatch = new LobbyWatch(socketUrl());
+const openLobbies = new OpenLobbyList((code) => {
+  if (connection === null) joinLobby(code);
+});
+const renderOpenSwitch = openSwitch((open) => connection?.send({ type: 'setOpen', open }));
 codeInput.addEventListener('keydown', (event) => {
   if (event.key === 'Enter') element('join').click();
 });
@@ -305,6 +311,11 @@ function startBots({ seed, testStart, firstGame }: BotsGame): void {
   for (const message of againstBots(nameInput.value, seed, testStart, firstGame)) socket.send(message);
 }
 
+function joinLobby(code: string): void {
+  rememberTestStart(false);
+  goOnline().send({ type: 'join', code, name: nameInput.value });
+}
+
 function goOnline(): Connection {
   connection?.close();
   pendingBots = false;
@@ -403,8 +414,15 @@ function render(now: number): void {
   lessons.render(loading || drag.dragging || viewed !== null || (step.kind !== 'planning' && step.kind !== 'council'));
   const bannerShown = fight !== null && fight.playback.combat.isOver();
 
-  if (step.kind === 'menu') renderMenu(flow);
-  else if (step.kind === 'lobby') renderLobby(flow);
+  if (step.kind !== 'menu') lobbyWatch.stop();
+  else if (connection === null && pendingBots === false) lobbyWatch.start();
+  if (step.kind === 'menu') {
+    renderMenu(flow);
+    openLobbies.render(lobbyWatch.lobbies);
+  } else if (step.kind === 'lobby') {
+    renderLobby(flow);
+    if (flow.lobby !== null) renderOpenSwitch(flow.lobby, flow.you);
+  }
   hud.render(now, lessons.nudging);
   if (!inGame) {
     scene.showBoard();

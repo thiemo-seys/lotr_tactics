@@ -66,6 +66,7 @@ The milestone in `server-spec.md` is built. Everything here but `server.ts` and 
 | Match runner: steps, timers, Ready votes, bots in empty and disconnected seats | built | `server-spec.md` 5 | `match.ts`, timers and limits in `config.ts` |
 | Per-seat views | built | `server-spec.md` 6 | `view.ts` |
 | Lobbies, with bots in the empty seats | built | `server-spec.md` 7 | `lobby.ts`, `lobbies.ts` |
+| Open lobbies: the lobby host opens the lobby, and the menu lists it for anyone to join | built | `server-spec.md` 7, 8 and 10 | `open-lobbies.ts`, `lobby.ts`; the client's `lobby-watch.ts` (the list's connection, without the DOM), `play/open-lobbies.ts`, `styles/open-lobbies.css` |
 | Protocol | built | `server-spec.md` 8; `PROTOCOL-CHANGELOG.md` | `protocol.ts` |
 | Node server: WebSockets at `/ws`, the built client | built | `server-spec.md` 9 | `server.ts`, `main.ts` |
 | Caching: the client's files kept by browsers between visits, for good where their URL carries a hash of their content and revalidated otherwise, and text and models gzipped | built | `server-spec.md` 9, Caching | `server.ts`; the client's `assets.ts` and `vite.config.ts` |

@@ -11,7 +11,7 @@ Implementation spec for online play: lobbies, a server that runs games authorita
 
 **In scope**
 
-- Lobbies of 8 seats that people create and join with a code. When the lobby host starts, bots take the empty seats.
+- Lobbies of 8 seats that people create, and join with a code or, once opened, from the menu. When the lobby host starts, bots take the empty seats.
 - The match runner: it runs one game on the server (`createGame` from `game-spec.md` section 10), with the timers, the bots and the Ready votes.
 - What each player is allowed to see, and the messages between client and server.
 - Disconnecting and rejoining, with a bot playing the seat meanwhile.
@@ -21,7 +21,7 @@ Implementation spec for online play: lobbies, a server that runs games authorita
 
 **Out of scope (later)**
 
-- Accounts, ranking, a public list of lobbies and a matchmaking queue.
+- Accounts, ranking and a matchmaking queue.
 - Saving games. Lobbies live in memory, so a restart ends every game.
 - Several server processes.
 - Watching a game the person has no seat in.
@@ -37,7 +37,7 @@ These are not in `design.md` yet. They were chosen to remove ambiguity and can b
 |---|---|
 | Transport | Plain WebSockets (the `ws` package) with JSON messages, at `/ws` on the page's own origin |
 | Lobby size | 8 seats. Bots take the empty seats when the game starts |
-| Joining | With a 5-character code, or a link to `play.html#lobby=CODE`. No public lobby list |
+| Joining | With a 5-character code, or a link to `play.html#lobby=CODE`. An open lobby can be joined from the menu too; lobbies start unlisted |
 | Lobby host | The person who created the lobby. If the lobby host leaves before the start, the person in the lowest seat becomes lobby host |
 | Starting | The lobby host starts with 1 to 8 people. Nobody can join after the start |
 | Council turn | 15 seconds for each group. Bots pick one at a time, each 1.5 seconds after the turn starts or the pick before it, while someone is still in the game to watch |
@@ -72,6 +72,7 @@ packages/server/
     report.ts      game reports, fingerprints and replaying a match's record
     lobby.ts       one lobby: seats, lobby host, start, connections
     lobbies.ts     every lobby on a server: codes, joining, closing idle lobbies
+    open-lobbies.ts  the list of open lobbies, and who is watching it
     security.ts    which web origins may open a WebSocket, and the security headers
     server.ts      the Node server: HTTP, static files and WebSockets
     main.ts        reads PORT, starts the server and writes its logs
@@ -196,14 +197,20 @@ type PublicPlayer = Omit<PlayerView, 'shop' | 'shopLocked' | 'xp' | 'giftOffer' 
 
 ## 7. Lobbies
 
-- **Codes:** 5 characters from `ABCDEFGHJKMNPQRSTUVWXYZ23456789`, which leaves out characters that look alike. Codes are not case-sensitive and are unique among open lobbies.
+- **Codes:** 5 characters from `ABCDEFGHJKMNPQRSTUVWXYZ23456789`, which leaves out characters that look alike. Codes are not case-sensitive and are unique among the server's lobbies.
 - **Seats:** 8, numbered 0 to 7. A person joining takes the lowest free seat. Leaving before the start frees the seat.
 - **Names:** trimmed, with control characters removed, and cut to 20 characters. An empty name becomes "Player n", where n is the seat plus 1.
 - **Tokens:** each person in a lobby gets a token when they join. `rejoin` with the code and the token gives them their seat back on a new connection. If the seat is still connected somewhere else, that older connection is told so and dropped.
 - **Start:** only the lobby host can start, before the game has started. Empty seats become bots, named Bot 1, Bot 2 and so on, in seat order.
+- **Open lobbies:** the lobby host can mark the lobby as open, and change it back, until the start. An open lobby is on the menu's list, with the lobby host's name and how many of its seats are taken, for anyone to join.
+  - It is on the list only while it has a free seat, hasn't started and its lobby host is connected, since nobody else could start it. It comes back when a seat frees up or the lobby host does.
+  - If the lobby host leaves, it stays open under the new one's name.
+  - Unlisting it takes it off the list; its code and link work either way.
+  - A first game can't be opened, and a game against bots starts at once from an unlisted lobby, so neither is ever listed.
+  - The list holds the 50 newest, newest first (`LOBBY.listed`).
 - **One lobby per connection:** a connection that is in a lobby has to leave before it can create or join another.
 - **Closing:** a lobby closes at once when everyone in it has left, without its game playing on (section 5.1), and when its game is over and nobody is connected. Otherwise it closes 60 seconds after its last person disconnects, unless someone comes back first.
-- **Limits:** at most 200 open lobbies on a server. A connection can create at most 10 lobbies in 60 seconds; another `create` is refused with "You are making new games too quickly. Wait a moment." Other connections aren't held up.
+- **Limits:** at most 200 lobbies on a server. A connection can create at most 10 lobbies in 60 seconds; another `create` is refused with "You are making new games too quickly. Wait a moment." Other connections aren't held up.
 
 ---
 
@@ -233,6 +240,8 @@ type ClientMessage =
       // seed: 1 to 64 letters, digits and hyphens; testStart (section 5.4): stage and round whole numbers from 1 to 99, gold from 0 to 9999; both on a server that takes chosen seeds (section 9); firstGame: section 5.5
   | { type: 'join'; code: string; name: string }
   | { type: 'rejoin'; code: string; token: string }
+  | { type: 'watchLobbies' }              // outside a lobby: asks for the open lobbies, now and as they change
+  | { type: 'setOpen'; open: boolean }    // from the lobby host, before the start
   | { type: 'start' }
   | { type: 'leave' }
   | { type: 'act'; action: Action }      // game-spec.md section 10
@@ -247,6 +256,7 @@ type ServerMessage =
   | { type: 'welcome'; protocol: number; build: string }            // the answer to every hello
   | { type: 'joined'; code: string; seat: number; token: string }   // after create, join or rejoin
   | { type: 'lobby'; lobby: LobbyView }      // whenever seats, the lobby host or connections change
+  | { type: 'openLobbies'; lobbies: OpenLobby[] }   // the whole list, to connections watching it
   | { type: 'state'; state: MatchView }      // whenever the game, the step or Ready votes change
   | { type: 'round'; round: RoundRecord }    // when a round with fights ends its planning, just before the fight step's state
   | { type: 'left'; reason: string }         // the connection is no longer in a lobby
@@ -257,7 +267,14 @@ interface LobbyView {
   code: string;
   host: number;                // seat of the lobby host
   started: boolean;
+  open: boolean;               // whether the lobby host has opened it (section 7)
   seats: SeatView[];           // 8, in seat order
+}
+
+interface OpenLobby {          // everything people outside a lobby are told of it
+  code: string;                // to join it with
+  hostName: string;
+  people: number;              // seats taken, of 8
 }
 
 interface SeatView {
@@ -267,10 +284,11 @@ interface SeatView {
 }
 ```
 
-- Anything the client sends that isn't allowed gets `refused` with a reason, and changes nothing. Examples: a message that doesn't match `ClientMessage`, any message before a `hello` with the server's protocol version, an unknown code, a full or started lobby, `start` from someone who isn't the lobby host, or an action the game refuses.
+- Anything the client sends that isn't allowed gets `refused` with a reason, and changes nothing. Examples: a message that doesn't match `ClientMessage`, any message before a `hello` with the server's protocol version, an unknown code, a full or started lobby, `start` or `setOpen` from someone who isn't the lobby host, or an action the game refuses.
 - `act` is refused in the `over` step and from seats that are out. In a fight step the game's rules allow only shopping, the bench and the player's items, and refuse anything that touches the board (section 5.1, `game-spec.md` section 9.4).
 - After `joined`, the server sends `lobby`. Once the game has started, it also sends `state`, and during a fight step, the `round` first, unless the bots are finishing a game whose people are all out (section 5.1). A person who rejoins mid-fight can therefore play the fight from the start.
 - `ping` gets `pong` with the same id at once, in a lobby or out of one, and changes nothing else; like every other message, it is refused before a `hello` with the server's protocol version, and it counts towards the connection's message limit (section 9). The play page sends one every 2 seconds only while the performance stats are on (`viewer-spec.md` section 6, Performance stats), to time the round trip.
+- `watchLobbies` gets `openLobbies` at once, then again whenever the list has changed, looked at once a second at most (`LOBBY.listSeconds`), and only while someone is watching. It ends when the connection closes or takes a seat. The server pushes rather than the menu polling, so a menu left open costs nothing while nothing changes.
 - `left` is sent after `leave`, when the lobby closes, and when the same seat rejoins from another connection. A lobby whose game breaks closes at once (section 13.2), with the reason "Something went wrong with this game, and it has ended."; a client shows it as it shows any `left` reason, so this needs nothing new of either side.
 
 ---
@@ -320,9 +338,13 @@ The play page (`game-spec.md` section 12) talks to a `Connection`. The connectio
   - on the left, the tagline and the game's title, its last word set under the others ("LOTR" in large gold, "Tactics" under it), from `brand.json`; then:
     - a name field, as a player's card, remembered in local storage;
     - Play, the main button, a gold banner saying it is against bots, first asking "First game?" (`game-spec.md` section 12.19), and Learn to play under it, which starts one;
-    - under "Play online", Create lobby, and Join with a code field;
+    - under "Play online", Create lobby, and Join with a code field, then the open lobbies (below);
   - the **news**, under the top bar on the right: posts written by hand for the people who play (`NEWS` in `packages/client/src/news.ts`), newest first, the newest 4 shown. Each has a title, the day it was written and, for a version's post, the version, tagged "in development" while it comes after the version being played (it is unreleased); then a paragraph, optional points as a list and at most 3 of the units its version adds, each its portrait framed in its cost's colour, its name, its origin and classes, and its cost. The newest is open and the others are closed to their titles, dates and versions, opening on a click, with a chevron that points right while a post is closed and down while it is open. Under them a link opens the full `CHANGELOG.md` in a new tab. The list scrolls where the window is too low for it. Each released version in `CHANGELOG.md` has a post, and the unreleased version can have one (`CHANGELOG.md`, Versions). The news is left out in a window narrower than 1100 or lower than 680 pixels;
   - the game's version and the protocol version along the bottom, such as `v0.1.0 · protocol 1`: the `version` in the root `package.json`, set by hand when a version is released (`CHANGELOG.md`), and `PROTOCOL_VERSION` (section 8), both built into the client, then an About link (`game-spec.md` section 12, About).
+- **Open lobbies** (`lobby-watch.ts`, `play/open-lobbies.ts`): a row for each, with the lobby host's name and the seats taken, that joins it on a click, or a line saying there are none.
+  - The list keeps the same height whatever is in it, and scrolls, so nothing on the menu moves as lobbies come and go.
+  - It comes over a WebSocket of its own, open only while the menu shows, so it can't touch a saved seat, reload the page or show an error. With no connection, or with a server of another protocol version, the list is left out and its space stays empty.
+  - After a lost connection it tries again after 5, 15 and 30 seconds, then every 60.
 - **Links:**
   - `play.html#bots` starts a game against bots straight away, as Play against bots does. The link stays in the URL until the server has given the person their seat, so a reload behind the loading screen starts the same game again; then it comes off, so that a reload rejoins the game instead of starting another. `play.html#bots&seed=7` asks for seed 7, on a server that takes chosen seeds (section 9); a seed that can't be one, such as `7_x` or `1.5`, is left out. `play.html#bots&round=3-2&gold=50` asks for a test start there too (section 5.4, `game-spec.md` section 12, Test starts). `&test` puts a dev build's page in test mode, with the fight's speed and Skip in the top bar (`game-spec.md` section 12, Test mode); it asks nothing of the server.
   - `play.html#first` starts a first game the same way, with `create`'s `firstGame` (section 5.5), and takes the same `&seed`, `&round`, `&gold` and `&test`.
@@ -330,6 +352,7 @@ The play page (`game-spec.md` section 12) talks to a `Connection`. The connectio
   - While the person is in a lobby that hasn't started, the URL is that lobby's link, to share or reload. A started game puts nothing there, as when a reload rejoins one, since nobody can join it.
 - **Lobby screen:**
   - the code, large, and an icon button that copies the join link;
+  - Open to everyone, for the lobby host only, a switch with a tick while the lobby is open;
   - the 8 seats as cards, with names and icons for people, bots and empty seats, the lobby host (named in its card's text too), and whether each person is connected or away;
   - a line under the seats saying that bots will take the empty seats, while there are any, and, for everyone but the lobby host, that they are waiting for the lobby host to start;
   - Start, for the lobby host only;
@@ -383,6 +406,8 @@ The play page (`game-spec.md` section 12) talks to a `Connection`. The connectio
 **Lobbies and protocol**
 - Creating, joining, the lowest free seat, a full lobby, unknown codes, joining after the start, and codes that ignore case.
 - The lobby host passing on, starting by the lobby host only, and bots taking the empty seats.
+- Opening and unlisting a lobby: by the lobby host only, before the start, never a first game; it stays open under the next lobby host.
+- The open lobbies' list: at once on `watchLobbies`, then only on a change and at most once a second, until the watcher disconnects or takes a seat; without lobbies that are unlisted, full, started or whose lobby host is away; back when a seat frees up; the newest first, up to the limit. Of two people taking the last seat, one gets it and the other is told the lobby is full.
 - A connection creating lobbies too quickly is refused, without holding up others, until time has passed.
 - Rejoining with a token, a wrong token, and dropping the older connection.
 - Idle lobbies closing.
@@ -393,7 +418,7 @@ The play page (`game-spec.md` section 12) talks to a `Connection`. The connectio
 - `ping` gets `pong` with its id, only to its sender, in a lobby or out of one, and nothing else changes; a `ping` without an id from 0 to 2³² − 1 is malformed.
 
 **Server**
-- Two WebSocket clients on a real server join one lobby, start, and see the same Council.
+- Two WebSocket clients on a real server join one lobby, start, and see the same Council. Another on the menu sees a lobby come onto the list and leave it.
 - Every response has the security headers. An upgrade from the page's own web origin, an allowed one or a program without an `Origin` header opens; one from another web origin or `null` gets 403.
 - The web origin decision: matching `Host` headers with and without default ports, case, IPv6, other sites and ports, `null`, malformed `Host` headers, `ALLOWED_ORIGINS` and its malformed entries.
 - Connections are logged opening and closing as lines of JSON, without addresses.
@@ -414,6 +439,7 @@ The play page (`game-spec.md` section 12) talks to a `Connection`. The connectio
 - A game against bots, started with the messages Play against bots sends, puts the person in seat 0 with bots in the other 7 and reaches its end, with every fight's replay matching its result.
 - The handshake's check: playing, reloading once for each server build, playing on or going to the menu after that or without session storage, and a dev page never reloading. A `SocketConnection` sends only `hello` until the `welcome`, says it again on each reconnection before rejoining and holds back what the page sends until then, forgets its seat when it goes to the menu, and a page reloaded for a new build rejoins its seat. It pings only once welcomed, keeps `pong` to itself, times the round trip from the send, counts messages and bytes only while the performance stats are on, and keeps its state, counting a reconnect when the connection opens again.
 - The fights' check finds each field of a result that differs from the replay, whatever the order of keys, and a fight that differs isn't played: its results show, saying so, and the mismatch is reported with its input.
+- The menu's watch on the open lobbies says `hello` first, forgets the list when it stops or loses the connection, tries again less and less often, and gives up on another protocol version.
 - In a browser, two pages play the first rounds of a game in one lobby with no console errors.
 
 ---
@@ -452,7 +478,7 @@ Two smaller tools from section 9 and `viewer-spec.md` section 6 do part of this:
 | `refused` | info | `connection`, `lobby`, `seat`, `request`, `reason` |
 | `report-failed` | error | `lobby`, `error`: making the report on a game that threw threw too, so the `error` line after it has no report |
 | `error` | error | `where` (`update`, `disconnect` or `message:<type>`), `lobby`, `error` (`name`, `message`, `stack`), `report`: the game report, with its record |
-| `client-report` | error | `report`, the page's report as it came; `server`, the server's own report on the lobby's game for an online report whose lobby is still open, or null |
+| `client-report` | error | `report`, the page's report as it came; `server`, the server's own report on the lobby's game for an online report whose lobby is still there, or null |
 | `websocket-refused` | warn | `origin`, the `Origin` header of a WebSocket upgrade refused for its web origin (section 9) |
 | `report-refused` | warn | `reason`: `too large` or `not a JSON object` |
 | `reports-turned-away` | warn | `count` the limit turned away in a window, and the window's `seconds`: logged once, when the window ends (section 13.3) |
@@ -488,7 +514,7 @@ interface GameReport {
 - **`POST /report`:**
   - The body is the report as JSON, at most 256 KB *(placeholder)*. A larger one gets 413, anything but a JSON object 400, and another method 405.
   - At most 30 reports in 60 seconds *(placeholders)* are taken, from everyone together, since behind Caddy every request comes from the same address; the rest get 429. The first turned away in a window sets a timer for the window's end, which logs `reports-turned-away` with how many the window turned away, so a flood that stops is logged too. A report that comes after the window's end, before the timer has run, logs it instead, and the timer then logs nothing. Each window that turned any away is logged once.
-  - A report taken is logged as `client-report` and gets 204, with nothing in the body. For a `game` report whose lobby is still open, the log adds the server's own report on its game, with its record, as it is when the page's report arrives: once for each lobby in a window, so reports that name an open lobby can't fill the log with its record, and `server` is null for the window's later ones. A report from a lobby whose game hasn't started has no record to add, and doesn't use up the lobby's one. That report has the seed, so it goes only to the log, never back to the page.
+  - A report taken is logged as `client-report` and gets 204, with nothing in the body. For a `game` report whose lobby is still there, the log adds the server's own report on its game, with its record, as it is when the page's report arrives: once for each lobby in a window, so reports on one lobby can't fill the log with its record, and `server` is null for the window's later ones. A report from a lobby whose game hasn't started has no record to add, and doesn't use up the lobby's one. That report has the seed, so it goes only to the log, never back to the page.
   - The protocol over the WebSocket is unchanged: reports go over plain HTTP.
 - `pnpm dev` passes `/report` on to the game server, as it does `/ws`.
 
