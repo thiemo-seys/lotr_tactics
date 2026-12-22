@@ -2,7 +2,6 @@ import {
   TICKS_PER_SECOND,
   baseIncome,
   checkAction,
-  createCombat,
   interestOn,
   nextRound,
   roundType,
@@ -29,11 +28,10 @@ import {
   type ServerMessage,
 } from '@lotr-tactics/server';
 import { allFoughtAt, victorOf, yourFight, yourTeam, type Victor } from './fights.js';
-import { FIGHT_OPENING, Playback } from './playback.js';
-import { replayDifferences, type ReplayMismatch } from './replay.js';
+import type { Playback } from './playback.js';
 import { actionCue, cue } from './sound.js';
 import type { DecidedFight } from './hud.js';
-import type { StarredHolder } from './traits.js';
+import { RoundFights, type FightHooks, type ShownFight, type TrackedTeam } from './watching.js';
 
 const FIGHT_END_TICKS = TIMERS.fightHold * TICKS_PER_SECOND;
 
@@ -46,14 +44,6 @@ export type Show =
   | { kind: 'results'; round: RoundRecord; until: number }
   | { kind: 'waiting'; round: RoundRecord }
   | { kind: 'over' };
-
-export interface TrackedTeam {
-  readonly board: readonly (StarredHolder | null)[];
-  readonly bench?: readonly (StarredHolder | null)[];
-  readonly gifts: readonly GiftId[];
-}
-
-const NO_GIFTS: readonly GiftId[] = [];
 
 export interface PlanningRing {
   readonly bearer: number | null;
@@ -92,12 +82,10 @@ export interface RoundResults {
   readonly unshown: boolean;
 }
 
-export interface FlowHooks {
+export interface FlowHooks extends FightHooks {
   send(message: ClientMessage): void;
-  fight(playback: Playback, team: Team): void;
   menu(message: string): void;
   joinable(code: string): void;
-  mismatch(mismatch: ReplayMismatch): void;
 }
 
 export class PlayFlow {
@@ -112,24 +100,23 @@ export class PlayFlow {
   private stateAt = 0;
   private planned: MatchView | null = null;
   private masked: { readonly state: MatchView | null; readonly planned: MatchView; readonly view: MatchView } | null = null;
-  private fightTeam: { readonly fight: FightRecord; readonly team: TrackedTeam } | null = null;
   private timerKey = '';
   private timerMs = 0;
   private outcomes = new Map<string, 'Victory' | 'Defeat' | 'Draw'>();
   private changes = new Map<string, RoundChange>();
   private recap: { round: RoundRecord; events: readonly CombatEvent[] } | null = null;
-  private unshown: RoundRecord | null = null;
   fightEvents: readonly CombatEvent[] = [];
-  private finished: Playback | null = null;
+  readonly fights: RoundFights;
 
-  constructor(private readonly hooks: FlowHooks) {}
+  constructor(private readonly hooks: FlowHooks) {
+    this.fights = new RoundFights(hooks);
+  }
 
   reset(menuMessage = ''): void {
     this.lobby = null;
     this.state = null;
     this.planned = null;
     this.masked = null;
-    this.fightTeam = null;
     this.show = { kind: 'menu' };
     this.menuMessage = menuMessage;
     this.lobbyMessage = '';
@@ -139,7 +126,7 @@ export class PlayFlow {
     this.outcomes.clear();
     this.changes.clear();
     this.recap = null;
-    this.unshown = null;
+    this.fights.end();
   }
 
   outcome(stage: number, round: number): 'Victory' | 'Defeat' | 'Draw' | null {
@@ -193,10 +180,10 @@ export class PlayFlow {
     this.fightEvents = [];
     if (show.kind === 'fight') {
       const { combat } = show.playback;
-      this.fightEvents = show.playback.advance(seconds);
+      this.fightEvents = this.fights.advance(seconds);
       if (combat.isOver() && show.playback.time >= combat.tick + FIGHT_END_TICKS && (show.playback.speed > 1 || now >= allFoughtAt(show.round, this.state, this.stateAt, show.at))) this.showResults(show.round, now);
     } else if (show.kind === 'results' || show.kind === 'waiting') {
-      this.finished?.advance(seconds);
+      if (this.fights.own?.playback.combat.isOver() ?? true) this.fightEvents = this.fights.advance(seconds);
       if (show.kind === 'results' && now >= show.until) {
         this.show = { kind: 'waiting', round: show.round };
         if (this.state?.me.placement === null) this.hooks.send({ type: 'ready' });
@@ -224,19 +211,25 @@ export class PlayFlow {
     this.hooks.send({ type: 'ready' });
   }
 
+  onScreen(): ShownFight | null {
+    return this.fights.watched ?? (this.show.kind === 'fight' ? this.fights.own : null);
+  }
+
   meterFight(): { readonly events: readonly CombatEvent[]; readonly team: Team } | null {
     const { show } = this;
-    if (show.kind === 'fight') return { events: show.playback.combat.events, team: yourTeam(show.fight, this.you) };
+    const shown = this.onScreen();
+    if (shown !== null) return { events: shown.playback.combat.events, team: shown.team };
     if (show.kind !== 'results' && show.kind !== 'waiting') return null;
     const fight = yourFight(show.round, this.you);
-    if (fight === null || this.unshown === show.round) return null;
+    if (fight === null || this.fights.isUnshown(this.you)) return null;
     if (this.recap?.round !== show.round) this.recap = { round: show.round, events: simulateCombat(fight.input).events };
     return { events: this.recap.events, team: yourTeam(fight, this.you) };
   }
 
   fightInput(): CombatInput | null {
     const { show } = this;
-    if (show.kind === 'fight') return show.fight.input;
+    const shown = this.onScreen();
+    if (shown !== null) return shown.fight.input;
     if (show.kind !== 'results' && show.kind !== 'waiting') return null;
     return yourFight(show.round, this.you)?.input ?? null;
   }
@@ -270,22 +263,35 @@ export class PlayFlow {
     return this.inGame && (this.show.kind === 'council' || this.show.kind === 'planning');
   }
 
+  get canWatchFights(): boolean {
+    const { show, fights } = this;
+    return this.inGame && (show.kind === 'fight' || ((show.kind === 'results' || show.kind === 'waiting') && fights.own === null));
+  }
+
   canViewBoard(seat: number): boolean {
+    if (this.canWatchFights) return this.fights.canWatch(seat) || (seat === this.you && this.fights.watched !== null);
     return this.canViewBoards && this.state!.players[seat]?.placement === null;
   }
 
   viewBoard(seat: number | null): void {
-    if (seat === null || seat === this.you) this.boardSeat = null;
-    else if (this.canViewBoard(seat)) this.boardSeat = seat;
+    if (seat === null || seat === this.you) {
+      this.boardSeat = null;
+      this.fights.stopWatching();
+    } else if (!this.canViewBoard(seat)) return;
+    else if (this.canViewBoards) this.boardSeat = seat;
+    else if (!this.fights.watch(seat)) cue('denied');
   }
 
   viewed(): PublicPlayer | null {
+    const { watched } = this.fights;
+    if (watched !== null) return this.shownView().players[watched.seat]!;
     return this.boardSeat !== null && this.canViewBoard(this.boardSeat) ? this.state!.players[this.boardSeat]! : null;
   }
 
   shownView(): MatchView {
     const { show, planned, state } = this;
-    const fought = show.kind === 'fight' && planned !== null && planned.stage === show.round.stage && planned.round === show.round.round;
+    const hidden = show.kind === 'fight' || ((show.kind === 'results' || show.kind === 'waiting') && state!.me.placement !== null);
+    const fought = hidden && planned !== null && planned.stage === show.round.stage && planned.round === show.round.round;
     if (!fought) return state!;
     if (this.masked?.state !== state || this.masked.planned !== planned) {
       const before = (p: PublicPlayer) => planned.players[p.seat] ?? p;
@@ -293,7 +299,7 @@ export class PlayFlow {
       const view: MatchView = {
         ...state!,
         me: { ...state!.me, ...outcome },
-        players: state!.players.map((p) => ({ ...p, hp: before(p).hp, streak: before(p).streak, placement: before(p).placement })),
+        players: state!.players.map((p) => ({ ...p, hp: before(p).hp, streak: before(p).streak, placement: before(p).placement, forgeHeat: before(p).forgeHeat })),
       };
       this.masked = { state, planned, view };
     }
@@ -307,16 +313,7 @@ export class PlayFlow {
   }
 
   trackedTeam(): TrackedTeam {
-    const { show } = this;
-    if (show.kind !== 'fight') return this.me();
-    let side = this.fightTeam;
-    if (side?.fight !== show.fight) {
-      const { input } = show.fight;
-      const team = yourTeam(show.fight, this.you);
-      side = { fight: show.fight, team: { board: input.teams[team], gifts: input.gifts?.[team] ?? NO_GIFTS } };
-      this.fightTeam = side;
-    }
-    return side.team;
+    return this.show.kind === 'fight' ? this.fights.own!.side : this.me();
   }
 
   planners(): number[] {
@@ -394,11 +391,12 @@ export class PlayFlow {
       knockedOut: out === -1 ? null : (round.places[out] ?? null),
       victor: fight === null ? null : victorOf(fight, you),
       waiting: waiting && state!.me.placement === null,
-      unshown: this.unshown === round,
+      unshown: this.fights.isUnshown(you),
     };
   }
 
   private follow(next: MatchView, previous: MatchView | null): void {
+    if (next.step.kind !== 'fight') this.fights.end();
     switch (next.step.kind) {
       case 'over':
         this.show = { kind: 'over' };
@@ -419,24 +417,13 @@ export class PlayFlow {
 
   private startRound(round: RoundRecord, now: number): void {
     this.boardSeat = null;
-    this.finished = null;
-    const fight = yourFight(round, this.you);
-    if (fight === null) {
+    const own = this.fights.start(round, this.you);
+    if (own === null) {
       this.showResults(round, now);
       return;
     }
-    const replay = simulateCombat(fight.input);
-    const differences = replayDifferences(fight.result, replay);
-    if (differences.length > 0) {
-      this.unshown = round;
-      this.hooks.mismatch({ stage: round.stage, round: round.round, fight, differences });
-      this.showResults(round, now);
-      return;
-    }
-    this.recap = { round, events: replay.events };
-    const playback = new Playback(createCombat(fight.input), FIGHT_OPENING);
-    this.hooks.fight(playback, yourTeam(fight, this.you));
-    this.show = { kind: 'fight', round, fight, playback, at: now };
+    this.recap = { round, events: own.replayed };
+    this.show = { kind: 'fight', round, fight: own.fight, playback: own.playback, at: now };
   }
 
   private roundChange(round: RoundRecord): RoundChange {
@@ -447,8 +434,7 @@ export class PlayFlow {
   }
 
   showResults(round: RoundRecord, now: number): void {
-    const { show } = this;
-    this.finished = show.kind === 'fight' && show.playback.combat.isOver() ? show.playback : null;
+    this.fights.stopWatching();
     const fight = yourFight(round, this.you);
     const key = `${round.stage}-${round.round}`;
     if (fight !== null) this.outcomes.set(key, outcomeText(fight.result.outcome, yourTeam(fight, this.you)));
@@ -479,34 +465,6 @@ export function roundChange(round: RoundRecord, me: PlayerView, paid: boolean, g
     { source: 'base', amount: base, label: 'Income', detail: `Base income as round ${name} starts.` },
   ];
   return { hp, gold: { from: held - fights, lines: lines.filter((l) => l.amount > 0), forged: forgedFor(round, me.seat) } };
-}
-
-const MAX_COINS = 24;
-
-export function coinValues(amounts: readonly number[]): number[][] {
-  const total = amounts.reduce((a, b) => a + b, 0);
-  const lines = amounts.filter((a) => a > 0).length;
-  let counts = [...amounts];
-  if (total > MAX_COINS && lines < MAX_COINS) {
-    const spare = MAX_COINS - lines;
-    const beyond = total - lines;
-    const shares = amounts.map((a) => (a > 0 ? (a - 1) * spare : 0));
-    counts = amounts.map((a, i) => (a > 0 ? 1 + Math.floor(shares[i]! / beyond) : 0));
-    let left = MAX_COINS - counts.reduce((a, b) => a + b, 0);
-    const order = amounts.map((_, i) => i).sort((a, b) => (shares[b]! % beyond) - (shares[a]! % beyond) || a - b);
-    for (const i of order) {
-      if (left === 0) break;
-      if (amounts[i]! > 0 && shares[i]! % beyond > 0) {
-        counts[i]!++;
-        left--;
-      }
-    }
-  } else if (total > MAX_COINS) counts = amounts.map((a) => Math.min(a, 1));
-  return amounts.map((amount, i) => {
-    const count = counts[i]!;
-    const each = Math.floor(amount / Math.max(1, count));
-    return Array.from({ length: count }, (_, k) => (k === count - 1 ? amount - each * (count - 1) : each));
-  });
 }
 
 function heldBefore(gold: number, base: number, gifts: readonly GiftId[]): number {

@@ -24,7 +24,7 @@ Implementation spec for online play: lobbies, a server that runs games authorita
 - Accounts, ranking, a public list of lobbies and a matchmaking queue.
 - Saving games. Lobbies live in memory, so a restart ends every game.
 - Several server processes.
-- Watching other players' fights in the client. Their boards can be looked at in a Council and in planning (`game-spec.md` section 12), from the views, which include them.
+- Watching a game the person has no seat in.
 - Chat and emotes.
 
 ---
@@ -344,7 +344,7 @@ The play page (`game-spec.md` section 12) talks to a `Connection`. The connectio
   - plays if the protocol versions are the same and so are the builds, or either build is the dev build;
   - otherwise, in a built page, reloads the page to get the server's build, at most once for each server build: it keeps the server build it reloaded for in session storage, and without session storage it doesn't reload and goes on as a page that already has. The seat stays saved, so the reloaded page rejoins its game, and a page with no seat to rejoin says on the menu that the game was updated;
   - after a reload for that build, without session storage, or in the dev server's page, which a reload wouldn't change, plays if the protocol versions are the same, since the fights' check below still guards what is shown, and otherwise goes back to the menu with a message saying which side is out of date.
-- **The fights' check** (`replay.ts`): before the person's fight plays, the page replays it whole from its `RoundRecord`'s input and compares every field of the result it was sent, whatever the result holds, with its replay's, ignoring the order of keys. If any differs, the page doesn't play the fight, which would be a different fight from the one the game decided. It shows the round's results, which come from the server, at once, with a line saying the fight wasn't shown because the page played it out differently and that reloading updates the page, and the damage meter shows nothing of it. It logs the round, the fight with its input, where the replay differs, and the page's protocol version and build to the console, enough to replay the fight again. The replay is the one the damage meter's recap uses after the fight.
+- **The fights' check** (`replay.ts`): before a fight plays, the person's or one they watch (`game-spec.md` section 12.6), the page replays it whole from its `RoundRecord`'s input and compares every field of the result it was sent, whatever the result holds, with its replay's, ignoring the order of keys. If any differs, the page doesn't play the fight, which would be a different fight from the one the game decided. For the person's own, it shows the round's results, which come from the server, at once, with a line saying the fight wasn't shown because the page played it out differently and that reloading updates the page, and the damage meter shows nothing of it. It logs the round, the fight with its input, where the replay differs, and the page's protocol version and build to the console, enough to replay the fight again. The replay is the one the damage meter's recap uses after the fight.
 - **Reconnecting:**
   - The client keeps the code and token in session storage.
   - If the WebSocket closes during a game, the client reconnects after 1, 2, 4 and 8 seconds and rejoins.

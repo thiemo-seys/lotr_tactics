@@ -1,0 +1,3 @@
+body.play #viewing:not([hidden]) ~ #banner {
+  top: calc(var(--hud-banner-clear) + 56px);
+}

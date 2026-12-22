@@ -3,6 +3,7 @@ import { textTip } from '../tips.js';
 import { itemChip, ringChip, tongsChip } from '../ui/chips.js';
 import { el, icon, kbd, rebuild } from '../ui/dom.js';
 import { setTip } from '../ui/tooltip.js';
+import '../styles/watching.css';
 
 export function renderViewingBar(bar: HTMLElement, flow: PlayFlow): void {
   const p = flow.viewed();
@@ -12,14 +13,15 @@ export function renderViewingBar(bar: HTMLElement, flow: PlayFlow): void {
   const ring = flow.ringOf(p.seat);
   const unworn = ring !== null && ring.bearer === null ? ring.corruption : null;
   const fielded = p.board.filter((u) => u !== null).length;
-  rebuild(bar, JSON.stringify([p.seat, name, bot, p.hp, p.level, p.gold, fielded, p.items, p.tongs, unworn]), () => {
+  const back = flow.fights.watched === null ? 'Your board' : flow.fights.own === null ? 'Stop watching' : 'Your fight';
+  rebuild(bar, JSON.stringify([back, p.seat, name, bot, p.hp, p.level, p.gold, fielded, p.items, p.tongs, unworn]), () => {
     const stat = (className: string, tip: string | null, ...children: (Node | string)[]) => {
       const pill = el('span', `viewing-stat ${className}`, ...children);
       if (tip !== null) setTip(pill, textTip(name, tip));
       return pill;
     };
-    const back = el('button', 'btn btn-secondary btn-sm viewing-back', icon('leave'), 'Your board', kbd('Esc'));
-    back.addEventListener('click', () => flow.viewBoard(null));
+    const leave = el('button', 'btn btn-secondary btn-sm viewing-back', icon('leave'), back, kbd('Esc'));
+    leave.addEventListener('click', () => flow.viewBoard(null));
     const items = [...(unworn === null ? [] : [ringChip(unworn, 'sm')]), ...p.items.map((id) => itemChip(id, 'sm'))];
     return [
       el('span', 'viewing-eyebrow', icon('viewer'), 'Viewing'),
@@ -33,7 +35,7 @@ export function renderViewingBar(bar: HTMLElement, flow: PlayFlow): void {
       ),
       items.length === 0 ? null : el('span', 'viewing-items', ...items),
       p.tongs > 0 ? el('span', 'viewing-tongs', tongsChip(p.tongs, 'sm')) : null,
-      back,
+      leave,
     ].filter((node): node is HTMLElement => node !== null);
   });
 }

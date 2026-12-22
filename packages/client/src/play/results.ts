@@ -1,6 +1,7 @@
 import { ITEMS, PLAYER, type UnitId } from '@lotr-tactics/sim';
 import type { RoundRecord } from '@lotr-tactics/server';
-import { coinValues, ordinal, type IncomeLine, type IncomeSource, type PlayFlow, type RoundChange, type RoundResults } from '../flow.js';
+import { coinValues } from '../coins.js';
+import { ordinal, type IncomeLine, type IncomeSource, type PlayFlow, type RoundChange, type RoundResults } from '../flow.js';
 import type { Victor } from '../fights.js';
 import { ROUND_NAMES } from '../hud.js';
 import { ROUND_ICONS, type IconName } from '../icons.js';

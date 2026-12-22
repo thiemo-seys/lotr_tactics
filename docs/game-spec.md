@@ -589,7 +589,7 @@ The planning view is the person's half of the board and their bench, from the sa
 
 - **Top bar:** on the left, HP; a count of the units waiting for a bench slot (7.2), whose tooltip names them; the streak, with an icon for wins and another for losses; and the One Ring's status for its holder. In the middle, the stage tracker. On the right, the Compendium's button in a game (12.12), the speaker (12.14) and Settings.
 - **Stage tracker:** the stage's rounds, each with its type's icon. Once its results have been shown, a round carries the person's result, a tick or a cross. The round on screen is larger, with its number and type. Hovering a round names its type and result.
-- **Settings:** three tabs, with Leave game under each in a game. **Sound** (12.14). **Display:** Arena and Ambience (`viewer-spec.md` section 3), and 30 fps. **Game:** Copy fight link, in the person's fight and its results; the fight viewer's link, out of a game; the Compendium's look; and, under Advanced, Free camera (`viewer-spec.md` section 3, Camera) and Performance stats (`viewer-spec.md` section 6), both off until turned on. The browser remembers every choice. Escape closes the panel, and does nothing else then.
+- **Settings:** three tabs, with Leave game under each in a game. **Sound** (12.14). **Display:** Arena and Ambience (`viewer-spec.md` section 3), and 30 fps. **Game:** Copy fight link, for the fight on screen and in the person's results; the fight viewer's link, out of a game; the Compendium's look; and, under Advanced, Free camera (`viewer-spec.md` section 3, Camera) and Performance stats (`viewer-spec.md` section 6), both off until turned on. The browser remembers every choice. Escape closes the panel, and does nothing else then.
 - **Copy fight link** copies a fight link for a bug report (`viewer-spec.md` section 6, Fight links), and says so. Without the clipboard, the browser shows the link to copy by hand.
 - **Bottom tiles,** above the shop bar, in planning and in fights: the level with its XP, and the board count, such as "3/4"; gold; and the timer, which drains with the match step's time and is marked in its last 5 seconds. In planning, while the board has room, the board count says how many more units fit, such as "+1 free", whether or not the bench can fill them.
 - **Ready:** in planning the timer is also the Ready button, with its key, Space. Once the person is Ready, it says how many others are still planning ("Waiting for 2").
@@ -623,7 +623,7 @@ On the left, every trait on the board on screen, the person's or the one they ar
 - **The breeding pits:** the Isengard row shows that board's player's stacks (`pitsStacks`, section 5), with the White Hand's icon so they don't read as a second count, whether or not Isengard is active. The tooltip says what they give now, or that they wait for the trait to be active. Through a fight step they show as its view gives them, since the fight was fought with them.
 - **Feeding the carry:** with Sage active, the tooltip names the unit the board's Sages would feed at the start of a fight, such as "Your Sages would feed your 1★ Lurtz.", or says there is none. It comes from the sim's `fedUnitOf`, with the Ring's bearer as planning shows it (`sim-spec.md` section 14). On another player's board it names theirs. In the fight it can change as units die.
 - **The prey:** on another player's board in planning, with their Nazgûl active, the tooltip names the person's unit they would hunt, or none (the sim's `preyOf`, `sim-spec.md` section 14). The One Ring equipping itself before the fights can change it.
-- **The trait highlight:** while a trait's line is hovered or focused, a sigil, a ring in the trait's colour with its icon, turns under each unit on screen that counts towards it, as the tracker counts them: on the board and bench on screen, and in a fight on the person's side and bench, never the other side, monsters or summons. It comes and goes at once, with no fade, so it keeps up with the pointer. Nothing else in the scene changes. Under reduced motion the sigil holds still. Each shop card with the trait gets a frame with the trait's badge, keeping a copy's gold border. The icons mean it doesn't rest on colour.
+- **The trait highlight:** while a trait's line is hovered or focused, a sigil, a ring in the trait's colour with its icon, turns under each unit on screen that counts towards it, as the tracker counts them: on the board and bench on screen, and in a fight on the near side and bench, never the other side, monsters or summons. It comes and goes at once, with no fade, so it keeps up with the pointer. Nothing else in the scene changes. Under reduced motion the sigil holds still. Each shop card with the trait gets a frame with the trait's badge, keeping a copy's gold border. The icons mean it doesn't rest on colour.
 
 ### 12.4 Tooltips
 
@@ -660,8 +660,14 @@ Items, the One Ring, Rings of Power, Gifts, traits, units, shop cards and button
 - **Other players' boards:** in a Council and in planning, clicking a player still in the game, or Enter on their row, shows their board and bench in place of the person's, live (`MatchView.players`, `server-spec.md` section 6).
   - Their units stand where they placed them, in their own perspective, with their items and the Ring. The trait tracker counts their board and crest Gifts, and names them.
   - A bar names them, with their HP, level, board count, gold, and items, Ring and Smith's Tongs not on a unit. Their row is marked, with an eye.
-  - Your board, Escape and the person's own row bring the person's board back. So do the fights and a Council's end, so each round starts on the person's own board.
+  - Your board, Escape and the person's own row bring the person's board back. So do the fights and a Council's end, so each round starts on the person's own board, and each fight step on their own fight.
   - Looking changes nothing in the game. The HUD and shop stay the person's and work as usual, but nothing can be dragged and a Gift offer waits until the person's board is back.
+- **Other players' fights:** in a fight step, clicking a player in one of the round's fights, or Enter on their row, shows it in place of the person's, from that player's side with their bench, at the moment it has reached. The person can switch at any time, also while their own fight plays.
+  - The bar and the marked row are as for boards. The trait tracker, the damage meter, hovered units, the fight's sounds and Copy fight link follow the fight on screen. Its banner names the player, under the bar.
+  - Your fight, Escape and the person's own row bring their fight back, at the moment it has reached or as it ended. So do the results, which open when they would have anyway.
+  - The person's own fight goes on unseen, and its sting still sounds as it ends. Watching sends the server nothing, so it changes neither the fights nor the step's length.
+  - A person who is out, or whose own fight isn't shown (12.10), can watch from the step's start to its end. The bar's button then says Stop watching. For a person who is out, the players list hides the outcomes until the step ends (12.9).
+  - A fight the page plays out differently from the server (`server-spec.md` section 10, The fights' check) isn't shown: the click is refused with the soft "no", and its players' tooltips say why.
 
 ### 12.7 Council
 
@@ -686,11 +692,11 @@ During planning with an offer, the board dims behind three cards. Each has a gem
 
 ### 12.9 Fights
 
-- **Playback:** the person's fight plays at 1× from start to end. Speeding up and skipping are the fight viewer's (`viewer-spec.md` section 6, Playback) and test mode's (12.18), not the game's. Other players' fights aren't shown.
+- **Playback:** the person's fight plays at 1× from start to end. Speeding up and skipping are the fight viewer's (`viewer-spec.md` section 6, Playback) and test mode's (12.18), not the game's. Other players' fights can be watched (12.6).
 - **The view:** the camera doesn't move. When the person is team B, the fight is drawn turned half round, so their side is near. Their bench and the shop bar stay (9.4). Their units have green health bars and their opponent's red (`viewer-spec.md` section 4).
 - **The end:** a banner shows Victory, Defeat or Draw. The fight stays on the board, its winners playing their victory and the other living units idling, until every fight of the round has ended (`server-spec.md` section 5.3), so the results open for everyone at once. It stays on through the results and the wait after them (`viewer-spec.md` section 5, Animation). One the next match step cuts short (`server-spec.md` section 10) stays as it was.
 - **The outcome stays hidden:** the game's view already has the fights' damage and streaks (`server-spec.md` section 5.1), and places those knocked out when the fight step ends. So until the results, the HUD and the players list show HP, streaks and places as they were planned, if the page saw the planning. Gold, level, XP, the shop, the bench and items are live, since the person can shop. The board count and the trait tracker count the person's side in the fight.
-- **Damage meter:** in the person's fight and its results, a drawer under the trait tracker with what their own units have dealt, taken, or healed and shielded (`viewer-spec.md` section 8).
+- **Damage meter:** in a fight on screen and in the person's results, a drawer under the trait tracker with what the units of the player whose side it is seen from have dealt, taken, or healed and shielded (`viewer-spec.md` section 8).
 
 ### 12.10 Results
 
@@ -723,7 +729,7 @@ The game's book of reference, a drawer on the right, over every screen. In a gam
 
 ### 12.13 Keys and colour
 
-- **Keys:** D rerolls and F buys XP, in planning and while the fights play. Space is Ready. 1, 2 and 3 take a Gift while the offer shows. B puts the Council or Gift offer away and brings it back. H opens and closes the Compendium, except while typing. Escape closes the Compendium, or else returns to the person's own board. Each key shows on its button or card, and the mouse can do the same (`design.md` section 1, Decisions over dexterity).
+- **Keys:** D rerolls and F buys XP, in planning and while the fights play. Space is Ready. 1, 2 and 3 take a Gift while the offer shows. B puts the Council or Gift offer away and brings it back. H opens and closes the Compendium, except while typing. Escape closes the Compendium, or else returns to the person's own board or fight. Each key shows on its button or card, and the mouse can do the same (`design.md` section 1, Decisions over dexterity).
 - **Never colour alone** (`viewer-spec.md` section 2): on this page, a refused drop gives its reason, the shop's odds mark changes with a triangle, the person's row and the board on screen have icons in the players list, a streak has its own icon, the trait highlight carries the trait's icon, and a lesson's mark is dashed, with the mentor's rune. A new state needs its cue before it ships.
 
 ### 12.14 Sound
