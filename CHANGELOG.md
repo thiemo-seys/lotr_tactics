@@ -195,6 +195,7 @@ What changes in the game for the people who play it: new content, changed rules 
 - **New** Fights show the new units' effects: the Olog-hai's chain dragging a unit to him, or reaching it and snapping back when it can't be moved; the mana Gríma drains as a pale chunk off the bar and a wisp flying to him; a broken circlet hanging over a unit in Despair; and a thread of light from each Sage to the unit it feeds, with the mana gained glowing on its bar, fainter and without the glow when the mana is wasted.
 
 - **New** An About link on the menu opens a panel saying the game is an unofficial, non-commercial fan project, not affiliated with or endorsed by the owners of The Lord of the Rings, with links to its source code, licence and credits.
+- **Fix** A unit that merged while the game was in a background tab shows its new model when you come back, rather than its old one until your board next changed.
 - **Fix** Shield Wall's and High Ground's sweep at the start of a fight lights only the row the Gift reaches, the front row or the back row, rather than the team's whole half.
 
 ### Sound and music

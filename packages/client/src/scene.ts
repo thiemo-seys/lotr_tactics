@@ -870,7 +870,6 @@ export class FightScene {
 
   private updateStarUps(seconds: number): void {
     const list = this.starUpList;
-    const showing = this.starUpShown;
     list.length = 0;
     for (const starUp of this.starUps.list) {
       let pieces = this.starUpPieces.get(starUp);
@@ -887,8 +886,9 @@ export class FightScene {
     if (this.starUpPieces.size > list.length) {
       for (const starUp of this.starUpPieces.keys()) if (this.starUps.of(starUp.id) !== starUp) this.starUpPieces.delete(starUp);
     }
-    if (!showing) return;
-    for (const view of this.planning.values()) if (view.starUp !== null && this.starUps.of(view.key) === undefined) this.endStarUp(view);
+    for (const view of this.planning.values()) {
+      if ((view.starUp !== null || view.star !== view.owned) && this.starUps.of(view.key) === undefined) this.endStarUp(view);
+    }
   }
 
   private showStarUp(view: UnitView, pieces: StarUpPieces): void {
