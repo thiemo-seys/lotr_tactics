@@ -15,6 +15,7 @@ Playable: whole games on the game server, against 7 bots or in lobbies of up to 
 - [`docs/viewer-spec.md`](docs/viewer-spec.md): spec for the fight viewer and how the game looks.
 - [`docs/game-spec.md`](docs/game-spec.md): implementation spec for the game around the fights: shop, economy, rounds, bots and the play page.
 - [`docs/server-spec.md`](docs/server-spec.md): spec for online play: lobbies, the match runner, the protocol and the server.
+- [`docs/data-spec.md`](docs/data-spec.md): spec for what a server stores about its games, and the owner's statistics.
 - [`docs/status.md`](docs/status.md): what is built, where each part is specified and its main files.
 - [`docs/glossary.md`](docs/glossary.md): the terms the design doc and the specs use, each with one meaning.
 - [`CHANGELOG.md`](CHANGELOG.md): what changes in the game for the people who play it, by version.
@@ -49,19 +50,29 @@ On a fresh Linux server (a Hetzner Cloud VPS with Ubuntu 24.04, for example):
    ```bash
    curl -fsSL https://get.docker.com | sh
    ```
-4. Get the code and name your domain:
+4. Get the code, name your domain, and choose the database's password and one of 12 characters or more for the statistics:
    ```bash
    git clone https://github.com/thiemo-seys/lotr_tactics.git && cd lotr_tactics
    git checkout "$(git tag --sort=-v:refname | head -1)"   # the newest release
-   echo "DOMAIN=tactics.example.com" > .env
+   cat > .env <<EOF
+   DOMAIN=tactics.example.com
+   POSTGRES_PASSWORD=$(openssl rand -hex 24)
+   STATS_PASSWORD=$(openssl rand -hex 12)
+   EOF
    ```
 5. Build and start it:
    ```bash
    docker compose up -d --build
    ```
-   The game is at `https://<your domain>/play.html`; the fight viewer is at `/`.
+   The game is at `https://<your domain>/play.html`; the fight viewer is at `/`, and the statistics at `/stats.html`, with any user name and the `STATS_PASSWORD` in `.env`.
 
-To update, run `git fetch --tags`, the same `git checkout`, and `docker compose up -d --build`. `main` calls itself the last release until the next one, so host tags only (`CHANGELOG.md`, Versions). Games live in memory, so a restart ends every game in progress. Pages left open from before reload themselves to the new build as they reconnect (`docs/server-spec.md` section 8).
+To update, run `git fetch --tags`, the same `git checkout`, and `docker compose up -d --build`. `main` calls itself the last release until the next one, so host tags only (`CHANGELOG.md`, Versions). Games live in memory, so a restart ends every game in progress. Pages left open from before reload themselves to the new build as they reconnect (`docs/server-spec.md` section 8). A server set up before 0.3.0 needs `POSTGRES_PASSWORD` in its `.env` first; without it, `docker compose` says so and leaves what is running alone.
+
+### The database
+
+`compose.yaml` runs Postgres in a container of its own, on a network only the game is on. What it keeps (`docs/data-spec.md`) is in the `database` volume, which stays through updates; `docker compose down -v` deletes it, and nothing backs it up yet. Games play on while it is down. Postgres takes `POSTGRES_PASSWORD` only when the volume is new, so a later change goes in with `docker compose exec database psql -U game -c '\password'` too, and it goes into a URL, so keep it to letters and digits. Leave `STATS_PASSWORD` out to have no statistics page.
+
+To collect data on your own machine, give the server a database: `DATABASE_URL=postgres://localhost/lotr STATS_PASSWORD=... pnpm dev`, after `createdb lotr`.
 
 The `Dockerfile` installs the pnpm that `package.json`'s `packageManager` names with npm, since Node 25 and later ship without Corepack, and runs Node itself as the container's main process, so `docker stop` reaches the server's SIGTERM handler. Caddy's certificates stay in the `caddy_data` volume across restarts, so Let's Encrypt's rate limits aren't hit. `pnpm-workspace.yaml` keeps esbuild's build script off: pnpm 11 and later fail an install on unreviewed build scripts, and esbuild's only checks its binary, which comes from its platform package anyway.
 

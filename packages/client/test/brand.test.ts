@@ -6,7 +6,7 @@ const read = (path: string) => readFileSync(new URL(path, import.meta.url), 'utf
 
 describe('brand', () => {
   it('leaves the pages naming the game only through brand.json', () => {
-    for (const page of ['../index.html', '../play.html']) {
+    for (const page of ['../index.html', '../play.html', '../privacy.html', '../stats.html']) {
       const html = read(page);
       expect(html, page).toContain('%GAME_NAME%');
       expect(html, page).not.toContain(BRAND.name);

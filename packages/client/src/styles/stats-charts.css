@@ -1,0 +1,251 @@
+.chart {
+  position: relative;
+  margin-top: 12px;
+}
+
+.columns {
+  display: flex;
+  height: 190px;
+}
+
+.column {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  align-items: center;
+  min-width: 0;
+}
+
+.column-plot {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  width: 100%;
+  min-height: 0;
+  padding: 20px 1px 0;
+  border-bottom: 1px solid #485664;
+}
+
+.column i {
+  flex: none;
+  width: 100%;
+  max-width: 24px;
+  background: var(--people);
+  border-radius: 4px 4px 0 0;
+}
+
+.column-plot:has(.column-value) i {
+  flex-shrink: 1;
+}
+
+.column:hover i,
+.heat:hover {
+  filter: brightness(1.25);
+}
+
+.column-value {
+  line-height: 18px;
+  color: var(--strong);
+}
+
+.column-label {
+  height: 34px;
+  padding-top: 4px;
+  font-size: 11px;
+  line-height: 14px;
+  color: var(--muted);
+  text-align: center;
+  white-space: nowrap;
+}
+
+.column:first-child .column-label {
+  align-self: flex-start;
+}
+
+.column:only-child .column-label {
+  align-self: center;
+}
+
+.columns-top {
+  position: absolute;
+  top: 0;
+  left: 0;
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.bars {
+  margin-top: 8px;
+}
+
+.bars th,
+.bars td {
+  border: 0;
+}
+
+.bars th {
+  width: 1%;
+  padding-left: 0;
+}
+
+.bar-cell {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.bar {
+  flex: 1;
+  height: 12px;
+}
+
+.bar-value {
+  min-width: 40px;
+  color: var(--strong);
+}
+
+.heatmap {
+  margin-top: 8px;
+  border-spacing: 2px;
+}
+
+.heatmap th,
+.heatmap td {
+  padding: 0;
+  border: 0;
+}
+
+.heatmap tbody th {
+  padding-right: 8px;
+  color: var(--muted);
+}
+
+.heatmap thead th {
+  font-size: 11px;
+  font-weight: 400;
+  text-align: center;
+}
+
+.heatmap .heat {
+  width: 4%;
+  min-width: 15px;
+  height: 22px;
+  font-size: 11px;
+  color: #ffffff;
+  text-align: center;
+  background: #1f2733;
+  border-radius: 3px;
+}
+
+.heatmap .heat-1 {
+  background: #1757ac;
+}
+
+.heatmap .heat-2 {
+  background: #2370cd;
+}
+
+.heatmap .heat-3 {
+  color: #0b0b0b;
+  background: #338ced;
+}
+
+.heatmap .heat-4 {
+  color: #0b0b0b;
+  background: #6aabf1;
+}
+
+.heatmap .heat-5 {
+  color: #0b0b0b;
+  background: #b6d5f8;
+}
+
+.lines {
+  display: block;
+  width: 100%;
+  max-width: 560px;
+}
+
+.lines .grid {
+  stroke: var(--line);
+  stroke-width: 1;
+}
+
+.lines text {
+  font-size: 10px;
+  fill: var(--muted);
+}
+
+.lines .end {
+  font-size: 11px;
+  font-weight: 600;
+  fill: var(--text);
+}
+
+.line {
+  fill: none;
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.line.people {
+  stroke: var(--people);
+}
+
+.line.bots {
+  stroke: var(--bots);
+  stroke-dasharray: 1 5;
+}
+
+.dot {
+  stroke: var(--surface);
+  stroke-width: 2;
+}
+
+.dot.people {
+  fill: var(--people);
+}
+
+.dot.bots {
+  fill: var(--bots);
+}
+
+.hit {
+  fill: transparent;
+}
+
+.hit:hover {
+  fill: rgba(255, 255, 255, 0.05);
+}
+
+.as-table {
+  margin-top: 8px;
+  color: var(--muted);
+}
+
+.as-table summary {
+  cursor: pointer;
+}
+
+.as-table .table-scroll {
+  max-height: 260px;
+  overflow-y: auto;
+}
+
+.chart-tip {
+  position: fixed;
+  z-index: 10;
+  padding: 6px 10px;
+  color: var(--muted);
+  pointer-events: none;
+  background: #2b3647;
+  border-radius: 6px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.5);
+}
+
+.chart-tip b {
+  color: var(--strong);
+}

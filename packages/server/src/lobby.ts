@@ -3,6 +3,7 @@ import { LOBBY } from './config.js';
 import type { Host } from './host.js';
 import type { Logger } from './log.js';
 import { Match, type TestStart } from './match.js';
+import { gameKind, type GameEnd, type GameLabel, type PlayedGame } from './played-game.js';
 import type { LobbyView, OpenLobby, SeatView, ServerMessage } from './protocol.js';
 import { matchReport, type GameReport } from './report.js';
 
@@ -25,6 +26,7 @@ function fail(reason: string): ActionResult {
 export interface LobbySetup {
   readonly testStart?: TestStart;
   readonly firstGame?: boolean;
+  readonly chosenSeed?: boolean;
 }
 
 export const FIRST_GAME_ALONE = 'That game is for one person.';
@@ -40,6 +42,7 @@ export class Lobby {
   private open = false;
   private match: Match | null = null;
   idleSince: number | null = null;
+  private kept = false;
 
   constructor(
     readonly code: string,
@@ -51,6 +54,18 @@ export class Lobby {
 
   get firstGame(): boolean {
     return this.setup.firstGame === true;
+  }
+
+  get practice(): boolean {
+    return this.setup.testStart !== undefined || this.setup.chosenSeed === true;
+  }
+
+  get game(): GameLabel | null {
+    return this.match === null ? null : { kind: gameKind(this.people, this.firstGame), practice: this.practice };
+  }
+
+  private get people(): number {
+    return this.match?.record().people.filter((person) => person).length ?? 0;
   }
 
   get started(): boolean {
@@ -167,6 +182,21 @@ export class Lobby {
     return matchReport(this.match, { version, lobby: this.code, error });
   }
 
+  keep(end: GameEnd, server: { readonly version: string; readonly build: string }): PlayedGame | null {
+    if (this.match === null || this.kept) return null;
+    this.kept = true;
+    return {
+      id: this.host.token(),
+      ...server,
+      ...this.game!,
+      end: this.over ? 'finished' : end,
+      people: this.people,
+      seconds: this.match.seconds,
+      summary: this.match.summary(),
+      record: this.match.record(),
+    };
+  }
+
   close(reason: string): Client[] {
     const clients: Client[] = [];
     for (const member of this.members) {
@@ -185,7 +215,7 @@ export class Lobby {
       if (this.started) return { kind: 'bot', name: `Bot ${++bots}`, connected: false };
       return { kind: 'empty', name: '', connected: false };
     });
-    return { code: this.code, host: this.hostSeat, started: this.started, open: this.open, seats };
+    return { code: this.code, host: this.hostSeat, started: this.started, open: this.open, practice: this.practice, seats };
   }
 
   private broadcast(): void {

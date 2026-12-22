@@ -1,0 +1,36 @@
+import type { GameSummary, SeatSummary } from './chronicle.js';
+import type { MatchRecord } from './match.js';
+
+export const GAME_KINDS = ['friends', 'bots', 'first'] as const;
+export type GameKind = (typeof GAME_KINDS)[number];
+
+export type GameEnd = 'finished' | 'empty' | 'idle' | 'error' | 'stopped';
+
+export interface GameLabel {
+  readonly kind: GameKind;
+  readonly practice: boolean;
+}
+
+export interface PlayedGame extends GameLabel {
+  readonly id: string;
+  readonly version: string;
+  readonly build: string;
+  readonly end: GameEnd;
+  readonly people: number;
+  readonly seconds: number;
+  readonly summary: GameSummary;
+  readonly record: MatchRecord;
+}
+
+export function gameKind(people: number, firstGame: boolean): GameKind {
+  if (firstGame) return 'first';
+  return people > 1 ? 'friends' : 'bots';
+}
+
+export function playedToTheEnd(seat: Pick<SeatSummary, 'person' | 'place' | 'left'>): boolean {
+  return seat.person && seat.place !== null && seat.left === null;
+}
+
+export function abandoned(end: GameEnd, seats: readonly Pick<SeatSummary, 'person' | 'place' | 'left'>[]): boolean {
+  return (end === 'empty' || end === 'idle') && !seats.some(playedToTheEnd);
+}

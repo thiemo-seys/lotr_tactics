@@ -4,7 +4,7 @@ import tseslint from 'typescript-eslint';
 
 const ALLOWED_MATH = ['floor', 'ceil', 'round', 'trunc', 'min', 'max', 'abs', 'sqrt', 'imul'];
 const WHY = 'the sim must be deterministic (docs/sim-spec.md section 4)';
-const BROWSER_SAFE = 'the client imports it too; only server.ts and main.ts may use Node (docs/server-spec.md section 3)';
+const BROWSER_SAFE = 'the client imports it too; only server.ts, main.ts and node/ may use Node (docs/server-spec.md section 3)';
 
 const NO_COMMENTS = 'No comments: say what the code does with names and helpers, and write why in the docs (CLAUDE.md, Conventions).';
 const noComments = {
@@ -30,6 +30,12 @@ const DOM_MODULES = [
   'play.ts',
   'audio.ts',
   'connection.ts',
+  'stats/page.ts',
+  'stats/parts.ts',
+  'stats/tables.ts',
+  'stats/how-they-play.ts',
+  'stats/how-they-use.ts',
+  'stats/how-well-it-runs.ts',
   'ui/**',
   'play/**',
 ];
@@ -88,11 +94,11 @@ export default defineConfig(
   },
   {
     files: ['packages/server/src/**/*.ts'],
-    ignores: ['packages/server/src/server.ts', 'packages/server/src/main.ts'],
+    ignores: ['packages/server/src/server.ts', 'packages/server/src/main.ts', 'packages/server/src/node/**'],
     rules: {
       'no-restricted-imports': [
         'error',
-        { patterns: [{ group: ['node:*', 'ws', 'fs', 'path', 'http', 'https', 'crypto', 'url', 'os'], message: `No Node modules: ${BROWSER_SAFE}.` }] },
+        { patterns: [{ group: ['node:*', 'ws', 'pg', 'fs', 'path', 'http', 'https', 'crypto', 'url', 'os'], message: `No Node modules: ${BROWSER_SAFE}.` }] },
       ],
       'no-restricted-globals': [
         'error',

@@ -91,13 +91,13 @@ function buildFile(build: string): Plugin {
     plugins: [securityHeadersPlugin(), fileList('virtual:models', 'models'), fileList('virtual:portraits', 'portraits'), fileList('virtual:music', 'music'), buildFile(build)],
     define: { __APP_VERSION__: JSON.stringify(VERSION), __BUILD_ID__: JSON.stringify(build), __ASSET_VERSIONS__: JSON.stringify(command === 'build' ? assetVersions() : {}), ...BRAND_ENV },
     server: {
-      proxy: { '/ws': { target: 'ws://localhost:8080', ws: true }, '/report': { target: 'http://localhost:8080' } },
+      proxy: { '/ws': { target: 'ws://localhost:8080', ws: true }, '/report': { target: 'http://localhost:8080' }, '/api': { target: 'http://localhost:8080' } },
     },
     build: {
       chunkSizeWarningLimit: 800,
       license: { fileName: 'licenses.md' },
       rolldownOptions: {
-        input: { viewer: 'index.html', play: 'play.html' },
+        input: { viewer: 'index.html', play: 'play.html', privacy: 'privacy.html', stats: 'stats.html' },
         output: { codeSplitting: { groups: [{ name: 'three', test: /[\\/]node_modules[\\/]three[\\/]/ }] } },
       },
     },

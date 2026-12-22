@@ -29,6 +29,7 @@ import { ShopBar } from './play/shop-bar.js';
 import { renderPlayers, renderTraits } from './play/side-panels.js';
 import { traitHighlight } from './play/trait-highlight.js';
 import { renderViewingBar } from './play/viewing-bar.js';
+import { pageCounts } from './play/page-counts.js';
 import { rememberName } from './play/player-name.js';
 import { pageReport, type PageInfo, type PageReport } from './report.js';
 import { FightScene } from './scene.js';
@@ -99,6 +100,7 @@ const perf = new PerfPanel(document.querySelector('main')!, scene, frameCap, {
   net: () => connection,
 });
 perfSwitch(element('perf-stats'), perf);
+const counts = pageCounts(frameCap);
 const images = preloadImages(imageLoadOrder());
 const loadProgress = () => addProgress(scene.loadProgress(), images());
 const loadingGate = new LoadingGate();
@@ -117,7 +119,10 @@ const flow = new PlayFlow({
   noFight: () => scene.showPlanning(flow.me(), true, flow.planningRing()),
   menu: backToMenu,
   joinable: (code) => history.replaceState(null, '', botsGame ? location.pathname : `#lobby=${code}`),
-  mismatch: (mismatch) => console.error(`Round ${mismatch.stage}-${mismatch.round}: this page's replay of the fight doesn't match the server's result.`, { ...PAGE_VERSIONS, ...mismatch }),
+  mismatch: (mismatch) => {
+    counts.add('fight-mismatch');
+    console.error(`Round ${mismatch.stage}-${mismatch.round}: this page's replay of the fight doesn't match the server's result.`, { ...PAGE_VERSIONS, ...mismatch });
+  },
 });
 const hud = new HudBar(flow);
 const shop = new ShopBar(flow, (item, event) => drag.startItem(item, event), () => {
@@ -264,6 +269,7 @@ requestAnimationFrame(function frame(now) {
   loading = (pendingBots !== false || flow.inGame) && !loadingGate.passes(loadProgress(), elapsed);
   if (!loading && pendingBots !== false) startBots(pendingBots);
   loadingScreen.render(loading ? loadProgress() : null);
+  counts.frame(now, loading, flow);
   if (test.on && flow.show.kind === 'fight') flow.show.playback.speed = test.speed;
   flow.update(seconds, now);
   for (const name of soundWatch.hear(hearing(now))) cue(name);

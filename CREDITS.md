@@ -33,10 +33,11 @@ Installed in the server's image (`Dockerfile`) as its production dependencies.
 | Library | Version | Copyright | Licence |
 |---|---|---|---|
 | [ws](https://github.com/websockets/ws) | 8.22.0 | Einar Otto Stangvik and contributors | MIT |
+| [node-postgres](https://node-postgres.com) (`pg`), with its packages `pg-pool`, `pg-protocol`, `pg-types` and the like | 8.23.1 | Brian Carlson and contributors | MIT, and ISC for some of what it uses |
 | [tsx](https://tsx.hirok.io), which runs the server's TypeScript | 4.23.15 | Hiroki Osame | MIT |
 | [esbuild](https://esbuild.github.io), which tsx uses, with its binary for the platform (`@esbuild/linux-x64` and the like) | 0.28.2 | Evan Wallace | MIT |
 
-The image is built on the official `node:26-slim` image: Node.js (MIT, with the licences of what it bundles in its `LICENSE`) on Debian, whose packages keep their own licences. `compose.yaml` runs Caddy from the official `caddy:2` image (Apache 2.0) in front of it; Caddy isn't part of this repository.
+The image is built on the official `node:26-slim` image: Node.js (MIT, with the licences of what it bundles in its `LICENSE`) on Debian, whose packages keep their own licences. `compose.yaml` runs Caddy from the official `caddy:2` image (Apache 2.0) in front of it, and Postgres from the official `postgres:17` image (PostgreSQL Licence) beside it; neither is part of this repository.
 
 ## Music
 
@@ -75,4 +76,4 @@ Made for the game by its own scripts or by hand, and covered by `LICENSE` as far
 
 ## Tools
 
-Used to build, test or make files, and not shipped: [TypeScript](https://www.typescriptlang.org) (Apache 2.0), [Vite](https://vite.dev) and Rolldown (MIT), [Vitest](https://vitest.dev) (MIT), [ESLint](https://eslint.org) and typescript-eslint (MIT), [pnpm](https://pnpm.io) (MIT), Blender, [xatlas](https://github.com/jpcy/xatlas) and its [Python bindings](https://github.com/mworchel/xatlas-python) (both MIT, for the Aragorn study's textured models in `packages/client/art/aragorn-study/`), FluidSynth, FFmpeg, and Playwright with Chromium, each under its own licence.
+Used to build, test or make files, and not shipped: [TypeScript](https://www.typescriptlang.org) (Apache 2.0), [Vite](https://vite.dev) and Rolldown (MIT), [Vitest](https://vitest.dev) (MIT), [PGlite](https://pglite.dev) (Apache 2.0 and the PostgreSQL Licence), [ESLint](https://eslint.org) and typescript-eslint (MIT), [pnpm](https://pnpm.io) (MIT), Blender, [xatlas](https://github.com/jpcy/xatlas) and its [Python bindings](https://github.com/mworchel/xatlas-python) (both MIT, for the Aragorn study's textured models in `packages/client/art/aragorn-study/`), FluidSynth, FFmpeg, and Playwright with Chromium, each under its own licence.
