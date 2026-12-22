@@ -3,7 +3,8 @@ import { TICKS_PER_SECOND, simulateCombat, type CombatEvent, type CombatInput, t
 import { describe, expect, it } from 'vitest';
 import { allFoughtAt, yourFight, yourTeam } from '../src/fights.js';
 import { coinValues } from '../src/coins.js';
-import { PlayFlow, forgedFor, ordinal, outcomeText, roundChange, standings, type FlowHooks, type RoundChange } from '../src/flow.js';
+import { PlayFlow, ordinal, outcomeText, standings, type FlowHooks } from '../src/flow.js';
+import { forgedFor, roundChange, type RoundChange } from '../src/round-change.js';
 import type { ReplayMismatch } from '../src/replay.js';
 import { skip } from '../src/test-mode.js';
 import { traitRows } from '../src/traits.js';
@@ -112,7 +113,7 @@ describe('the play flow', () => {
     ]);
   });
 
-  it('goes straight to the results of a round with no fight of yours, as when only your ghost fought', () => {
+  it('shows no results for a round with no fight of yours, as when only your ghost fought', () => {
     const { flow, calls } = recorded();
     const fight = (kind: FightRecord['kind'], home: number, away: number | null): FightRecord => ({
       kind,
@@ -123,8 +124,8 @@ describe('the play flow', () => {
     });
     const round: RoundRecord = { stage: 2, round: 1, fights: [fight('pvp', 1, 2), fight('ghost', 3, 0)], damage: [], gold: [], eliminated: [], places: [], forged: [] };
     flow.receive({ type: 'round', round }, 5000);
-    expect(flow.show).toEqual({ kind: 'results', round, until: 5000 + TIMERS.results * 1000 });
-    expect(calls.fights).toEqual([]);
+    expect(flow.show).toEqual({ kind: 'waiting', round });
+    expect([calls.fights, calls.sent]).toEqual([[], []]);
   });
 
   it('plays a game against bots: your fight from your side, then the results, then Ready once while still in', async () => {
@@ -202,7 +203,7 @@ describe('the play flow', () => {
       } else if (show.kind === 'results') {
         const results = flow.results(show.round, false);
         expect([results.stage, results.round]).toEqual([show.round.stage, show.round.round]);
-        expect(['Victory', 'Defeat', 'Draw', 'No fight']).toContain(results.outcome);
+        expect(['Victory', 'Defeat', 'Draw']).toContain(results.outcome);
         expect(results.victor !== null).toBe(results.outcome === 'Defeat');
         expect(results.taken).toBe(show.round.damage.find((d) => d.seat === 0)?.amount ?? 0);
         expect(results.change.hp.before - results.change.hp.after).toBe(flow.me().hp > 0 ? results.taken : results.change.hp.before);
@@ -567,11 +568,10 @@ describe('round results', () => {
     expect(flow.results({ ...round, eliminated: [2, 1, 4], places: [6, 7, 8] }, false).knockedOut).toBe(7);
   });
 
-  it('say when there was no fight of yours, and wait only while you are in', () => {
-    const round: RoundRecord = { stage: 3, round: 2, fights: [fight(2, 3, 'draw')], damage: [], gold: [], eliminated: [], places: [], forged: [] };
-    expect(inGame([null, null, null, null]).results(round, true)).toMatchObject({ outcome: 'No fight', taken: 0, knockedOut: null, waiting: true, victor: null });
+  it('give no victor for a draw or a win, and wait only while you are in', () => {
+    const round: RoundRecord = { stage: 3, round: 2, fights: [fight(1, 3, 'draw')], damage: [], gold: [], eliminated: [], places: [], forged: [] };
+    expect(inGame([null, null, null, null]).results(round, true)).toMatchObject({ outcome: 'Draw', taken: 0, knockedOut: null, waiting: true, victor: null });
     expect(inGame([null, 4, null, null], 4).results(round, true).waiting).toBe(false);
-    expect(inGame([null, null, null, null]).results({ ...round, fights: [fight(1, 3, 'draw')] }, false)).toMatchObject({ outcome: 'Draw', victor: null });
     expect(inGame([null, null, null, null]).results({ ...round, fights: [fight(1, 3, 'A')] }, false)).toMatchObject({ outcome: 'Victory', victor: null });
   });
 });
