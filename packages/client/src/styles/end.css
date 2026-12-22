@@ -1,6 +1,6 @@
 @import './end-fellowship.css';
 
-#result.over {
+:is(#result, #past-game).over {
   position: fixed;
   inset: 0;
   z-index: calc(var(--z-overlay) + 5);
@@ -19,42 +19,42 @@
   transform: none;
 }
 
-#result.over::before {
+:is(#result, #past-game).over::before {
   display: none;
 }
 
-#result.over.single {
+:is(#result, #past-game).over.single {
   grid-template-columns: minmax(0, 600px);
 }
 
 @media (min-width: 1880px) and (min-height: 1040px) {
-  #result.over {
+  :is(#result, #past-game).over {
     zoom: 1.25;
   }
 }
 
 @media (min-width: 2400px) and (min-height: 1320px) {
-  #result.over {
+  :is(#result, #past-game).over {
     zoom: 1.5;
   }
 }
 
-#result.over .medal-gold,
-#result.over :is(.place, .place-big).medal-gold {
+:is(#result, #past-game).over .medal-gold,
+:is(#result, #past-game).over :is(.place, .place-big).medal-gold {
   color: var(--gold-bright);
 }
 
-#result.over .medal-silver,
-#result.over :is(.place, .place-big).medal-silver {
+:is(#result, #past-game).over .medal-silver,
+:is(#result, #past-game).over :is(.place, .place-big).medal-silver {
   color: var(--silver);
 }
 
-#result.over .medal-bronze,
-#result.over :is(.place, .place-big).medal-bronze {
+:is(#result, #past-game).over .medal-bronze,
+:is(#result, #past-game).over :is(.place, .place-big).medal-bronze {
   color: var(--bronze);
 }
 
-#result.over .over-standings {
+:is(#result, #past-game).over .over-standings {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -63,17 +63,17 @@
   text-align: center;
 }
 
-#result.over.single .over-standings {
+:is(#result, #past-game).over.single .over-standings {
   padding-right: 0;
 }
 
-#result.over .eyebrow {
+:is(#result, #past-game).over .eyebrow {
   justify-content: center;
   font-size: 12px;
   letter-spacing: 0.18em;
 }
 
-#result.over .place-big {
+:is(#result, #past-game).over .place-big {
   display: flex;
   gap: 12px;
   align-items: center;
@@ -83,29 +83,29 @@
   color: var(--text-strong);
 }
 
-#result.over .place-big .icon {
+:is(#result, #past-game).over .place-big .icon {
   width: 38px;
   height: 38px;
 }
 
-#result.over .place-big.medal-gold {
+:is(#result, #past-game).over .place-big.medal-gold {
   filter: drop-shadow(0 0 16px rgba(243, 210, 122, 0.45));
 }
 
-#result.over .over-title {
+:is(#result, #past-game).over .over-title {
   justify-content: center;
   margin-top: 6px;
   font-size: 20px;
   color: var(--gold-bright);
 }
 
-#result.over .beaten-by {
+:is(#result, #past-game).over .beaten-by {
   margin: 6px 0 0;
   font-size: 14px;
   color: var(--text-muted);
 }
 
-#result.over .podium {
+:is(#result, #past-game).over .podium {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 180px));
   gap: 10px;
@@ -117,18 +117,18 @@
   list-style: none;
 }
 
-#result.over .podium:has(> :only-child) {
+:is(#result, #past-game).over .podium:has(> :only-child) {
   grid-template-columns: minmax(0, 180px);
 }
 
-#result.over .step {
+:is(#result, #past-game).over .step {
   display: flex;
   flex-direction: column;
   align-items: center;
   min-width: 0;
 }
 
-#result.over .face {
+:is(#result, #past-game).over .face {
   position: relative;
   z-index: 1;
   display: grid;
@@ -140,38 +140,38 @@
   border-radius: 50%;
 }
 
-#result.over .face img {
+:is(#result, #past-game).over .face img {
   width: 100%;
   height: 100%;
   object-fit: cover;
   object-position: 50% 20%;
 }
 
-#result.over .face .icon {
+:is(#result, #past-game).over .face .icon {
   width: 55%;
   height: 55%;
 }
 
-#result.over .step .face {
+:is(#result, #past-game).over .step .face {
   width: 64px;
   height: 64px;
   margin-bottom: -14px;
   border: 3px solid var(--border-strong);
 }
 
-#result.over .step.rank-1 .face {
+:is(#result, #past-game).over .step.rank-1 .face {
   border-color: var(--gold-bright);
 }
 
-#result.over .step.rank-2 .face {
+:is(#result, #past-game).over .step.rank-2 .face {
   border-color: var(--silver);
 }
 
-#result.over .step.rank-3 .face {
+:is(#result, #past-game).over .step.rank-3 .face {
   border-color: var(--bronze);
 }
 
-#result.over .plinth {
+:is(#result, #past-game).over .plinth {
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
@@ -185,34 +185,34 @@
   border-radius: 10px 10px 0 0;
 }
 
-#result.over .step.rank-1 .plinth {
+:is(#result, #past-game).over .step.rank-1 .plinth {
   height: 140px;
   background: linear-gradient(180deg, #3a3020, #1e1a12);
   border-color: var(--gold-deep);
 }
 
-#result.over .step.rank-2 .plinth {
+:is(#result, #past-game).over .step.rank-2 .plinth {
   height: 116px;
   background: linear-gradient(180deg, #2b3240, var(--surface-2));
   border-color: #6b7688;
 }
 
-#result.over .step.rank-3 .plinth {
+:is(#result, #past-game).over .step.rank-3 .plinth {
   height: 100px;
   background: linear-gradient(180deg, #33261e, #1c1714);
   border-color: #7a5236;
 }
 
-#result.over .place {
+:is(#result, #past-game).over .place {
   font: 700 13px/1 var(--font-display);
   color: var(--text-dim);
 }
 
-#result.over .step .place {
+:is(#result, #past-game).over .step .place {
   font: 900 24px/1.2 var(--font-display);
 }
 
-#result.over .place.still-in {
+:is(#result, #past-game).over .place.still-in {
   display: inline-flex;
   white-space: nowrap;
   gap: 4px;
@@ -220,17 +220,17 @@
   font: 600 13px/1 var(--font-body);
 }
 
-#result.over .step .place.still-in {
+:is(#result, #past-game).over .step .place.still-in {
   margin: 4px 0 3px;
 }
 
-#result.over .place.still-in .icon {
+:is(#result, #past-game).over .place.still-in .icon {
   width: 14px;
   height: 14px;
   color: #f0716b;
 }
 
-#result.over .who {
+:is(#result, #past-game).over .who {
   display: inline-flex;
   gap: 6px;
   align-items: center;
@@ -240,13 +240,13 @@
   color: var(--text-strong);
 }
 
-#result.over .who .name {
+:is(#result, #past-game).over .who .name {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-#result.over .you-tag {
+:is(#result, #past-game).over .you-tag {
   flex: none;
   padding: 2px 5px;
   font: 700 10px/1.2 var(--font-body);
@@ -257,24 +257,24 @@
   border-radius: 4px;
 }
 
-#result.over .bot-tag {
+:is(#result, #past-game).over .bot-tag {
   flex: none;
   font-size: 11px;
   font-weight: 400;
   color: var(--text-dim);
 }
 
-#result.over .traits {
+:is(#result, #past-game).over .traits {
   margin-top: 3px;
   font-size: 12px;
   color: var(--text-muted);
 }
 
-#result.over .trait-count {
+:is(#result, #past-game).over .trait-count {
   white-space: nowrap;
 }
 
-#result.over .places {
+:is(#result, #past-game).over .places {
   box-sizing: border-box;
   width: 100%;
   padding: 6px 12px;
@@ -285,7 +285,7 @@
   border-radius: 0 0 10px 10px;
 }
 
-#result.over .places li {
+:is(#result, #past-game).over .places li {
   display: grid;
   grid-template-columns: minmax(32px, max-content) 24px minmax(0, 1fr) auto;
   gap: 10px;
@@ -294,26 +294,26 @@
   text-align: left;
 }
 
-#result.over .places li + li {
+:is(#result, #past-game).over .places li + li {
   border-top: 1px solid var(--surface-3);
 }
 
-#result.over .places .face {
+:is(#result, #past-game).over .places .face {
   width: 24px;
   height: 24px;
 }
 
-#result.over .places .who {
+:is(#result, #past-game).over .places .who {
   font-size: 13px;
   font-weight: 500;
   color: var(--text);
 }
 
-#result.over .places .traits {
+:is(#result, #past-game).over .places .traits {
   margin: 0;
   color: var(--text-dim);
 }
 
-#result.over :is(.places li, .step).you .who {
+:is(#result, #past-game).over :is(.places li, .step).you .who {
   font-weight: 700;
 }

@@ -33,6 +33,10 @@ export function playedToTheEnd(seat: Pick<SeatSummary, 'person' | 'place' | 'lef
   return seat.person && seat.place !== null && seat.left === null;
 }
 
+export function leftEarly({ place, left, disconnects, rejoins }: Pick<SeatSummary, 'place' | 'left' | 'disconnects' | 'rejoins'>): boolean {
+  return left !== null && (place === null || disconnects === rejoins);
+}
+
 export function abandoned(end: GameEnd, seats: readonly Pick<SeatSummary, 'person' | 'place' | 'left'>[]): boolean {
   return (end === 'empty' || end === 'idle') && !seats.some(playedToTheEnd);
 }

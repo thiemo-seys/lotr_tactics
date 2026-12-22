@@ -1,12 +1,15 @@
-import { ITEMS, TRAITS, UNITS, type OwnedUnit } from '@lotr-tactics/sim';
+import type { PastGame, PastSeat } from '@lotr-tactics/server';
+import { GIFTS, UNITS, type OwnedUnit } from '@lotr-tactics/sim';
 import { endPlayers, mvpIndex, podiumOrder, podiumStep, type EndPlayer, type EndTrait, type LastBoards, type LastFight, type Mvp } from '../end.js';
 import { ordinal, type PlayFlow } from '../flow.js';
 import type { KeepOffer } from '../keep-game.js';
 import { plural } from '../hud.js';
-import { TRAIT_ICONS } from '../icons.js';
+import { GIFT_TIER_ICONS, TRAIT_ICONS } from '../icons.js';
+import { giftName, isGift, isItem, isTrait, isUnit, itemName, traitName, unitCost, unitName } from '../past-content.js';
+import { outcomeLabel, pastGameWords, pastPlayer } from '../past-game.js';
 import { medal } from '../players.js';
 import { portraitUrl } from '../portraits.js';
-import { ownedUnitTip, traitTip } from '../tips.js';
+import { giftTip, ownedUnitTip, traitTip } from '../tips.js';
 import { el, icon, rebuild } from '../ui/dom.js';
 import { setTip } from '../ui/tooltip.js';
 
@@ -30,31 +33,46 @@ export function renderOver(panel: HTMLElement, flow: PlayFlow, alone: boolean, b
     const shown = mine.units.length > 0;
     panel.className = `panel over${placement === 1 ? ' won' : ''}${shown ? '' : ' single'}`;
     const who = (p: EndPlayer) => ({ name: flow.seatName(p.seat), you: p.seat === flow.you, bot: seats?.[p.seat]?.kind === 'bot' });
-    const head = { placement, finished, round, beatenBy: beaten === null ? null : flow.seatName(beaten) };
+    const eyebrow = finished ? 'The game is over' : 'The game goes on without you';
+    const beatenBy = beaten === null ? null : `Beaten by ${flow.seatName(beaten)} in the final fight`;
+    const head = { placement, title: `${ordinal(placement)} of ${players.length}`, eyebrow: round === null ? eyebrow : `${eyebrow} · ${round}`, line: beatenBy };
     const buttons = actionsView(alone, actions);
     const kept = keepView(keep, actions.keep);
     return shown ? [standingsView(players, head, who, kept), fellowship(mine, last.mvp(), buttons)] : [standingsView(players, head, who, kept, buttons)];
   });
 }
 
-type Who = (p: EndPlayer) => { name: string; you: boolean; bot: boolean };
+export function renderPastGame(panel: HTMLElement, game: PastGame, back: () => void): void {
+  const mine = game.seats.find((seat) => seat.you)!;
+  const seats = new Map(game.seats.map((seat) => [seat.seat, seat]));
+  const who = (p: EndPlayer) => {
+    const seat = seats.get(p.seat)!;
+    return { name: seat.name, you: seat.you, bot: seat.kind === 'bot', ...(seat.place === null ? { without: outcomeLabel(seat) } : {}) };
+  };
+  const title = mine.place === null ? outcomeLabel(mine) : `${ordinal(mine.place)} of ${game.seats.length}`;
+  const head = { placement: mine.place, title, eyebrow: pastGameWords(game), line: null };
+  const button = el('button', 'btn btn-primary', 'Back');
+  button.addEventListener('click', back);
+  panel.replaceChildren(standingsView(game.seats.map(pastPlayer), head, who, null), fellowship(pastPlayer(mine), null, el('div', 'actions', button), pastGifts(mine)));
+}
+
+type Who = (p: EndPlayer) => { name: string; you: boolean; bot: boolean; without?: string };
 
 interface Head {
-  readonly placement: number;
-  readonly finished: boolean;
-  readonly round: string | null;
-  readonly beatenBy: string | null;
+  readonly placement: number | null;
+  readonly title: string;
+  readonly eyebrow: string;
+  readonly line: string | null;
 }
 
 function standingsView(players: readonly EndPlayer[], head: Head, who: Who, kept: HTMLElement | null, buttons: HTMLElement | null = null): HTMLElement {
-  const prize = medal(head.placement);
-  const eyebrow = head.finished ? 'The game is over' : 'The game goes on without you';
+  const prize = head.placement === null ? null : medal(head.placement);
   return el(
     'div',
     'over-standings',
-    el('p', 'eyebrow', head.round === null ? eyebrow : `${eyebrow} · ${head.round}`),
-    el('div', `place-big${prize === null ? '' : ` medal-${prize}`}`, prize === null ? null : icon(head.placement === 1 ? 'trophy' : 'medal'), `${ordinal(head.placement)} of ${players.length}`),
-    head.placement === 1 ? el('h2', 'over-title', 'You win!') : head.beatenBy === null ? null : el('p', 'beaten-by', `Beaten by ${head.beatenBy} in the final fight`),
+    el('p', 'eyebrow', head.eyebrow),
+    el('div', `place-big${prize === null ? '' : ` medal-${prize}`}`, prize === null ? null : icon(head.placement === 1 ? 'trophy' : 'medal'), head.title),
+    head.placement === 1 ? el('h2', 'over-title', 'You win!') : head.line === null ? null : el('p', 'beaten-by', head.line),
     el('ol', 'podium', ...podiumOrder(players.slice(0, 3)).map((p) => step(p, who(p)))),
     players.length > 3 ? el('ol', 'places', ...players.slice(3).map((p) => placeRow(p, who(p)))) : null,
     kept,
@@ -62,7 +80,8 @@ function standingsView(players: readonly EndPlayer[], head: Head, who: Who, kept
   );
 }
 
-function placeLabel(p: EndPlayer): HTMLElement {
+function placeLabel(p: EndPlayer, who: ReturnType<Who>): HTMLElement {
+  if (who.without !== undefined) return el('span', 'place still-in', who.without);
   if (p.placement === null) return el('span', 'place still-in', icon('hp'), plural(p.hp, 'HP', 'HP'));
   const m = medal(p.placement);
   return el('span', `place${m === null ? '' : ` medal-${m}`}`, m === null ? null : icon(p.placement === 1 ? 'trophy' : 'medal'), ordinal(p.placement));
@@ -75,24 +94,24 @@ function nameLine(who: ReturnType<Who>): HTMLElement {
 function face(p: EndPlayer, who: ReturnType<Who>): HTMLElement {
   const lead = p.units[0];
   if (lead === undefined) return el('span', 'face empty', icon(who.bot ? 'bot' : 'person'));
-  const url = portraitUrl(lead.unitId);
-  return el('span', 'face', url === null ? icon(TRAIT_ICONS[UNITS[lead.unitId].origin], 'emblem') : image(url));
+  const url = isUnit(lead.unitId) ? portraitUrl(lead.unitId) : null;
+  return el('span', 'face', url === null ? emblem(lead.unitId) : image(url));
 }
 
 function traitText(traits: readonly EndTrait[], count: number): HTMLElement {
-  const parts = traits.slice(0, count).flatMap((t, i) => [i > 0 ? ' · ' : null, el('span', 'trait-count', `${TRAITS[t.trait].name} ${t.count}`)]);
+  const parts = traits.slice(0, count).flatMap((t, i) => [i > 0 ? ' · ' : null, el('span', 'trait-count', `${traitName(t.trait)} ${t.count}`)]);
   return el('span', 'traits', ...parts);
 }
 
 function step(p: EndPlayer, who: ReturnType<Who>): HTMLElement {
-  return el('li', `step ${podiumStep(p.placement)}${who.you ? ' you' : ''}`, face(p, who), el('div', 'plinth', placeLabel(p), nameLine(who), traitText(p.traits, 2)));
+  return el('li', `step ${podiumStep(p.placement)}${who.you ? ' you' : ''}`, face(p, who), el('div', 'plinth', placeLabel(p, who), nameLine(who), traitText(p.traits, 2)));
 }
 
 function placeRow(p: EndPlayer, who: ReturnType<Who>): HTMLElement {
-  return el('li', who.you ? 'you' : '', placeLabel(p), face(p, who), nameLine(who), traitText(p.traits, 1));
+  return el('li', who.you ? 'you' : '', placeLabel(p, who), face(p, who), nameLine(who), traitText(p.traits, 1));
 }
 
-function fellowship(mine: EndPlayer, mvp: Mvp | null, buttons: HTMLElement): HTMLElement {
+function fellowship(mine: EndPlayer, mvp: Mvp | null, buttons: HTMLElement, gifts: HTMLElement | null = null): HTMLElement {
   const star = mvpIndex(mine.units, mvp);
   return el(
     'div',
@@ -101,6 +120,7 @@ function fellowship(mine: EndPlayer, mvp: Mvp | null, buttons: HTMLElement): HTM
     el('ul', `units${mine.units.length > 8 ? ' many' : ''}`, ...mine.units.map((unit, i) => unitCard(unit, i === star))),
     mvp === null ? null : mvpBar(mvp),
     mine.traits.length > 0 ? el('ul', 'over-traits', ...mine.traits.map(traitPill)) : null,
+    gifts,
     buttons,
   );
 }
@@ -108,20 +128,21 @@ function fellowship(mine: EndPlayer, mvp: Mvp | null, buttons: HTMLElement): HTM
 const STARS = ['', '★', '★★', '★★★'];
 
 function unitCard(unit: OwnedUnit, mvp: boolean): HTMLElement {
-  const def = UNITS[unit.unitId];
-  const url = portraitUrl(unit.unitId);
-  const items = unit.items.map((id) => ITEMS[id].name).join(' · ');
+  const known = isUnit(unit.unitId);
+  const name = unitName(unit.unitId);
+  const url = known ? portraitUrl(unit.unitId) : null;
+  const items = unit.items.map(itemName).join(' · ');
   const card = el(
     'li',
-    `over-unit cost-${def.cost}${mvp ? ' mvp' : ''}`,
-    el('span', 'face-art', url === null ? icon(TRAIT_ICONS[def.origin], 'emblem') : image(url, 'art')),
+    `over-unit cost-${unitCost(unit.unitId)}${mvp ? ' mvp' : ''}`,
+    el('span', 'face-art', url === null ? emblem(unit.unitId) : image(url, 'art')),
     el('span', 'cost-bar'),
-    el('span', 'cost-gem', el('span', '', String(def.cost))),
-    el('span', 'info', el('span', 'name-line', el('span', 'name', def.name), el('span', `stars star-${unit.star}`, STARS[unit.star])), el('span', 'items', items)),
+    known ? el('span', 'cost-gem', el('span', '', String(unitCost(unit.unitId)))) : null,
+    el('span', 'info', el('span', 'name-line', el('span', 'name', name), el('span', `stars star-${unit.star}`, STARS[unit.star])), el('span', 'items', items)),
     mvp ? el('span', 'mvp-tag', 'MVP') : null,
   );
-  card.setAttribute('aria-label', `${def.name}, ${unit.star} star${items === '' ? '' : `, with ${items}`}${mvp ? ', MVP' : ''}`);
-  setTip(card, () => ownedUnitTip(unit));
+  card.setAttribute('aria-label', `${name}, ${unit.star} star${items === '' ? '' : `, with ${items}`}${mvp ? ', MVP' : ''}`);
+  if (known) setTip(card, () => ownedUnitTip({ ...unit, items: unit.items.filter(isItem) }));
   return card;
 }
 
@@ -133,8 +154,8 @@ function mvpBar(mvp: Mvp): HTMLElement {
 
 function traitPill(t: EndTrait): HTMLElement {
   const pips = el('span', 'pips', ...Array.from({ length: t.levels }, (_, i) => el('i', i <= t.level ? 'on' : '')));
-  const pill = el('li', `metal-${t.metal}`, el('b', '', String(t.count)), TRAITS[t.trait].name, pips);
-  setTip(pill, () => traitTip(t.trait, { count: t.count, level: t.level }));
+  const pill = el('li', `metal-${t.metal}`, el('b', '', String(t.count)), traitName(t.trait), pips);
+  if (isTrait(t.trait)) setTip(pill, () => traitTip(t.trait, { count: t.count, level: t.level }));
   return pill;
 }
 
@@ -155,7 +176,24 @@ function actionsView(alone: boolean, actions: OverActions): HTMLElement {
   return el('div', 'actions', back, again);
 }
 
-function image(src: string, className = ''): HTMLImageElement {
+function emblem(unitId: string): SVGSVGElement {
+  return isUnit(unitId) ? icon(TRAIT_ICONS[UNITS[unitId].origin], 'emblem') : icon('person', 'emblem');
+}
+
+function pastGifts({ gifts }: PastSeat): HTMLElement | null {
+  if (gifts.length === 0) return null;
+  const chips = gifts.map((id) => {
+    if (!isGift(id)) return el('div', 'gift-chip', icon('brooch'), el('span', 'gift-chip-name', giftName(id)));
+    const { tier } = GIFTS[id];
+    const chip = el('div', `gift-chip tier-${tier}`, icon(GIFT_TIER_ICONS[tier]), el('span', 'gift-chip-name', giftName(id)));
+    chip.tabIndex = 0;
+    setTip(chip, giftTip(id));
+    return chip;
+  });
+  return el('div', 'over-gifts', ...chips);
+}
+
+export function image(src: string, className = ''): HTMLImageElement {
   const img = el('img', className);
   img.src = src;
   img.alt = '';
