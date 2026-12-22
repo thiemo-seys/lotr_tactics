@@ -1,3 +1,4 @@
+import type { SeatOwner } from './account.js';
 import type { GameSummary, SeatSummary } from './chronicle.js';
 import type { MatchRecord } from './match.js';
 
@@ -19,6 +20,7 @@ export interface PlayedGame extends GameLabel {
   readonly people: number;
   readonly seconds: number;
   readonly summary: GameSummary;
+  readonly owners: readonly SeatOwner[];
   readonly record: MatchRecord;
 }
 

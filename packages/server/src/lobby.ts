@@ -1,4 +1,5 @@
 import type { Action, ActionResult, GameSeed } from '@lotr-tactics/sim';
+import type { Account } from './account.js';
 import { LOBBY } from './config.js';
 import type { Host } from './host.js';
 import type { Logger } from './log.js';
@@ -10,10 +11,12 @@ import { matchReport, type GameReport } from './report.js';
 export interface Client {
   send(message: ServerMessage): void;
   readonly id?: number;
+  readonly account?: Account | null;
 }
 
 interface Member {
-  readonly name: string;
+  name: string;
+  account: Account | null;
   readonly token: string;
   client: Client | null;
   left: boolean;
@@ -89,11 +92,26 @@ export class Lobby {
     const seat = this.members.indexOf(null);
     if (seat < 0) return 'That lobby is full.';
     if (this.members.every((m) => m === null)) this.hostSeat = seat;
-    const member: Member = { name: cleanName(name, seat), token: this.host.token(), client, left: false };
+    const member: Member = { name: client.account?.name ?? cleanName(name, seat), account: client.account ?? null, token: this.host.token(), client, left: false };
     this.members[seat] = member;
     client.send({ type: 'joined', code: this.code, seat, token: member.token });
     this.broadcast();
     return seat;
+  }
+
+  tokenOf(account: Account | null | undefined): string | null {
+    return this.members.find((m) => m !== null && !m.left && m.account !== null && m.account.id === account?.id)?.token ?? null;
+  }
+
+  claim(token: string, account: Account): boolean | null {
+    const member = this.members.find((m) => m?.token === token);
+    if (member == null || this.match === null || this.kept) return null;
+    if (member.account !== null) return member.account.id === account.id;
+    if (this.members.some((m) => m?.account?.id === account.id)) return false;
+    member.account = account;
+    member.name = account.name;
+    this.broadcast();
+    return true;
   }
 
   rejoin(client: Client, token: string): { seat: number; replaced: Client | null } | string {
@@ -144,7 +162,7 @@ export class Lobby {
     const host = this.members[this.hostSeat];
     if (!this.open || this.started || host?.client == null) return null;
     const people = this.members.filter((m) => m !== null).length;
-    return people === LOBBY.seats ? null : { code: this.code, hostName: host.name, people };
+    return people === LOBBY.seats ? null : { code: this.code, hostName: host.name, hostAccount: host.account !== null, people };
   }
 
   start(seat: number): string | null {
@@ -193,6 +211,7 @@ export class Lobby {
       people: this.people,
       seconds: this.match.seconds,
       summary: this.match.summary(),
+      owners: this.members.map((m) => (m === null ? null : m.account === null ? { token: m.token } : { account: m.account.id })),
       record: this.match.record(),
     };
   }
@@ -211,9 +230,9 @@ export class Lobby {
   view(): LobbyView {
     let bots = 0;
     const seats = this.members.map((m): SeatView => {
-      if (m !== null) return { kind: 'person', name: m.name, connected: m.client !== null };
-      if (this.started) return { kind: 'bot', name: `Bot ${++bots}`, connected: false };
-      return { kind: 'empty', name: '', connected: false };
+      if (m !== null) return { kind: 'person', name: m.name, account: m.account !== null, connected: m.client !== null };
+      if (this.started) return { kind: 'bot', name: `Bot ${++bots}`, account: false, connected: false };
+      return { kind: 'empty', name: '', account: false, connected: false };
     });
     return { code: this.code, host: this.hostSeat, started: this.started, open: this.open, practice: this.practice, seats };
   }

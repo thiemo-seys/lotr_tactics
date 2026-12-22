@@ -62,4 +62,8 @@ export const SERVER = {
   maxCountBytes: 8 * 1024,
   countsPerWindow: 300,
   countSeconds: 60,
+  accountRequests: 300,
+  accountSeconds: 60,
+  accountWaitSeconds: 2,
+  maxAccountBytes: 1024,
 } as const;

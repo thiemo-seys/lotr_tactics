@@ -50,7 +50,10 @@ What changes in the game for the people who play it: new content, changed rules 
 ### Online play
 
 - **New** Open lobbies: a lobby's host can open it to everyone, and the menu lists the open lobbies with their host and how many of the 8 seats are taken, to join with a click. Lobbies start unlisted, and codes and links work as before.
-- **New** A server can keep anonymous data about its games, such as boards, places and how long they took, to balance and improve the game. The menu says so when it does, with a link to a Privacy page.
+- **New** Accounts, on a server set up for them: sign in with Discord from the menu, pick a name nobody else can have, and use it on any device. A tick beside a name in a lobby and in the list of open lobbies shows it is an account's. Playing without one works as before.
+- **New** The end screen offers to keep a game you played without an account: sign in there and the game is added to it.
+- **New** Someone signed in who joins a lobby they already have a seat in gets that seat back, from another device or in a game that has started too.
+- **New** A server can keep data about its games, anonymous unless you are signed in, such as boards, places and how long they took, to balance and improve the game. The menu says so when it does, with a link to a Privacy page.
 
 ## 0.2.0 (2026-12-22)
 

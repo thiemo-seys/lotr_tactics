@@ -240,7 +240,7 @@ describe('the Node server', () => {
     expect(a.state.players).toEqual(b.state.players);
     sam.close();
     const away = await frodo.next('lobby', (m) => !m.lobby.seats[1]!.connected);
-    expect(away.lobby.seats[1]).toEqual({ kind: 'person', name: 'Sam', connected: false });
+    expect(away.lobby.seats[1]).toEqual({ kind: 'person', name: 'Sam', account: false, connected: false });
     frodo.close();
   });
 
@@ -251,10 +251,10 @@ describe('the Node server', () => {
     host.send({ type: 'create', name: 'Frodo' });
     host.send({ type: 'setOpen', open: true });
     const [listed] = (await menu.next('openLobbies')).lobbies;
-    expect(listed).toMatchObject({ hostName: 'Frodo', people: 1 });
+    expect(listed).toMatchObject({ hostName: 'Frodo', hostAccount: false, people: 1 });
     guest.send({ type: 'join', code: listed!.code, name: 'Sam' });
     expect((await guest.next('joined')).seat).toBe(1);
-    expect((await menu.next('openLobbies')).lobbies).toMatchObject([{ hostName: 'Frodo', people: 2 }]);
+    expect((await menu.next('openLobbies')).lobbies).toMatchObject([{ hostName: 'Frodo', hostAccount: false, people: 2 }]);
     host.send({ type: 'start' });
     expect((await menu.next('openLobbies')).lobbies).toEqual([]);
     for (const c of [host, menu, guest]) c.close();

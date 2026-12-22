@@ -420,6 +420,16 @@ body.play:has(#menu:not([hidden])) #round {
   text-decoration-color: currentColor;
 }
 
+@media (max-width: 640px) {
+  #menu .version {
+    display: block;
+    height: auto;
+    padding-block: 6px;
+    line-height: 1.6;
+    white-space: normal;
+  }
+}
+
 @media (max-height: 760px) {
   .menu-main {
     gap: 18px;

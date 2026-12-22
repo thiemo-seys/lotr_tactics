@@ -53,6 +53,30 @@ export const MIGRATIONS: readonly (readonly string[])[] = [
       primary key (day, version, kind, name)
     )`,
   ],
+  [
+    `create table players (
+      id uuid primary key,
+      name text not null,
+      name_key text not null unique
+    )`,
+    `create table player_identities (
+      provider text not null,
+      provider_id text not null,
+      player_id uuid not null references players on delete cascade,
+      primary key (provider, provider_id)
+    )`,
+    `create table sessions (
+      token_hash text primary key,
+      player_id uuid not null references players on delete cascade,
+      expires_at timestamptz not null
+    )`,
+    `alter table game_seats
+      add column player_id uuid references players on delete set null,
+      add column player_deleted boolean not null default false,
+      add column claim_hash text`,
+    'create unique index game_seats_by_player on game_seats (player_id, game_id)',
+    'create unique index game_seats_by_claim on game_seats (claim_hash)',
+  ],
 ];
 
 export async function migrate(database: Database, migrations = MIGRATIONS): Promise<void> {

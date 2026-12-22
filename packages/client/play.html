@@ -76,13 +76,25 @@
             <div class="flourish" aria-hidden="true"><i></i><span data-icon="one-ring"></span><i></i></div>
           </div>
           <p id="menu-message" class="message" role="status"></p>
-          <label class="player-card">
-            <span class="player-seal" aria-hidden="true"><span data-icon="person"></span></span>
-            <span class="player-field">
-              <span class="field-label">Your name</span>
-              <input id="name" class="player-name" autocomplete="nickname" placeholder="Wanderer" />
-            </span>
-          </label>
+          <p id="account-notice" class="message" role="status" hidden></p>
+          <div class="player-line">
+            <label id="guest-card" class="player-card">
+              <span class="player-seal" aria-hidden="true"><span data-icon="person"></span></span>
+              <span class="player-field">
+                <span class="field-label">Your name</span>
+                <input id="name" class="player-name" autocomplete="nickname" placeholder="Wanderer" />
+              </span>
+            </label>
+            <button id="account-open" class="player-card account-card" aria-haspopup="dialog" hidden>
+              <span class="player-seal" aria-hidden="true"><span data-icon="account"></span></span>
+              <span class="player-field">
+                <span class="field-label">Your account</span>
+                <span id="account-name" class="player-name"></span>
+              </span>
+              <span data-icon="settings"></span>
+            </button>
+            <button id="sign-in" class="sign-in" hidden>Sign in <span>with Discord</span></button>
+          </div>
           <button id="play-bots" class="play-button">
             <span data-icon="pvp"></span>
             <span class="play-text"><span class="play-label">Play</span><span class="play-sub">Against bots</span></span>
@@ -108,7 +120,7 @@
           <ol id="news-list"></ol>
           <a class="news-changelog" href="%GAME_SOURCE%/blob/main/CHANGELOG.md" target="_blank" rel="noopener">Full changelog</a>
         </aside>
-        <p class="version"><span id="version"></span> · <button id="about-open" class="version-link" aria-controls="about">About</button><span id="collects" hidden> · Anonymous game data is collected: <a class="version-link" href="./privacy.html">Privacy</a></span></p>
+        <p class="version"><span id="version"></span> · <button id="about-open" class="version-link" aria-controls="about">About</button><span id="collects" hidden> · <span id="collected">Anonymous game data</span> is collected: <a class="version-link" href="./privacy.html">Privacy</a></span></p>
       </section>
       <dialog id="first-game" class="panel first-game" aria-labelledby="first-game-title">
         <h2 id="first-game-title"><span data-icon="mentor"></span>First game?</h2>
@@ -116,6 +128,21 @@
         <div class="first-game-actions">
           <button id="first-learn" class="btn btn-primary"><span data-icon="mentor"></span>Learn as I play</button>
           <button id="first-normal" class="btn btn-secondary"><span data-icon="pvp"></span>Normal game</button>
+        </div>
+      </dialog>
+      <dialog id="account" class="panel" aria-labelledby="account-title">
+        <h2 id="account-title"></h2>
+        <form id="account-form">
+          <label class="field-label" for="account-name-input">Name</label>
+          <input id="account-name-input" class="input" autocomplete="off" required />
+          <button id="account-save" class="btn btn-primary"></button>
+          <p id="account-problem" class="account-problem" role="alert"></p>
+          <p id="account-note" class="account-note">Friends know you by it, and nobody else can take it. <a href="./privacy.html" target="_blank">What an account keeps</a></p>
+        </form>
+        <div class="account-actions">
+          <button id="account-sign-out" class="btn btn-secondary"><span data-icon="leave"></span>Sign out</button>
+          <button id="account-delete" class="btn btn-danger">Delete account</button>
+          <button id="account-close" class="btn btn-ghost"></button>
         </div>
       </dialog>
       <section id="about" class="panel" aria-labelledby="about-title" hidden>

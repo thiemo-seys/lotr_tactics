@@ -7,6 +7,8 @@ services:
       ALLOWED_ORIGINS: ${ALLOWED_ORIGINS:-}
       DATABASE_URL: postgres://game:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env, for example with openssl rand -hex 24}@database/game
       STATS_PASSWORD: ${STATS_PASSWORD:-}
+      DISCORD_CLIENT_ID: ${DISCORD_CLIENT_ID:-}
+      DISCORD_CLIENT_SECRET: ${DISCORD_CLIENT_SECRET:-}
     depends_on:
       - database
     networks:

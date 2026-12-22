@@ -50,7 +50,7 @@ describe('lobbies', () => {
     expect(code).toMatch(new RegExp(`^[${LOBBY.codeAlphabet}]{5}$`));
     const lobby = clients[0]!.last('lobby')!.lobby;
     expect(lobby).toMatchObject({ code, host: 0, started: false });
-    expect(lobby.seats[0]).toEqual({ kind: 'person', name: 'Frodo', connected: true });
+    expect(lobby.seats[0]).toEqual({ kind: 'person', name: 'Frodo', account: false, connected: true });
     expect(lobby.seats.slice(1).every((s) => s.kind === 'empty')).toBe(true);
   });
 
@@ -142,7 +142,7 @@ describe('rejoining', () => {
     say(clients[0]!, { type: 'start' });
     const token = clients[1]!.last('joined')!.token;
     lobbies.disconnect(clients[1]!);
-    expect(clients[0]!.last('lobby')!.lobby.seats[1]).toEqual({ kind: 'person', name: 'Sam', connected: false });
+    expect(clients[0]!.last('lobby')!.lobby.seats[1]).toEqual({ kind: 'person', name: 'Sam', account: false, connected: false });
     const again = new FakeClient();
     say(again, { type: 'rejoin', code, token: 'wrong' });
     expect(again.last('refused')!.reason).toBe('Your seat in that lobby is gone.');

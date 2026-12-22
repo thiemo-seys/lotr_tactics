@@ -2,6 +2,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { SERVER } from './config.js';
 import { errorInfo } from './log.js';
+import { discord, parseDiscordSettings } from './node/discord.js';
 import { parseStatsPassword } from './node/password.js';
 import { postgres } from './node/sql.js';
 import { Storage } from './node/storage.js';
@@ -25,6 +26,7 @@ const storage =
   databaseUrl === ''
     ? null
     : new Storage({ database: postgres(databaseUrl, (error) => log({ level: 'warn', event: 'storage-connection-lost', error: errorInfo(error) })), version, log });
+const discordSettings = parseDiscordSettings(process.env.DISCORD_CLIENT_ID, process.env.DISCORD_CLIENT_SECRET);
 const server = await startServer({
   port: Number(process.env.PORT ?? SERVER.port),
   clientDir: built ? clientDir : null,
@@ -33,9 +35,10 @@ const server = await startServer({
   log,
   version,
   storage,
+  discord: discordSettings === null ? null : discord(discordSettings),
   statsPassword: parseStatsPassword(process.env.STATS_PASSWORD),
 });
-log({ level: 'info', event: 'server-started', url: `http://localhost:${server.port}`, version, protocol: PROTOCOL_VERSION, client: built, chosenSeeds, storage: storage !== null });
+log({ level: 'info', event: 'server-started', url: `http://localhost:${server.port}`, version, protocol: PROTOCOL_VERSION, client: built, chosenSeeds, storage: storage !== null, signIn: storage !== null && discordSettings !== null });
 if (!built) console.error('No client build to serve: run pnpm build.');
 
 for (const signal of ['SIGINT', 'SIGTERM'] as const) {

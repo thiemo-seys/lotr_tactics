@@ -13,7 +13,11 @@ import type { Host } from './host.js';
 import { Lobbies } from './lobbies.js';
 import type { Client } from './lobby.js';
 import { SILENT, type LogEntry, type Logger } from './log.js';
+import type { Account } from './account.js';
+import { AccountApi } from './node/account-api.js';
+import { Accounts } from './node/accounts.js';
 import { Api, STATS_PAGE } from './node/api.js';
+import type { SignInService } from './node/discord.js';
 import type { Storage } from './node/storage.js';
 import { DEV_BUILD } from './protocol.js';
 import { parseClientReport } from './report.js';
@@ -37,6 +41,7 @@ export interface ServerOptions {
   readonly version?: string;
   readonly storage?: Storage | null;
   readonly statsPassword?: string | null;
+  readonly discord?: SignInService | null;
 }
 
 export function jsonLines(write: (line: string) => void): Logger {
@@ -86,7 +91,9 @@ export function startServer(options: ServerOptions): Promise<RunningServer> {
   });
   const allowedOrigins = options.allowedOrigins ?? [];
   const reports = new ReportLimit(log);
-  const api = new Api({ storage, statsPassword: options.statsPassword ?? null, allowedOrigins, log });
+  const discord = options.discord ?? null;
+  const accounts = storage === null || discord === null ? null : new AccountApi({ accounts: new Accounts(storage), discord, lobbies, allowedOrigins, log });
+  const api = new Api({ storage, accounts, statsPassword: options.statsPassword ?? null, allowedOrigins, log });
   const http = createServer((request, response) => {
     for (const [name, value] of Object.entries(securityHeaders(request.headers.host))) response.setHeader(name, value);
     const path = requestPath(request.url);
@@ -115,7 +122,12 @@ export function startServer(options: ServerOptions): Promise<RunningServer> {
       socket.end('HTTP/1.1 403 Forbidden\r\nConnection: close\r\nContent-Length: 0\r\n\r\n', () => socket.destroy());
       return;
     }
-    sockets.handleUpgrade(request, socket, head, (ws) => connect(ws, lobbies, alive, log));
+    const drop = () => socket.destroy();
+    socket.on('error', drop);
+    void (accounts?.of(request) ?? Promise.resolve(null)).then((account) => {
+      socket.off('error', drop);
+      sockets.handleUpgrade(request, socket, head, (ws) => connect(ws, account, lobbies, alive, log));
+    });
   });
 
   const alive = new WeakMap<WebSocket, boolean>();
@@ -165,11 +177,12 @@ function countingErrors(log: Logger, storage: Storage, version: string): Logger 
 
 let connections = 0;
 
-function connect(ws: WebSocket, lobbies: Lobbies, alive: WeakMap<WebSocket, boolean>, log: Logger): void {
+function connect(ws: WebSocket, account: Account | null, lobbies: Lobbies, alive: WeakMap<WebSocket, boolean>, log: Logger): void {
   const id = ++connections;
   const opened = performance.now();
   const client: Client = {
     id,
+    account,
     send: (message) => {
       if (ws.readyState === ws.OPEN) ws.send(JSON.stringify(message));
     },

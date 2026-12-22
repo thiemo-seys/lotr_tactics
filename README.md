@@ -76,6 +76,19 @@ To collect data on your own machine, give the server a database: `DATABASE_URL=p
 
 The `Dockerfile` installs the pnpm that `package.json`'s `packageManager` names with npm, since Node 25 and later ship without Corepack, and runs Node itself as the container's main process, so `docker stop` reaches the server's SIGTERM handler. Caddy's certificates stay in the `caddy_data` volume across restarts, so Let's Encrypt's rate limits aren't hit. `pnpm-workspace.yaml` keeps esbuild's build script off: pnpm 11 and later fail an install on unreviewed build scripts, and esbuild's only checks its binary, which comes from its platform package anyway.
 
+### Signing in with Discord
+
+Without this, the game runs as it does otherwise and shows nothing about accounts (`docs/accounts-spec.md`).
+
+1. In [Discord's developer portal](https://discord.com/developers/applications), make an application, and under OAuth2 add the return address `https://<your domain>/auth/discord/callback`, letter for letter.
+2. Put its client ID and client secret from the same page in the server's `.env`, and run `docker compose up -d`. The secret belongs nowhere else:
+   ```bash
+   DISCORD_CLIENT_ID=...
+   DISCORD_CLIENT_SECRET=...
+   ```
+
+On your own machine, add the return address `http://localhost:5173/auth/discord/callback`, and start `pnpm dev` with both settings and a `DATABASE_URL`. If the secret gets out, reset it in the portal and put the new one in `.env`: accounts and sessions stay.
+
 ### Logs and error reports
 
 The server writes its logs to standard output, one line of JSON each (`docs/server-spec.md` section 13.2): connections, lobbies, matches with their seeds, refused messages and errors. Docker keeps the last 100 MB of them, in files of 20 MB (`compose.yaml`): `docker compose logs -f game` follows them, and `docker compose logs --no-log-prefix game > game.log` saves them to a file.

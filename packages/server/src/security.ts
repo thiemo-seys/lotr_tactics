@@ -24,6 +24,13 @@ export function originAllowed(origin: string | undefined, host: string | undefin
   return page !== null && page.host === url.host;
 }
 
+export function pageOrigin(headers: { readonly host?: string; readonly 'x-forwarded-proto'?: string | string[] }): string | null {
+  const { host } = headers;
+  if (host === undefined || !HOST.test(host)) return null;
+  const [scheme] = String(headers['x-forwarded-proto'] ?? 'http').split(',');
+  return `${scheme!.trim() === 'https' ? 'https' : 'http'}://${host}`;
+}
+
 function parseUrl(text: string): URL | null {
   try {
     return new URL(text);

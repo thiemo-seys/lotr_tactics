@@ -26,7 +26,9 @@ A client-only change, such as to a panel, a model or a sound, doesn't change the
 
 - **Messages** New `setOpen`, client to server, with `open`, a boolean: the lobby host opens or closes the lobby before the start. Anyone else is refused with "Only the host can open or close the lobby.", and a first game's lobby with "That game is for one person."
 - **Messages** `LobbyView` (in `lobby`, server to client) carries `open`, and `practice`, true for a lobby from a chosen seed or a test start.
-- **Messages** New `watchLobbies`, client to server, from a connection outside a lobby, and `openLobbies`, server to client, its answer: the open lobbies, each an `OpenLobby` with its `code`, `hostName` and `people`, sent at once and again whenever they change, until the connection closes or takes a seat.
+- **Messages** New `watchLobbies`, client to server, from a connection outside a lobby, and `openLobbies`, server to client, its answer: the open lobbies, each an `OpenLobby` with its `code`, `hostName`, `hostAccount` (whether that is an account's name) and `people`, sent at once and again whenever they change, until the connection closes or takes a seat.
+- **Messages** `SeatView` (in `LobbyView`, server to client) carries `account`, whether the seat's name is an account's.
+- **Meaning** For a connection opened with a session cookie, `create` and `join` (client to server) use the account's name in place of theirs, and a `join` to a lobby the account has a seat in gives that seat back, as `rejoin` does, after the start too.
 
 ## Version 2 (game 0.2.0)
 

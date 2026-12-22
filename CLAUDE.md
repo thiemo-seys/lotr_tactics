@@ -7,6 +7,7 @@ Browser-based, 8-player auto battler in the style of Teamfight Tactics, with Lor
 - `docs/design.md`: game design, the source of truth for rules and content.
 - `docs/sim-spec.md`, `docs/game-spec.md`, `docs/viewer-spec.md` and `docs/server-spec.md`: the specs for the combat simulation, the game around the fights and the play page, the fight viewer and how the game looks, and online play.
 - `docs/data-spec.md`: what a server stores about the games played on it, and the owner's statistics.
+- `docs/accounts-spec.md`: signing in, account names, and whose a game is.
 - `docs/status.md`: what is built, where it is specified and its main files, and what is still open. Update it in the same change that builds or changes a feature.
 - `docs/content-checklist.md`: when a new unit, trait, item, Gift, monster or summon is done, and the complexity budget it has to fit.
 - `docs/glossary.md`: the terms the docs use, each with one meaning.

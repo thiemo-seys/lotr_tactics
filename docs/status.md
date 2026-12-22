@@ -76,6 +76,7 @@ The milestone in `server-spec.md` is built. Everything here but `server.ts`, `ma
 | Test mode: in a dev build, `play.html#bots&seed=7&test` adds the fight's speed (1×, 2×, 4×) and Skip, for the fight and then its results, to the play page's top bar; players' builds have neither | built | `game-spec.md` 12, Test mode | `test-mode.ts`, `play.ts`, `connection.ts` |
 | Deploying with Docker and Caddy, and Postgres beside them | built | `README.md`, Deploying | `Dockerfile`, `compose.yaml`, `Caddyfile` |
 | Game data and the owner's statistics: every game's summary and the page's counts in Postgres, and three pages of numbers behind a password | built | `data-spec.md` | `chronicle.ts`, `stats/`, `node/`; the client's `page-counter.ts`, `play/page-counts.ts`, `stats.html`, `stats/` and `privacy.html` |
+| Accounts: signing in with Discord, a name of one's own, and adding a game played as a guest | built | `accounts-spec.md` | `account.ts`, `node/accounts.ts`, `node/account-api.ts`, `node/discord.ts`; the client's `play/account.ts`, `keep-game.ts`, `styles/account.css` |
 | Backups of the database | open | `data-spec.md` 1 | |
 
 ## Client pages (`packages/client`)

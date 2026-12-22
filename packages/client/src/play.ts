@@ -16,6 +16,7 @@ import { yourFight, yourTeam } from './fights.js';
 import { LobbyWatch } from './lobby-watch.js';
 import { LoadingGate, addProgress } from './loading.js';
 import { imageLoadOrder } from './load-order.js';
+import { AccountPanel } from './play/account.js';
 import { clickSounds } from './play/click-sounds.js';
 import { DragAndDrop } from './play/drag.js';
 import { HudBar } from './play/hud-bar.js';
@@ -156,10 +157,11 @@ setTipBeside((out) => lessons.boxInto(out));
 setUpCouncil();
 
 rememberName(nameInput);
+const account = new AccountPanel(nameInput);
 const firstGame = firstGameMenu((first) => playBots({ seed: null, testStart: null, firstGame: first }));
 element('create').addEventListener('click', () => {
   rememberTestStart(false);
-  goOnline().send({ type: 'create', name: nameInput.value });
+  goOnline().send({ type: 'create', name: account.playerName });
 });
 element('join').addEventListener('click', () => {
   const code = codeInput.value.trim();
@@ -314,12 +316,12 @@ function startBots({ seed, testStart, firstGame }: BotsGame): void {
   const socket = goOnline();
   botsGame = true;
   rememberTestStart(testStart !== null);
-  for (const message of againstBots(nameInput.value, seed, testStart, firstGame)) socket.send(message);
+  for (const message of againstBots(account.playerName, seed, testStart, firstGame)) socket.send(message);
 }
 
 function joinLobby(code: string): void {
   rememberTestStart(false);
-  goOnline().send({ type: 'join', code, name: nameInput.value });
+  goOnline().send({ type: 'join', code, name: account.playerName });
 }
 
 function goOnline(): Connection {
@@ -327,12 +329,14 @@ function goOnline(): Connection {
   pendingBots = false;
   botsGame = false;
   flow.reset('Connecting…');
+  account.hush();
   const socket = new SocketConnection(socketUrl(), { message: receive, closed: backToMenu });
   connection = socket;
   return socket;
 }
 
 function leave(): void {
+  account.hush();
   connection?.send({ type: 'leave' });
   backToMenu('');
 }
@@ -343,7 +347,7 @@ function backToMenu(message: string): void {
   pendingBots = false;
   test.on = false;
   saveTestMode(false);
-  flow.reset(message);
+  flow.reset(account.returning ? '' : message);
   lessons.see(null, '', performance.now());
   councilSeeBoard.reset();
   gifts.seeBoard.reset();
@@ -461,7 +465,7 @@ function render(now: number): void {
   } else if (recap !== null) {
     renderResults(result, flow, recap.round, recap.kind === 'waiting');
   } else if (step.kind === 'over') {
-    renderOver(result, flow, flow.alone, boards, lastFight, { newGame: () => { leave(); playBots(); }, menu: leave });
+    renderOver(result, flow, flow.alone, boards, lastFight, account.offer(flow.lobby, flow.you), { keep: () => account.keep(), newGame: () => { leave(); playBots(); }, menu: leave });
   }
   show(banner, bannerShown);
   if (!traitsPanel.hidden) {

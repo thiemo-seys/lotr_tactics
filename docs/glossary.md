@@ -330,6 +330,10 @@ The words `design.md` and the specs use, each with one meaning. Section 11 lists
 | News, post | The menu's news: posts written by hand for the people who play, newest first, with one for each released version in `CHANGELOG.md` and maybe one for the unreleased version (`NEWS`). A version's post can show at most 3 of the units that version adds. | `server-spec.md` 10 |
 | Game version | The game's version, such as 0.2.0: the root `package.json`'s, shown on the menu, raised when a version is released and listed in `CHANGELOG.md`. | `server-spec.md` 10 |
 | Game summary | What a server stores of a game that has ended: how it went for each seat, without who sat there (`GameSummary`). Its match record is stored beside it. | `data-spec.md` 2 |
+| Account | What a person who signs in has: a name nobody else can have, and the games they play with it. | `accounts-spec.md` 1 |
+| Unnamed sign-in | Someone back from Discord whose Discord ID has no account yet, while they choose a name. | `accounts-spec.md` 2 |
+| Guest | A person playing without an account, under a name they type. | `accounts-spec.md` 1 |
+| Seat token | What a page gets for the seat it takes in a lobby, to rejoin it, and to add its game to an account. | `server-spec.md` 7 |
 | Practice game | A game from a chosen seed or a test start, stored but left out of the statistics. | `data-spec.md` 2.2 |
 | Played to the end | Of a seat: a person's, with a place, who didn't leave early. Of a game: one with such a seat. | `data-spec.md` 5 |
 | Page count | A total the play page or the server adds to for a day, such as visits or panels opened, tied to nobody. | `data-spec.md` 4 |

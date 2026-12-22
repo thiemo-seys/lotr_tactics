@@ -60,6 +60,7 @@ export const ICONS = {
   host: '<path class="f" d="M4.5 17.5L3.5 8l4.8 3.6L12 5l3.7 6.6L20.5 8l-1 9.5z"/><path d="M5 20.5h14"/>',
   bot: '<rect class="f" x="4.5" y="8" width="15" height="11.5" rx="3"/><path d="M12 8V5.2M2.5 12.5V16M21.5 12.5V16"/><circle class="s" cx="12" cy="4" r="1.2"/><circle class="s" cx="9.2" cy="13.5" r="1.4"/><circle class="s" cx="14.8" cy="13.5" r="1.4"/>',
   person: '<circle class="f" cx="12" cy="8" r="4"/><path class="f" d="M4.5 20.5c.6-4 3.6-6.5 7.5-6.5s6.9 2.5 7.5 6.5z"/>',
+  account: '<circle class="f" cx="12" cy="12" r="9"/><path d="M7.8 12.4l2.9 2.9 5.6-6.2"/>',
   connected: '<circle class="s" cx="12" cy="12" r="3"/><path d="M7.4 7.4a6.5 6.5 0 0 0 0 9.2M16.6 7.4a6.5 6.5 0 0 1 0 9.2M4.6 4.6a10.5 10.5 0 0 0 0 14.8M19.4 4.6a10.5 10.5 0 0 1 0 14.8"/>',
   away: '<path class="f" d="M19.5 14.6A8 8 0 1 1 9.4 4.5a6.4 6.4 0 0 0 10.1 10.1z"/>',
   empty: '<circle cx="12" cy="8" r="4" stroke-dasharray="2.5 2.2"/><path d="M4.5 20.5c.6-4 3.6-6.5 7.5-6.5s6.9 2.5 7.5 6.5" stroke-dasharray="2.5 2.2"/>',

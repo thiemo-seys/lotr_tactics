@@ -1,11 +1,13 @@
 import { LOBBY, type LobbyView, type OpenLobby } from '@lotr-tactics/server';
 import { el, icon, setText, show, toggle } from '../ui/dom.js';
 import { setTip } from '../ui/tooltip.js';
+import { accountMark } from './menu.js';
 import '../styles/open-lobbies.css';
 
 interface Row {
   readonly item: HTMLLIElement;
   readonly name: HTMLElement;
+  readonly mark: HTMLElement;
   readonly people: HTMLElement;
   readonly button: HTMLButtonElement;
 }
@@ -34,8 +36,9 @@ export class OpenLobbyList {
     listed.forEach((lobby, i) => {
       const row = this.row(lobby.code);
       setText(row.name, lobby.hostName);
+      show(row.mark, lobby.hostAccount);
       setText(row.people, `${lobby.people}/${LOBBY.seats}`);
-      row.button.setAttribute('aria-label', `Join ${lobby.hostName}, ${lobby.people} of ${LOBBY.seats} seats taken`);
+      row.button.setAttribute('aria-label', `Join ${lobby.hostName}${lobby.hostAccount ? ' (signed in)' : ''}, ${lobby.people} of ${LOBBY.seats} seats taken`);
       if (this.list.children[i] !== row.item) this.list.insertBefore(row.item, this.list.children[i] ?? null);
     });
   }
@@ -44,10 +47,11 @@ export class OpenLobbyList {
     const known = this.rows.get(code);
     if (known !== undefined) return known;
     const name = el('span', 'open-lobby-name');
+    const mark = accountMark();
     const people = el('span', 'open-lobby-people');
-    const button = el('button', 'open-lobby', icon('host'), name, el('span', 'open-lobby-seats', icon('person'), people), el('span', 'open-lobby-join', 'Join'));
+    const button = el('button', 'open-lobby', icon('host'), el('span', 'open-lobby-host', name, mark), el('span', 'open-lobby-seats', icon('person'), people), el('span', 'open-lobby-join', 'Join'));
     button.addEventListener('click', () => this.join(code));
-    const row = { item: el('li', '', button), name, people, button };
+    const row = { item: el('li', '', button), name, mark, people, button };
     this.rows.set(code, row);
     return row;
   }
