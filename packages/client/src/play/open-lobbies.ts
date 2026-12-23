@@ -58,6 +58,7 @@ export class OpenLobbyList {
     const mark = accountMark();
     const people = el('span', 'open-lobby-people');
     const button = el('button', 'open-lobby', face, el('span', 'open-lobby-host', name, mark), el('span', 'open-lobby-seats', icon('person'), people), el('span', 'open-lobby-join', 'Join'));
+    button.toggleAttribute('data-stay', true);
     button.addEventListener('click', () => this.join(code));
     const row = { item: el('li', '', button), face, name, mark, people, button };
     this.rows.set(code, row);

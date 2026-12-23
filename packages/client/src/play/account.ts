@@ -50,6 +50,7 @@ export class AccountPanel {
     });
     this.dialog.addEventListener('close', () => {
       if (this.choosing) void this.signOut();
+      element('profile-open').focus();
     });
     if (takeFailure()) this.tell(FAILED);
     void this.load();

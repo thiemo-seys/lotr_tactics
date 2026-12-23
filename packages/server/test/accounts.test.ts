@@ -233,7 +233,8 @@ describe('profile pictures (accounts-spec section 3)', () => {
       expect(await picture(frodo)).toBe(chosen);
     }
     for (const body of [{ picture: 'balin' }, { picture: '' }, { picture: 7 }, {}]) expect(await frodo.call('POST', '/picture', body), JSON.stringify(body)).toBe(400);
-    expect(await frodo.call('POST', '', { name: 'Frodo Baggins' })).toBe(200);
+    const renamed = await frodo.fetch('/api/account', { method: 'POST', body: JSON.stringify({ name: 'Frodo Baggins' }) });
+    expect([renamed.status, await renamed.json()]).toEqual([200, { name: 'Frodo Baggins', picture: 'arwen' }]);
     const phone = new Browser();
     await phone.signIn(FRODO);
     expect(await picture(phone)).toBe('arwen');
