@@ -588,7 +588,7 @@ The play page, `play.html` in `packages/client`. Out of a game, its Settings lin
 The planning view is the person's half of the board and their bench, from the same camera as fights, with the HUD over it.
 
 - **Top bar:** on the left, HP; a count of the units waiting for a bench slot (7.2), whose tooltip names them; the streak, with an icon for wins and another for losses; and the One Ring's status for its holder. In the middle, the stage tracker. On the right, the Compendium's button in a game (12.12), the speaker (12.14) and Settings.
-- **Stage tracker:** the stage's rounds, each with its type's icon. Once its results have been shown, a round carries the person's result, a tick or a cross. The round on screen is larger, with its number and type. Hovering a round names its type and result.
+- **Stage tracker:** the stage's rounds, each with its type's icon. Once its results have shown or the next match step starts, a round carries the person's result, a tick or a cross. The round on screen is larger, with its number and type. Hovering a round names its type and result.
 - **Settings:** three tabs, with Leave game under each in a game. **Sound** (12.14). **Display:** Arena and Ambience (`viewer-spec.md` section 3), and 30 fps. **Game:** Copy fight link, for the fight on screen and in the person's results; the fight viewer's link, out of a game; the Compendium's look; and, under Advanced, Free camera (`viewer-spec.md` section 3, Camera) and Performance stats (`viewer-spec.md` section 6), both off until turned on. The browser remembers every choice. Escape closes the panel, and does nothing else then.
 - **Copy fight link** copies a fight link for a bug report (`viewer-spec.md` section 6, Fight links), and says so. Without the clipboard, the browser shows the link to copy by hand.
 - **Bottom tiles,** above the shop bar, in planning and in fights: the level with its XP, and the board count, such as "3/4"; gold; and the timer, which drains with the match step's time and is marked in its last 5 seconds. In planning, while the board has room, the board count says how many more units fit, such as "+1 free", whether or not the bench can fill them.
@@ -638,7 +638,7 @@ Items, the One Ring, Rings of Power, Gifts, traits, units, shop cards and button
   - A PvP round has a column for a win and one for a loss, since a draw counts as a loss and win gold can reach another interest step. They stay while the fight plays, so as not to give the outcome away. Once the fight is decided on screen, the fight's gold comes from the round's report (`RoundGold`), in one column.
   - With a Council next, or no next round, there is no interest or base income, and the tooltip says so. A person who is out, or whom the fight on show knocks out, has no gold tooltip.
 - **Streak:** the streak gold at each streak length (8.2), those reached marked, and what the next result in a row brings.
-- **HP:** what the last round whose results the person saw cost them. While they are still in, what losing the next fight costs (9.9): this round's until it is decided, then the next round's.
+- **HP:** what the last round with a result on the stage tracker cost them. While they are still in, what losing the next fight costs (9.9): this round's until it is decided, then the next round's.
 
 ### 12.5 The board
 

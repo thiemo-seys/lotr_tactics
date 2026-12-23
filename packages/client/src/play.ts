@@ -6,6 +6,7 @@ import { firstGameMenu, rememberTestStart, wasTestStart } from './play/first-gam
 import { LessonCard } from './play/lesson-card.js';
 import { linkTestMode, nextSpeed, skip, skipLabel } from './test-mode.js';
 import { LastBoards, LastFight } from './end.js';
+import { catchingUp, fightSeconds } from './fight-clock.js';
 import { fightHash, fightLink } from './fight-link.js';
 import { PlayFlow, outcomeText } from './flow.js';
 import { AbilityWatch } from './ability-watch.js';
@@ -280,7 +281,7 @@ requestAnimationFrame(function frame(now) {
   }
   perf.begin(now);
   const elapsed = (now - last) / 1000;
-  const seconds = Math.min(elapsed, 0.1);
+  const seconds = fightSeconds(last, now, flow.roundAt);
   last = now;
   loading = (pendingBots !== false || flow.inGame) && !loadingGate.passes(loadProgress(), elapsed);
   if (!loading && pendingBots !== false) startBots(pendingBots);
@@ -289,7 +290,7 @@ requestAnimationFrame(function frame(now) {
   if (test.on && flow.show.kind === 'fight') flow.show.playback.speed = test.speed;
   flow.update(seconds, now);
   for (const name of soundWatch.hear(hearing(now))) cue(name);
-  const shown = flow.onScreen();
+  const shown = catchingUp(seconds) ? null : flow.onScreen();
   sound.hearAbilities(abilityWatch.hear(shown?.playback ?? null, flow.fightEvents));
   sound.hearAttacks(attackWatch.hear(shown?.playback ?? null, flow.fightEvents, shown?.team ?? 'A'));
   sound.want(flow.show.kind);

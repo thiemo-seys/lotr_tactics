@@ -50,6 +50,7 @@ What changes in the game for the people who play it: new content, changed rules 
 ### Interface
 
 - **Changed** The menu has two large buttons, Play against bots and With friends, which has Create lobby, joining with a code and the open lobbies. Your name and the settings, sound among them, are behind the circle in the top right corner. The news is behind its own button, with a dot while there is a post you haven't opened. In a narrow window the menu is one column that scrolls.
+- **Fix** A fight keeps going while you are in another browser tab: you come back to the moment it has reached, or to its results, instead of where you left it. The stage tracker shows how the rounds you missed went.
 
 ### Online play
 
