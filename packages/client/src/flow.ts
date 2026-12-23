@@ -75,6 +75,7 @@ export class PlayFlow {
   refusals = 0;
   private boardSeat: number | null = null;
   private stateAt = 0;
+  roundAt = 0;
   private planned: MatchView | null = null;
   private masked: { readonly state: MatchView | null; readonly planned: MatchView; readonly view: MatchView } | null = null;
   private timerKey = '';
@@ -384,7 +385,10 @@ export class PlayFlow {
   }
 
   private follow(next: MatchView, previous: MatchView | null): void {
-    if (next.step.kind !== 'fight') this.fights.end();
+    if (next.step.kind !== 'fight') {
+      if (this.show.kind === 'fight') this.recordResult(this.show.round);
+      this.fights.end();
+    }
     switch (next.step.kind) {
       case 'over':
         this.show = { kind: 'over' };
@@ -405,6 +409,7 @@ export class PlayFlow {
 
   private startRound(round: RoundRecord, now: number): void {
     this.boardSeat = null;
+    this.roundAt = now;
     const own = this.fights.start(round, this.you);
     if (yourFight(round, this.you) === null) {
       this.show = { kind: 'waiting', round };
@@ -428,11 +433,15 @@ export class PlayFlow {
 
   showResults(round: RoundRecord, now: number): void {
     this.fights.stopWatching();
+    this.recordResult(round);
+    this.show = { kind: 'results', round, until: now + TIMERS.results * 1000 };
+  }
+
+  private recordResult(round: RoundRecord): void {
     const fight = yourFight(round, this.you)!;
     const key = `${round.stage}-${round.round}`;
     this.outcomes.set(key, outcomeText(fight.result.outcome, yourTeam(fight, this.you)));
     if (this.state !== null) this.changes.set(key, this.roundChange(round));
-    this.show = { kind: 'results', round, until: now + TIMERS.results * 1000 };
   }
 }
 
