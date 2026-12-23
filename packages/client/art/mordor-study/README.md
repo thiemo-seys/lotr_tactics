@@ -1,6 +1,6 @@
 # Mordor study: high-poly backdrops
 
-Five designs of the Mordor arena, the slopes of Orodruin (`../arenas/mordor.py`), each at a higher
+Five designs of the Mordor arena, the slopes of Orodruin, each at a higher
 level of fidelity than the last, so the person choosing can see what more triangles buy before the
 game's arenas go past their budget. This is a study, like `../arena-study/`: nothing here changes
 the game. Today's arena is 21,716 triangles, flat-shaded, within the 48,000-triangle budget
@@ -51,8 +51,9 @@ beside the original for before and after:
 
 Designs 2 and 2b went into the game beside today's Mordor, for playtesting to pick one of the
 three, built with `finish_arena()` and a budget of 250,000 triangles. Playtesting picked 2b on
-7 December 2026: it is now the game's Mordor, `../arenas/mordor.py`, the script to change, and the
-other two left the game (they are in the history). `mordor-2.py` and `mordor-2b.py` here stay as
+7 December 2026, and the other two left the game (they are in the history). On 23 December 2026 the
+arena made from Mordor's painting (`../mordor/`) replaced it. `mordor-2.py` and `mordor-2b.py` here
+stay as
 they were picked. Where this study speaks of today's arena, `mordor.py` and its 21,716 triangles,
 it means the low-poly Mordor that 2b replaced.
 

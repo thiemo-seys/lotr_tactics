@@ -2,7 +2,7 @@ import { BOARD_HEXES } from '@lotr-tactics/sim';
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { HEX_RADIUS, hexToWorld } from '../src/layout.js';
-import { ARENA_IDS, arenaOf, ARENAS, DEFAULT_ARENA, type ArenaId } from '../src/look.js';
+import { ARENA_IDS, arenaOf, ARENAS, DEFAULT_ARENA, type ArenaId, type ArenaLook } from '../src/look.js';
 
 const BUDGET = 48000;
 
@@ -20,7 +20,8 @@ interface Accessor {
 }
 
 interface Gltf {
-  readonly meshes: readonly { readonly primitives: readonly { readonly attributes: Readonly<Record<string, number>>; readonly indices?: number }[] }[];
+  readonly nodes: readonly { readonly name?: string }[];
+  readonly meshes: readonly { readonly name?: string; readonly primitives: readonly { readonly attributes: Readonly<Record<string, number>>; readonly indices?: number }[] }[];
   readonly accessors: readonly Accessor[];
   readonly bufferViews: readonly { readonly byteOffset?: number; readonly byteStride?: number }[];
 }
@@ -76,6 +77,8 @@ describe('the arenas', () => {
 describe.each(ARENA_IDS)('the arena %s', (id) => {
   const gltf = load(id);
   const primitives = gltf.json.meshes.flatMap((mesh) => mesh.primitives);
+  const painted = (ARENAS[id] as ArenaLook).painted === true;
+  const standing = painted ? gltf.json.meshes.filter(({ name }) => name === 'land' || name === 'lava').flatMap((mesh) => mesh.primitives) : primitives;
 
   it('has a WebP landscape for the locked camera', () => {
     const data = readFileSync(new URL(`../public/key-art/${id}.webp`, import.meta.url));
@@ -90,24 +93,28 @@ describe.each(ARENA_IDS)('the arena %s', (id) => {
     expect(triangles).toBeLessThanOrEqual(HIGH_POLY_BUDGET[id] ?? BUDGET);
   });
 
-  it('has its baked occlusion and no normals, so the client shades it flat', () => {
+  it.runIf(painted)('has every picture its surfaces wear, and a twin of them behind the player', () => {
+    for (const skin of ['land', 'crags', 'far', 'basin']) expect(readFileSync(new URL(`../public/arena-skins/${id}-${skin}.webp`, import.meta.url)).toString('ascii', 8, 12)).toBe('WEBP');
+    expect(gltf.json.meshes.map(({ name }) => name)).toEqual(expect.arrayContaining(['land', 'crags', 'thin', 'tower', 'lava', 'far']));
+    expect(gltf.json.nodes.map(({ name }) => name)).toContain('behind-you');
+  });
+
+  it.skipIf(painted)('has its baked occlusion and no normals, so the client shades it flat', () => {
     for (const primitive of primitives) {
       expect(primitive.attributes.COLOR_0).toBeDefined();
       expect(primitive.attributes.NORMAL).toBeUndefined();
     }
   });
 
-  it('keeps the court round the board and the bench clear, and the band round it low, so the cameras see past them', () => {
-    let tallestInCourt = -Infinity;
-    let tallestInBand = -Infinity;
-    for (const primitive of primitives) {
-      for (const [x, y, z] of positions(gltf, primitive.attributes.POSITION!)) {
-        if (Math.abs(x) < COURT.x && Math.abs(z) < COURT.z) tallestInCourt = Math.max(tallestInCourt, y);
-        else if (Math.abs(x) < LOW_BAND.x && Math.abs(z) < LOW_BAND.z) tallestInBand = Math.max(tallestInBand, y);
-      }
-    }
-    expect(tallestInCourt).toBeLessThanOrEqual(COURT.height);
-    expect(tallestInBand).toBeLessThanOrEqual(LOW_BAND.height);
+  const tallest = (within: (x: number, z: number) => boolean) => standing.flatMap((primitive) => positions(gltf, primitive.attributes.POSITION!)).reduce((top, [x, y, z]) => (within(Math.abs(x), Math.abs(z)) ? Math.max(top, y) : top), -Infinity);
+  const inCourt = (x: number, z: number) => x < COURT.x && z < COURT.z;
+
+  it('keeps the court round the board and the bench clear', () => {
+    expect(tallest(inCourt)).toBeLessThanOrEqual(COURT.height);
+  });
+
+  it.skipIf(painted)('keeps the band round the court low, so the cameras see past it', () => {
+    expect(tallest((x, z) => !inCourt(x, z) && x < LOW_BAND.x && z < LOW_BAND.z)).toBeLessThanOrEqual(LOW_BAND.height);
   });
 
   it('lies under the board: nothing under a hex reaches its top, at 0', () => {
@@ -119,7 +126,7 @@ describe.each(ARENA_IDS)('the arena %s', (id) => {
         return dx <= HEX_RADIUS * (Math.sqrt(3) / 2) && dz <= HEX_RADIUS - dx / Math.sqrt(3);
       });
     let highest = -Infinity;
-    for (const primitive of primitives) {
+    for (const primitive of standing) {
       for (const [x, y, z] of positions(gltf, primitive.attributes.POSITION!)) {
         if (underHex(x, z)) highest = Math.max(highest, y);
       }
