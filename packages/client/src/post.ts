@@ -137,6 +137,7 @@ export class Post {
   private readonly frameHeat: THREE.ShaderMaterial;
   private readonly quad = new FullScreenQuad();
   private readonly mask = new THREE.WebGLRenderTarget(1, 1, { depthBuffer: false });
+  private paintedArena = false;
   private pixelRatio = 1;
 
   constructor() {
@@ -180,7 +181,8 @@ export class Post {
     this.setGrade(ARENAS[DEFAULT_ARENA].grade);
   }
 
-  setGrade(grade: ArenaLook['grade']): void {
+  setGrade(grade: ArenaLook['grade'], painted = false): void {
+    this.paintedArena = painted;
     const u = this.frame.uniforms;
     (u.warmth!.value as THREE.Vector3).set(...grade.warmth);
     u.saturation!.value = grade.saturation;
@@ -215,11 +217,21 @@ export class Post {
     renderer.render(scene, camera);
     (where.cameraWorld!.value as THREE.Matrix4).copy(camera.matrixWorld);
 
-    where.painted!.value = scene.background instanceof THREE.Texture;
-    if (where.painted!.value) {
+    const behind = scene.background instanceof THREE.Texture;
+    where.painted!.value = behind || this.paintedArena;
+    if (!where.painted!.value) this.blurFarOff(renderer);
+    if (behind || heat === null) {
       this.draw(renderer, this.frame, null);
       return;
     }
+    heat.drawMask(renderer, camera, this.scene.depthTexture!, this.mask);
+    const u = this.frameHeat.uniforms;
+    u.time!.value = heat.time;
+    u.amount!.value = heat.amount;
+    this.draw(renderer, this.frameHeat, null);
+  }
+
+  private blurFarOff(renderer: THREE.WebGLRenderer): void {
     const { width, height } = this.scene;
     const spread = (BLUR.maxRadius * this.pixelRatio) / 4;
     const direction = this.blur.uniforms.direction!.value as THREE.Vector2;
@@ -230,16 +242,6 @@ export class Post {
     this.blur.uniforms.tColour!.value = this.across.texture;
     direction.set(0, spread / height);
     this.draw(renderer, this.blur, this.small);
-
-    if (heat === null) {
-      this.draw(renderer, this.frame, null);
-      return;
-    }
-    heat.drawMask(renderer, camera, this.scene.depthTexture!, this.mask);
-    const u = this.frameHeat.uniforms;
-    u.time!.value = heat.time;
-    u.amount!.value = heat.amount;
-    this.draw(renderer, this.frameHeat, null);
   }
 
   private draw(renderer: THREE.WebGLRenderer, material: THREE.ShaderMaterial, target: THREE.WebGLRenderTarget | null): void {

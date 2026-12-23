@@ -144,7 +144,7 @@ export class FightScene {
   readonly renderer = new THREE.WebGLRenderer(CANVAS);
   private readonly labels = new CSS2DRenderer();
   private readonly scene = new THREE.Scene();
-  private readonly camera = new THREE.PerspectiveCamera(CAMERA_FOV, 1, 0.1, 100);
+  private readonly camera = new THREE.PerspectiveCamera(CAMERA_FOV, 1, 0.5, 260);
   private readonly controls: OrbitControls;
   readonly cameraHold = new CameraHold((enabled) => { this.controls.enabled = enabled; this.redraws.change(); }, () => this.resetCamera());
   private fightLayer = new THREE.Group();

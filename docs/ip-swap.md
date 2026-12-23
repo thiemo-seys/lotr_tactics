@@ -31,7 +31,7 @@ The rest, the concept names written into the interface's sentences and the docs,
 | Profile pictures | `PICTURES` in `packages/server/src/account.ts`, the unit ids to choose from, and `HEADS` in `packages/client/src/pictures.ts`, where each one's head is in its portrait | the portraits' looks; a new portrait needs its head found again |
 | Key art | `packages/client/public/key-art/menu.webp`, rendered from the 3★ models of Gandalf, Aragorn, Legolas, Gimli, Frodo and Éowyn and the Balrog's by `art/key-art/` | the models' looks, and the Fellowship before the Balrog |
 | Item art | `packages/client/public/items/<item id>.svg`, `one-ring-<tier>.svg` and `smiths-tongs.svg`, written by `art/items/` from the designs in `art/items/designs/` that `art/items/picks.json` picks | the items' looks, the One Ring's among them |
-| Arenas | `packages/client/public/arenas/<arena id>.glb`, built by `art/arenas/<arena id>.py`; their display names in `ARENAS` in `packages/client/src/look.ts`; the studies in `art/arena-study/` and `art/mordor-study/` | Osgiliath, Edoras, Moria, Lothlórien and Mordor, their names and looks |
+| Arenas | `packages/client/public/arenas/<arena id>.glb`, built by `art/arenas/<arena id>.py`, Mordor's by `art/mordor/` with its pictures in `packages/client/public/arena-skins/`; the paintings in `packages/client/public/key-art/<arena id>.webp`; their display names in `ARENAS` in `packages/client/src/look.ts`; the studies in `art/arena-study/` and `art/mordor-study/` | Osgiliath, Edoras, Moria, Lothlórien and Mordor, their names and looks |
 | Icons | `packages/client/src/icons.ts` (the `one-ring` icon, and the origins' icons, each a people's emblem), the app icon in `packages/client/public/icons/` (a gold ring) | the One Ring, the peoples' emblems |
 | Music | `packages/client/public/music/` (`calm`, `fight-start`, `victory`, `defeat`, `battle-clash`, `battle-gallop`), from the scores in `art/music/` | nothing: composed for the game, with plain names |
 | Sounds | `packages/client/src/ability-sounds.ts` and `art/sound-study/takes.ts`: synthesized; the takes' names are only in `art/sound-study/` (`takes.ts` and its README) | only the takes' names, such as "Flame of the West", which players don't see |
@@ -93,7 +93,7 @@ Then render its portrait again (next).
 
 ### An arena
 
-1. Replace `packages/client/public/arenas/<id>.glb`, from a new `art/arenas/<id>.py` and `pnpm models <id>`, or with any static glTF binary; the client shades it flat and takes its lights, fog and grade from `ARENAS` in `look.ts`.
+1. Replace `packages/client/public/arenas/<id>.glb`, from a new `art/arenas/<id>.py` and `pnpm models <id>`, or with any static glTF binary; the client shades it flat and takes its lights, fog and grade from `ARENAS` in `look.ts`. For Mordor, also take `painted` out of its entry there and delete its pictures in `packages/client/public/arena-skins/`. Replace the arena's painting, `packages/client/public/key-art/<id>.webp`, too.
 2. Change its display name in `ARENAS` in `packages/client/src/look.ts`. Keep the id: it is what each player's browser remembers as their choice.
 3. To drop an arena, remove it from `ARENAS`, `art/arenas/` and `public/arenas/`; a player who had chosen it gets the default.
 

@@ -17,7 +17,7 @@ The game's 3D models of units, monsters and summons, in the Faceted style. Each 
 - `character/`: each unit's idle and victory clips, chosen in the two `anim-study/` comparisons, and in `book/` its 3★ model's.
 - `strike-study/`: the Orc grunt's Heavy chop and two alternatives.
 - `units/`: three scripts per unit, named by its id: `<id>.py`, `<id>-2.py` and `<id>-3.py`, one for each star level. Gimli (`gimli.py`) is the reference model and the reference rig, and each people has one that the others follow: Frodo for Hobbits, Legolas for Elves, Aragorn for Gondor, Éomer for Rohan, Gandalf for the Istari, Gorbag for Orcs and the Ringwraith for the Nazgûl. Monsters and summons have one script each, `<id>.py`, since they are always 1★ (Monsters and summons below).
-- `arena.py` and `arenas/`: the arenas the board stands in (Arenas below).
+- `arena.py`, `arenas/` and `mordor/`: the arenas the board stands in (Arenas below).
 - `arena-study/`, `style-study/`, `star-study/`, `film-study/` and `aragorn-study/`: the studies that built the arenas after the ruins and Aragorn's model, and chose the style, how star levels show and the film look of 19 units, kept as they were, each with its README.
 
 ## Star levels
@@ -720,7 +720,7 @@ pnpm portraits frodo sam  # some
 
 ## Arenas
 
-The arena is the ground the board stands on and what stands round it (`docs/viewer-spec.md` section 3, Arena). Each is a Blender script in `arenas/`, named by its id, that exports `packages/client/public/arenas/<id>.glb`, committed like the models. `ARENAS` in `packages/client/src/look.ts` lists them, with each one's lights, fog and grade, and the person picks the one the client loads. `pnpm models` builds them with the models, and `pnpm models <id>` one alone:
+The arena is the ground the board stands on and what stands round it (`docs/viewer-spec.md` section 3, Arena). Each but Mordor is a Blender script in `arenas/`, named by its id, that exports `packages/client/public/arenas/<id>.glb`, committed like the models. `ARENAS` in `packages/client/src/look.ts` lists them, with each one's lights, fog and grade, and the person picks the one the client loads. `pnpm models` builds them with the models, and `pnpm models <id>` one alone:
 
 ```bash
 pnpm models ruins
@@ -728,6 +728,6 @@ pnpm models ruins
 
 - `arena.py`: what arenas share: where the board is and the room an arena leaves round it (`COURT`, `LOW_BAND` and `zone()`), the floor's height (`FLOOR_TOP`, below the hexes' tops at 0), shapes for squared and broken stone (`block()`, `drum()`, `rock()`, `hex_prism()`, `hex_frame()`) and grass (`tuft()`), and shapes for open country (`ground()`, `slab_floor()`, `cone()`, `frustum()`, `blob()`, `water()`, `mountain()`, `pine()`, `leaves()`) and fire (`flame()`). Its `finish_arena()` joins the arena, checks its budget (`ARENA_BUDGET`) and materials as `finish()` does a model's, bakes ambient occlusion into its vertex colours with Cycles, and exports it without normals, since the client shades it flat. The same script builds the same file, byte for byte.
 - `arenas/ruins.py`, `osgiliath.py`, `edoras.py`, `moria.py` and `lothlorien.py`: one arena each. The ruins are paved under the board too, since its hexes are translucent, and dressed on all four sides, since the camera looks from behind either team's back row.
-- `arenas/mordor.py`: cracked black basalt, rivers of fire and glowing cracks, jagged spurs and Orc stakes, Mount Doom and Barad-dûr. It is high-poly, the Mordor study's design 2b (`mordor-study/`), picked in playtesting, within a budget of 250,000 triangles (`CEILING`, passed to `finish_arena()`) instead of `ARENA_BUDGET`. It is built into a few accumulators rather than one Blender object per part, so it builds in under a minute.
+- `mordor/`: Mordor, made from its painting with Python alone, so `pnpm models` doesn't build it; its README says how. The high-poly Mordor before it is design 2b of `mordor-study/`.
 
 Blender's −Y is the game's +Z, towards team A's back row. Keep the court round the board and the bench clear and the band round it low; `packages/client/test/arena.test.ts` checks both, and that nothing under a hex reaches its top. To judge an arena, look at it in the client (`pnpm dev`), from both sides and in planning, since the blur, grade and fog are the client's (`src/post.ts`).
