@@ -52,6 +52,10 @@ What changes in the game for the people who play it: new content, changed rules 
 - **Changed** The menu has two large buttons, Play against bots and With friends, which has Create lobby, joining with a code and the open lobbies. Your name and the settings, sound among them, are behind the circle in the top right corner. The news is behind its own button, with a dot while there is a post you haven't opened. In a narrow window the menu is one column that scrolls.
 - **Fix** A fight keeps going while you are in another browser tab: you come back to the moment it has reached, or to its results, instead of where you left it. The stage tracker shows how the rounds you missed went.
 
+### Art and animation
+
+- **Changed** The Mordor arena is now its painting in 3D, with the free camera too: the board stands on a ledge above the burning plain, among black crags and war banners, with the Eye watching from Barad-dûr. The lava glows, the Eye flickers and the banners sway, unless Ambience is off.
+
 ### Online play
 
 - **New** Open lobbies: a lobby's host can open it to everyone, and With friends on the menu lists the open lobbies with their host and how many of the 8 seats are taken, to join with a click. Lobbies start unlisted, and codes and links work as before.

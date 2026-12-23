@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { assetUrl } from './assets.js';
-import type { ArenaId } from './look.js';
+import { ARENAS, type ArenaId, type ArenaLook } from './look.js';
 
 const ground = {
   mordor: '#453a39', lothlorien: '#70804d', moria: '#424455',
@@ -244,6 +244,7 @@ export class Battlefield extends THREE.Group {
   private painting: THREE.Texture | null = null;
   private current?: ArenaId;
   private crop = 1.3;
+  private built = false;
   private readonly depth = new THREE.Mesh(new THREE.PlaneGeometry(60, 60).rotateX(-Math.PI / 2),
     new THREE.MeshBasicMaterial({ colorWrite: false }));
 
@@ -273,7 +274,8 @@ export class Battlefield extends THREE.Group {
     this.ground.material.map = terrain(id);
     const span = id === 'lothlorien' ? 1 : 0.88;
     this.ground.scale.set(span, 1, span);
-    if (play) {
+    this.built = (ARENAS[id] as ArenaLook).painted === true;
+    if (play && !this.built) {
       new THREE.TextureLoader().load(assetUrl('keyArt', id), (texture) => {
         if (this.current !== id || this.painting) return texture.dispose();
         texture.colorSpace = THREE.SRGBColorSpace;
@@ -285,8 +287,8 @@ export class Battlefield extends THREE.Group {
 
   backdrop(locked: boolean, aspect: number): THREE.Texture | null {
     const art = locked ? this.painting : null;
-    this.ground.visible = !art;
-    if (this.border) this.border.visible = !art;
+    this.ground.visible = !art && !this.built;
+    if (this.border) this.border.visible = !art && !this.built;
     this.depth.visible = !!art;
     if (art) {
       const width = Math.min(1, Math.max(0.7, aspect / 2));

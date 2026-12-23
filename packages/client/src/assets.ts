@@ -3,6 +3,7 @@ export const ASSETS = {
   portraits: { folder: 'portraits', extension: '.webp' },
   items: { folder: 'items', extension: '.svg' },
   arenas: { folder: 'arenas', extension: '.glb' },
+  arenaSkins: { folder: 'arena-skins', extension: '.webp' },
   keyArt: { folder: 'key-art', extension: '.webp' },
   music: { folder: 'music', extension: '.mp3' },
 } as const;

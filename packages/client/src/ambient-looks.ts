@@ -50,14 +50,14 @@ const MORDOR_WIND: readonly [number, number] = [0.36, 0.27];
 export const AMBIENCE: Partial<Record<ArenaId, AmbientLook>> = {
   mordor: {
     wind: MORDOR_WIND,
-    glowing: { lava: 100, lavahot: 110, crustwarm: 70, ember: 60, crack: 50, crackwall: 40 },
-    fire: ['lava', 'lavahot'],
-    cracks: ['crack'],
+    glowing: { lava: 100 },
+    fire: ['lava'],
+    cracks: [],
     area: { x: [-34, 34], z: [-34, 26] },
     embers: { count: 600, rise: 1.1, life: 4.5, size: 0.13, bright: 500, crackShare: 6 },
     ash: { count: 2000, fall: 0.55, size: 0.064, opacity: 48, overBoard: 10 },
     lava: { glow: 60, shimmer: 1, firelightReach: 8.5, firelight: 100, firelightPoints: 6 },
-    smoke: { count: 75, size: 5.5, opacity: 70 },
+    smoke: { count: 75, size: 5.5, opacity: 20 },
   },
 };
 

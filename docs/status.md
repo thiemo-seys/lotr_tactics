@@ -143,12 +143,12 @@ Gimli was the pilot for the rigs, and a second pass rigged the other 35, the Rid
 
 | Feature | State | Specified in | Main files |
 |---|---|---|---|
-| Six arenas, picked in the settings: the ruins, Osgiliath, Edoras, Moria, Lothlórien and Mordor (the default, high-poly), with shadows and a back light on units | built | `viewer-spec.md` 3, Arena | one script each in `art/arenas/`, sharing `art/arena.py`; `arena.ts`, `ui/arena-choice.ts`, `post.ts` (blur at half size, grade, vignette, in one pass over the canvas); `ground-shadows.ts`, `back-light.ts`; numbers in `look.ts` |
-| Mordor's ambience: embers off its fire, falling ash, the fire breathing with firelight on its banks, heat shimmer over it, and smoke and steam, all on a wind, kept clear of the board, still under reduced motion, and switched off with the Ambience switch in the settings | built | `viewer-spec.md` 3, Ambience | `ambient-looks.ts` (its numbers), `ambient.ts`, `ambient-layers.ts`, `ambient-lava.ts`; the shimmer in `post.ts`; the switch in `ui/ambience-choice.ts`; picked in `art/motes-study/` |
+| Six arenas, picked in the settings: the ruins, Osgiliath, Edoras, Moria, Lothlórien and Mordor (the default, its painting in 3D), with shadows and a back light on units | built | `viewer-spec.md` 3, Arena | one script each in `art/arenas/`, sharing `art/arena.py`, Mordor in `art/mordor/`; `arena.ts`, `painted-arena.ts`, `ui/arena-choice.ts`, `post.ts` (blur at half size, grade, vignette, in one pass over the canvas); `ground-shadows.ts`, `back-light.ts`; numbers in `look.ts` |
+| Mordor's ambience: embers off its fire, falling ash, the fire breathing, the Eye flickering, heat shimmer over it, and smoke and steam, all on a wind, kept clear of the board, still under reduced motion, and switched off with the Ambience switch in the settings | built | `viewer-spec.md` 3, Ambience | `ambient-looks.ts` (its numbers), `ambient.ts`, `ambient-layers.ts`, `ambient-lava.ts`; the shimmer in `post.ts`; the switch in `ui/ambience-choice.ts`; picked in `art/motes-study/` |
 
 The other five arenas have no ambience yet; each gets one with an entry in `ambient-looks.ts`. The fifth layer tried in the study, ash gusts along the ground, wasn't picked.
 
-The five arenas after the ruins were chosen in `art/arena-study/`. Mordor comes from a study of the Mordor arena, five designs compared in the viewer (`art/mordor-study/`): its design 2, refined as 2b, was picked in playtesting over the first, low-poly Mordor and design 2, which left the game.
+The five arenas after the ruins were chosen in `art/arena-study/`. Mordor, once the high-poly design 2b of `art/mordor-study/`, is now its painting in 3D; the other five still show their paintings only to the locked camera.
 
 ---
 

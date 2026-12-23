@@ -31,7 +31,7 @@ Playable: whole games on the game server, against 7 bots or in lobbies of up to 
 - `pnpm --filter @lotr-tactics/sim golden-trailers [base] [head]`: check that each commit from `base` (default `origin/main`) to `head` (default `HEAD`) that changes a golden hash has a `Golden:` trailer naming it, as CI does for a pull request.
 - `pnpm --filter @lotr-tactics/sim test:engines`: check the golden hashes in Firefox, WebKit and Chromium, as CI's `golden-engines` workflow does for a change to the sim or the toolchain, after `pnpm --filter @lotr-tactics/sim exec playwright install --with-deps --only-shell firefox webkit chromium`. It never updates them.
 - `pnpm size [--update]`: the size ratchet alone, which `pnpm lint` also runs: source files in lines (`scripts/size-budget.json`) and docs in words (`scripts/doc-budget.json`); `--update` lowers budgets to files that shrank and drops those now within the cap.
-- `pnpm models [ids]`: rebuild the models' and arenas' `.glb` files from their scripts with Blender 4.5 LTS, which CI doesn't have.
+- `pnpm models [ids]`: rebuild the models' and arenas' `.glb` files from their scripts with Blender 4.5 LTS, which CI doesn't have. Mordor's arena is built on its own (`packages/client/art/mordor/README.md`).
 - `pnpm portraits [ids]`: render the shop cards' portraits from the 1★ models into `packages/client/public/portraits/`, with the Playwright installed on the machine.
 - `pnpm key-art`: render the menu's key art from the models into `packages/client/public/key-art/menu.webp`, with the Playwright installed on the machine.
 - `pnpm items [--gallery]`: write the item chips' art from the picked designs into `packages/client/public/items/`; `--gallery` also writes `packages/client/art/items/gallery.html` with every design.

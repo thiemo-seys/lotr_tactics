@@ -4,6 +4,7 @@ import { ambienceOf } from './ambient-looks.js';
 import { ambienceFor, type Ambience } from './ambient.js';
 import { assetUrl } from './assets.js';
 import { setBackLight } from './back-light.js';
+import { movePainted, paint } from './painted-arena.js';
 import { OPENING, loads } from './load-queue.js';
 import { ARENAS, type ArenaId, type ArenaLook } from './look.js';
 import type { Post } from './post.js';
@@ -35,6 +36,7 @@ async function load(id: ArenaId): Promise<THREE.Object3D | null> {
         if (material instanceof THREE.MeshStandardMaterial) material.flatShading = true;
       }
     });
+    await paint(arena, id);
     arena.updateMatrixWorld(true);
     arena.traverse((object) => {
       object.matrixAutoUpdate = false;
@@ -115,11 +117,12 @@ export class ArenaStage {
   update(now: number, still: boolean, camera: THREE.PerspectiveCamera, renderer: THREE.WebGLRenderer): void {
     if (this.last !== null && !still) this.clock += Math.min(0.1, Math.max(0, now - this.last));
     this.last = now;
+    if (this.moves && this.drawn?.arena) movePainted(this.drawn.arena, this.clock);
     this.ambience?.update(this.clock, camera, renderer.getDrawingBufferSize(this.size).y);
   }
 
 
-  private light({ atmosphere, lights, grade }: ArenaLook): void {
+  private light({ atmosphere, lights, grade, painted }: ArenaLook): void {
     this.skyColour.setHex(atmosphere.colour);
     const fog = this.scene.fog as THREE.Fog;
     fog.color.setHex(atmosphere.colour);
@@ -132,6 +135,6 @@ export class ArenaStage {
     this.sky.intensity = lights.ambient;
     this.sun.intensity = lights.sunIntensity;
     setBackLight(lights);
-    this.post.setGrade(grade);
+    this.post.setGrade(grade, painted === true);
   }
 }
