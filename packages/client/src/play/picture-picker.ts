@@ -15,6 +15,7 @@ export class PicturePicker {
     return { id, button };
   });
   private saving: Promise<void> = Promise.resolve();
+  private unsaved: { readonly id: string } | null = null;
 
   constructor(private readonly account: AccountPanel) {
     document.getElementById('picture-list')!.replaceChildren(...this.choices.map(({ button }) => button));
@@ -27,18 +28,23 @@ export class PicturePicker {
   }
 
   private open(): void {
+    const chosen = this.unsaved?.id ?? this.account.picture;
     setText(this.problem, '');
-    this.mark(this.account.picture);
+    this.mark(chosen);
     this.dialog.showModal();
-    this.choices.find(({ id }) => id === this.account.picture)?.button.focus();
+    this.choices.find(({ id }) => id === chosen)?.button.focus();
   }
 
   private choose(id: string): void {
+    const choice = { id };
+    this.unsaved = choice;
     this.mark(id);
     this.saving = this.saving.then(async () => {
       const problem = await this.account.choosePicture(id);
+      if (this.unsaved !== choice) return;
+      this.unsaved = null;
       setText(this.problem, problem ?? '');
-      if (problem !== null) this.mark(this.account.picture);
+      this.mark(this.account.picture);
     });
   }
 
