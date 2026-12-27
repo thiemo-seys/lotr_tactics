@@ -128,7 +128,7 @@ export class ArenaStage {
     this.ambience?.update(this.clock, camera, renderer.getDrawingBufferSize(this.size).y);
   }
 
-  private light({ atmosphere, lights, grade, painted }: ArenaLook): void {
+  private light({ atmosphere, lights, grade }: ArenaLook): void {
     this.skyColour.setHex(atmosphere.colour);
     const fog = this.scene.fog as THREE.Fog;
     fog.color.setHex(atmosphere.colour);
@@ -141,6 +141,6 @@ export class ArenaStage {
     this.sky.intensity = lights.ambient;
     this.sun.intensity = lights.sunIntensity;
     setBackLight(lights);
-    this.post.setGrade(grade, painted === true);
+    this.post.setGrade(grade, this.painted);
   }
 }

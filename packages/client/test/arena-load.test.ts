@@ -52,21 +52,22 @@ describe('loading an arena', () => {
     picture.mockRestore();
   });
 
-  it('says whether a painted arena is drawn, and whether the chosen one is missing, through a failed try and a switch (viewer-spec section 3)', async () => {
+  it('says whether a painted arena is drawn, which goes without the blur, and whether the chosen one is missing, through a failed try and a switch (viewer-spec section 3)', async () => {
     const changed = vi.fn();
     const settle = async (calls: number) => vi.waitFor(() => expect(changed).toHaveBeenCalledTimes(calls));
     loadAsync.mockRejectedValueOnce(new Error('offline')).mockResolvedValue({ scene: new THREE.Group() });
-    const stage = new ArenaStage(new THREE.Scene(), { setGrade: () => undefined } as unknown as Post, changed, 'mordor');
-    const says = () => ({ painted: stage.painted, missing: stage.missing });
-    expect(says()).toEqual({ painted: false, missing: false });
+    const setGrade = vi.fn<Post['setGrade']>();
+    const stage = new ArenaStage(new THREE.Scene(), { setGrade } as unknown as Post, changed, 'mordor');
+    const says = () => ({ painted: stage.painted, missing: stage.missing, unblurred: setGrade.mock.lastCall?.[1] });
+    expect(says()).toEqual({ painted: false, missing: false, unblurred: false });
     await settle(1);
-    expect(says()).toEqual({ painted: false, missing: true });
+    expect(says()).toEqual({ painted: false, missing: true, unblurred: false });
     stage.choose('mordor');
     await settle(2);
-    expect(says()).toEqual({ painted: true, missing: false });
+    expect(says()).toEqual({ painted: true, missing: false, unblurred: true });
     stage.choose('lothlorien');
-    expect(says()).toEqual({ painted: true, missing: false });
+    expect(says()).toEqual({ painted: true, missing: false, unblurred: true });
     await settle(3);
-    expect(says()).toEqual({ painted: false, missing: false });
+    expect(says()).toEqual({ painted: false, missing: false, unblurred: false });
   });
 });
