@@ -706,7 +706,7 @@ export class FightScene {
     }
     const { position } = this.camera;
     position.add(this.shake);
-    this.arena.backdrop(this.field.backdrop(!this.cameraHold.free, this.camera.aspect));
+    this.arena.backdrop(this.field.backdrop(!this.cameraHold.free, this.camera.aspect, this.arena));
     this.arena.update(seconds, still, this.camera, this.renderer);
     this.warmUp.begin();
     this.post.render(this.renderer, this.scene, this.camera, this.controls.target, this.arena.ambience?.heat ?? null);

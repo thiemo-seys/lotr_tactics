@@ -66,7 +66,7 @@ export interface ArenaLook {
 
 const MORDOR = {
   painted: true,
-  atmosphere: { colour: 0x3a1610, fogNear: 43, fogFar: 150 },
+  atmosphere: { colour: 0x16080b, fogNear: 43, fogFar: 150 },
   lights: { sky: 0xffb08a, ground: 0x4a1c10, ambient: 1.45, sun: 0xffc49a, sunIntensity: 2.0, sunFrom: [-9, 11, 7], back: 0xff6a2e, backStrength: 0.9 },
   grade: { warmth: [1.05, 0.98, 0.92], saturation: 0.95, contrast: 1.08, centre: 0.35, vignette: 0.48, vignetteInner: 0.32, vignetteOuter: 0.95 },
 } as const;

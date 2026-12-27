@@ -232,6 +232,13 @@ export function verge(id: ArenaId): THREE.Mesh<THREE.BufferGeometry, THREE.MeshS
   return new THREE.Mesh(geometry, new THREE.MeshStandardMaterial({ flatShading: true, vertexColors: true }));
 }
 
+export interface Stage {
+  readonly painted: boolean;
+  readonly missing: boolean;
+}
+
+const isPainted = (id: ArenaId): boolean => (ARENAS[id] as ArenaLook).painted === true;
+
 const framing = {
   mordor: 1.54, lothlorien: 1.3, edoras: 1.32,
   ruins: 1.34, moria: 1.32, osgiliath: 1.24,
@@ -242,9 +249,11 @@ export class Battlefield extends THREE.Group {
     new THREE.MeshBasicMaterial({ transparent: true }));
   private border: ReturnType<typeof verge> = null;
   private painting: THREE.Texture | null = null;
+  private wanted?: ArenaId;
   private current?: ArenaId;
+  private asked = false;
+  private play = false;
   private crop = 1.3;
-  private built = false;
   private readonly depth = new THREE.Mesh(new THREE.PlaneGeometry(60, 60).rotateX(-Math.PI / 2),
     new THREE.MeshBasicMaterial({ colorWrite: false }));
 
@@ -258,8 +267,15 @@ export class Battlefield extends THREE.Group {
   }
 
   choose(id: ArenaId, play: boolean): void {
+    this.wanted = id;
+    this.play = play;
+    if (this.current === undefined || !isPainted(id)) this.lay(id);
+  }
+
+  private lay(id: ArenaId): void {
     if (this.current === id) return;
     this.current = id;
+    this.asked = false;
     this.crop = framing[id];
     this.painting?.dispose();
     this.painting = null;
@@ -274,21 +290,26 @@ export class Battlefield extends THREE.Group {
     this.ground.material.map = terrain(id);
     const span = id === 'lothlorien' ? 1 : 0.88;
     this.ground.scale.set(span, 1, span);
-    this.built = (ARENAS[id] as ArenaLook).painted === true;
-    if (play && !this.built) {
-      new THREE.TextureLoader().load(assetUrl('keyArt', id), (texture) => {
-        if (this.current !== id || this.painting) return texture.dispose();
-        texture.colorSpace = THREE.SRGBColorSpace;
-        this.painting = texture;
-        this.redraw();
-      });
-    }
+    if (!isPainted(id)) this.loadPainting(id);
   }
 
-  backdrop(locked: boolean, aspect: number): THREE.Texture | null {
-    const art = locked ? this.painting : null;
-    this.ground.visible = !art && !this.built;
-    if (this.border) this.border.visible = !art && !this.built;
+  private loadPainting(id: ArenaId): void {
+    if (!this.play || this.asked) return;
+    this.asked = true;
+    new THREE.TextureLoader().load(assetUrl('keyArt', id), (texture) => {
+      if (this.current !== id || this.painting) return texture.dispose();
+      texture.colorSpace = THREE.SRGBColorSpace;
+      this.painting = texture;
+      this.redraw();
+    });
+  }
+
+  backdrop(locked: boolean, aspect: number, { painted, missing }: Stage): THREE.Texture | null {
+    if (this.wanted !== undefined && (painted || missing)) this.lay(this.wanted);
+    if (missing && this.current !== undefined) this.loadPainting(this.current);
+    const art = locked && !painted ? this.painting : null;
+    this.ground.visible = !art && !painted;
+    if (this.border) this.border.visible = !art && !painted;
     this.depth.visible = !!art;
     if (art) {
       const width = Math.min(1, Math.max(0.7, aspect / 2));

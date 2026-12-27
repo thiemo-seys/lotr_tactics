@@ -23,7 +23,7 @@ for (const id of ids) {
   const file = path.join(CLIENT, 'public/models', `${id}.glb`);
   if (fs.existsSync(file)) fs.copyFileSync(file, path.join(pub, 'models', `${id}.glb`));
 }
-fs.cpSync(path.join(CLIENT, 'public/arenas'), path.join(pub, 'arenas'), { recursive: true });
+for (const folder of ['arenas', 'arena-skins']) fs.cpSync(path.join(CLIENT, 'public', folder), path.join(pub, folder), { recursive: true });
 if (music.length > 0) fs.mkdirSync(path.join(pub, 'music'));
 for (const name of music) fs.copyFileSync(path.join(CLIENT, 'public/music', `${name}.mp3`), path.join(pub, 'music', `${name}.mp3`));
 
