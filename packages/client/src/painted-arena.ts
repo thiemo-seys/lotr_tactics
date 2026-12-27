@@ -3,6 +3,7 @@ import { assetUrl } from './assets.js';
 
 interface Clock {
   readonly uTime: { value: number };
+  readonly uOn: { value: number };
 }
 
 async function load(name: string): Promise<THREE.Texture> {
@@ -27,17 +28,19 @@ const PAINTER = `
 const GLOW = `
   float ember = smoothstep(0.25, 0.7, diffuseColor.r) * smoothstep(0.12, 0.45, diffuseColor.r - diffuseColor.b);
   float slow = sin(uTime * 0.9 + vPlace.x * 0.55 + vPlace.z * 0.4) * 0.6 + sin(uTime * 1.7 - vPlace.x * 0.35 + vPlace.z * 0.8) * 0.4;
-  diffuseColor.rgb *= 1.0 + ember * 0.16 * slow;
+  diffuseColor.rgb *= 1.0 + uOn * ember * 0.16 * slow;
 `;
 
 const FROM_PAINTER = `
-  vec4 painting(vec3 place, out float inside) {
+  vec2 spotOf(vec3 place) {
     vec3 away = place - PAINTER;
-    float depth = max(dot(away, AHEAD), 0.01);
-    vec2 spot = vec2(away.x, -dot(away, OVERHEAD)) / depth * FOCAL;
-    spot = vec2(((spot.x + 1000.0) / 2000.0 * 1585.0 + 512.0) / 2608.0, ((spot.y + 488.0) / 976.0 * 745.5 + 256.0) / 1440.0);
-    vec2 border = smoothstep(vec2(0.0), vec2(0.035), min(spot, 1.0 - spot));
-    inside = border.x * border.y * step(0.02, dot(away, AHEAD));
+    vec2 spot = vec2(away.x, -dot(away, OVERHEAD)) / max(dot(away, AHEAD), 0.01) * FOCAL;
+    return vec2(((spot.x + 1000.0) / 2000.0 * 1585.0 + 512.0) / 2608.0, ((spot.y + 488.0) / 976.0 * 745.5 + 256.0) / 1440.0);
+  }
+  vec2 borderOf(vec2 spot) { return smoothstep(vec2(0.0), vec2(0.035), min(spot, 1.0 - spot)); }
+  vec4 painting(vec3 place, out float inside) {
+    vec2 spot = spotOf(place), border = borderOf(spot);
+    inside = border.x * border.y * step(0.02, dot(place - PAINTER, AHEAD));
     return texture2D(tLand, spot);
   }
 `;
@@ -90,9 +93,9 @@ const ORDERED = `
 `;
 
 const SWAY = `
-  float wave = sin(uTime * 1.3 + position.y * 1.5 + position.x * 2.0) * 0.6 + sin(uTime * 2.1 + position.y * 2.6) * 0.4;
+  float wave = uOn * (sin(uTime * 1.3 + position.y * 1.5 + position.x * 2.0) * 0.6 + sin(uTime * 2.1 + position.y * 2.6) * 0.4);
   transformed.z += uv1.y * 0.22 * wave;
-  transformed.x += uv1.y * 0.05 * sin(uTime * 0.9 + position.y);
+  transformed.x += uOn * uv1.y * 0.05 * sin(uTime * 0.9 + position.y);
 `;
 
 const PLACE: Readonly<Record<Layer, string>> = { land: '', far: '', crags: STANDING, tower: STANDING, thin: `${SWAY}${STANDING}` };
@@ -117,10 +120,10 @@ const PAINT: Readonly<Record<Layer, string>> = {
     float inside;
     vec4 painted = painting(vPlace, inside);
     diffuseColor.rgb = mix(diffuseColor.rgb, painted.rgb, inside);`,
-  crags: `${GLOW} shown = clamp((diffuseColor.a - 0.5) / max(fwidth(diffuseColor.a), 0.004) + 0.5, 0.0, 1.0) * vShown;`,
+  crags: `${GLOW} shown = clamp((diffuseColor.a - 0.5) / max(fwidth(diffuseColor.a), 0.004) + 0.5, 0.0, 1.0) * vShown * borderOf(spotOf(vPlace)).x;`,
   tower: `
     float flame = smoothstep(0.35, 0.9, diffuseColor.r) * smoothstep(0.12, 0.5, diffuseColor.r - diffuseColor.b);
-    diffuseColor.rgb *= 1.0 + flame * (0.22 * sin(uTime * 1.1) + 0.1 * sin(uTime * 4.3 + 1.0));
+    diffuseColor.rgb *= 1.0 + uOn * flame * (0.22 * sin(uTime * 1.1) + 0.1 * sin(uTime * 4.3 + 1.0));
     shown = diffuseColor.a;`,
   thin: `${GLOW} diffuseColor.rgb *= 1.0 - vFlag.x; shown = clamp((diffuseColor.a - 0.5) / max(fwidth(diffuseColor.a), 0.004) + 0.5, 0.0, 1.0) * vShown;`,
 };
@@ -131,6 +134,7 @@ function surface(layer: Layer, map: THREE.Texture, land: THREE.Texture, clock: C
   material.name = layer;
   material.onBeforeCompile = (shader) => {
     shader.uniforms.uTime = clock.uTime;
+    shader.uniforms.uOn = clock.uOn;
     shader.uniforms.tLand = { value: land };
     shader.vertexShader = `${PAINTER}
       ${upright ? TURNED : ''}
@@ -141,6 +145,7 @@ function surface(layer: Layer, map: THREE.Texture, land: THREE.Texture, clock: C
       varying float vShown;
       varying vec3 vEye;
       uniform float uTime;
+      uniform float uOn;
       ${shader.vertexShader}`.replace(
       '#include <project_vertex>',
       `vPlace = transformed;
@@ -157,6 +162,7 @@ function surface(layer: Layer, map: THREE.Texture, land: THREE.Texture, clock: C
       varying float vShown;
       varying vec3 vEye;
       uniform float uTime;
+      uniform float uOn;
       uniform sampler2D tLand;
       ${FROM_PAINTER}
       ${shader.fragmentShader}`.replace(
@@ -174,7 +180,7 @@ function surface(layer: Layer, map: THREE.Texture, land: THREE.Texture, clock: C
 
 export async function paint(arena: THREE.Object3D, id: string): Promise<void> {
   if (!arena.getObjectByName('crags')) return;
-  const clock: Clock = { uTime: { value: 0 } };
+  const clock: Clock = { uTime: { value: 0 }, uOn: { value: 1 } };
   const names = ['land', 'basin', 'far', 'crags'] as const;
   const [land, plain, far, crags] = await Promise.all(names.map((name) => load(`${id}-${name}`))) as [THREE.Texture, THREE.Texture, THREE.Texture, THREE.Texture];
   const maps: Readonly<Record<Layer, THREE.Texture>> = { land: plain, far, crags, thin: crags, tower: crags };
@@ -189,7 +195,9 @@ export async function paint(arena: THREE.Object3D, id: string): Promise<void> {
   arena.userData.clock = clock;
 }
 
-export function movePainted(arena: THREE.Object3D, seconds: number): void {
+export function movePainted(arena: THREE.Object3D, seconds: number, on: boolean): void {
   const clock = arena.userData.clock as Clock | undefined;
-  if (clock) clock.uTime.value = seconds;
+  if (!clock) return;
+  clock.uTime.value = seconds;
+  clock.uOn.value = on ? 1 : 0;
 }

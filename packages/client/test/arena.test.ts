@@ -11,6 +11,8 @@ const HIGH_POLY_BUDGET: Partial<Record<ArenaId, number>> = { mordor: 250000 };
 const COURT = { x: 8.6, z: 9.6, height: 0.3 };
 const LOW_BAND = { x: 10.6, z: 11.2, height: 1.2 };
 
+type Point = readonly [number, number, number];
+
 interface Accessor {
   readonly bufferView?: number;
   readonly byteOffset?: number;
@@ -20,7 +22,8 @@ interface Accessor {
 }
 
 interface Gltf {
-  readonly nodes: readonly { readonly name?: string }[];
+  readonly nodes: readonly { readonly name?: string; readonly mesh?: number; readonly children?: readonly number[]; readonly translation?: Point; readonly scale?: Point }[];
+  readonly scenes: readonly { readonly nodes: readonly number[] }[];
   readonly meshes: readonly { readonly name?: string; readonly primitives: readonly { readonly attributes: Readonly<Record<string, number>>; readonly indices?: number }[] }[];
   readonly accessors: readonly Accessor[];
   readonly bufferViews: readonly { readonly byteOffset?: number; readonly byteStride?: number }[];
@@ -60,6 +63,28 @@ function positions(gltf: { json: Gltf; bin: DataView }, index: number): [number,
   return points;
 }
 
+interface Placed {
+  readonly name: string;
+  readonly triangles: number;
+  readonly points: readonly Point[];
+}
+
+function placed(gltf: { json: Gltf; bin: DataView }): Placed[] {
+  const { nodes, meshes, accessors, scenes } = gltf.json;
+  const found: Placed[] = [];
+  const visit = (index: number, above: (point: Point) => Point) => {
+    const { mesh, children = [], translation: [tx, ty, tz] = [0, 0, 0], scale: [sx, sy, sz] = [1, 1, 1], ...rest } = nodes[index]!;
+    expect(Object.keys(rest).filter((key) => key !== 'name'), 'only moved or scaled').toEqual([]);
+    const at = ([x, y, z]: Point) => above([x * sx + tx, y * sy + ty, z * sz + tz]);
+    for (const { attributes, indices } of mesh === undefined ? [] : meshes[mesh]!.primitives) {
+      found.push({ name: meshes[mesh!]!.name ?? '', triangles: accessors[indices ?? attributes.POSITION!]!.count / 3, points: positions(gltf, attributes.POSITION!).map(at) });
+    }
+    for (const child of children) visit(child, at);
+  };
+  for (const root of scenes[0]!.nodes) visit(root, (point) => point);
+  return found;
+}
+
 describe('the arenas', () => {
   it('start as Mordor, and take only a choice that names one', () => {
     expect(DEFAULT_ARENA).toBe('mordor');
@@ -78,7 +103,8 @@ describe.each(ARENA_IDS)('the arena %s', (id) => {
   const gltf = load(id);
   const primitives = gltf.json.meshes.flatMap((mesh) => mesh.primitives);
   const painted = (ARENAS[id] as ArenaLook).painted === true;
-  const standing = painted ? gltf.json.meshes.filter(({ name }) => name === 'land' || name === 'lava').flatMap((mesh) => mesh.primitives) : primitives;
+  const all = placed(gltf);
+  const ground = painted ? all.filter(({ name }) => name === 'land' || name === 'lava') : all;
 
   it('has a WebP landscape for the locked camera', () => {
     const data = readFileSync(new URL(`../public/key-art/${id}.webp`, import.meta.url));
@@ -88,8 +114,7 @@ describe.each(ARENA_IDS)('the arena %s', (id) => {
   });
 
   it('is within its triangle budget', () => {
-    let triangles = 0;
-    for (const primitive of primitives) triangles += gltf.json.accessors[primitive.indices!]!.count / 3;
+    const triangles = all.reduce((sum, mesh) => sum + mesh.triangles, 0);
     expect(triangles).toBeLessThanOrEqual(HIGH_POLY_BUDGET[id] ?? BUDGET);
   });
 
@@ -106,14 +131,14 @@ describe.each(ARENA_IDS)('the arena %s', (id) => {
     }
   });
 
-  const tallest = (within: (x: number, z: number) => boolean) => standing.flatMap((primitive) => positions(gltf, primitive.attributes.POSITION!)).reduce((top, [x, y, z]) => (within(Math.abs(x), Math.abs(z)) ? Math.max(top, y) : top), -Infinity);
+  const tallest = (within: (x: number, z: number) => boolean) => ground.flatMap(({ points }) => points).reduce((top, [x, y, z]) => (within(Math.abs(x), Math.abs(z)) ? Math.max(top, y) : top), -Infinity);
   const inCourt = (x: number, z: number) => x < COURT.x && z < COURT.z;
 
   it('keeps the court round the board and the bench clear', () => {
     expect(tallest(inCourt)).toBeLessThanOrEqual(COURT.height);
   });
 
-  it.skipIf(painted)('keeps the band round the court low, so the cameras see past it', () => {
+  it('keeps the band round the court low, so the cameras see past it', () => {
     expect(tallest((x, z) => !inCourt(x, z) && x < LOW_BAND.x && z < LOW_BAND.z)).toBeLessThanOrEqual(LOW_BAND.height);
   });
 
@@ -126,10 +151,8 @@ describe.each(ARENA_IDS)('the arena %s', (id) => {
         return dx <= HEX_RADIUS * (Math.sqrt(3) / 2) && dz <= HEX_RADIUS - dx / Math.sqrt(3);
       });
     let highest = -Infinity;
-    for (const primitive of standing) {
-      for (const [x, y, z] of positions(gltf, primitive.attributes.POSITION!)) {
-        if (underHex(x, z)) highest = Math.max(highest, y);
-      }
+    for (const { points } of all) {
+      for (const [x, y, z] of points) if (underHex(x, z)) highest = Math.max(highest, y);
     }
     expect(highest).toBeLessThan(0);
   });

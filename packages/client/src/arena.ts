@@ -27,7 +27,7 @@ export function loadArena(id: ArenaId): Promise<THREE.Object3D | null> {
 async function load(id: ArenaId): Promise<THREE.Object3D | null> {
   try {
     const url = assetUrl('arenas', id);
-    const gltf = await new Promise<{ scene: THREE.Group }>((resolve, reject) => loads.add(`${url}#${++tries}`, OPENING, () => new GLTFLoader().loadAsync(url).then(resolve, reject)));
+    const gltf = await new Promise<{ scene: THREE.Group }>((resolve, reject) => loads.add(`${url}#${++tries}`, OPENING, () => new GLTFLoader().loadAsync(url).then(async (file) => (await paint(file.scene, id), file)).then(resolve, reject)));
     const arena = gltf.scene;
     arena.name = `arena:${id}`;
     arena.traverse((object) => {
@@ -36,14 +36,13 @@ async function load(id: ArenaId): Promise<THREE.Object3D | null> {
         if (material instanceof THREE.MeshStandardMaterial) material.flatShading = true;
       }
     });
-    await paint(arena, id);
     arena.updateMatrixWorld(true);
     arena.traverse((object) => {
       object.matrixAutoUpdate = false;
     });
     return arena;
   } catch (error: unknown) {
-    console.warn(`The arena ${id} didn't load, so the board stands on the background.`, error);
+    console.warn(`The arena ${id} didn't load, so the board keeps its own ground.`, error);
     return null;
   }
 }
@@ -89,6 +88,14 @@ export class ArenaStage {
     });
   }
 
+  get painted(): boolean {
+    return this.drawn !== null && this.drawn.arena !== null && (ARENAS[this.drawn.id] as ArenaLook).painted === true;
+  }
+
+  get missing(): boolean {
+    return this.drawn !== null && this.drawn.id === this.chosen && this.drawn.arena === null;
+  }
+
   backdrop(art: THREE.Texture | null): void {
     this.scene.background = art ?? this.skyColour;
     if (this.drawn?.arena) this.drawn.arena.visible = !art;
@@ -117,10 +124,9 @@ export class ArenaStage {
   update(now: number, still: boolean, camera: THREE.PerspectiveCamera, renderer: THREE.WebGLRenderer): void {
     if (this.last !== null && !still) this.clock += Math.min(0.1, Math.max(0, now - this.last));
     this.last = now;
-    if (this.moves && this.drawn?.arena) movePainted(this.drawn.arena, this.clock);
+    if (this.drawn?.arena) movePainted(this.drawn.arena, this.clock, this.moves);
     this.ambience?.update(this.clock, camera, renderer.getDrawingBufferSize(this.size).y);
   }
-
 
   private light({ atmosphere, lights, grade, painted }: ArenaLook): void {
     this.skyColour.setHex(atmosphere.colour);
