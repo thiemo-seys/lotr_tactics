@@ -225,8 +225,10 @@ describe("watching other players' fights (game-spec.md section 12.6)", () => {
     expect([flow.show.kind, flow.viewed()]).toEqual(['over', null]);
     lobby(1);
     const state = stateOf('planning', 5, 53, true);
-    flow.receive({ type: 'state', state: { ...state, step: { kind: 'over', ms: null } } }, 3000);
-    expect(flow.show.kind).toBe('over');
+    flow.receive({ type: 'state', state }, 3000);
+    expect([flow.show.kind, flow.viewed()?.seat]).toEqual(['planning', 2]);
+    flow.receive({ type: 'state', state: { ...state, step: { kind: 'over', ms: null } } }, 4000);
+    expect([flow.show.kind, flow.viewed()]).toEqual(['over', null]);
   });
 
   it('opens a fight for a person who is out once the state comes, when a page rejoins in a fight step', () => {
