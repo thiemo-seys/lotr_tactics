@@ -92,7 +92,7 @@ export function tipCard(tip: Tip): Node[] {
         el('span', 'tip-odds-title', 'Shop odds'),
         ...costs.map((cost) => el('span', `tip-odds-cost cost-${cost}`, icon('coin'), String(cost))),
         ...tip.odds.flatMap((row) => [
-          el('span', row.now ? 'tip-odds-level now' : 'tip-odds-level', el('span', 'level-badge', row.label)),
+          el('span', row.now ? 'tip-odds-level now' : 'tip-odds-level', el('span', 'level-badge', row.label), ...(row.gift === undefined ? [] : [icon('tier-mithril'), row.gift])),
           ...row.percents.map((pct, i) => {
             const trend = row.trend[i] ?? null;
             const cell = el('span', `tip-odds-pct cost-${i + 1}${pct === 0 ? ' zero' : ''}${row.now ? ' now' : ''}${trend === null ? '' : ` ${trend}`}`, pct === 0 ? '–' : `${pct}%`);

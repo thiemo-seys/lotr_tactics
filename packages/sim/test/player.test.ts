@@ -396,6 +396,21 @@ describe('shop odds', () => {
     expect(shopOdds(5, ['mirror-of-galadriel'])).toEqual(SHOP.odds[5]);
     expect(shopOddsLevel(9, ['mirror-of-galadriel'])).toBe(9);
   });
+
+  it('are what a shop rolls with once a Mirror of Galadriel is picked (game-spec 6.3)', () => {
+    const { player } = setup();
+    player.level = 8;
+    player.giftOffer = ['mirror-of-galadriel'];
+    expect(player.pickGift(0)).toEqual({ ok: true });
+    const rolls = 4000;
+    const seen = [0, 0, 0, 0, 0];
+    for (let i = 0; i < rolls; i++) {
+      player.gold = SHOP.rerollCost;
+      expect(player.reroll()).toEqual({ ok: true });
+      for (const id of player.shop) seen[UNITS[id!].cost - 1]!++;
+    }
+    SHOP.odds[8 - 1 + 1]!.forEach((pct, i) => expect(Math.abs((100 * seen[i]!) / (rolls * SHOP.size) - pct)).toBeLessThan(1.5));
+  });
 });
 
 describe('XP and levels', () => {

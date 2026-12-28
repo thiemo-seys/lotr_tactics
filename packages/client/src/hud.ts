@@ -88,11 +88,23 @@ export interface OddsRow {
   readonly percents: readonly number[];
   readonly now: boolean;
   readonly trend: readonly ("up" | "down" | null)[];
+  readonly gift?: string;
 }
 
 export interface ShopOddsView {
   readonly rows: readonly OddsRow[];
   readonly note: string | null;
+}
+
+const MIRROR_LABEL = "Mirror";
+
+function trendsFrom(
+  from: readonly number[],
+  to: readonly number[],
+): OddsRow["trend"] {
+  return to.map((pct, i) =>
+    pct > from[i]! ? "up" : pct < from[i]! ? "down" : null,
+  );
 }
 
 export function shopOddsView(p: PlayerView): ShopOddsView {
@@ -108,10 +120,12 @@ export function shopOddsView(p: PlayerView): ShopOddsView {
   const next =
     p.level < PLAYER.maxLevel ? shopOdds(p.level + 1, p.gifts) : null;
   if (next !== null && next.some((pct, i) => pct !== now[i])) {
-    const trend = next.map((pct, i) =>
-      pct > now[i]! ? "up" : pct < now[i]! ? "down" : null,
-    );
-    rows.push({ label: `${p.level + 1}`, percents: next, now: false, trend });
+    rows.push({
+      label: `${p.level + 1}`,
+      percents: next,
+      now: false,
+      trend: trendsFrom(now, next),
+    });
   }
   const oddsLevel = shopOddsLevel(p.level, p.gifts);
   const note =
@@ -119,6 +133,35 @@ export function shopOddsView(p: PlayerView): ShopOddsView {
       ? null
       : `${GIFTS["mirror-of-galadriel"].name}: your shop rolls with the odds of level ${oddsLevel}.`;
   return { rows, note };
+}
+
+export function levelOddsView(p: PlayerView): ShopOddsView {
+  const view = shopOddsView(p);
+  if (view.note === null) return view;
+  const [now, ...next] = view.rows.map((row) => ({
+    ...row,
+    gift: MIRROR_LABEL,
+  }));
+  const without = shopOdds(p.level, []);
+  const trend = trendsFrom(without, now!.percents);
+  if (trend.every((t) => t === null)) return { ...view, rows: [now!, ...next] };
+  const plain: OddsRow = {
+    label: `${p.level}`,
+    percents: without,
+    now: false,
+    trend: without.map(() => null),
+  };
+  return { ...view, rows: [plain, { ...now!, trend }, ...next] };
+}
+
+export function mirrorOddsView(p: PlayerView): ShopOddsView {
+  return {
+    rows: levelOddsView(p).rows.filter((row) => row.label === `${p.level}`),
+    note:
+      p.level < PLAYER.maxLevel
+        ? null
+        : `At level ${p.level} your shop already has the best odds.`,
+  };
 }
 
 export const URGENT_SECONDS = 5;

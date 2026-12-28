@@ -386,12 +386,15 @@ describe('Gift tooltips', () => {
   });
 
   it("name each Gift a HUD badge stands for, with its effect", () => {
-    expect(giftBadgeTip({ piece: 'gold', tier: 'gold', gifts: ['treasure-of-erebor'] })).toEqual(giftTip('treasure-of-erebor'));
-    const tip = giftBadgeTip({ piece: 'level', tier: 'mithril', gifts: ['road-goes-ever-on', 'mirror-of-galadriel'] });
+    const odds = { rows: [{ label: '9', percents: [10, 20, 25, 35, 10], now: true, trend: [null, null, null, null, null] }], note: 'Why it adds nothing.' };
+    expect(giftBadgeTip({ piece: 'gold', tier: 'gold', gifts: ['treasure-of-erebor'] }, odds)).toEqual(giftTip('treasure-of-erebor'));
+    const tip = giftBadgeTip({ piece: 'level', tier: 'mithril', gifts: ['road-goes-ever-on', 'mirror-of-galadriel'] }, odds);
     expect(tip).toMatchObject({ tone: 'tier-mithril' });
     expect(tip.body!.map((l) => l.text)).toEqual([
       'The Road Goes Ever On: Gain 2 more XP every round.',
       'Mirror of Galadriel: Your shop rolls with the odds of one level higher.',
+      odds.note,
     ]);
+    expect(tip.odds).toEqual(odds.rows);
   });
 });

@@ -44,7 +44,7 @@ import {
 import { abilityParts, type AbilityPart, type Caster } from './abilities.js';
 import { ownedFoot, shopperFoot } from './card-foot.js';
 import { TIER_NAMES, giftDraw, giftEffect, giftEffects, highestTier, type GiftBadge, type GiftDraw } from './gifts.js';
-import { streakSteps, type IncomeRow, type IncomeView, type StepsView, type Streak } from './hud.js';
+import { streakSteps, type IncomeRow, type IncomeView, type OddsRow, type ShopOddsView, type StepsView, type Streak } from './hud.js';
 import { GIFT_TIER_ICONS, TRAIT_ICONS, type IconName } from './icons.js';
 import { TONGS_NAME, itemInfo, tongsLines } from './items.js';
 import { liveryOf } from './livery.js';
@@ -80,12 +80,7 @@ export interface Tip {
   readonly units?: readonly TraitUnit[];
   readonly drawn?: GiftDraw;
   readonly unit?: UnitCard;
-  readonly odds?: readonly {
-    readonly label: string;
-    readonly percents: readonly number[];
-    readonly now: boolean;
-    readonly trend: readonly ('up' | 'down' | null)[];
-  }[];
+  readonly odds?: readonly OddsRow[];
   readonly income?: { readonly title: string; readonly columns: readonly string[]; readonly rows: readonly IncomeRow[]; readonly totals: readonly number[] };
   readonly steps?: readonly StepsView[];
   readonly key?: string;
@@ -135,7 +130,12 @@ export function giftTip(id: GiftId, record?: GiftRecord): Tip {
   };
 }
 
-export function giftBadgeTip(badge: GiftBadge): Tip {
+export function giftBadgeTip(badge: GiftBadge, odds: ShopOddsView): Tip {
+  const tip = badgeGiftsTip(badge);
+  return !badge.gifts.includes('mirror-of-galadriel') ? tip : { ...tip, body: [...tip.body!, ...(odds.note === null ? [] : [{ text: odds.note }])], odds: odds.rows };
+}
+
+function badgeGiftsTip(badge: GiftBadge): Tip {
   if (badge.gifts.length === 1) return giftTip(badge.gifts[0]!);
   return {
     icon: { kind: 'icon', name: GIFT_TIER_ICONS[badge.tier] },
