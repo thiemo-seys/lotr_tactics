@@ -1,0 +1,144 @@
+.versus-card {
+  position: absolute;
+  top: 36%;
+  left: 50%;
+  z-index: var(--z-panel);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  gap: 24px;
+  align-items: center;
+  width: min(760px, 100% - 2 * var(--side-width) - 40px);
+  padding: 22px 0;
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent, rgba(var(--shade-deep-rgb), 0.9) 22%, rgba(var(--shade-deep-rgb), 0.9) 78%, transparent);
+  transform: translate(-50%, -50%);
+}
+
+.versus-card[hidden] {
+  display: none;
+}
+
+.versus-side {
+  display: flex;
+  gap: 18px;
+  align-items: center;
+  min-width: 0;
+  transform: translateX(calc(var(--apart) * 160px));
+}
+
+.versus-side.near {
+  flex-direction: row-reverse;
+  transform: translateX(calc(var(--apart) * -160px));
+}
+
+.versus-name {
+  min-width: 0;
+  font: 700 25px/1.15 var(--font-display);
+  color: var(--text-strong);
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+  text-shadow: 0 2px 6px #000;
+}
+
+.versus-name small {
+  display: block;
+  font-size: 15px;
+  color: var(--silver);
+}
+
+.versus-side.near .versus-name {
+  color: var(--gold-bright);
+}
+
+.versus-card > .versus-swords {
+  width: 46px;
+  height: 46px;
+  color: var(--gold-bright);
+}
+
+.versus-crest {
+  --crest: #59626f;
+  position: relative;
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 72px;
+  height: 72px;
+  color: #f4e8cc;
+  background: radial-gradient(circle at 35% 28%, color-mix(in srgb, var(--crest) 60%, white) 0%, var(--crest) 55%, color-mix(in srgb, var(--crest) 55%, black) 100%);
+  border: 3px solid var(--gold-bright);
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px #0e1219, var(--shadow-2);
+}
+
+.versus-side.far .versus-crest {
+  border-color: var(--team-far);
+}
+
+.versus-side.ghost .versus-crest {
+  border-color: var(--silver);
+  border-style: dashed;
+  filter: grayscale(0.8);
+}
+
+.versus-crest .icon {
+  width: 54%;
+  height: 54%;
+}
+
+.versus-crest b {
+  position: absolute;
+  right: -7px;
+  bottom: -5px;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  font: 800 13px/1 var(--font-body);
+  color: var(--gold-ink);
+  background: var(--gold-gradient);
+  border: 2px solid #0e1219;
+  border-radius: 50%;
+}
+
+.player-row .foe-mark {
+  position: absolute;
+  top: -3px;
+  left: calc(var(--medal) - 13px);
+  display: grid;
+  place-items: center;
+  width: 19px;
+  height: 19px;
+  color: #fff;
+  background: #a8332f;
+  border: 2px solid #0e1219;
+  border-radius: 50%;
+}
+
+.player-row .foe-mark .icon {
+  width: 12px;
+  height: 12px;
+}
+
+.player-row.foe,
+.player-row.you.foe {
+  --plate-border: var(--team-far);
+}
+
+.player-row.foe .plate {
+  border-width: 2px;
+}
+
+.player-row.foe.ghost,
+.player-row.you.foe.ghost {
+  --plate-border: var(--silver);
+}
+
+.player-row.foe.ghost .plate {
+  border-style: dashed;
+}
+
+.player-row.foe.ghost .foe-mark {
+  background: #59626f;
+}

@@ -23,6 +23,13 @@ describe('the players list', () => {
     expect(rows[2]).toMatchObject({ away: true, placement: 3, hpShare: 0, hpBand: 'low' });
   });
 
+  it('marks the opponent of the fight on screen, and a ghost of a board apart (game-spec.md section 12.6)', () => {
+    const marks = (foe?: { seat: number; ghost: boolean }) => playerRows([player(0, 40), player(1, 30)], undefined, 0, { state: 'out' } as unknown as RingView, String, foe).map((r) => r.foe);
+    expect(marks()).toEqual([null, null]);
+    expect(marks({ seat: 1, ghost: false })).toEqual([null, 'player']);
+    expect(marks({ seat: 1, ghost: true })).toEqual([null, 'ghost']);
+  });
+
   it('gives each player the crest of the faction their board leans on, in its livery', () => {
     const unit = (unitId: UnitId) => ({ unitId, items: [] });
     expect(crestOf([unit('beregond'), null, unit('sam'), unit('merry')], [])).toEqual({ origin: 'hobbit', colour: LIVERY.factions.hobbit });
