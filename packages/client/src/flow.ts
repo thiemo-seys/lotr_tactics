@@ -27,6 +27,7 @@ import type { Playback } from './playback.js';
 import { roundChange, type RoundChange } from './round-change.js';
 import { actionCue, cue } from './sound.js';
 import type { DecidedFight } from './hud.js';
+import { foeOf, type Foe } from './versus.js';
 import { RoundFights, type FightHooks, type ShownFight, type TrackedTeam } from './watching.js';
 
 const FIGHT_END_TICKS = TIMERS.fightHold * TICKS_PER_SECOND;
@@ -199,6 +200,14 @@ export class PlayFlow {
 
   onScreen(): ShownFight | null {
     return this.fights.watched ?? (this.show.kind === 'fight' ? this.fights.own : null);
+  }
+
+  foe(): Foe | null {
+    const { show } = this;
+    const shown = this.onScreen();
+    if (shown !== null) return foeOf(shown.fight, shown.seat);
+    const fight = show.kind === 'results' || show.kind === 'waiting' ? yourFight(show.round, this.you) : null;
+    return fight === null ? null : foeOf(fight, this.you);
   }
 
   meterFight(): { readonly events: readonly CombatEvent[]; readonly team: Team } | null {

@@ -38,6 +38,7 @@ import { RewardFlights } from './play/rewards.js';
 import { ShopBar } from './play/shop-bar.js';
 import { renderPlayers, renderTraits } from './play/side-panels.js';
 import { traitHighlight } from './play/trait-highlight.js';
+import { renderVersus } from './play/versus.js';
 import { renderViewingBar } from './play/viewing-bar.js';
 import { pageCounts } from './play/page-counts.js';
 import { rememberName } from './play/player-name.js';
@@ -79,6 +80,7 @@ const lobbyPanel = element('lobby');
 const viewingBar = element('viewing');
 const result = element('result');
 const banner = element('banner');
+const versus = element('versus');
 const backdrop = element('backdrop');
 const traitsPanel = element('traits');
 const playersPanel = element('players');
@@ -450,6 +452,7 @@ function render(now: number): void {
     if (flow.lobby !== null) renderOpenSwitch(flow.lobby, flow.you);
   }
   hud.render(now, lessons.nudging);
+  renderVersus(versus, flow);
   if (!inGame) {
     scene.showBoard();
     councilSeeBoard.reset();

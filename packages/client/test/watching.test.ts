@@ -86,6 +86,26 @@ describe("watching other players' fights (game-spec.md section 12.6)", () => {
     expect(flow.fights.watched!.playback.combat.tick).toBe(own.playback.combat.tick);
   });
 
+  it('gives the opponent of the player whose fight is on screen', () => {
+    const { flow } = watching();
+    expect(flow.foe()).toEqual({ seat: 1, ghost: false });
+    flow.viewBoard(3);
+    expect(flow.foe()).toEqual({ seat: 2, ghost: false });
+    flow.viewBoard(null);
+    expect(flow.foe()).toEqual({ seat: 1, ghost: false });
+  });
+
+  it.each([['pvp', false], ['ghost', true]] as const)("gives the person's own opponent in a %s fight through the results and the wait after them", (kind, ghost) => {
+    const { flow, round } = watching([{ ...FIGHTS[0]!, kind }]);
+    expect(flow.foe()).toEqual({ seat: 1, ghost });
+    flow.showResults(round, 0);
+    expect([flow.show.kind, flow.foe()]).toEqual(['results', { seat: 1, ghost }]);
+    flow.update(0, TIMERS.results * 1000);
+    expect([flow.show.kind, flow.foe()]).toEqual(['waiting', { seat: 1, ghost }]);
+    flow.receive({ type: 'state', state: stateOf('planning', 3, 53, false) }, 0);
+    expect(flow.foe()).toBeNull();
+  });
+
   it("keeps the person's own fight going underneath, and brings it back at the moment it has reached", () => {
     const { flow, shown, play } = watching();
     const alone = watching();

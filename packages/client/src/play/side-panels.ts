@@ -95,11 +95,12 @@ export function renderPlayers(panel: HTMLElement, flow: PlayFlow, move: DragMove
   const unshown = (seat: number) => seat !== flow.you && flow.fights.isUnshown(seat);
   const s = flow.shownView();
   const shown = flow.viewed()?.seat ?? flow.you;
-  const viewing = JSON.stringify([shown, s.players.map((p) => [flow.canViewBoard(p.seat), unshown(p.seat)])]);
+  const foe = flow.foe();
+  const viewing = JSON.stringify([shown, foe, s.players.map((p) => [flow.canViewBoard(p.seat), unshown(p.seat)])]);
   const moveKey = JSON.stringify(move);
   if (listed.state === s && listed.lobby === flow.lobby && listed.viewing === viewing && listed.move === moveKey) return;
   listed = { state: s, lobby: flow.lobby, viewing, move: moveKey };
-  const rows = playerRows(s.players, flow.lobby?.seats, flow.you, s.ring, (seat) => flow.seatName(seat));
+  const rows = playerRows(s.players, flow.lobby?.seats, flow.you, s.ring, (seat) => flow.seatName(seat), foe);
   const focused = panel.contains(document.activeElement) ? (document.activeElement as HTMLElement).dataset.seat : undefined;
   const amp = s.me.gifts.includes('fellowship') ? fellowshipChange(s.me, move) : null;
   rebuild(panel, JSON.stringify([rows, s.ring.corruption, s.me.gifts, s.me.giftRecords, amp, viewing]), () => [
@@ -139,11 +140,12 @@ function playerRow(row: PlayerRow, corruption: number, board: RowBoard | null, u
       : el('span', 'status', el('span', 'hp-num', String(Math.max(0, row.hp))), el('span', 'hp-bar', el('i', '', '')));
   const item = el(
     'div',
-    `player-row hp-${row.hpBand}${row.you ? ' you' : ''}${out ? ' out' : ''}${row.placement === 1 ? ' winner' : ''}${row.ringHolder ? ' ring-holder' : ''}${board === null ? '' : ' viewable'}${board?.shown === true ? ' shown' : ''}`,
+    `player-row hp-${row.hpBand}${row.you ? ' you' : ''}${out ? ' out' : ''}${row.placement === 1 ? ' winner' : ''}${row.ringHolder ? ' ring-holder' : ''}${row.foe === null ? '' : row.foe === 'ghost' ? ' foe ghost' : ' foe'}${board === null ? '' : ' viewable'}${board?.shown === true ? ' shown' : ''}`,
     el('span', 'plate', el('span', 'plate-top', el('span', 'pname', row.name), badges), status),
     el('span', 'medal', crest),
     el('span', 'who', icon(row.bot ? 'bot' : 'person')),
     el('span', 'lvl', String(row.level)),
+    row.foe === null ? null : foeMark(row.foe),
   );
   item.style.setProperty('--hp-share', `${Math.round(row.hpShare * 100)}%`);
   item.tabIndex = 0;
@@ -164,6 +166,7 @@ function playerRow(row: PlayerRow, corruption: number, board: RowBoard | null, u
       row.name,
       row.placement === 1 ? 'The winner.' : out ? `Out in ${ordinal(row.placement!)} place.` : `${plural(row.hp, 'HP', 'HP')} · level ${row.level}`,
       ...(unshown ? ["Their fight isn't shown, since this page played it out differently. Reloading updates the page."] : []),
+      ...(row.foe === 'ghost' ? ['The fight is against a ghost of this board, so it costs its owner nothing.'] : []),
       ...(row.crest === null ? [] : [`Leans on ${TRAITS[row.crest.origin].name}.`]),
       ...(row.away ? ['Away: a bot plays for them until they are back.'] : []),
       ...(row.streak === null ? [] : [`${plural(row.streak.length, row.streak.kind === 'win' ? 'win' : 'loss', row.streak.kind === 'win' ? 'wins' : 'losses')} in a row.`]),
@@ -172,6 +175,13 @@ function playerRow(row: PlayerRow, corruption: number, board: RowBoard | null, u
     ),
   );
   return item;
+}
+
+function foeMark(foe: 'player' | 'ghost'): HTMLElement {
+  const mark = el('span', 'foe-mark', icon('pvp'));
+  mark.setAttribute('role', 'img');
+  mark.setAttribute('aria-label', foe === 'ghost' ? 'Ghost opponent' : 'Opponent');
+  return mark;
 }
 
 const shownTotals = new Map<GiftId, number>();

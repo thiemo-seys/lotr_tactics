@@ -4,6 +4,7 @@ import { standings } from './flow.js';
 import { streakOf, type Streak } from './hud.js';
 import { LIVERY } from './livery.js';
 import { traitRows } from './traits.js';
+import type { Foe } from './versus.js';
 
 export interface Crest {
   readonly origin: OriginId;
@@ -27,6 +28,7 @@ export interface PlayerRow {
   readonly placement: number | null;
   readonly gifts: readonly GiftId[];
   readonly crest: Crest | null;
+  readonly foe: 'player' | 'ghost' | null;
 }
 
 const BANDS = { high: 0.6, mid: 0.3 } as const;
@@ -41,6 +43,7 @@ export function playerRows(
   you: number,
   ring: RingView,
   name: (seat: number) => string,
+  foe: Foe | null = null,
 ): PlayerRow[] {
   return standings(players).map((p) => {
     const seat = seats?.[p.seat];
@@ -60,6 +63,7 @@ export function playerRows(
       placement: p.placement,
       gifts: p.gifts,
       crest: crestOf(p.board, p.gifts),
+      foe: foe?.seat !== p.seat ? null : foe.ghost ? 'ghost' : 'player',
     };
   });
 }
