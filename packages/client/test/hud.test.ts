@@ -23,6 +23,8 @@ import {
   hudStats,
   incomeView,
   interestSteps,
+  levelOddsView,
+  mirrorOddsView,
   nextLevelLine,
   ringStatus,
   shopOddsView,
@@ -220,6 +222,60 @@ describe("the shop odds", () => {
         player({ level: PLAYER.maxLevel - 1, gifts: ["mirror-of-galadriel"] }),
       ).rows,
     ).toHaveLength(1);
+  });
+});
+
+describe("the shop odds with a Mirror of Galadriel (game-spec 12, Tooltips)", () => {
+  const mirror = (level: number) =>
+    player({ level, gifts: ["mirror-of-galadriel"] });
+
+  it("compares the level's own odds with the Mirror's, then the next level's", () => {
+    expect(levelOddsView(mirror(7)).rows).toEqual([
+      {
+        label: "7",
+        percents: SHOP.odds[7 - 1],
+        now: false,
+        trend: [null, null, null, null, null],
+      },
+      {
+        label: "7",
+        percents: SHOP.odds[7 - 1 + 1],
+        now: true,
+        trend: ["down", "down", "down", "up", "up"],
+        gift: "Mirror",
+      },
+      {
+        label: "8",
+        percents: SHOP.odds[8 - 1 + 1],
+        now: false,
+        trend: ["down", "down", "down", "up", "up"],
+        gift: "Mirror",
+      },
+    ]);
+  });
+
+  it("leaves the level's odds as they are without one, or at the top level", () => {
+    for (const p of [player({ level: 7 }), mirror(PLAYER.maxLevel)])
+      expect(levelOddsView(p)).toEqual(shopOddsView(p));
+  });
+
+  it("leaves out the level's own odds when the Mirror's are the same", () => {
+    expect(levelOddsView(mirror(1)).rows.map((r) => [r.label, r.gift])).toEqual([
+      ["1", "Mirror"],
+      ["2", "Mirror"],
+    ]);
+  });
+
+  it("keeps the badge to this level, and says why the Mirror adds nothing at the top", () => {
+    expect(mirrorOddsView(mirror(7))).toEqual({
+      rows: levelOddsView(mirror(7)).rows.slice(0, 2),
+      note: null,
+    });
+    const top = mirrorOddsView(mirror(PLAYER.maxLevel));
+    expect(top.rows.map((r) => r.percents)).toEqual([
+      SHOP.odds[PLAYER.maxLevel - 1],
+    ]);
+    expect(top.note).toBe("At level 9 your shop already has the best odds.");
   });
 });
 

@@ -10,7 +10,8 @@ import {
   nextLevelLine,
   plural,
   ringStatus,
-  shopOddsView,
+  levelOddsView,
+  mirrorOddsView,
   stageTrack,
   timerView,
   type HudStats,
@@ -84,10 +85,13 @@ export class HudBar {
     });
     for (const piece of ["reroll", "level", "gold"] as const) {
       setTip(this.badges[piece], () => {
-        const badge = giftBadges(flow.shownView().me.gifts).find(
+        const shown = flow.shownView().me;
+        const badge = giftBadges(shown.gifts).find(
           (b) => b.piece === piece,
         );
-        return badge === undefined ? null : giftBadgeTip(badge);
+        return badge === undefined
+          ? null
+          : giftBadgeTip(badge, mirrorOddsView(shown));
       });
     }
     const me = () => flow.shownView().me;
@@ -106,7 +110,7 @@ export class HudBar {
     setTip(this.pill("level"), () => {
       const s = this.shownStats();
       const next = nextLevelLine(me());
-      const odds = shopOddsView(me());
+      const odds = levelOddsView(me());
       const lines = [
         ...(next === null ? [] : [next]),
         ...(odds.note === null ? [] : [odds.note]),
