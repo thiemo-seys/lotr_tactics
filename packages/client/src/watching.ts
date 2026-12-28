@@ -63,7 +63,15 @@ export class RoundFights {
   }
 
   watchOn(standings: readonly number[]): void {
-    [this.lastWatched, this.beatenBy, ...standings].find((seat) => seat !== null && this.watch(seat));
+    this.preferred(standings).find((seat) => this.watch(seat));
+  }
+
+  preferred(standings: readonly number[]): number[] {
+    return [this.lastWatched, this.beatenBy, ...standings].filter((seat) => seat !== null);
+  }
+
+  follow(seat: number): void {
+    this.lastWatched = seat;
   }
 
   canWatch(seat: number): boolean {

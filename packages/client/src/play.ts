@@ -204,7 +204,7 @@ codeInput.addEventListener('keydown', (event) => {
 element('start').addEventListener('click', () => connection?.send({ type: 'start' }));
 element('leave-lobby').addEventListener('click', leave);
 element('leave-game').addEventListener('click', () => {
-  if (flow.show.kind === 'over' || confirm('Leave this game? A bot will play your seat for the rest of it.')) leave();
+  if (flow.out || confirm('Leave this game? A bot will play your seat for the rest of it.')) leave();
 });
 const copyFight = element('copy-fight');
 let copiedFight: ReturnType<typeof setTimeout> | undefined;
@@ -465,7 +465,7 @@ function render(now: number): void {
     else scene.showPlanning(viewed, false, flow.ringOf(viewed.seat), 'B');
   };
   if (viewed !== null) renderViewingBar(viewingBar, flow);
-  if (shopping) shop.render(p, viewed === null);
+  if (shopping || flow.out) shop.render(p, viewed === null);
   const boardShown = planning || step.kind === 'council';
   if (scene.showsFight && !boardShown) {
     if (viewed === null) scene.showBench(drag.own(p), false, flow.planningRing());

@@ -660,13 +660,13 @@ Items, the One Ring, Rings of Power, Gifts, traits, units, shop cards and button
 - **Other players' boards:** in a Council and in planning, clicking a player still in the game, or Enter on their row, shows their board and bench in place of the person's, live (`MatchView.players`, `server-spec.md` section 6).
   - Their units stand where they placed them, in their own perspective, with their items and the Ring. The trait tracker counts their board and crest Gifts, and names them.
   - A bar names them, with their HP, level, board count, gold, and items, Ring and Smith's Tongs not on a unit. Their row is marked, with an eye.
-  - Your board, Escape and the person's own row bring the person's board back. So do the fights and a Council's end, so each round starts on the person's own board, and each fight step on their own fight.
+  - Your board, Escape and the person's own row bring the person's board back. So do the fights and a Council's end, while they are still in.
   - Looking changes nothing in the game. The HUD and shop stay the person's and work as usual, but nothing can be dragged and a Gift offer waits until the person's board is back.
 - **Other players' fights:** in a fight step, clicking a player in one of the round's fights, or Enter on their row, shows it in place of the person's, from that player's side with their bench, at the moment it has reached. The person can switch at any time, also while their own fight plays.
   - The bar is a card beside the trait tracker, clear of the units. The trait tracker, the damage meter, hovered units, the fight's sounds and Copy fight link follow the fight on screen. Its banner names the player.
   - Your fight, Escape and the person's own row bring their fight back, as it stands or ended. So do the results, which open when they would anyway.
   - The person's own fight goes on unseen, and its sting still sounds as it ends. Watching sends the server nothing, so it changes neither the fights nor the step's length.
-  - Once a person is out, each fight step opens on a fight: the player's they last watched, else that of who beat them last, else the highest placed's. Stop watching leaves their empty board until the next. The players list hides the outcomes until the step ends (12.9).
+  - Once out, each step opens on a player's fight or board: whom they last watched, else who beat them last, else the highest placed. Stop watching leaves their empty board until the next. The players list hides the outcomes until the step ends (12.9).
   - A fight the page plays out differently from the server (`server-spec.md` section 10, The fights' check) isn't shown: the click is refused with the soft "no", and its players' tooltips say why.
 
 ### 12.7 Council
@@ -712,7 +712,7 @@ For a few seconds once every fight of the round has ended, the results show the 
 
 ### 12.11 End
 
-Over the whole page, in two halves.
+Over the whole page, in two halves. A person who is out spectates (12.6) until the game ends or only bots are left.
 
 - **Left:** the person's place out of the number of players, and "You win!" or who beat them in their last fight; then the standings. The top three stand on a podium, second, first and third from left to right, each with a medal or trophy and its ordinal, so the place isn't told by colour alone, their strongest unit, whether they are a bot and their first two active traits. Fourth and below get a line each. A player still in, while the game goes on without the person, stands on a plain step with their HP. Under them, once the game is over, someone signed in sees what it did to their rating (`ratings-spec.md` section 6).
 - **Right:** the person's last board, strongest first; their level; the MVP; their active traits, in their level's metal with a pip per level; and New game and Back to menu.
@@ -739,7 +739,7 @@ On the play page only (`viewer-spec.md` section 1). Sound starts with the person
 - **Interface sounds,** made in the page, with no files:
   - a sound for each action the person takes and each button click, as it is sent if `checkAction` allows it, or else a soft "no", as for a disabled button. A unit dropped back where it was is a quiet put-down;
   - from the game: a level up; a merge's bell as its star-up shows (`viewer-spec.md` section 4, Star-up); a tick in each of the last 5 seconds of planning or a Council turn, higher in the last 2; and a sting for Victory, Defeat or Draw as the fight ends or is cut short;
-  - in the results, a thump for the HP and a clink per coin; at the end, a fanfare for 1st place or a toll, once a game.
+  - in the results, a thump for the HP and a clink per coin; a fanfare for 1st place, or a toll once knocked out.
 - **Ability sounds:** each roster unit's ability has its own sound in the fight on screen, the take chosen in the ability-sound study (`packages/client/art/sound-study/`). Monsters and summons have none. Each has three parts, played as display time reaches them, at the playback's speed:
   - the **cast part** at the cast, through the wind-up;
   - the **release part** at each release, once per hit of a multi-hit; one that lasts to its landing, such as a lob's whistle, lasts to the last landing;

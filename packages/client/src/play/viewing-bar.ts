@@ -14,7 +14,8 @@ export function renderViewingBar(bar: HTMLElement, flow: PlayFlow): void {
   const ring = flow.ringOf(p.seat);
   const unworn = ring !== null && ring.bearer === null ? ring.corruption : null;
   const fielded = p.board.filter((u) => u !== null).length;
-  const back = flow.fights.watched === null ? 'Your board' : flow.fights.own === null ? 'Stop watching' : 'Your fight';
+  const watching = flow.fights.watched !== null;
+  const back = watching && flow.fights.own !== null ? 'Your fight' : watching || flow.out ? 'Stop watching' : 'Your board';
   rebuild(bar, JSON.stringify([back, p.seat, name, bot, p.hp, p.level, p.gold, fielded, p.items, p.tongs, unworn]), () => {
     const stat = (className: string, tip: string | null, ...children: (Node | string)[]) => {
       const pill = el('span', `viewing-stat ${className}`, ...children);

@@ -177,6 +177,58 @@ describe("watching other players' fights (game-spec.md section 12.6)", () => {
     expect(nextRound([FIGHTS[1]!, fightOf(4, 5, 3)])).toBe(2);
   });
 
+  it('keeps a person who is out with the player they watch from fight to planning, without the end screen or a way to act', () => {
+    const { flow, sent } = watching(FIGHTS.slice(1), { out: true });
+    flow.viewBoard(4);
+    flow.receive({ type: 'state', state: stateOf('planning', 3, 53, true) }, 1000);
+    expect([flow.show.kind, flow.viewed()?.seat, flow.canShop]).toEqual(['planning', 4, false]);
+    flow.ready();
+    flow.act({ type: 'reroll' });
+    expect(sent).toEqual([]);
+    flow.viewBoard(3);
+    flow.receive({ type: 'state', state: stateOf('planning', 3, 53, true) }, 2000);
+    expect(flow.viewed()?.seat).toBe(3);
+    flow.receive({ type: 'round', round: { ...roundOf(FIGHTS.slice(1)), round: 3 } }, 3000);
+    expect([flow.show.kind, flow.viewed()?.seat]).toEqual(['waiting', 3]);
+  });
+
+  it('leaves the empty board of a person who is out up once they stop watching in planning, until the next step', () => {
+    const { flow } = watching(FIGHTS.slice(1), { out: true });
+    flow.receive({ type: 'state', state: stateOf('planning', 3, 53, true) }, 1000);
+    expect([flow.viewed()?.seat, flow.canViewBoard(0)]).toEqual([2, true]);
+    flow.viewBoard(0);
+    flow.receive({ type: 'state', state: stateOf('planning', 3, 53, true) }, 2000);
+    expect([flow.viewed(), flow.canViewBoard(0)]).toEqual([null, false]);
+    flow.receive({ type: 'state', state: stateOf('planning', 4, 53, true) }, 3000);
+    expect(flow.viewed()?.seat).toBe(2);
+  });
+
+  it('opens a board of someone still in when the player last watched has been knocked out', () => {
+    const { flow } = watching(FIGHTS.slice(1), { out: true });
+    flow.viewBoard(4);
+    const state = stateOf('planning', 3, 53, true);
+    const players = state.players.map((p) => (p.seat === 4 ? { ...p, placement: 6 } : p.seat === 5 ? { ...p, hp: 70, placement: null } : p));
+    flow.receive({ type: 'state', state: { ...state, players } }, 1000);
+    expect(flow.viewed()?.seat).toBe(5);
+  });
+
+  it('shows the end screen to a person who is out once only bots are left, or the game is over (game-spec.md section 12.11)', () => {
+    const { flow } = watching(FIGHTS.slice(1), { out: true });
+    const seats = (others: number) =>
+      Array.from({ length: 8 }, (_, seat) => ({ kind: seat === 0 || (seat > 0 && seat <= others) ? ('person' as const) : ('bot' as const), name: `Seat ${seat}`, account: false, connected: true }));
+    const lobby = (others: number) => flow.receive({ type: 'lobby', lobby: { code: 'ABCDE', host: 0, started: true, open: false, practice: false, gameId: null, seats: seats(others) } }, 0);
+    lobby(1);
+    flow.receive({ type: 'state', state: stateOf('planning', 3, 53, true) }, 1000);
+    expect(flow.show.kind).toBe('planning');
+    lobby(0);
+    flow.receive({ type: 'state', state: stateOf('planning', 4, 53, true) }, 2000);
+    expect([flow.show.kind, flow.viewed()]).toEqual(['over', null]);
+    lobby(1);
+    const state = stateOf('planning', 5, 53, true);
+    flow.receive({ type: 'state', state: { ...state, step: { kind: 'over', ms: null } } }, 3000);
+    expect(flow.show.kind).toBe('over');
+  });
+
   it('opens a fight for a person who is out once the state comes, when a page rejoins in a fight step', () => {
     const { flow, round } = watching(FIGHTS.slice(1), { out: true });
     flow.reset();

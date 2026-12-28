@@ -367,14 +367,12 @@ export const TICK_LAST_FROM = 2;
 export class SoundWatch {
   private last: Hearing | null = null;
   private ended: object | null = null;
-  private endHeard = false;
 
   hear(now: Hearing): Cue[] {
     const last = this.last;
     this.last = now;
     if (now.me === null) {
       this.ended = null;
-      this.endHeard = false;
       return [];
     }
     const cues: Cue[] = [];
@@ -386,12 +384,11 @@ export class SoundWatch {
     if (last?.me != null && last.me.seat === now.me.seat && now.me.level > last.me.level) cues.push('levelUp');
 
     const s = now.secondsLeft;
-    if (s !== null && s >= 1 && s <= TICK_FROM && s !== last?.secondsLeft && (now.step === 'planning' || now.step === 'council')) {
+    if (now.me.placement === null && s !== null && s >= 1 && s <= TICK_FROM && s !== last?.secondsLeft && (now.step === 'planning' || now.step === 'council')) {
       cues.push(s <= TICK_LAST_FROM ? 'tickLast' : 'tick');
     }
 
-    if (now.step === 'over' && last !== null && last.step !== 'over' && last.me !== null && !this.endHeard) {
-      this.endHeard = true;
+    if (last?.me != null && last.me.placement === null && now.me.placement !== null) {
       cues.push(now.me.placement === 1 ? 'champion' : 'knockedOut');
     }
     return cues;
