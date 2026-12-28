@@ -54,7 +54,7 @@ export class ShopBar {
         : actionTip('Lock the shop', 'Keep these units in the shop for the next round.', null),
     );
     setTip(this.ready, () => {
-      if (flow.show.kind !== 'planning') return null;
+      if (flow.show.kind !== 'planning' || flow.out) return null;
       const isReady = flow.state!.ready.includes(flow.you);
       const untimed = flow.state!.step.ms === null;
       return actionTip('Ready', isReady ? 'You are Ready. Planning ends once everyone is.' : untimed ? 'The fights start once you are Ready.' : 'End your planning now, before the timer runs out.', null, 'Space');
@@ -101,7 +101,7 @@ export class ShopBar {
     rebuild(this.tongs, String(p.tongs), () => [p.tongs > 0 ? this.trayChip(tongsChip(p.tongs, 'xl'), 'tongs') : tongsChip(0, 'xl')]);
     this.recipes.render(p.items);
 
-    const planning = flow.show.kind === 'planning';
+    const planning = flow.show.kind === 'planning' && !flow.out;
     const isReady = planning && flow.state!.ready.includes(flow.you);
     setEnabled(this.ready, planning && !isReady);
     toggle(this.ready, 'planning', planning);

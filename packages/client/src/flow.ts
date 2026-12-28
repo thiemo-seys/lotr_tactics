@@ -184,14 +184,15 @@ export class PlayFlow {
 
   get canShop(): boolean {
     const { show } = this;
+    if (this.out) return false;
     if (show.kind === 'planning') return true;
-    if (this.state === null || this.state.me.placement !== null) return false;
+    if (this.state === null) return false;
     const watching = show.kind === 'fight' || show.kind === 'results' || show.kind === 'waiting';
     return watching && this.state.step.kind === 'fight' && show.round.stage === this.state.stage && show.round.round === this.state.round;
   }
 
   ready(): void {
-    if (this.show.kind !== 'planning' || this.state!.ready.includes(this.you)) return;
+    if (this.show.kind !== 'planning' || this.out || this.state!.ready.includes(this.you)) return;
     cue('ready');
     this.hooks.send({ type: 'ready' });
   }
@@ -221,6 +222,15 @@ export class PlayFlow {
 
   get inGame(): boolean {
     return this.state !== null && this.show.kind !== 'menu' && this.show.kind !== 'lobby';
+  }
+
+  get out(): boolean {
+    return (this.state?.me.placement ?? null) !== null;
+  }
+
+  private get playedByPeople(): boolean {
+    const seats = this.lobby?.seats;
+    return seats === undefined || this.state!.players.some((p) => p.placement === null && seats[p.seat]?.kind === 'person');
   }
 
   get alone(): boolean {
@@ -255,7 +265,7 @@ export class PlayFlow {
 
   canViewBoard(seat: number): boolean {
     if (this.canWatchFights) return this.fights.canWatch(seat) || (seat === this.you && this.fights.watched !== null);
-    return this.canViewBoards && this.state!.players[seat]?.placement === null;
+    return this.canViewBoards && (this.state!.players[seat]?.placement === null || (seat === this.you && this.boardSeat !== null));
   }
 
   viewBoard(seat: number | null): void {
@@ -263,12 +273,22 @@ export class PlayFlow {
       this.boardSeat = null;
       this.fights.stopWatching();
     } else if (!this.canViewBoard(seat)) return;
-    else if (this.canViewBoards) this.boardSeat = seat;
-    else if (!this.fights.watch(seat)) cue('denied');
+    else if (this.canViewBoards) {
+      this.boardSeat = seat;
+      if (this.out) this.fights.follow(seat);
+    } else if (!this.fights.watch(seat)) cue('denied');
   }
 
   private watchOn(): void {
-    if (this.state !== null) this.fights.watchOn(standings(this.state.players).map((p) => p.seat));
+    if (this.state !== null) this.fights.watchOn(this.seatsByStanding());
+  }
+
+  private boardToOpen(): number | null {
+    return this.out ? (this.fights.preferred(this.seatsByStanding()).find((seat) => seat !== this.you && this.canViewBoard(seat)) ?? null) : null;
+  }
+
+  private seatsByStanding(): number[] {
+    return standings(this.state!.players).map((p) => p.seat);
   }
 
   viewed(): PublicPlayer | null {
@@ -396,10 +416,13 @@ export class PlayFlow {
         return;
       case 'council':
       case 'planning':
-        if (next.me.placement !== null) this.show = { kind: 'over' };
-        else if (this.show.kind !== next.step.kind || newRound(previous, next)) {
+        if (this.out && !this.playedByPeople) {
+          this.show = { kind: 'over' };
+          this.boardSeat = null;
+        } else if (this.show.kind !== next.step.kind || newRound(previous, next)) {
           this.show = { kind: next.step.kind };
           this.boardSeat = null;
+          this.boardSeat = this.boardToOpen();
         }
         return;
       case 'fight':

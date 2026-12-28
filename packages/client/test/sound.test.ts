@@ -297,18 +297,18 @@ describe('the sounds that follow the game', () => {
     expect(lost.hear(hearing({ step: 'over', me: { ...player(3), placement: 5 } as PlayerView, secondsLeft: null }))).toEqual([]);
   });
 
-  it('play the toll once for a person who is out, though each round’s results take them out of the end and back', () => {
+  it('play the toll once for a person who is out, as they start spectating, and nothing more at the end', () => {
     const watch = new SoundWatch();
     const out = { ...player(3), placement: 6 } as PlayerView;
     watch.hear(hearing({ step: 'results' }));
-    expect(watch.hear(hearing({ step: 'over', me: out, secondsLeft: null }))).toEqual(['knockedOut']);
-    for (let round = 0; round < 3; round++) {
-      expect(watch.hear(hearing({ step: 'results', me: out, secondsLeft: null }))).toEqual([]);
-      expect(watch.hear(hearing({ step: 'over', me: out, secondsLeft: null }))).toEqual([]);
-    }
+    expect(watch.hear(hearing({ step: 'planning', me: out, secondsLeft: null }))).toEqual(['knockedOut']);
+    for (const step of ['waiting', 'council', 'planning', 'waiting', 'over'] as const) expect(watch.hear(hearing({ step, me: out, secondsLeft: null }))).toEqual([]);
     watch.hear(hearing({ step: 'menu', me: null, secondsLeft: null }));
     watch.hear(hearing({ step: 'results' }));
     expect(watch.hear(hearing({ step: 'over', me: out, secondsLeft: null }))).toEqual(['knockedOut']);
+    expect(watch.hear(hearing({ me: out, secondsLeft: 3 }))).toEqual([]);
+    const rejoined = new SoundWatch();
+    for (let i = 0; i < 2; i++) expect(rejoined.hear(hearing({ step: 'planning', me: out, secondsLeft: null }))).toEqual([]);
   });
 });
 
