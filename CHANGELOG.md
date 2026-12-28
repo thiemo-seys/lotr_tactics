@@ -50,6 +50,7 @@ What changes in the game for the people who play it: new content, changed rules 
 ### Interface
 
 - **Changed** The menu has two large buttons, Play against bots and With friends, which has Create lobby, joining with a code and the open lobbies. Your name and the settings, sound among them, are behind the circle in the top right corner. The news is behind its own button, with a dot while there is a post you haven't opened. In a narrow window the menu is one column that scrolls.
+- **Changed** In planning, the enemy's half of the board is darkened and hatched, with a bright line along the front, so you can see at a glance where your units can go. It gets darker while you drag a unit, and clears for the fight.
 - **Fix** A fight keeps going while you are in another browser tab: you come back to the moment it has reached, or to its results, instead of where you left it. The stage tracker shows how the rounds you missed went.
 - **Fix** Once you are knocked out, you keep spectating between fights too, following the same player through planning and Councils, instead of being sent to the end screen each round. The end screen opens when the game is over, or when only bots are left in it.
 
