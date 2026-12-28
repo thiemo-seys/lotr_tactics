@@ -391,7 +391,7 @@ The play page (`game-spec.md` section 12) talks to a `Connection`. The connectio
   - If the WebSocket closes during a game, the client reconnects after 1, 2, 4 and 8 seconds and rejoins.
   - Reloading the page rejoins too, a reload for the server's build included (Versions).
   - If the lobby is gone, the client returns to the menu with a message.
-- **Game over:** the final standings with names, and Back to menu. A person who was alone in the lobby with bots also gets New game, which leaves and starts another game against bots. A person who is out spectates, then sees the live standings while bots finish it.
+- **Game over:** the final standings with names, and Back to menu. A person who was alone in the lobby with bots also gets New game, which leaves and starts another game against bots. When it opens: `game-spec.md` section 12.11.
 
 ---
 
