@@ -46,7 +46,7 @@ import { GroundShadows } from './ground-shadows.js';
 import { playFov } from './framing.js';
 import { Battlefield } from './terrain.js';
 import { dressBench } from './bench.js';
-import { gridMaterial, gridColour } from './grid.js';
+import { GRID_STRENGTH, gridMaterial, gridColour } from './grid.js';
 import { LABEL, LARGE_PAWN_SCALE, MINOR_PAWN_SCALE } from './stars.js';
 import { StarUps, drawnStar, newStarUpFrame, starUpInto, type PlayerUnits, type StarUp, type StarUpFrame } from './starup.js';
 import { FloatView } from './ui/float.js';
@@ -655,7 +655,7 @@ export class FightScene {
     this.starUps.update(seconds);
     const still = this.reducedMotion.matches;
     const strength = this.grid.strength;
-    const target = this.playback !== null ? 0.14 : this.cameraHold.dragging ? 2 : 1;
+    const target = GRID_STRENGTH[this.playback !== null ? 'fight' : this.cameraHold.dragging ? 'dragging' : 'planning'];
     const step = still ? 2 : (seconds - this.gridTime) * 6;
     this.gridTime = seconds;
     if (strength.value !== target) {
