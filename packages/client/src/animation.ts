@@ -185,7 +185,8 @@ function classify(out: Segment, history: UnitHistory, won: number | null, gap: n
     return set(out, 'stun', false, stun.tick, stun.endTick, first ? Math.max(stun.tick, actionEnd) : stun.tick);
   }
 
-  const step = latest(history.steps, t, just);
+  const latestStep = latest(history.steps, t, just);
+  const step = latestStep?.slide === true ? undefined : latestStep;
   const stepEnd = step === undefined ? -Infinity : step.endTick;
   const moving = step !== undefined && lasts(stepEnd, t, just);
   if (acting && (!moving || action.tick >= step.tick)) {
@@ -272,7 +273,7 @@ export function fightFacing(playback: Playback, unit: number, target: number | n
 
 function faceAt(playback: Playback, unit: number, target: number | null, aim: number, line: number, steps: readonly StepRecord[], k: number, t: number): number | null {
   const step = steps[k];
-  if (step === undefined) return towards(playback, unit, target, aim, line, t);
+  if (step === undefined || step.slide === true) return towards(playback, unit, target, aim, line, t);
   if (step.displace === 'knockback' || step.displace === 'throw' || step.displace === 'pull') {
     const kept = faceAt(playback, unit, target, aim, line, steps, k - 1, step.tick);
     if (t < step.endTick) return kept;

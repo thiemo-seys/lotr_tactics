@@ -422,7 +422,7 @@ The clips:
   - `jolt` (0 to 1) is how hard the loose reads at the game camera's distance: the body, the bow, the drawing hand and the head thrown back. The attack takes 0.65 and the cast `shot` 0, a light loose.
   - `wide` is how far out to its side the fresh arrow swings on its way to the string.
   - `point` and `gather` are for a bow drawn close before the face (Gorbag). As the fresh arrow is nocked, the bow tips forward `point` degrees about the nock, its arrow pointing at the ground. It comes in only a share `gather` of the way its slack string would bring it, so its upper limb and the arrow keep clear of the face. `flurry` takes `point` too.
-- `flurry` is a cast of arrows loosed as fast as they can be nocked: `shots` of them, `every` few frames from its height, as the sim looses them. The hand snaps to `snap` at each loose and is back on the string with a fresh arrow the next frame; each loosed arrow goes into the quiver. `sweep` turns the body across them for a volley.
+- `flurry` is a cast of arrows loosed as fast as they can be nocked: `shots` of them, `every` few frames from its height, as the sim looses them. The hand snaps to `snap` at each loose and is back on the string with a fresh arrow the next frame; each loosed arrow goes into the quiver. `sweep` turns the body across them for a volley; `surf` bends the knees by that share of the leg, the feet `apart` on a `board` that high.
 
 ### The Nazgûl
 
@@ -458,7 +458,7 @@ Legolas (`units/legolas.py`) is the Elves' reference rig. Haldir, Elrond and Gal
 - **One people, one way of moving.** Every Elf runs `run` with `heavy` 0.1, `stride` 0.42, `lift` 0.32 and `lean` 6: a light, upright run with long strides, unlike the Dwarves'.
 - **Bends, for no triangles.** Legolas's and Haldir's tunics are a skirt and belt (Haldir's sash) on `hips`, and a chest (Legolas's leather jerkin) on `spine` from a ring inside the belt. Long hair lies on `spine` with its top ring following `head` (`bone('spine', follows=...)`), so it stretches between them as the head turns.
 - **Archers** (An archer at the draw above).
-  - Legolas stands half drawn and anchors under his chin. His shot draws fully first (`deeper` 1.0), and with `anchor='chin'` his drawing hand flies out past his shoulder and fetches the next arrow well clear of his head. His cast, Flurry, is `flurry`: five arrows.
+  - Legolas stands half drawn and anchors under his chin. His shot draws fully first (`deeper` 1.0), and with `anchor='chin'` his drawing hand flies out past his shoulder and fetches the next arrow well clear of his head. His cast, Shield-surf, is `flurry` with `surf`: five arrows, loosed riding the shield that the client draws under him (`packages/client/src/fx-surf.ts`).
   - Haldir's quiver hangs at his right hip, on `hips` (`quiver='hip'`). His cast, Lórien volley, looses its three arrows together, so it is a heavy `shot` from the draw, raised 10 degrees (`rise`), rather than a `flurry`.
   - Legolas's drawing hand rests across his chest. Falling, he kneels on his bow, held upright in his left hand, and reaches to the ground with his right (`knees` with `hand='r'`), rather than dropping the bow.
 - **Robes to the ground.** Elrond's robe and Galadriel's gown are built as the Ringwraith's robe is (The Nazgûl above), and move with `robed()`. Their legs are hidden, with only the joints marked, and their shoes show under the hem as they stride.

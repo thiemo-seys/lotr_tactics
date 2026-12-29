@@ -24,7 +24,7 @@ Everything in scope in `sim-spec.md` section 1 is built.
 | Targeting and movement | built | `sim-spec.md` 8, 11 | `combat/targeting.ts`, `combat/movement.ts` |
 | Basic attacks, damage and mana | built | `sim-spec.md` 9, 10 | `combat/damage.ts` |
 | Statuses: stuns, slows, buffs, reductions, shields, untargetable | built | `sim-spec.md` 12.1 | `combat/statuses.ts` |
-| Abilities | built | `sim-spec.md` 10 | `data/ability-types.ts` (the selectors, effects and steps abilities are written in), `combat/abilities.ts` (selectors, placement), `combat/combat.ts` (casting, effects) |
+| Abilities | built | `sim-spec.md` 10 | `data/ability-types.ts` (the selectors, effects and steps abilities are written in), `combat/abilities.ts` (selectors, placement), `combat/slide.ts`, `combat/combat.ts` (casting, effects) |
 | Wind-up and travel times, melee blows that land as the swing connects | built | `sim-spec.md` 9, 10.6 | `combat/combat.ts`; numbers in `data/rules.ts`, each ability's wind-up and delivery in `data/units.ts` and `data/monsters.ts` |
 | Interrupts: a stun in a wind-up stops the cast, spending no mana | built | `design.md` 7, Mana and abilities; `sim-spec.md` 10.6, Interrupts | `combat/combat.ts`, the `interrupt` event in `combat/events.ts` |
 | Traits | built | `sim-spec.md` 12.2, 12.3 | `combat/traits.ts` (counting, static bonuses); a module for each trait that acts in the fight, such as `combat/guardian.ts`, `combat/rohan.ts` and `combat/rider.ts`, called from `combat/combat.ts` (`sim-spec.md` 3, Where new code goes) |

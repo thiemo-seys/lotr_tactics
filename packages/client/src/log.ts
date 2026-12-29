@@ -26,7 +26,7 @@ export function describe(event: CombatEvent, units: readonly UnitState[], events
       case 'move':
         return null;
       case 'dash': {
-        if (event.kind !== 'flank') return `${name(event.unit)} ${event.kind === 'leap' ? 'leaps' : 'dashes'} to ${hexText(event.to)}`;
+        if (event.kind !== 'flank') return `${name(event.unit)} ${event.kind === 'leap' ? 'leaps' : event.kind === 'slide' ? 'slides' : 'dashes'} to ${hexText(event.to)}`;
         const target = flankTarget(event.unit, event.tick, units, events);
         return `${name(event.unit)} makes a flank charge to ${hexText(event.to)}${target === null ? '' : ` at ${name(target)}`}`;
       }

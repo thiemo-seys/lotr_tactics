@@ -120,6 +120,8 @@ interface Part {
 
 function clause(group: Group, caster: Caster): string {
   const self = group.selects.length === 1 && group.selects[0]!.kind === 'self';
+  const slide = group.effects.find((e) => e.kind === 'slide');
+  if (slide !== undefined) return slideText(slide, group, caster);
   const dashLine = group.effects.some((e) => e.kind === 'dashThroughLine');
   const units = dashLine ? new Units('enemies on it', true) : unitsOf(group.selects, caster);
   const lead: Part[] = [];
@@ -146,6 +148,16 @@ function clause(group: Group, caster: Caster): string {
     return parts.length === 0 ? leadText : `${leadText}, ${render(parts, 1)}`;
   }
   return render([...lead, ...parts], 0);
+}
+
+function slideText(slide: Extract<Effect, { kind: 'slide' }>, group: Group, caster: Caster): string {
+  const near = group.selects[0]!;
+  const arrow = group.effects.find((e) => e.kind === 'damage');
+  const lead = `slides up to ${hexes(slide.hexes)} away from enemies`;
+  if (arrow === undefined || near.kind !== 'nearSlide') return lead;
+  const damage = Math.round(abilityValue('D', arrow.pct, caster.cost, caster.star, caster.abilityPower));
+  const crit = arrow.canCrit === true ? ' (can crit)' : '';
+  return `${lead}, loosing ${arrow.hits ?? 1} arrows at those within ${hexes(near.radius)}: ${damage} ${arrow.type} damage each${crit}`;
 }
 
 function render(parts: readonly Part[], form: 0 | 1): string {
@@ -238,6 +250,7 @@ function partOf(effect: Effect, self: boolean, units: Units, caster: Caster): Pa
     case 'buff':
     case 'dashAdjacentTo':
     case 'dashThroughLine':
+    case 'slide':
       throw new Error(`${effect.kind} is worded by its step`);
   }
 }
@@ -296,6 +309,8 @@ function selectorText(select: Selector, caster: Caster): { readonly text: string
       const more = select.count - 1;
       return many(more < 1 ? 'its target' : `its target, bouncing to up to ${more} more ${more === 1 ? 'enemy' : 'enemies'}`);
     }
+    case 'nearSlide':
+      return many(`enemies within ${hexes(select.radius)}`);
     default:
       return { text: unitText(select), plural: false };
   }

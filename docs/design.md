@@ -250,7 +250,7 @@ A unit tag for Treebeard, Sauron, the Olog-hai, Shelob and the big PvE enemies (
 
 | Unit | Origin | Class | Template | Range | Ability |
 |---|---|---|---|---|---|
-| Legolas | Elf | Archer | Archer | 4 | **Flurry:** 5 arrows at the target, 0.3 D each; each can crit |
+| Legolas | Elf | Archer | Archer | 4 | **Shield-surf:** slides on a shield up to 3 hexes away from enemies, loosing 5 arrows at those within 4 hexes of his path, 0.3 D each; each can crit |
 | Gandalf | Istari | Sorcerer | Caster | 4 | **You shall not pass:** 1.0 D magic damage to enemies within 2 hexes of the target, and a 2s stun |
 | Galadriel | Elf | Sage | Support | 3 | **Light of the Eldar:** shields all allies for 0.5 S; 0.8 D magic damage to enemies within 3 hexes |
 | Witch-king | Nazgûl | Rider, Sorcerer | Fighter | 1 | **Morgul mace:** dashes next to the enemy with the most health; 1.0 D magic damage to adjacent enemies, and they attack 30% slower for 3s. **Passive:** takes 50% less damage from Gondor and Rohan units, except Éowyn |
@@ -265,6 +265,10 @@ A unit tag for Treebeard, Sauron, the Olog-hai, Shelob and the big PvE enemies (
 - **Against an origin:** Merry's 60%, Frodo's ×1.5 and Éowyn's double damage go by the target's origin, so a Ring of the Nine's bearer counts as a Nazgûl (section 9), and Orc grunts as Mordor units. Sting bites both powers of the Shadow, Mordor and Isengard, as the Elven blade that glows when Orcs are near.
 - **Wormtongue:** the enemy with the most mana is the one whose cast is nearest, Gríma's counsel draining it. Mana never goes below 0, so an enemy that has just cast loses nothing, and the damage comes first, with the mana it gives the target, before the drain.
 - **Captain of the Tower:** each cast adds +20 Armor and +20 Magic Resist that last the rest of the fight, on top of the casts before it.
+- **Shield-surf:** the shield down the stairs of Helm's Deep, a carry's way out from under a Burglar or a Rider.
+  - **Where to:** the free hex within 3 hexes that is farthest from the nearest enemy while his target stays in his Range. Among equals he takes the longer slide, so he surfs even when nobody presses him; he stays put only if his own hex is the best there is.
+  - **The arrows** go round the enemies near his path, his target first, then the nearest to it, until all 5 are loosed. A lone enemy takes all five, a crowd shares them.
+  - The slide isn't a control effect or a displacement. A stun in the wind-up stops it; one after that doesn't.
 - **Bred for war:** the Isengard allies within 2 hexes as it goes off, Uglúk among them. A stun that lands on one of them while it can't be stunned interrupts nothing.
 - **Troll's grip:** the Olog-hai picks the enemy at the cast and the hex next to him it will be dragged to, the one nearest it; at the release the enemy is dragged there at 6 hexes a second, and the smash lands as it arrives, wherever it is by then. An enemy already next to him, a Large one, or a Hobbit whose stout heart shrugs the pull off isn't moved, and the smash still lands. With no enemy within 3 hexes, the cast does nothing.
 - **The Herald's tokens:** Despair cuts all the damage a unit deals, its basic attacks, abilities and items alike, while it lasts (section 7, Damage).
@@ -323,8 +327,9 @@ Every ability winds up before it goes off, and some then travel (section 7, Mana
 |---|---|---|
 | 0.35 s | dash | Sneak (Grishnákh), Morgul mace (Witch-king) |
 | 0.35 s | charge | Shadow ride (Khamûl), Forth Eorlingas! (Théoden) |
+| 0.4 s | slide | Shield-surf (Legolas) |
 | 0.4 s | strike | Loyal (Sam), Barrow-blade (Merry), Shield bash (Beregond), Doorward (Háma), Warg bite (Sharku), Slip away (Frodo), Horn of the Hornburg (Gamling), Lord of Moria (Balin), Riddles in the Dark (Bilbo), My precious (Gollum), And my axe! (Gimli), Horn of Gondor (Boromir), Spear thrust (Éomer), Shieldmaiden (Éowyn), Bred for war (Uglúk), Andúril (Aragorn), Iron Hills (Dáin), Unleash the Orcs (Gothmog), Captain of the Tower (Shagrat), Cleaving blow (Glóin), Bullroarer (Bandobras) |
-| 0.4 s | projectile | Stone toss (Pippin), Volley (Gorbag), Lórien volley (Haldir), Ranger's shot (Faramir), Piercing arrow (Lurtz), Flurry (Legolas) |
+| 0.4 s | projectile | Stone toss (Pippin), Volley (Gorbag), Lórien volley (Haldir), Ranger's shot (Faramir), Piercing arrow (Lurtz) |
 | 0.5 s | pull | Troll's grip (Olog-hai) |
 | 0.5 s | strike | Healer of Rivendell (Elrond), Sweep (Sauron), Wormtongue (Gríma), The Herald's tokens (Mouth of Sauron), Evenstar (Arwen), Sting of Shelob (Shelob) |
 | 0.5 s | projectile | Black Breath (Ringwraith), Blue fire (Alatar) |
@@ -341,7 +346,8 @@ Every ability winds up before it goes off, and some then travel (section 7, Mana
 - **Knockback:** a unit knocked back slides away at 6 hexes a second as the blow or charge strikes it (section 7, Control effects).
 - **Swap:** at the cast Sam claims the hex the ally stands on and holds his own for it; at the release he moves to the ally's hex and the ally to his, both at 6 hexes a second, and the heal lands then.
 - **Pull:** at the cast the Olog-hai claims the hex next to him that the enemy will be dragged to; at the release it slides there at 6 hexes a second, and the rest of the ability lands as it arrives. He holds on until then, so a stun on him after the release doesn't stop the smash, and his death does.
-- **Several hits** (Volley, Flurry, My precious) come 0.1 s apart: one arrow after another, each flying on its own, or one stab after another. The caster keeps at it until the last has gone *(placeholder)*.
+- **Slide:** Legolas slides at 6 hexes a second and looses his arrows on the way, 0.1 s apart, so all five have left before a full slide ends.
+- **Several hits** (Volley, My precious) come 0.1 s apart: one arrow after another, each flying on its own, or one stab after another. The caster keeps at it until the last has gone *(placeholder)*.
 - Shields, heals, buffs and Grace on the caster and its allies always land as the wind-up ends.
 - **Poison** (Sting of Shelob): the stun and the poison land as the wind-up ends; the poison's damage comes after, every 1 s, through the 4 seconds that follow.
 

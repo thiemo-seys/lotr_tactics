@@ -55,6 +55,7 @@ export function timingDelivery(ability: AbilityDef): string {
   if (effects.some((e) => e.kind === 'dashAdjacentTo')) return 'dash';
   if (effects.some((e) => e.kind === 'dashThroughLine')) return 'charge';
   if (effects.some((e) => e.kind === 'pull')) return 'pull';
+  if (effects.some((e) => e.kind === 'slide')) return 'slide';
   return ability.delivery;
 }
 
@@ -81,6 +82,7 @@ function selectorNumbers(select: Selector | UnitSelector): number[] {
     case 'lowestHealthPctAllyWithin':
     case 'alliesWithin':
     case 'enemiesWithin':
+    case 'nearSlide':
       return [select.radius];
     case 'nearestEnemies':
     case 'lowestHealthPctAllies':
@@ -161,6 +163,7 @@ export function abilityNumbers(ability: AbilityDef): { allowed: Set<number>; req
             need(effect.seconds);
             break;
           case 'knockback':
+          case 'slide':
             need(effect.hexes);
             break;
           case 'execute':

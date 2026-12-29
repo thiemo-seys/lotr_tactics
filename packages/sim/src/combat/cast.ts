@@ -2,7 +2,7 @@ import type { AbilityStep, Delivery, Effect, Selector } from '../data/units.js';
 import { distance, hexEquals, isOnBoard, type Hex } from '../hex.js';
 import type { Team } from '../types.js';
 import { bestClusterHex, dashHex, isHexSelector, lineDashHex, nearestFreeHex, pullHex, selectsAllies, type Selection } from './abilities.js';
-import type { AimDelivery } from './events.js';
+import type { AimDelivery, CastAim, DashEvent } from './events.js';
 import type { Unit } from './fighters.js';
 import {
   HIT_GAP_TICKS,
@@ -15,6 +15,7 @@ import {
   type LockedStep,
   type Shot,
 } from './queue.js';
+import { dealt, slideHex, slidePath } from './slide.js';
 
 export interface CastContext {
   readonly tick: number;
@@ -22,7 +23,7 @@ export interface CastContext {
   selectFor(
     unit: Unit,
     selector: Selector,
-    options?: { origin?: Hex; enemies?: readonly Unit[]; allies?: readonly Unit[]; throwLanding?: Hex | null },
+    options?: { origin?: Hex; enemies?: readonly Unit[]; allies?: readonly Unit[]; throwLanding?: Hex | null; path?: readonly Hex[] },
   ): Selection<Unit>;
   isFreeFor(mover: Unit | null): (hex: Hex) => boolean;
   targetableEnemies(unit: Unit): Unit[];
@@ -33,9 +34,12 @@ export interface CastContext {
 export function lockStep(fight: CastContext, unit: Unit, abilityDelivery: Delivery, step: Extract<AbilityStep, { select: Selector }>, index: number, plan: CastPlan): void {
   const { release } = plan;
   const swaps = step.effects.some((e) => e.kind === 'swap');
+  const slide = step.effects.find((e) => e.kind === 'slide');
+  const path = slide === undefined ? undefined : claimSlide(fight, unit, plan, slide.hexes);
   const selection = fight.selectFor(unit, step.select, {
     origin: plan.origin,
     throwLanding: plan.throwLanding,
+    ...(path === undefined ? {} : { path }),
     ...(swaps
       ? {
           allies: swapClaimedByOther(fight, unit, unit.hex)
@@ -55,7 +59,7 @@ export function lockStep(fight: CastContext, unit: Unit, abilityDelivery: Delive
   };
   const hits = step.effects.reduce((n, e) => (e.kind === 'damage' ? Math.max(n, e.hits ?? 1) : n), 1);
   const gap = (hit: number) => hit * HIT_GAP_TICKS;
-  const isDash = (e: Effect) => e.kind === 'dashAdjacentTo' || e.kind === 'dashThroughLine' || e.kind === 'pull';
+  const isDash = (e: Effect) => e.kind === 'dashAdjacentTo' || e.kind === 'dashThroughLine' || e.kind === 'pull' || e.kind === 'slide';
   const firstHit = step.effects.filter((e) => !isDash(e));
   const laterHits = step.effects.filter((e) => e.kind === 'damage' || e.kind === 'healFromDamage');
 
@@ -82,6 +86,7 @@ export function lockStep(fight: CastContext, unit: Unit, abilityDelivery: Delive
 
   if (swaps) claimSwap(fight, unit, plan, selection.units[0]);
   let delivery: AimDelivery;
+  let volley: CastAim['units'] | null = null;
   const dashAt = step.effects.findIndex((e) => e.kind === 'dashAdjacentTo' || e.kind === 'pull');
   const throws = step.effects.find((e) => e.kind === 'throw');
   if (throws !== undefined) {
@@ -90,6 +95,15 @@ export function lockStep(fight: CastContext, unit: Unit, abilityDelivery: Delive
     claimThrow(fight, unit, plan, throws.near.radius, selection.units[0] ?? null, landTick);
     for (const u of selection.units) firstLand.set(u, landTick);
     if (step.effects.some((e) => e.kind !== 'throw')) landAll(() => landTick, loose(unit, plan, hits));
+  } else if (slide !== undefined) {
+    delivery = 'slide';
+    const targets = dealt(hits, selection.units);
+    const shots = loose(unit, plan, targets.length);
+    volley = targets.map((target, arrow) => {
+      const landTick = release + gap(arrow) + flightTicks(distance(plan.origin, target.hex));
+      add(landTick, arrow, shots[arrow]!, target, firstHit);
+      return { unit: target.id, landTick };
+    });
   } else if (dashAt >= 0) {
     const pulls = step.effects[dashAt]!.kind === 'pull';
     delivery = pulls ? 'pull' : 'dash';
@@ -151,22 +165,30 @@ export function lockStep(fight: CastContext, unit: Unit, abilityDelivery: Delive
     select: step.select.kind,
     side: locked.enemy ? 'enemy' : 'ally',
     delivery,
-    units: byHex ? [] : selection.units.map((u) => ({ unit: u.id, landTick: firstLand.get(u)! })),
+    units: volley ?? (byHex ? [] : selection.units.map((u) => ({ unit: u.id, landTick: firstLand.get(u)! }))),
     hexes: byHex ? selection.hexes.filter(isOnBoard).map((hex) => ({ hex, landTick: firstLand.get(hex)! })) : [],
-    hits,
+    hits: volley === null ? hits : 1,
     hitGap: hits > 1 ? HIT_GAP_TICKS : 0,
     centre: selection.centre,
   });
 }
 
-function claimDash(fight: CastContext, unit: Unit, plan: CastPlan, to: Hex | null): number {
+function claimDash(fight: CastContext, unit: Unit, plan: CastPlan, to: Hex | null, kind: DashEvent['kind'] = 'ability'): number {
   if (to === null || hexEquals(to, unit.hex)) return plan.release;
   const arriveTick = plan.release + dashTicks(distance(unit.hex, to));
   unit.claim = to;
-  plan.dashes.push({ type: 'dash', tick: fight.tick, unit: unit.id, from: unit.hex, to, departTick: plan.release, arriveTick, kind: 'ability' });
+  plan.dashes.push({ type: 'dash', tick: fight.tick, unit: unit.id, from: unit.hex, to, departTick: plan.release, arriveTick, kind });
   plan.goes.push({ kind: 'depart', dueTick: plan.release, unit, to });
   plan.origin = to;
   return arriveTick;
+}
+
+function claimSlide(fight: CastContext, unit: Unit, plan: CastPlan, hexes: number): Hex[] {
+  const target = fight.ensureTarget(unit);
+  const to = slideHex(unit, hexes, target?.hex ?? null, fight.targetableEnemies(unit), fight.isFreeFor(unit));
+  const path = slidePath(unit.team, unit.hex, to);
+  plan.partEnd = Math.max(plan.partEnd, claimDash(fight, unit, plan, to, 'slide'));
+  return path;
 }
 
 function claimSwap(fight: CastContext, unit: Unit, plan: CastPlan, ally: Unit | undefined): void {

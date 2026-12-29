@@ -33,7 +33,7 @@ export function timing(u: StudyUnit): Timing {
   const delays = UNITS[u.id].ability.steps.flatMap((step) => ('delaySeconds' in step ? [step.delaySeconds] : []));
   const enemy = cast.aims.filter((a) => a.side === 'enemy');
   const aims = enemy.length > 0 ? enemy : delays.length > 0 ? [] : cast.aims;
-  const hits = Math.max(1, ...aims.map((a) => a.hits));
+  const hits = Math.max(1, ...aims.map((a) => (a.delivery === 'slide' ? a.units.length : a.hits)));
   const gap = Math.max(0, ...aims.map((a) => a.hitGap));
   const releases = Array.from({ length: hits }, (_, k) => s(cast.releaseTick + k * gap));
   const impacts = new Set<number>();
@@ -48,7 +48,8 @@ export function timing(u: StudyUnit): Timing {
   } else {
     for (const aim of aims) {
       const lands = [...aim.units.map((x) => x.landTick), ...aim.hexes.map((x) => x.landTick)];
-      if (lands.length > 0) for (let k = 0; k < aim.hits; k++) impacts.add(Math.min(...lands) + k * aim.hitGap);
+      if (aim.delivery === 'slide') for (const land of lands) impacts.add(land);
+      else if (lands.length > 0) for (let k = 0; k < aim.hits; k++) impacts.add(Math.min(...lands) + k * aim.hitGap);
     }
   }
   for (const d of delays) impacts.add(cast.releaseTick + Math.round(d * TICKS_PER_SECOND));

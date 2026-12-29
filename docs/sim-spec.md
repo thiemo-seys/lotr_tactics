@@ -642,12 +642,13 @@ Model abilities as data: a list of **ability steps** (*steps* for short in secti
 - `line(n | edge)`
 - `cone`
 - `bounce(n, jump)`
+- `nearSlide(r)`: the enemies within `r` hexes of the path of the step's `slide` (section 10.4, Slide)
 - `bestClusterHex(r)`
 
 How selectors pick:
 
 - **Unit and hex selectors.** Selectors pick at the cast, and lock what they pick until the step lands (section 10.6):
-  - **unit selectors** lock units: `self`, `target`, `farthestEnemy`, `farthestEnemyWithin`, `lowestHealthEnemy`, `highestHealthEnemy`, `highestManaEnemy`, `nearestEnemies`, `nearestAlly`, `lowestHealthPctAllies`, `lowestHealthPctAllyWithin`, `allAllies` and `bounce` (the whole chain);
+  - **unit selectors** lock units: `self`, `target`, `farthestEnemy`, `farthestEnemyWithin`, `lowestHealthEnemy`, `highestHealthEnemy`, `highestManaEnemy`, `nearestEnemies`, `nearestAlly`, `lowestHealthPctAllies`, `lowestHealthPctAllyWithin`, `allAllies`, `bounce` (the whole chain) and `nearSlide`;
   - **hex selectors** lock the hexes on the board that they cover, and reach the units standing on them when the step lands: `area`, `line`, `cone`, `enemiesWithin`, `adjacentEnemies`, `alliesWithin` and `adjacentAllies`.
 - Enemy selectors only consider enemies targetable to the caster, so untargetable units are never hit by enemy abilities, apart from the One Ring's bearer by the Nazgûl hunting it (section 12.3). The Nazgûl's prey and Burglar targeting (section 8) only apply when a unit chooses its target, so they affect `target` but no other selector.
 - **Ties:**
@@ -655,7 +656,8 @@ How selectors pick:
   - `lowestHealthEnemy`, `highestHealthEnemy` and `highestManaEnemy`: the enemy nearer the caster, then the section 5 tie-break.
   - `lowestHealthPctAllies` includes the caster and compares Health / max Health exactly; ties go to the ally nearer the caster, then the section 5 tie-break. `lowestHealthPctAllyWithin` uses the same order among the living allies within its radius, measured from the caster's hex (or its dash's destination, section 10.6), the caster among them only with `self`.
   - `bounce`: the enemy nearer the last one hit, then the section 5 tie-break.
-- **Order:** a multi-unit selection is in action-slot order, except `nearestEnemies` (nearest first), `lowestHealthPctAllies` (lowest first), `line` (from the caster outwards) and `bounce` (in hit order).
+  - `nearSlide`: the caster's target first if it is near enough, then the enemy nearer the path, then nearer the slide's end, then the section 5 tie-break.
+- **Order:** a multi-unit selection is in action-slot order, except `nearestEnemies` (nearest first), `lowestHealthPctAllies` (lowest first), `nearSlide` (as its ties say), `line` (from the caster outwards) and `bounce` (in hit order).
 
 **Effects**
 
@@ -674,6 +676,7 @@ A step applies each effect in turn to every selected unit before the next effect
 - `stunImmune(s)`
 - `dashAdjacentTo(unit)`: the step's later effects, and the ability's later steps, land when the dash arrives (sections 10.4 and 10.6)
 - `dashThroughLine`: with a `line(n)` selector; the step's other effects land on each enemy as the charge reaches its hex (sections 10.4 and 10.6)
+- `slide(n)`: with a `nearSlide(r)` selector, the caster dashes up to `n` hexes away from its enemies, and the step's `damage` looses its `hits` arrows on the way, dealt round the units selected (sections 10.4 and 10.6, Slides)
 - `summon(unitId, count)`: placed like the Mordor trait's grunts (section 12.3), each on a free hex next to the caster on its own half, otherwise the nearest free hex on its own half. A summon with no free hex on its own half doesn't appear.
   - Neighbours are tried in the caster's perspective direction order. The fallback takes the free hex nearest the caster, then the section 5 tie-break.
   - A summon takes the team's next action slot and the next id (section 6.3), and acts from the next tick.
@@ -749,6 +752,15 @@ All of these are computed in the caster's perspective (section 5).
 - The destination is the farthest free hex among the first `n` line hexes, or the caster's own hex if none is free.
 - The charge strikes every enemy on those `n` hexes as it reaches each one, including any beyond the destination (section 10.6).
 
+**Slide** (`slide(n)`, at the cast):
+- **The destination,** among the caster's own hex and the free hexes within `n` of it, is the one that, in order:
+  1. is the fewest hexes out of the caster's Range of its target, 0 if in it;
+  2. is farthest from its nearest targetable enemy;
+  3. is farthest from the caster's hex;
+  4. wins the section 5 tie-break in the caster's perspective.
+- With no target the caster stays. It passes over units on the way, as any dash does.
+- **The path** is the caster's hex and the hexes of the line (Line above) from it to the destination.
+
 **Knockback** (`knockback(n)`, as the step lands on a unit `U` standing on hex `H`):
 - **Origin `O`:** the caster's hex as the step lands; for a step with `dashThroughLine`, the hex the charge's line starts from, the caster's hex at the cast. A unit on `O` itself isn't moved.
 - **Direction:** of the six neighbour directions, the one closest to the line from `O` through `H`: in the caster's perspective (section 5), with `v = H − O` and each direction `d` in axial coordinates, the one with the largest `2·d.q·v.q + 2·d.r·v.r + d.q·v.r + d.r·v.q` (twice the dot product of their vectors on the plane, in whole numbers, since every direction is as long); ties go to the earlier direction in perspective order, as for facing. No trig, so it is the same on every engine.
@@ -772,7 +784,7 @@ All of these are computed in the caster's perspective (section 5).
 
 ### 10.5 Ability parameters
 
-The same numbers as `design.md` section 5, written as selectors and effects. Wind-up and delivery are timed in section 10.6; "dash" and "charge" mark a `strike` timed by its `dashAdjacentTo` or `dashThroughLine`, and "swap" and "throw" a `strike` or `lob` that also moves units (section 10.6, Swaps and Throws); "pull" marks a `strike` timed by its `pull`, which also moves a unit (section 10.6, Pulls).
+The same numbers as `design.md` section 5, written as selectors and effects. Wind-up and delivery are timed in section 10.6; "dash" and "charge" mark a `strike` timed by its `dashAdjacentTo` or `dashThroughLine`, and "swap" and "throw" a `strike` or `lob` that also moves units (section 10.6, Swaps and Throws); "slide" marks a `projectile` loosed during its `slide` (section 10.6, Slides); "pull" marks a `strike` timed by its `pull`, which also moves a unit (section 10.6, Pulls).
 
 <!-- data:ability-parameters -->
 
@@ -802,7 +814,7 @@ The same numbers as `design.md` section 5, written as selectors and effects. Win
 | **Éowyn** | 0.4 s | strike | `target`: damage 1.3 D physical, `bonusVs(nazgul, 200)`; `self`: +30 Armor and Magic Resist for 4s |
 | **Uglúk** | 0.4 s | strike | Isengard-origin `alliesWithin(2)`: stun immunity for 3s; +25% Attack Speed for 4s |
 | **Khamûl** | 0.35 s | strike, charge | `dashThroughLine(3)`: damage 0.9 D magic; slow 25% for 3s |
-| **Legolas** | 0.4 s | projectile | `target`: damage 0.3 D physical × 5 hits; each hit can crit |
+| **Legolas** | 0.4 s | projectile, slide | `nearSlide(4)`: `slide(3)`; damage 0.3 D physical × 5 hits, an arrow each; each can crit |
 | **Elrond** | 0.5 s | strike | `lowestHealthPctAllies(2)`: heal 1.0 H; +30 Magic Resist for 4s |
 | **Aragorn** | 0.4 s | strike | `target`: damage 1.4 D physical; `lowestHealthPctAllies(2)`: heal 0.6 H |
 | **Théoden** | 0.35 s | strike, charge | `dashThroughLine(3)`: damage 1.0 D physical; knockback 1 hex |
@@ -868,7 +880,7 @@ A test checks these tick counts, since they are what `Math.round` gives on the d
 - **What an interrupt does,** at once as the stun takes hold, before the stunning step's next effect or the next entry in the queue:
   1. The `interrupt` event is emitted, right after the stun's `status` event (section 14).
   2. The caster's mana goes back to its max mana, what it spent at the cast. This is not a mana gain, so the rule of no mana while casting doesn't stop it.
-  3. Everything of the cast still in the queue is dropped: the dash's or charge's departure, a pull's setting off, the projectiles and lobs leaving, every landing, Athelas, growing power, feeding the carry and the delayed steps. All of it is due on the release or later, so none of it is due on the tick of the interrupt. Nothing of it happens, and it emits no more events. The crit rolls its landings would have made (Flurry's, Sting's) are never made, as for a caster that dies in its wind-up; the interrupt itself takes nothing from the generator.
+  3. Everything of the cast still in the queue is dropped: the dash's or charge's departure, a pull's setting off, the projectiles and lobs leaving, every landing, Athelas, growing power, feeding the carry and the delayed steps. All of it is due on the release or later, so none of it is due on the tick of the interrupt. Nothing of it happens, and it emits no more events. The crit rolls its landings would have made (Shield-surf's, Sting's) are never made, as for a caster that dies in its wind-up; the interrupt itself takes nothing from the generator.
   4. Its locks lapse, and the destination its dash or charge claimed, the hexes its swap claimed, the landing hex its throw claimed and the hex its pull claimed are free again from then on (section 10.4), so another unit can move onto them later that tick. The caster stays on its own hex.
   5. The caster is no longer busy or casting from that tick, so the stun alone holds it. The `cast` event's `releaseTick`, `readyTick` and `aims`, and the `dash` event of its dash or charge, no longer hold.
   6. It keeps its target, including one its ability made its target at the cast (section 8, Abilities and the flank charge), and its attack cooldown is unchanged.
@@ -901,7 +913,7 @@ A test checks these tick counts, since they are what `Math.round` gives on the d
 - **In flight:** a projectile or lob that has left still lands if the caster dies, as a ranged attack does (section 9).
 - `projectile` goes with unit selectors and lines, and `lob` with hex selectors; a `lob` ability with a step on enemies chosen by a unit selector is invalid data, unless that step's only effect is a `throw` (Throws below).
 
-**Multi-hit** (`damage` with `hits` above 1: Volley, Flurry, My precious):
+**Multi-hit** (`damage` with `hits` above 1: Volley, My precious; Shield-surf's arrows go by Slides below):
 - The hits are `G = Math.round(ABILITIES.multiHitSeconds × 30)` = 3 ticks (0.1 s) apart. Hit `k`, from 0, is struck, or loosed as its own projectile, at `release + kG`, and lands `kG` ticks after the step's landing on that unit: at `release + kG` for a strike, and at `release + ceil(d × 30 / 12) + kG` for a projectile, `d` measured at the cast as for the first.
 - The step's other effects land with its first hit, apart from `healFromDamage`, which heals from each hit as it lands.
 - The caster's part ends when its last hit is struck or loosed, at `release + (hits − 1) × G`.
@@ -913,6 +925,12 @@ A test checks these tick counts, since they are what `Math.round` gives on the d
 - A caster that stays put (its destination is its own hex) arrives at the release.
 - The dash goes ahead even if the unit it dashes to has died or become untargetable by the release; the effects on that unit are then missed, and the caster chooses a new target when it is ready.
 - If the caster dies before it arrives, nothing after the dash lands.
+
+**Slides** (`slide(n)` with `nearSlide(r)`):
+- At the cast, the destination is chosen and claimed, then the enemies near the path are locked (sections 10.3 and 10.4). The slide sets off at the release and arrives as a dash does, with a `dash` event of kind `slide`; a caster that stays put has none and looses its arrows from where it stands.
+- The step's `hits` arrows are dealt round the locked units in their order, starting again from the first when each has one. Arrow `k`, from 0, is loosed at `release + kG` and lands at `release + kG + ceil(d × 30 / 12)`, `d` from the destination to its unit at the cast. Each arrow is a projectile of its own, with its own crit. With no unit near, none is loosed.
+- The caster's part ends when it has arrived and its last arrow is loosed, whichever is later.
+- If the caster dies on the way, the arrows already loosed still land and the rest are lost.
 
 **Charges** (`dashThroughLine` with `line(n)`):
 - At the cast, the line's `n` hexes are locked (on the board or off it) and the destination is chosen and claimed (section 10.4). The charge sets off at the release.
@@ -1331,7 +1349,7 @@ Every event has a `tick`.
 |---|---|
 | `spawn` | unit, unitId, team, hex, star, summon, owner (for a summon, the id of the unit it is credited to: the Orc a trait grunt was spread to, or the caster of a `summon` ability; null for placed units and the Eye's Nazgûl) |
 | `move` | unit, from, to, arriveTick |
-| `dash` | unit, from, to, departTick (when the unit's hex becomes `to` and it sets off), arriveTick, kind (`ability`, `leap` or `flank`). Emitted when the destination is chosen and claimed (section 10.4): at the cast for an ability's dash or charge, right after the `cast` event, with `departTick` its release; at tick 0 for a Burglar leap, with `departTick` 0; in its act for a Rider's flank charge, with `departTick` that tick. A unit that stays put emits none. If the caster is displaced in its wind-up, it sets off from the hex it then stands on rather than `from`, still on `departTick` and arriving on `arriveTick` (section 10.6, Displacement). |
+| `dash` | unit, from, to, departTick (when the unit's hex becomes `to` and it sets off), arriveTick, kind (`ability`, `slide`, `leap` or `flank`). Emitted when the destination is chosen and claimed (section 10.4): at the cast for an ability's dash or charge, right after the `cast` event, with `departTick` its release; at tick 0 for a Burglar leap, with `departTick` 0; in its act for a Rider's flank charge, with `departTick` that tick. A unit that stays put emits none. If the caster is displaced in its wind-up, it sets off from the hex it then stands on rather than `from`, still on `departTick` and arriving on `arriveTick` (section 10.6, Displacement). |
 | `displace` | unit, source (the caster whose ability moved it), kind (`knockback`, `swap`, `throw` or `pull`), path (the hexes it passes, in board coordinates, from the hex it sets off from to the one it ends on: every hex for a knockback, the two ends for a swap, throw or pull), departTick (this tick: the unit's hex is the last of `path` from now), arriveTick. Emitted as it sets off (section 10.6, Displacement): a knockback's as the step lands, a swap's two at the release, the caster's first, a throw's and a pull's at the release. None for a unit that isn't moved: Large, shrugged, a knockback with no room, a pull of a unit already next to the caster, or a throw, swap or pull that didn't happen. |
 | `attack` | unit, target, ranged, hitTick (a melee blow's, 7 ticks after the attack, or a ranged attack's projectile's arrival; section 9). A blow or projectile that is wasted emits nothing more; one that lands emits its `dodge` or `damage` on `hitTick`. |
 | `dodge` | unit (defender), source |
@@ -1358,10 +1376,10 @@ Every event has a `tick`.
 | step | The step's index in the ability's steps. Delayed steps have no aim. |
 | select | The selector's kind (section 10.3): `self`, `target`, `area`, `line`, `bounce` and so on. |
 | side | `enemy` or `ally`: whom the step affects. |
-| delivery | How the step lands: `strike` (at the release, or when a dash before it arrives), `projectile`, `lob`, `dash` (a step with `dashAdjacentTo`, its unit the one dashed to), `charge` (a step with `dashThroughLine`), `throw` (a step with `throw`, its unit the one to be thrown, with the lob's landing as its `landTick`) or `pull` (a step with `pull`, its unit the one to be pulled, with `release + 5d` as its `landTick`, section 10.6, Pulls). Steps on the caster and allies are always `strike` (section 10.6), Sam's swap among them. |
-| units | For a unit selector, the locked units in the selection's order (section 10.3), each as `{ unit, landTick }`: the tick the step reaches it, or for a step whose unit is dashed to, the dash's arrival. Empty for a hex selector. |
+| delivery | How the step lands: `strike` (at the release, or when a dash before it arrives), `projectile`, `lob`, `dash` (a step with `dashAdjacentTo`, its unit the one dashed to), `charge` (a step with `dashThroughLine`), `slide` (a step with `slide`), `throw` (a step with `throw`, its unit the one to be thrown, with the lob's landing as its `landTick`) or `pull` (a step with `pull`, its unit the one to be pulled, with `release + 5d` as its `landTick`, section 10.6, Pulls). Steps on the caster and allies are always `strike` (section 10.6), Sam's swap among them. |
+| units | For a unit selector, the locked units in the selection's order (section 10.3), each as `{ unit, landTick }`: the tick the step reaches it, or for a step whose unit is dashed to, the dash's arrival. For a `slide`, one entry per arrow in the order they are loosed, `hitGap` ticks apart from the release, so a unit can come more than once. Empty for a hex selector. |
 | hexes | For a hex selector, the locked hexes on the board, in board coordinates, each as `{ hex, landTick }`: a line's or charge's from the caster outwards, a cone's in the order of section 10.4, others by board row, then column. Off-board hexes of a `line(n)` are left out. Empty for a unit selector. |
-| hits | The number of hits of a `damage` with `hits` in the step (1 otherwise). The hits after the first reach each unit `hitGap` ticks apart after its `landTick`. |
+| hits | The number of hits of a `damage` with `hits` in the step (1 otherwise, and for a `slide`). The hits after the first reach each unit `hitGap` ticks apart after its `landTick`. |
 | hitGap | Ticks between hits: 3 (section 10.6, Multi-hit), or 0 for a step with one hit. |
 | centre | For `area`, the hex it is around (for `area` around `throwLanding`, the throw's landing hex); for `enemiesWithin`, `alliesWithin`, `adjacentEnemies` and `adjacentAllies`, the caster's hex or, after a dash, its destination. Null otherwise. |
 
@@ -1455,6 +1473,7 @@ Every event has a `tick`.
 - **Existing tests this changes,** on purpose: scenarios and ability-timing tests that used the stuns of Théoden, Sauron, Treebeard and the Ringwraith, or Sam's and Boromir's shields, or Grishnákh's 1.4 D (interrupt tests among them: a stun in a wind-up now comes from Beregond, Bilbo, Gandalf, Elven Rope or the Horn); `test/golden.test.ts`'s hashes of fights and bot games, as every fight with one of the seven units plays differently; and client tests pinned to a real fight's events with one of them.
 
 **Roster slice B**
+- Slide: Legolas ends on the free hex within 3 hexes that the order of section 10.4 gives, mirrored for team B, claimed at the cast; his 5 arrows go round the enemies within 4 hexes of the path, his target first, all at a lone one, and none at those farther; with no better free hex he stays and still shoots; an interrupt frees the claim and looses nothing; dying on the way loses only the arrows not yet loosed.
 - Pull: the Olog-hai picks the farthest enemy within 3 hexes, with the section 5 tie-break in each side's perspective, and nothing at all with none within 3 (no aim units, no damage, the mana spent); the destination is the free hex next to him nearest the unit, with the tie-break, claimed at the cast so no other unit, the pulled one included, moves, dashes or is summoned onto it; an aim of `pull` with `landTick` `release + 5d`; at the release a `displace` of kind `pull` whose path is the two ends, the unit's hex the destination from then, arriving at `release + 5d` even if it moved in the wind-up; the smash at `release + 5d` on the unit wherever it is; the Olog-hai ready 3 ticks later. A unit already next to him isn't moved and is smashed at the release; a Large unit isn't moved and is smashed at `release`; a Hobbit with a shrug left shrugs it off, with a `shrug` of `pull`, stays put, and is smashed at `release + 5d`; one already next to him spends no shrug; a unit that died or became untargetable by the release isn't moved and the claim lapses; with no free hex next to him nothing is claimed, the unit isn't moved and the smash lands at the release; an interrupted or dead Olog-hai frees the claim and pulls no one; a stun on him after the release stops neither the pull nor the smash; an Olog-hai that dies after the release leaves the unit to arrive, unsmashed; a pulled unit in its own wind-up keeps its cast.
 - `drainMana`: Gríma's step lands its damage, the target gains its mana from it, then loses 40, not going below 0, with a `drain` event of the mana lost; none at 0 mana; the same 40 at each star level; an interrupted caster drained in its wind-up still gets back its max mana.
 - `highestManaEnemy`: the enemy with the most current mana, not the highest share; ties to the nearer, then the section 5 tie-break; a summon or monster without mana counts as 0; never an untargetable enemy.
@@ -1492,7 +1511,7 @@ Every event has a `tick`.
 - A projectile or lob that has left lands after its caster dies, with the caster's stats at its death; a dash's or charge's effects still to land don't.
 - Locked single targets: one that has died or become untargetable by the landing is missed, and a missed bounce hop doesn't stop the later ones; one that has moved away is still reached, out of range or not.
 - Locked hexes (area, line, cone, within, adjacent): an enemy that moves out before the landing is missed, and one that moves in is reached; a unit in the middle of a move counts on its destination; each unit is reached at most once per step.
-- Haldir's three arrows land on their own ticks by distance; Pippin's hops land at cumulative distances; Lurtz's arrow reaches each line hex by its distance; Gorbag's and Legolas's arrows leave 3 ticks apart and land 3 ticks apart, and Gollum's stabs land 3 ticks apart, healing him from each; the caster is busy until its last hit has gone, a caster that dies loses the hits not yet struck or loosed, and the hits stop when the target dies.
+- Haldir's three arrows land on their own ticks by distance; Pippin's hops land at cumulative distances; Lurtz's arrow reaches each line hex by its distance; Gorbag's arrows leave 3 ticks apart and land 3 ticks apart, as Legolas's do at a lone enemy, dealt round the enemies near his slide when there are more; and Gollum's stabs land 3 ticks apart, healing him from each; the caster is busy until its last hit has gone, a caster that dies loses the hits not yet struck or loosed, and the hits stop when the target dies.
 - Ability steps on the caster and allies land at the release even in a projectile or lob ability; `allAllies` reaches only the allies locked at the cast.
 - Dashes: the destination is claimed at the cast, so no other unit moves, dashes or is summoned onto it, and pathfinding goes round it; the caster stays on its hex during the wind-up and its hex becomes the destination at the release; the effects after the dash land on arrival; the Witch-king's adjacent hexes are those round his destination.
 - Charges: the enemy on line hex `i` is struck at `release + 5i`, including one past the destination; an enemy that leaves the line first is missed; if the charger dies mid-charge, the hexes ahead aren't struck.
@@ -1506,7 +1525,7 @@ Every event has a `tick`.
 - A stun that takes hold on any tick of the wind-up, from the tick after the cast to `releaseTick − 1`, interrupts the cast: `interrupt` comes right after the stun's `status` event on that tick, with the caster, the stun's source and the cast's tick; nothing of the cast lands or leaves, no `damage`, `heal`, `shield` or `status` comes from it, no Athelas heals and no delayed step runs (Frodo is never untargetable from it).
 - The interrupted caster's mana is back at max on the tick of the interrupt, it isn't busy, and it casts again, with a new `cast` event and aims chosen afresh, on the tick its stun ends.
 - A dash or charge interrupted in its 0.35 s wind-up (Grishnákh, the Witch-king, Khamûl, Théoden, the Mûmak): it never sets off, the caster stays on its hex, and the claimed destination is free from the tick of the interrupt, so another unit can move onto it.
-- A stun on the release tick doesn't interrupt, whether its landing resolves before or after the caster's release in the queue; a stun after the release doesn't either: a dash or charge goes on, the later hits of Volley, Flurry and My precious are still struck or loosed, Frodo's delayed strike still comes, and projectiles and lobs land. The stun holds the caster from its ready tick.
+- A stun on the release tick doesn't interrupt, whether its landing resolves before or after the caster's release in the queue; a stun after the release doesn't either: a dash or charge goes on, the later hits of Volley, Shield-surf and My precious are still struck or loosed, Frodo's delayed strike still comes, and projectiles and lobs land. The stun holds the caster from its ready tick.
 - A stun-immune caster (Miruvor, a recast Bred for war) isn't interrupted, and emits no `status` or `interrupt`.
 - Several stuns in one wind-up give one `interrupt`; a caster stunned again in its next wind-up is interrupted again, with its mana back at max each time.
 - A step that kills the caster before its stun lands gives a death in the wind-up, with the mana spent, not an interrupt.

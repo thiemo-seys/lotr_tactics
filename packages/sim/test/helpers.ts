@@ -81,7 +81,7 @@ export interface Aim {
   readonly step: number;
   readonly select: string;
   readonly side: 'enemy' | 'ally';
-  readonly delivery: 'strike' | 'projectile' | 'lob' | 'dash' | 'charge' | 'throw' | 'pull';
+  readonly delivery: 'strike' | 'projectile' | 'lob' | 'dash' | 'charge' | 'slide' | 'throw' | 'pull';
   readonly units: readonly AimUnit[];
   readonly hexes: readonly AimHex[];
   readonly hits: number;
@@ -98,7 +98,7 @@ export type TimedCast = Extract<CombatEvent, { type: 'cast' }> & {
 export type TimedDash = Extract<CombatEvent, { type: 'dash' }> & {
   readonly departTick: number;
   readonly arriveTick: number;
-  readonly kind: 'ability' | 'leap' | 'flank';
+  readonly kind: 'ability' | 'slide' | 'leap' | 'flank';
 };
 
 export function castsOf(events: readonly CombatEvent[]): TimedCast[] {

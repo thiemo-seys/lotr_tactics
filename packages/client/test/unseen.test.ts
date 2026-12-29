@@ -112,9 +112,9 @@ describe("Frodo's Slip away", () => {
     }
     expect(seen.map((e) => [e.tick, e.target, e.expiresTick])).toEqual([
       [181, 12, 241],
-      [383, 12, 443],
-      [546, 12, 606],
+      [375, 12, 435],
+      [509, 12, 569],
     ]);
-    expect([...windows]).toEqual(['12:181-241', '12:383-443', '12:546-606']);
+    expect([...windows]).toEqual(['12:181-241', '12:375-435', '12:509-569']);
   });
 });

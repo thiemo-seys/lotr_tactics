@@ -81,8 +81,8 @@ export const STUDY: readonly StudyUnit[] = [
     id: 'legolas',
     chosen: 0,
     colour: '#e8f0ff',
-    does: 'Five arrows at his target, loosed 0.1 s apart, each its own projectile that can crit.',
-    chips: ['5 hits', 'wind-up 0.4 s', 'projectile', '12 hexes/s'],
+    does: 'Slides away on a shield, loosing five arrows 0.1 s apart at the enemies near his path, each its own projectile that can crit.',
+    chips: ['5 arrows', 'wind-up 0.4 s', 'slide', '12 hexes/s'],
     teams: { A: [at('legolas', 3, 0), at('gimli', 3, 3)], B: [at('goblin', 3, 2), at('goblin', 2, 3), at('goblin', 4, 3)] },
     takes: [
       {

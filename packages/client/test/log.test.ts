@@ -51,13 +51,20 @@ group('event log', () => {
     for (const [event, line] of lines) expect(describe(event, units)).toBe(line);
   });
 
+  it('says that Legolas slides, not dashes', () => {
+    const fight = createCombat({ seed: 1, stage: 2, teams: fightBoards('tanks', 'archers', 1) });
+    while (!fight.events.some((e) => e.type === 'dash' && e.kind === 'slide')) fight.step();
+    const slide = fight.events.find((e) => e.type === 'dash')!;
+    expect(describe(slide, fight.state.units)).toMatch(/^\[\d+\] Legolas \(B\) slides to /);
+  });
+
   it('names an interrupted caster, its ability from the cast it interrupts, and the unit whose stun interrupted it', () => {
     const fight = createCombat({ seed: 4, stage: 2, teams: fightBoards('items', 'stars', 4) });
-    while (fight.tick < 149) fight.step();
+    while (fight.tick < 208) fight.step();
     const interrupt = fight.events.find((e) => e.type === 'interrupt')!;
-    expect(interrupt).toEqual({ type: 'interrupt', tick: 149, unit: 9, source: 2, castTick: 139 });
-    expect(describe(interrupt, fight.state.units, fight.events)).toBe("[149] Éomer (B)'s Spear thrust is interrupted by Beregond (A)");
-    expect(describe(interrupt, fight.state.units)).toBe("[149] Éomer (B)'s cast is interrupted by Beregond (A)");
+    expect(interrupt).toEqual({ type: 'interrupt', tick: 208, unit: 13, source: 7, castTick: 199 });
+    expect(describe(interrupt, fight.state.units, fight.events)).toBe("[208] Aragorn (B)'s Andúril is interrupted by Gandalf (A)");
+    expect(describe(interrupt, fight.state.units)).toBe("[208] Aragorn (B)'s cast is interrupted by Gandalf (A)");
   });
 
   it('names a shrugging Hobbit, the unit whose control effect it shrugged off, the effect and the shrugs it has left', () => {
@@ -165,16 +172,16 @@ group("the event log's Grace and save lines", () => {
 
 group("the event log's poison and Wounded lines", () => {
   it('reads a poison as its poisoner poisoning the unit, Wounded as its cut, a tick as from the poison, and a Wounded heal', () => {
-    const fight = createCombat({ seed: 53, stage: 2, teams: fightBoards('lair', 'full', 53) });
-    while (fight.tick < 395) fight.step();
+    const fight = createCombat({ seed: 21, stage: 2, teams: fightBoards('lair', 'full', 21) });
+    while (fight.tick < 383) fight.step();
     const line = (e: CombatEvent | undefined) => describe(e!, fight.state.units, fight.events);
     const find = (test: (e: CombatEvent) => boolean) => fight.events.find(test);
-    expect(line(find((e) => e.type === 'status' && e.status === 'poison'))).toBe('[275] Shelob (A) poisons Aragorn (B), 160 damage a second, until tick 395');
-    expect(line(find((e) => e.type === 'status' && e.status === 'wounded'))).toBe('[275] Aragorn (B) is Wounded, receiving 50% less healing, until tick 395');
+    expect(line(find((e) => e.type === 'status' && e.status === 'poison'))).toBe('[263] Shelob (A) poisons Aragorn (B), 160 damage a second, until tick 383');
+    expect(line(find((e) => e.type === 'status' && e.status === 'wounded'))).toBe('[263] Aragorn (B) is Wounded, receiving 50% less healing, until tick 383');
     const ticks = fight.events.filter((e) => e.type === 'damage' && e.poison);
-    expect(ticks.map(line)).toEqual([305, 335, 365, 395].map((t) => `[${t}] Shelob (A) deals 160 true damage to Aragorn (B) from Shelob's poison`));
-    expect(line(find((e) => e.type === 'heal' && e.tick === 391 && e.target === 10))).toBe('[391] Aragorn (B) heals Aragorn (B) for 120 (Wounded)');
-    expect(line(find((e) => e.type === 'heal' && e.tick === 391 && e.target === 8))).toBe('[391] Aragorn (B) heals Dáin (B) for 240');
+    expect(ticks.map(line)).toEqual([293, 323, 353, 383].map((t) => `[${t}] Shelob (A) deals 160 true damage to Aragorn (B) from Shelob's poison`));
+    expect(line(find((e) => e.type === 'heal' && e.tick === 378 && e.target === 10))).toBe('[378] Aragorn (B) heals Aragorn (B) for 120 (Wounded)');
+    expect(line(find((e) => e.type === 'heal' && e.tick === 378 && e.target === 8))).toBe('[378] Aragorn (B) heals Dáin (B) for 240');
     expect(logClass(ticks[0]!)).toBe('line damage poison');
     expect(logClass(find((e) => e.type === 'status' && e.status === 'poison')!)).toBe('line status poison');
     expect(logClass(find((e) => e.type === 'status' && e.status === 'wounded')!)).toBe('line status');

@@ -2,6 +2,7 @@ import { TICKS_PER_SECOND, UNITS, type CastEvent, type CombatEvent, type UnitId 
 import { ABILITY_LEVELS } from './ability-levels.js';
 import { ABILITY_SOUNDS, type AbilitySound } from './ability-sounds.js';
 import { cueLength, type Tone } from './sound.js';
+import { looseTick } from './volley.js';
 
 export const ABILITY_VOICES = 6;
 
@@ -114,7 +115,7 @@ export class AbilityWatch {
     const delays = UNITS[id].ability.steps.flatMap((step) => ('delaySeconds' in step ? [Math.round(step.delaySeconds * TICKS_PER_SECOND)] : []));
     const enemy = event.aims.filter((a) => a.side === 'enemy');
     const aims = enemy.length > 0 ? enemy : delays.length > 0 ? [] : event.aims;
-    const hits = Math.max(1, ...aims.map((a) => a.hits));
+    const hits = Math.max(1, ...aims.map((a) => (a.delivery === 'slide' ? a.units.length : a.hits)));
     const gap = Math.max(0, ...aims.map((a) => a.hitGap));
     const lands = aims.flatMap((a) => (a.units.length > 0 ? a.units : a.hexes).map((x) => x.landTick));
     const last = Math.max(event.releaseTick, ...lands);
@@ -124,6 +125,10 @@ export class AbilityWatch {
     const add = (tick: number, needs: number) => impacts.set(tick, Math.min(needs, impacts.get(tick) ?? needs));
     if (!moving && !passing) {
       for (const aim of aims) {
+        if (aim.delivery === 'slide') {
+          for (const [i, u] of aim.units.entries()) add(u.landTick, looseTick(event, aim, i, 0));
+          continue;
+        }
         const ticks = [...aim.units, ...aim.hexes].map((x) => x.landTick);
         if (ticks.length === 0) continue;
         for (let k = 0; k < aim.hits; k++) {

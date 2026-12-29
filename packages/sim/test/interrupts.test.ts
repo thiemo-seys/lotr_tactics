@@ -419,7 +419,7 @@ describe('with a death', () => {
 
 describe('whole fights', () => {
   const FIGHTS: CombatInput[] = [
-    ...Object.values(BOARDS).flatMap((board) => [1, 2, 3].map((seed) => mirrorMatch(board, seed))),
+    ...Object.values(BOARDS).flatMap((board) => [1, 2, 3, 4, 5, 6].map((seed) => mirrorMatch(board, seed))),
     ...[1, 2, 3, 4, 5].map((seed) => input(BOARDS.items, BOARDS.traits, seed)),
   ];
 

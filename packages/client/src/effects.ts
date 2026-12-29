@@ -35,6 +35,7 @@ import { Poisons } from './poisons.js';
 import { SWEEP_PATH, TEAM_HALVES, reachedRows, sweepHead, sweepShareAt } from './team-halves.js';
 import { Tethers } from './tethers.js';
 import { prune } from './timed.js';
+import { drawsAimLine, looseTick, shoots } from './volley.js';
 import type { CastFx, Landing, Own } from './cast-fx.js';
 import type {
   AimLine,
@@ -702,14 +703,13 @@ export class Effects {
     const horn = this.horns.cast(e, abilityOf(unit.unitId), caster, own);
 
     for (const aim of e.aims) {
-      const flies = aim.delivery === 'projectile' || aim.delivery === 'lob';
+      const flies = shoots(aim) || aim.delivery === 'lob';
       const area = aim.select === 'area' && aim.centre !== null && aim.hexes.some((h) => distance(h.hex, aim.centre!) >= EFFECTS.big.flashRadius);
       for (const h of aim.hexes) this.landing(cast, h.landTick, area || aim.delivery === 'lob', flies ? e.releaseTick : h.landTick);
-      for (const u of aim.units) {
+      for (const [i, u] of aim.units.entries()) {
         for (let k = 0; k < aim.hits; k++) {
           const land = u.landTick + k * aim.hitGap;
-          const loosed = aim.select === 'bounce' ? e.releaseTick : e.releaseTick + k * aim.hitGap;
-          this.landing(cast, land, false, aim.delivery === 'projectile' ? loosed : land);
+          this.landing(cast, land, false, shoots(aim) ? looseTick(e, aim, i, k) : land);
         }
       }
 
@@ -728,7 +728,7 @@ export class Effects {
         own(this.marks, { start: e.tick, end: h.landTick + ticks(EFFECTS.telegraph.linger), x, z, land: h.landTick, colour: look.colour, team, dropped: null }, flies ? e.releaseTick : h.landTick, h.landTick);
       }
 
-      if (aim.delivery === 'projectile' && aim.units.length > 0) this.projectiles(cast, aim, e, own);
+      if (shoots(aim) && aim.units.length > 0) this.projectiles(cast, aim, e, own);
       else if (aim.delivery === 'pull') for (const u of aim.units) own(this.aimLines, { start: e.tick, end: e.releaseTick, source: e.unit, target: u.unit, colour: look.colour, team, release: e.releaseTick, dropped: null }, Infinity, e.releaseTick);
       else if (aim.delivery === 'projectile' && aim.hexes.length > 0) {
         const last = aim.hexes.at(-1)!;
@@ -783,7 +783,7 @@ export class Effects {
     const bounce = aim.select === 'bounce';
     for (let i = 0; i < aim.units.length; i++) {
       const u = aim.units[i]!;
-      if (!bounce || i === 0) own(this.aimLines, { start: e.tick, end: e.releaseTick, source: e.unit, target: u.unit, colour: look.colour, team, release: e.releaseTick, dropped: null }, Infinity, e.releaseTick);
+      if (drawsAimLine(aim, i)) own(this.aimLines, { start: e.tick, end: e.releaseTick, source: e.unit, target: u.unit, colour: look.colour, team, release: e.releaseTick, dropped: null }, Infinity, e.releaseTick);
       if (bounce) {
         const start = i === 0 ? e.releaseTick : aim.units[i - 1]!.landTick;
         const from = i === 0 ? e.unit : aim.units[i - 1]!.unit;
@@ -791,7 +791,7 @@ export class Effects {
         continue;
       }
       for (let k = 0; k < aim.hits; k++) {
-        const start = e.releaseTick + k * aim.hitGap;
+        const start = looseTick(e, aim, i, k);
         own(this.missiles, { start, end: u.landTick + k * aim.hitGap, kind, colour: look.colour, from: e.unit, to: u.unit, toX: 0, toZ: 0, lob: false }, start, u.landTick + k * aim.hitGap);
       }
     }

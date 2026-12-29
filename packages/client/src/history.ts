@@ -35,6 +35,7 @@ export interface ActionRecord {
 export type DisplaceKind = DisplaceEvent['kind'];
 
 export interface StepRecord {
+  readonly slide?: boolean;
   readonly tick: number;
   readonly endTick: number;
   readonly dash: boolean;

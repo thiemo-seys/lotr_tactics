@@ -18,8 +18,8 @@ function aim(select: CastAim['select'], delivery: CastAim['delivery'], side: Cas
   return { step: 0, select, side, delivery, units: [], hexes: Array.from({ length: hexes }, () => ({ hex: { q: 0, r: 0 }, landTick: 10 })), hits: 1, hitGap: 0, centre: null } as CastAim;
 }
 
-function toCast(a: BoardChoice, b: BoardChoice, ability: string, unit: number): { p: Playback; fx: Effects; cast: CastEvent } {
-  const p = new Playback(createCombat({ seed: 1, stage: 2, teams: fightBoards(a, b, 1) }));
+function toCast(a: BoardChoice, b: BoardChoice, ability: string, unit: number, seed = 1): { p: Playback; fx: Effects; cast: CastEvent } {
+  const p = new Playback(createCombat({ seed, stage: 2, teams: fightBoards(a, b, seed) }));
   p.playing = false;
   const fx = new Effects(p);
   for (;;) {
@@ -113,7 +113,7 @@ describe("Gimli's And my axe!", () => {
 
 describe("Dáin's Iron Hills, interrupted", () => {
   it('drops its hexes and its gathering over DROP_TICKS from the stun, and nothing of its blow lands', () => {
-    const { p, fx, cast } = toCast('full', 'items', 'Iron Hills', 1);
+    const { p, fx, cast } = toCast('full', 'items', 'Iron Hills', 1, 76);
     expect(cast).toMatchObject({ tick: 202, releaseTick: 214 });
     const events = stepTo(p, fx, 208);
     expect(events).toContainEqual({ type: 'interrupt', tick: 208, unit: 1, source: 16, castTick: 202 });

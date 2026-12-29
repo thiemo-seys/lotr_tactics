@@ -187,7 +187,7 @@ export class Playback {
           this.addStep(e.unit, { tick: e.tick, endTick: e.arriveTick, dash: false, displace: null, from: hexToWorld(e.from), via: NO_POINTS, to: hexToWorld(e.to) });
           break;
         case 'dash':
-          this.addStep(e.unit, { tick: e.departTick, endTick: e.arriveTick, dash: true, displace: null, from: hexToWorld(e.from), via: NO_POINTS, to: hexToWorld(e.to) });
+          this.addStep(e.unit, { tick: e.departTick, endTick: e.arriveTick, dash: true, slide: e.kind === 'slide', displace: null, from: hexToWorld(e.from), via: NO_POINTS, to: hexToWorld(e.to) });
           break;
         case 'displace':
           this.displace(e);

@@ -1,6 +1,6 @@
 import { UNIT_NAMES } from '../names.js';
 import type { UnitDef, UnitId } from '../units.js';
-import { ALL_ALLIES, TARGET, buff, damage, enemiesWithin, grace, heal, lowestHealthPctAllies, lowestHealthPctAllyWithin, nearestEnemies, shield, step } from './build.js';
+import { ALL_ALLIES, buff, damage, enemiesWithin, grace, heal, lowestHealthPctAllies, lowestHealthPctAllyWithin, nearSlide, nearestEnemies, shield, slide, step } from './build.js';
 
 export const ELF = {
   haldir: {
@@ -19,7 +19,10 @@ export const ELF = {
     origin: 'elf',
     classes: ['archer'],
     template: 'archer',
-    ability: { name: UNIT_NAMES.legolas.ability, windupSeconds: 0.4, delivery: 'projectile', steps: [step(TARGET, damage(30, 'physical', { hits: 5, canCrit: true }))] },
+    ability: {
+      name: UNIT_NAMES.legolas.ability, windupSeconds: 0.4, delivery: 'projectile',
+      steps: [step(nearSlide(4), slide(3), damage(30, 'physical', { hits: 5, canCrit: true }))],
+    },
   },
   elrond: {
     id: 'elrond',

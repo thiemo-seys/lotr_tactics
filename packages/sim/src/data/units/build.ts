@@ -23,6 +23,7 @@ export const area = (radius: number, around: UnitSelector): Selector => ({ kind:
 export const areaAtThrowLanding = (radius: number): Selector => ({ kind: 'area', radius, around: { kind: 'throwLanding' } });
 export const lineThroughTarget = (length: number | 'edge'): Selector => ({ kind: 'line', length });
 export const bounce = (count: number, jump: number): Selector => ({ kind: 'bounce', count, jump });
+export const nearSlide = (radius: number): Selector => ({ kind: 'nearSlide', radius });
 
 type DamageOptions = Partial<Pick<Extract<Effect, { kind: 'damage' }>, 'hits' | 'canCrit' | 'bonusVs' | 'killBuff'>>;
 
@@ -51,6 +52,7 @@ export const untargetable = (seconds: number): Effect => ({ kind: 'untargetable'
 export const stunImmune = (seconds: number): Effect => ({ kind: 'stunImmune', seconds });
 export const DASH_ADJACENT: Effect = { kind: 'dashAdjacentTo' };
 export const DASH_THROUGH_LINE: Effect = { kind: 'dashThroughLine' };
+export const slide = (hexes: number): Effect => ({ kind: 'slide', hexes });
 export const summon = (unit: SummonId, count: number): Effect => ({ kind: 'summon', unit, count });
 export const taunt = (seconds: number): Effect => ({ kind: 'taunt', seconds });
 export const silence = (seconds: number): Effect => ({ kind: 'silence', seconds });

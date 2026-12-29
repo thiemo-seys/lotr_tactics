@@ -179,6 +179,6 @@ CLIPS = {
     'victory': sky_shot_victory,
     **fit({
         'attack': ('shot', {'drawn': True, 'deeper': 2.7, 'anchor': 'chin'}),
-        'cast': ('flurry', {'snap': (0.14, -0.02, 0.02), 'deeper': 1.3}),
+        'cast': ('flurry', {'snap': (0.14, -0.02, 0.02), 'deeper': 1.3, 'surf': 0.16}),
     }, bow='l'),
 }

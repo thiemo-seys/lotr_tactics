@@ -385,7 +385,7 @@ export const STUDY: readonly StudyTab[] = [
     name: 'Crit',
     colour: '#ffd56a',
     does: 'A critical hit: the family’s impact with something added. Here every unit on the left has a 60% crit chance.',
-    staging: { teams: { A: MIXED_A, B: ARMY_B }, critPct: 60 },
+    staging: { teams: { A: MIXED_A, B: [...ARMY_B, at('warg', 5, 3)] }, critPct: 60 },
     takes: [
       {
         name: 'Crack',
