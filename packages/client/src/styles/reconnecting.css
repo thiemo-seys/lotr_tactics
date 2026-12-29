@@ -1,0 +1,22 @@
+.reconnecting {
+  position: absolute;
+  top: calc(var(--hud-clear) + 8px);
+  left: 50%;
+  z-index: calc(var(--z-overlay) + 6);
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  padding: 8px 14px;
+  font: 600 14px/1.2 var(--font-body);
+  color: var(--gold-bright);
+  pointer-events: none;
+  background: rgba(12, 14, 18, 0.92);
+  border: 1px solid var(--gold-deep);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-2);
+  transform: translateX(-50%);
+}
+
+.reconnecting[hidden] {
+  display: none;
+}

@@ -19,6 +19,10 @@ export class CouncilPace {
     this.at = null;
   }
 
+  delay(ms: number): void {
+    if (this.at !== null) this.at += ms;
+  }
+
   take(): number | null {
     const seat = this.next();
     if (seat !== null) this.asked.add(seat);

@@ -63,7 +63,7 @@ The milestone in `server-spec.md` is built. Everything here but `server.ts`, `ma
 
 | Feature | State | Specified in | Main files |
 |---|---|---|---|
-| Match runner: steps, timers, Ready votes, bots in empty and disconnected seats | built | `server-spec.md` 5 | `match.ts`, timers and limits in `config.ts` |
+| Match runner: steps, timers, Ready votes, bots in empty and handed over seats, waiting games | built | `server-spec.md` 5 | `match.ts`, timers and limits in `config.ts` |
 | Per-seat views | built | `server-spec.md` 6 | `view.ts` |
 | Lobbies, with bots in the empty seats | built | `server-spec.md` 7 | `lobby.ts`, `lobbies.ts` |
 | Open lobbies: the lobby host opens the lobby, and the menu lists it for anyone to join | built | `server-spec.md` 7, 8 and 10 | `open-lobbies.ts`, `lobby.ts`; the client's `lobby-watch.ts` (the list's connection and its count, without the DOM), `play/open-lobbies.ts`, `styles/open-lobbies.css` |
@@ -106,6 +106,7 @@ The milestone in `server-spec.md` is built. Everything here but `server.ts`, `ma
 | Who the fight is against: the versus card and the opponent's mark in the players list | built | `game-spec.md` 12.6, 12.9 | `versus.ts`, `play/versus.ts`, `play/side-panels.ts`, `styles/versus.css` |
 | Interrupts in the client: `stun` taking over the cast, the dash never setting off, the telegraph dropping away, the fizzle, the log line | built | `viewer-spec.md` 5 | `playback.ts`, `animation.ts`, `effects.ts`, `fx.ts`, `look.ts`, `log.ts` |
 | The first game, for teaching: no timers, gentler bots (`FIRST_GAME_BOTS`), Gandalf's lessons and nudges, offered by Play until a final place or Normal game, and by Learn to play | built, untuned | `design.md` 9; `game-spec.md` 11, 12.19; `server-spec.md` 5.5, 10 | `packages/sim/src/data/bots.ts`, `packages/server/src/match.ts`; client `lessons.ts`, `placing.ts`, `nudges.ts`, `mentor.ts`, `mentor.json`, `mentor-ring.ts`, `first-game.ts`, `fights.ts`, `play/lesson-card.ts`, `play/first-game-menu.ts`, `styles/first-game.css` |
+| Coming back to a game, and on touch devices keeping the screen awake and Back in the game | built, tried only in an emulated phone | `server-spec.md` 5.2, 10; `phone-spec.md` 6 | `match.ts`, `lobbies.ts`; the client's `connection.ts`, `step-clock.ts`, `play/presence.ts`, `play/back-guard.ts`, `ui/device.ts` |
 | The play page on phones: a layout and touch controls of its own. An earlier one was taken out; until this is built, phones get the desktop's page | designed | `phone-spec.md` | |
 
 ## Sound (play page only; the fight viewer is silent)

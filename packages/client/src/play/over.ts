@@ -1,7 +1,8 @@
 import type { GameRating, PastGame, PastSeat } from '@lotr-tactics/server';
 import { GIFTS, UNITS, type OwnedUnit } from '@lotr-tactics/sim';
 import { endPlayers, mvpIndex, podiumOrder, podiumStep, type EndPlayer, type EndTrait, type LastBoards, type LastFight, type Mvp } from '../end.js';
-import { ordinal, type PlayFlow } from '../flow.js';
+import type { PlayFlow } from '../flow.js';
+import { ordinal } from '../standings.js';
 import type { KeepOffer } from '../keep-game.js';
 import { plural } from '../hud.js';
 import { GIFT_TIER_ICONS, TRAIT_ICONS } from '../icons.js';

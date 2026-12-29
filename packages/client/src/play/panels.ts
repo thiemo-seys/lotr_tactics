@@ -1,5 +1,5 @@
 import type { Outcome, Team } from '@lotr-tactics/sim';
-import { outcomeText } from '../flow.js';
+import { outcomeText } from '../standings.js';
 import { el, icon, rebuild } from '../ui/dom.js';
 
 export { councilSeeBoard, renderCouncil, setUpCouncil, showCouncil } from './council.js';

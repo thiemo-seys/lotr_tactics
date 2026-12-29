@@ -1,6 +1,6 @@
 import { PLAYER, TRAITS, type GiftId, type OriginId, type RingView, type TraitHolder } from '@lotr-tactics/sim';
 import type { PublicPlayer, SeatView } from '@lotr-tactics/server';
-import { standings } from './flow.js';
+import { standings } from './standings.js';
 import { streakOf, type Streak } from './hud.js';
 import { LIVERY } from './livery.js';
 import { traitRows } from './traits.js';

@@ -14,7 +14,7 @@ Implementation spec for online play: lobbies, a server that runs games authorita
 - Lobbies of 8 seats that people create, and join with a code or, once opened, from the menu. When the lobby host starts, bots take the empty seats.
 - The match runner: it runs one game on the server (`createGame` from `game-spec.md` section 10), with the timers, the bots and the Ready votes.
 - What each player is allowed to see, and the messages between client and server.
-- Disconnecting and rejoining, with a bot playing the seat meanwhile.
+- Disconnecting and rejoining: a game that waits, or a bot that takes the seat over.
 - A Node server: WebSockets, plus the built client served from the same port.
 - The play page gains a menu, a lobby screen and online games.
 - Logs, error reports from the server and the pages, and replaying a game from a report (section 13).
@@ -41,12 +41,12 @@ These are not in `design.md` yet. They were chosen to remove ambiguity and can b
 | Lobby host | The person who created the lobby. If the lobby host leaves before the start, the person in the lowest seat becomes lobby host |
 | Starting | The lobby host starts with 1 to 8 people. Nobody can join after the start |
 | Council turn | 15 seconds for each group. Bots pick one at a time, each 1.5 seconds after the turn starts or the pick before it, while someone is still in the game to watch |
-| Planning | 30 seconds (`design.md` section 9), or 45 in a round with a Gift offer. It ends early once every connected person still in the game is Ready |
+| Planning | 30 seconds (`design.md` section 9), or 45 in a round with a Gift offer. It ends early once every person still in the game is Ready, whoever's seat has been handed over aside (section 5.2) |
 | Fight step | The round's longest fight with its lead-in, plus 1 second, 6 seconds of results and 2 seconds of slack. It ends early once every connected person still in the game has finished watching |
-| Disconnecting | The seat's bot plays it until the person rejoins; in a first game, only once a step's time runs out (section 5.5) |
+| Disconnecting | A game with one person still in it and nobody connected waits. In any other, once time runs out, the seat's bot picks for a Council turn, or takes the seat over from planning until the person rejoins (section 5.2) |
 | Leaving a game | The seat's bot plays it for the rest of the game |
 | Everyone out | Once every person is out, the bots play the rest of the game, a step at a time in the server's updates |
-| Closing lobbies | At once when everyone has left, without the game playing on, or when the game is over and nobody is connected. Otherwise 60 seconds after the last person disconnects |
+| Closing lobbies | At once when everyone has left, without the game playing on, or when the game is over and nobody is connected. Otherwise 60 seconds after the last person disconnects, or 10 minutes for a waiting game |
 | Hidden information | Other players' shops, shop locks, XP and Gift offers, the pool and the seed |
 | Names | 1 to 20 characters. Bots are named Bot 1, Bot 2 and so on, in seat order |
 | Games against bots | A lobby on the server with one person in it, started at once, so bots take the other 7 seats. There are no offline games |
@@ -120,7 +120,7 @@ The match is always in one step:
 | Step | Ends | Then |
 |---|---|---|
 | `council` | When every member of the current group has picked, or after 15 seconds, when `advance()` picks for anyone who hasn't | The next group's `council` turn, or `planning` |
-| `planning` | After 30 seconds, or 45 if anyone has a Gift offer when it starts, or once every connected person still in the game is Ready. It ends with `fight()`, which runs the fights | `fight` |
+| `planning` | After 30 seconds, or 45 if anyone has a Gift offer when it starts, or once every person still in the game is Ready (section 5.2). It ends with `fight()`, which runs the fights | `fight` |
 | `fight` | After the round's longest fight with its lead-in, plus 1, 6 and 2 seconds (section 2), or once every connected person still in the game has finished watching | The game's next phase: `council` or `planning` |
 | `over` | When the lobby closes | |
 
@@ -139,7 +139,11 @@ The match is always in one step:
 ### 5.2 Seats
 
 - A seat with a person is played by that person while they are connected.
-- **Disconnecting** passes the seat to its bot from that moment. If the seat is in planning, the bot plans at once. If it's the seat's Council turn, the bot picks at once. A first game waits instead (section 5.5).
+- **A waiting game:** when one person is still in the game and nobody is connected, not even someone who is out, the match stands still: updates do nothing, so no time runs out and no bot acts. That includes every game against bots. When someone rejoins, the step and the bots' Council picks go on with the time they had left, a Council turn or planning with at least `TIMERS.rejoined` (10 seconds *(placeholder)*).
+- **Disconnecting** from any other game leaves it going, and the seat as it is until time runs out, so a short absence costs nothing:
+  - A Council turn waits for their pick until its time runs out. Then their bots pick, in the group's order, before `advance()` picks at random for anyone else.
+  - Planning doesn't end early without them. When it runs out of time, the seat is **handed over** to its bot, which plans before `fight()` and the random picks of Gifts left, several in the bots' order (section 5.1), and from then on as in an empty seat. So someone who is gone for good holds up one planning, no more.
+  - A fight step waits only for the people who are connected.
 - **Rejoining** gives the seat back from that moment. Anything the bot did stays.
 - **Leaving** during a game gives the seat to its bot for good. The person's token stops working.
 - Seats keep the numbers they had in the lobby. Each bot has the seed and the seat, so a match with the same seed and the same people's actions plays out the same way. The match keeps a record of those actions and the rest of what moves it on (section 13.1).
@@ -159,9 +163,9 @@ A match can be given a test start (`game-spec.md` section 12, Test starts): a ro
 A `create` with `firstGame` (section 8) makes a first game (`game-spec.md` section 12.19): a game against bots, started as one is, whose lobby refuses every `join` with "That game is for one person."
 
 - **Steps wait:** while the person is connected and not idle (below), their `council` turn waits for their pick, `planning` for their Ready, and `fight` for them to have finished watching; no `timeout` comes, and `StepView.ms` is null. The rest is as in any match: other groups' Council turns keep their timer, bots in the person's group pick each `councilBotPick`, and a Gift offer left unpicked when planning ends is picked at random.
-- **Disconnecting** hands the bot nothing, so a reload costs nothing. Each step the person owes while disconnected times out at its usual deadline or `TIMERS.firstGameRejoin` (15 seconds *(placeholder)*) after the disconnect, whichever is later, and only then does the seat's bot play their part of it, planning or picking. One who reconnects before then finds the step as they left it, waiting again. A closed tab still ends the game.
-- **Idle:** after `TIMERS.firstGameIdle` (20 minutes *(placeholder)*) in one step since it began or the person's last `act`, `ready` or reconnect, a `timeout` makes them idle: the seat's bot plans or picks at once, and the step ends. The seat stays the bot's, as a disconnected one in any game (section 5.2), until the person's next `act`, or `ready` in planning: the page sends a fight step's `ready` itself.
-- **Replays:** a `timeout` finds whom it is for in what the inputs built: a connected person still owed becomes idle, a disconnected one gets the bot's part. Replays need no clock.
+- **Disconnecting** makes it a waiting game, as any with one person (section 5.2), and its steps still have no time on the return.
+- **Idle:** after `TIMERS.firstGameIdle` (20 minutes *(placeholder)*) in one step since it began or the person's last `act`, `ready` or reconnect, a `timeout` makes them idle: the seat's bot plans or picks at once, and the step ends. The seat stays the bot's, disconnects included, until the person's next `act`, or `ready` in planning: the page sends a fight step's `ready` itself.
+- **Replays:** a `timeout` finds whose part the bot plays in what the inputs built, in any game. Replays need no clock.
 - **Bots:** the 7 bots' seats play by the first game's numbers (`game-spec.md` section 11), the person's seat's bot by the usual ones.
 - **Views and records:** `MatchView.firstGame` says it is one, for a page that rejoins, and the match record keeps it (section 13.1).
 
@@ -216,8 +220,8 @@ type PublicPlayer = Omit<PlayerView, 'shop' | 'shopLocked' | 'xp' | 'giftOffer' 
   - A first game can't be opened, and a game against bots starts at once from an unlisted lobby, so neither is ever listed.
   - The list holds the 50 newest, newest first (`LOBBY.listed`).
 - **One lobby per connection:** a connection that is in a lobby has to leave before it can create or join another.
-- **Closing:** a lobby closes at once when everyone in it has left, without its game playing on (section 5.1), and when its game is over and nobody is connected. Otherwise it closes 60 seconds after its last person disconnects, unless someone comes back first.
-- **Limits:** at most 200 lobbies on a server. A connection can create at most 10 lobbies in 60 seconds; another `create` is refused with "You are making new games too quickly. Wait a moment." Other connections aren't held up.
+- **Closing:** a lobby closes at once when everyone in it has left, without its game playing on (section 5.1), and when its game is over and nobody is connected. Otherwise it closes 60 seconds after its last person disconnects (`LOBBY.idleSeconds`), or 10 minutes for a waiting game (`waitSeconds`), unless someone comes back first.
+- **Limits:** at most 200 lobbies on a server. On a full one, a `create` closes the lobby that has been without anyone connected the longest, if that is at least 60 seconds, so waiting games keep nobody out. A connection can create at most 10 lobbies in 60 seconds; another `create` is refused with "You are making new games too quickly. Wait a moment." Other connections aren't held up.
 
 ---
 
@@ -296,7 +300,7 @@ interface SeatView {
 
 - Anything the client sends that isn't allowed gets `refused` with a reason, and changes nothing. Examples: a message that doesn't match `ClientMessage`, any message before a `hello` with the server's protocol version, an unknown code, a full or started lobby, `start` or `setOpen` from someone who isn't the lobby host, or an action the game refuses.
 - `act` is refused in the `over` step and from seats that are out. In a fight step the game's rules allow only shopping, the bench and the player's items, and refuse anything that touches the board (section 5.1, `game-spec.md` section 9.4).
-- After `joined`, the server sends `lobby`. Once the game has started, it also sends `state`, and during a fight step, the `round` first, unless the bots are finishing a game whose people are all out (section 5.1). A person who rejoins mid-fight can therefore play the fight from the start.
+- After `joined`, the server sends `lobby`. Once the game has started, it also sends `state`, and during a fight step, the `round` first, unless the bots are finishing a game whose people are all out (section 5.1). A page that rejoins mid-fight can therefore pick it up (section 10).
 - `ping` gets `pong` with the same id at once, in a lobby or out of one, and changes nothing else; like every other message, it is refused before a `hello` with the server's protocol version, and it counts towards the connection's message limit (section 9). The play page sends one every 2 seconds only while the performance stats are on (`viewer-spec.md` section 6, Performance stats), to time the round trip.
 - `watchLobbies` gets `openLobbies` at once, then again whenever the list has changed, looked at once a second at most (`LOBBY.listSeconds`), and only while someone is watching. It ends when the connection closes or takes a seat. The server pushes rather than the menu polling, so a menu left open costs nothing while nothing changes.
 - `left` is sent after `leave`, when the lobby closes, and when the same seat rejoins from another connection. A lobby whose game breaks closes at once (section 13.2), with the reason "Something went wrong with this game, and it has ended."; a client shows it as it shows any `left` reason, so this needs nothing new of either side.
@@ -387,11 +391,14 @@ The play page (`game-spec.md` section 12) talks to a `Connection`. The connectio
   - otherwise, in a built page, reloads the page to get the server's build, at most once for each server build: it keeps the server build it reloaded for in session storage, and without session storage it doesn't reload and goes on as a page that already has. The seat stays saved, so the reloaded page rejoins its game, and a page with no seat to rejoin says on the menu that the game was updated;
   - after a reload for that build, without session storage, or in the dev server's page, which a reload wouldn't change, plays if the protocol versions are the same, since the fights' check below still guards what is shown, and otherwise goes back to the menu with a message saying which side is out of date.
 - **The fights' check** (`replay.ts`): before a fight plays, the person's or one they watch (`game-spec.md` section 12.6), the page replays it whole from its `RoundRecord`'s input and compares every field of the result it was sent, whatever the result holds, with its replay's, ignoring the order of keys. If any differs, the page doesn't play the fight, which would be a different fight from the one the game decided. For the person's own, it shows the round's results, which come from the server, at once, with a line saying the fight wasn't shown because the page played it out differently and that reloading updates the page, and the damage meter shows nothing of it. It logs the round, the fight with its input, where the replay differs, and the page's protocol version and build to the console, enough to replay the fight again. The replay is the one the damage meter's recap uses after the fight.
-- **Reconnecting:**
-  - The client keeps the code and token in session storage.
-  - If the WebSocket closes during a game, the client reconnects after 1, 2, 4 and 8 seconds and rejoins.
-  - Reloading the page rejoins too, a reload for the server's build included (Versions).
-  - If the lobby is gone, the client returns to the menu with a message.
+- **Reconnecting** (`connection.ts`, `play/presence.ts`):
+  - **The seat**, its code and token, is kept in session storage, and on a touch device (`phone-spec.md` section 2) in local storage too, so a page opened anew finds its game. A seat from an earlier visit gives way to a link to another lobby, and says nothing if its game is gone.
+  - **Tries:** if the WebSocket closes during a game, the client rejoins after 1, 2, 4 and 8 seconds, then every 8 for as long as a game waits (section 7). A page that never reached the server gives up after four tries, and a hidden one stops there until it shows.
+  - **Waking:** as the page shows again, or the device is back online, it rejoins at once if its connection is closed, or if a `ping` gets no answer within 2 seconds, and its tries start over.
+  - **Meanwhile** the page says "Reconnecting…" after a second. What the person does in the game is dropped, as its step may be over by then. A game the page knows is waiting stands still on screen too.
+  - **Back in a fight step**, the fight goes on where the step is, worked out from its `ms` (`step-clock.ts`), or where the page left it if that is within a second. A first game's has no `ms`: the page goes on where it was, or from the start after a reload. The `ready` that ends the fight is sent again if the server never got it.
+  - A reload rejoins too, one for the server's build included.
+  - With the lobby gone, the page goes to the menu, saying so, but a finished game's end stays up.
 - **Game over:** the final standings with names, and Back to menu. A person who was alone in the lobby with bots also gets New game, which leaves and starts another game against bots. When it opens: `game-spec.md` section 12.11.
 
 ---
@@ -408,15 +415,16 @@ The play page (`game-spec.md` section 12) talks to a `Connection`. The connectio
 **Match**
 - Steps and their timers with a fake `Host`: a Council turn, planning, the fight step, and the next round.
 - Bots in a Council turn picking one at a time, in the group's order, each `councilBotPick` after the last, the person seeing each pick, the next group starting once they complete theirs, and their picks kept in the record so a replay picks the same. A bot that takes nothing isn't asked again. Once the last person leaves partway through a turn, the bots still to pick pick at once, with no `botPick` inputs.
-- Planning ends early when every connected person is Ready, and not when nobody is connected.
+- Planning ends early when every person who counts is Ready, and not when nobody is connected.
 - During a fight step, shopping and actions on the bench are allowed, and actions that touch the board are refused.
-- Bots act for empty seats and for disconnected people, and stop when the person rejoins.
+- A waiting game stands still, a Council's bots included, whether its other people left before or after, and goes on with the time it had left, or the least there is. It waits for nobody who is out.
+- With other people in the game, a disconnected person's seat stays as it was, Ready included, until planning or their Council turn runs out of time. After planning its bot has it, holding nobody up, until they rejoin.
 - Once every person is out, the game finishes in updates, not in the message that put the last person out, with places 1 to 8 given out.
 - With a deadline, an update stops between steps once the clock reaches it, plays nothing once it has come, and the game ends the same as when played on at once.
 - While the bots finish a game, a connected person who is out gets states but no rounds, even on rejoining in a fight step.
 - Lobbies share one budget of each update between every game the bots are finishing, and take them in turn, so each moves on.
 - A match with one person who is always Ready plays to the end.
-- A first game: its steps wait, with `ms` null, while the person is connected; they run on their timers, the seat's bot playing, while the person is disconnected or idle, and wait again from their next `act`, or `ready` in planning; its bots play by the first game's numbers; `join` is refused; and its record plays it again.
+- A first game: its steps wait, with `ms` null, while the person is connected; it waits while they are disconnected; its steps run on their timers, the seat's bot playing, while the person is idle, and wait again from their next `act`, or `ready` in planning; its bots play by the first game's numbers; `join` is refused; and its record plays it again.
 
 **Views**
 - A view hides other players' shops, shop locks, XP and Gift offers, the pool and the seed, and shows their items and Smith's Tongs.
@@ -429,7 +437,7 @@ The play page (`game-spec.md` section 12) talks to a `Connection`. The connectio
 - The open lobbies' list: at once on `watchLobbies`, then only on a change and at most once a second, until the watcher disconnects or takes a seat; without lobbies that are unlisted, full, started or whose lobby host is away; back when a seat frees up; the newest first, up to the limit. Of two people taking the last seat, one gets it and the other is told the lobby is full.
 - A connection creating lobbies too quickly is refused, without holding up others, until time has passed.
 - Rejoining with a token, a wrong token, and dropping the older connection.
-- Idle lobbies closing.
+- Idle lobbies closing, a waiting game's later, and on a full server the one idle longest making room.
 - A chosen seed refused by a server that doesn't take them, and on one that does, the same game for the same seed without drawing a seed of the server's own; seeds other than 1 to 64 letters, digits and hyphens are malformed; a server's own is 32 hex digits.
 - A test start refused by a server that doesn't take chosen seeds, and on one that does, the game starting at that round's Council or planning with the gold given only to people; test starts out of range are malformed.
 - Malformed messages are refused without changing anything.
@@ -457,6 +465,7 @@ The play page (`game-spec.md` section 12) talks to a `Connection`. The connectio
 **Client**
 - A game against bots, started with the messages Play against bots sends, puts the person in seat 0 with bots in the other 7 and reaches its end, with every fight's replay matching its result.
 - The handshake's check: playing, reloading once for each server build, playing on or going to the menu after that or without session storage, and a dev page never reloading. A `SocketConnection` sends only `hello` until the `welcome`, says it again on each reconnection before rejoining and holds back what the page sends until then, forgets its seat when it goes to the menu, and a page reloaded for a new build rejoins its seat. It pings only once welcomed, keeps `pong` to itself, times the round trip from the send, counts messages and bytes only while the performance stats are on, and keeps its state, counting a reconnect when the connection opens again.
+- A connection's tries, its sleep and its waking (section 10, Reconnecting), and a fight picked up at the moment its step has reached.
 - The fights' check finds each field of a result that differs from the replay, whatever the order of keys, and a fight that differs isn't played: its results show, saying so, and the mismatch is reported with its input.
 - The menu's watch on the open lobbies says `hello` first, forgets the list when it stops or loses the connection, tries again less and less often, and gives up on another protocol version.
 - In a browser, two pages play the first rounds of a game in one lobby with no console errors.

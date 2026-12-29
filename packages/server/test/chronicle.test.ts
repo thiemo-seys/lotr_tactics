@@ -145,7 +145,7 @@ describe("a match's chronicle (data-spec section 2)", () => {
   });
 
   it('counts disconnects and rejoins, and takes a person who never came back as gone from the round they dropped in', () => {
-    const t = testMatch(7, [0]);
+    const t = testMatch(7, [0, 3]);
     t.match.setConnected(0, false);
     t.match.setConnected(0, true);
     t.match.setConnected(0, false);
@@ -256,9 +256,9 @@ describe('the games a server keeps (data-spec section 2)', () => {
     page.say({ type: 'start' });
     t.lobbies.disconnect(page.client);
     t.lobbies.update();
-    t.host.wait(LOBBY.idleSeconds);
+    t.host.wait(LOBBY.waitSeconds);
     t.lobbies.update();
-    expect(t.games[0]).toMatchObject({ kind: 'first', end: 'idle', seconds: LOBBY.idleSeconds });
+    expect(t.games[0]).toMatchObject({ kind: 'first', end: 'idle', seconds: LOBBY.waitSeconds });
     expect(t.games[0]!.summary.seats[0]!.left).toEqual({ stage: 1, round: 1 });
   });
 

@@ -165,16 +165,10 @@ describe('Ready votes', () => {
     expect(t.match.stepKind).toBe('planning');
   });
 
-  it("doesn't wait for people who are disconnected", () => {
-    const t = toPlanning(8, [0, 3]);
-    t.match.ready(0);
-    t.match.setConnected(3, false);
-    expect(t.match.stepKind).toBe('fight');
-  });
-
   it('runs on its timers when nobody is connected', () => {
-    const t = toPlanning(9);
+    const t = toPlanning(9, [0, 3]);
     t.match.setConnected(0, false);
+    t.match.setConnected(3, false);
     expect(t.match.stepKind).toBe('planning');
     t.host.wait(TIMERS.planning);
     t.match.update();
@@ -183,33 +177,6 @@ describe('Ready votes', () => {
 });
 
 describe('Seats', () => {
-  it("plays a disconnected person's seat with its bot, until they rejoin", () => {
-    const t = testMatch(10, [0]);
-    expect(t.match.game.state.players[0]!.gold).toBe(3);
-    t.match.setConnected(0, false);
-    expect(t.match.game.state.players[0]!.gold).toBeLessThan(3);
-    t.inbox[0]!.length = 0;
-    timeOut(t);
-    expect(t.inbox[0]).toEqual([]);
-    t.match.setConnected(0, true);
-    expect(t.inbox[0]!.map((m) => m.type)).toEqual(['round', 'state']);
-    const before = t.match.view(0).me;
-    timeOut(t);
-    expect([t.match.stepKind, t.match.game.state.round]).toEqual(['planning', 2]);
-    const after = t.match.view(0).me;
-    expect(after.gold).toBe(before.gold + 3);
-    expect([after.bench, after.board]).toEqual([before.bench, before.board]);
-  });
-
-  it('lets the bot pick for a person who disconnects in their Council turn', () => {
-    const t = toCouncilTurn(11);
-    const { options } = t.match.game.state.council!;
-    const time = t.host.time;
-    t.match.setConnected(0, false);
-    expect(t.host.time).toBe(time);
-    expect(options.some((o) => o.pickedBy === 0)).toBe(true);
-  });
-
   it('plays the rest of the game in updates once the last person leaves, not in the leave', () => {
     const t = toPlanning(12);
     t.match.leave(0);

@@ -25,13 +25,13 @@ export class Autopilot {
     return this.game.state.turn !== turn;
   }
 
+  get order(): number[] {
+    return this.bots.map((_, i) => (this.plannings + i) % this.bots.length);
+  }
+
   plan(plays: (seat: number) => boolean = EVERY_SEAT): void {
     this.plannings++;
-    const n = this.bots.length;
-    for (let i = 0; i < n; i++) {
-      const seat = (this.plannings + i) % n;
-      if (plays(seat)) this.bots[seat]!.plan(this.game);
-    }
+    for (const seat of this.order) if (plays(seat)) this.bots[seat]!.plan(this.game);
   }
 
   playUntil(done: () => boolean = () => false, afterPlanning?: (state: GameState) => void): RoundReport[] {

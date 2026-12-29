@@ -7,8 +7,9 @@ import { LessonCard } from './play/lesson-card.js';
 import { linkTestMode, nextSpeed, skip, skipLabel } from './test-mode.js';
 import { LastBoards, LastFight } from './end.js';
 import { catchingUp, fightSeconds } from './fight-clock.js';
-import { fightHash, fightLink } from './fight-link.js';
-import { PlayFlow, outcomeText } from './flow.js';
+import { fightHash } from './fight-link.js';
+import { PlayFlow } from './flow.js';
+import { outcomeText } from './standings.js';
 import { AbilityWatch } from './ability-watch.js';
 import { ATTACK_SOUNDS } from './attack-sounds.js';
 import { AttackWatch } from './attack-watch.js';
@@ -19,6 +20,7 @@ import { LoadingGate, addProgress } from './loading.js';
 import { imageLoadOrder } from './load-order.js';
 import { AccountPanel } from './play/account.js';
 import { clickSounds } from './play/click-sounds.js';
+import { copyFightButton } from './play/copy-fight.js';
 import { DragAndDrop } from './play/drag.js';
 import { HudBar } from './play/hud-bar.js';
 import { renderLobby, renderMenu, setUpMenu } from './play/menu.js';
@@ -30,6 +32,7 @@ import { MenuPanels } from './play/menu-panels.js';
 import { MenuScreens } from './play/menu-screens.js';
 import { NewsPanel } from './play/news-panel.js';
 import { PicturePicker } from './play/picture-picker.js';
+import { Presence } from './play/presence.js';
 import { GiftOffer } from './play/gift-offer.js';
 import { OpenLobbyList, openSwitch } from './play/open-lobbies.js';
 import { councilSeeBoard, renderBanner, renderCouncil, renderOver, setUpCouncil, showCouncil } from './play/panels.js';
@@ -136,6 +139,7 @@ const flow = new PlayFlow({
     console.error(`Round ${mismatch.stage}-${mismatch.round}: this page's replay of the fight doesn't match the server's result.`, { ...PAGE_VERSIONS, ...mismatch });
   },
 });
+const presence = new Presence(flow, element('reconnecting'), () => connection);
 const hud = new HudBar(flow);
 const shop = new ShopBar(flow, (item, event) => drag.startItem(item, event), () => {
   cue('denied');
@@ -209,19 +213,7 @@ element('leave-game').addEventListener('click', () => {
   if (flow.out || confirm('Leave this game? A bot will play your seat for the rest of it.')) leave();
 });
 const copyFight = element('copy-fight');
-let copiedFight: ReturnType<typeof setTimeout> | undefined;
-copyFight.addEventListener('click', () => {
-  const input = flow.fightInput();
-  if (input === null) return;
-  const link = fightLink(new URL('./index.html', location.href).href, input, __APP_VERSION__);
-  const byHand = () => void prompt('Copy the fight link:', link);
-  if (navigator.clipboard === undefined) return byHand();
-  void navigator.clipboard.writeText(link).then(() => {
-    setText(copyFight.querySelector('.label')!, 'Fight link copied');
-    clearTimeout(copiedFight);
-    copiedFight = setTimeout(() => setText(copyFight.querySelector('.label')!, 'Copy fight link'), 2000);
-  }, byHand);
-});
+copyFightButton(copyFight, () => flow.fightInput());
 const matchHistory = new MatchHistory();
 const leaderboard = new LeaderboardScreen();
 const gameRatings = new GameRatings();
@@ -309,7 +301,8 @@ requestAnimationFrame(function frame(now) {
 
 function startPage(): void {
   const hash = new URLSearchParams(location.hash.slice(1));
-  const seat = savedSeat();
+  const lobbyCode = hash.get('lobby');
+  const seat = savedSeat(lobbyCode);
   const updated = takeUpdated();
   test.on = linkTestMode(hash, seat !== null && savedTestMode(), import.meta.env.DEV);
   saveTestMode(test.on);
@@ -317,7 +310,7 @@ function startPage(): void {
   if (linked !== null) playBots(linked);
   else if (seat !== null) goOnline().send({ type: 'rejoin', ...seat });
   else {
-    codeInput.value = hash.get('lobby') ?? '';
+    codeInput.value = lobbyCode ?? '';
     if (codeInput.value !== '') menuPanels.open('friends');
     if (updated) flow.menuMessage = 'The game was updated, so the page reloaded.';
   }
@@ -348,7 +341,7 @@ function goOnline(): Connection {
   botsGame = false;
   flow.reset('Connecting…');
   account.hush();
-  const socket = new SocketConnection(socketUrl(), { message: receive, closed: backToMenu });
+  const socket = new SocketConnection(socketUrl(), { message: receive, closed: (reason) => { if (!flow.finished) backToMenu(reason); }, lost: presence.lost });
   connection = socket;
   return socket;
 }
@@ -414,6 +407,7 @@ function render(now: number): void {
   const owner = viewed === null ? null : flow.seatName(viewed.seat);
   const fight = inGame ? flow.onScreen() : null;
   const recap = (step.kind === 'results' || step.kind === 'waiting') && viewed === null && yourFight(step.round, flow.you) !== null ? step : null;
+  presence.render(now);
   menuScreens.render(step.kind === 'menu');
   if (element('menu').hidden) menuPanels.closeAll();
   rail.see(step.kind === 'menu');

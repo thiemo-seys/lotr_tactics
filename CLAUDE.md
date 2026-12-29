@@ -6,7 +6,7 @@ Browser-based, 8-player auto battler in the style of Teamfight Tactics, with Lor
 
 - `docs/design.md`: game design, the source of truth for rules and content.
 - `docs/sim-spec.md`, `docs/game-spec.md`, `docs/viewer-spec.md` and `docs/server-spec.md`: the specs for the combat simulation, the game around the fights and the play page, the fight viewer and how the game looks, and online play.
-- `docs/phone-spec.md`: the play page on phones: its layout, touch, and coming back to a game. Not built yet.
+- `docs/phone-spec.md`: the play page on phones: its layout, touch, and coming back to a game, the only part built yet.
 - `docs/data-spec.md`: what a server stores about the games played on it, and the owner's statistics.
 - `docs/accounts-spec.md`: signing in, account names, whose a game is, and match history.
 - `docs/ratings-spec.md`: ratings and the leaderboard.
