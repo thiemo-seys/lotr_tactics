@@ -836,7 +836,7 @@ def nocked(aim):
 CLIPS = fit({
     'move': ('run', {'hand': 'l', 'heavy': 0.1, 'stride': 0.42, 'lift': 0.32, 'lean': 6.0, 'carry': 'steady'}),
     'attack': ('shot', {'drawn': True, 'deeper': 1.0, 'anchor': 'chin'}),
-    'cast': ('flurry', {'snap': (0.14, -0.02, 0.02)}),
+    'cast': ('flurry', {'snap': (0.14, -0.02, 0.02), 'surf': 0.16}),
     'stun': ('dazed', {'hand': 'l', 'low': 0.6}),
     'death': ('knees', {'hand': 'r'}),
 }, bow='l')

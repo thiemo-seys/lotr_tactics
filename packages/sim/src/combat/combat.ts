@@ -492,11 +492,9 @@ export class Fight implements Combat, CastContext {
       case 'athelas':
         if (entry.caster.alive) this.applyAll(castHeals(entry.caster, this.unitsFor));
         return;
-      case 'growing': {
-        const { caster } = entry;
-        if (caster.alive) this.applyAll(growingPower(caster, this.living(caster.team), this.traits[caster.team]));
+      case 'growing':
+        if (entry.caster.alive) this.applyAll(growingPower(entry.caster, this.living(entry.caster.team), this.traits[entry.caster.team]));
         return;
-      }
       case 'feed': {
         const fed = entry.caster.alive ? fedUnitAmong(this.living(entry.caster.team)) : null;
         if (fed === null) return;
@@ -676,6 +674,7 @@ export class Fight implements Combat, CastContext {
           break;
         case 'dashAdjacentTo':
         case 'dashThroughLine':
+        case 'slide':
         case 'swap':
         case 'throw':
         case 'pull':
@@ -723,7 +722,7 @@ export class Fight implements Combat, CastContext {
   selectFor(
     unit: Unit,
     selector: Selector,
-    options: { origin?: Hex; enemies?: readonly Unit[]; allies?: readonly Unit[]; throwLanding?: Hex | null } = {},
+    options: { origin?: Hex; enemies?: readonly Unit[]; allies?: readonly Unit[]; throwLanding?: Hex | null; path?: readonly Hex[] } = {},
   ): Selection<Unit> {
     return select(selector, {
       caster: unit,
@@ -732,6 +731,7 @@ export class Fight implements Combat, CastContext {
       target: () => this.ensureTarget(unit),
       origin: options.origin ?? unit.hex,
       throwLanding: options.throwLanding ?? null,
+      path: options.path,
     });
   }
 

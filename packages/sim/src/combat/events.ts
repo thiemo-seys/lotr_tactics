@@ -37,7 +37,7 @@ export interface DashEvent {
   readonly to: Hex;
   readonly departTick: number;
   readonly arriveTick: number;
-  readonly kind: 'ability' | 'leap' | 'flank';
+  readonly kind: 'ability' | 'slide' | 'leap' | 'flank';
 }
 
 export interface DisplaceEvent {
@@ -118,7 +118,7 @@ export interface AimHex {
   readonly landTick: number;
 }
 
-export type AimDelivery = 'strike' | 'projectile' | 'lob' | 'dash' | 'charge' | 'throw' | 'pull';
+export type AimDelivery = 'strike' | 'projectile' | 'lob' | 'dash' | 'charge' | 'slide' | 'throw' | 'pull';
 
 export interface CastAim {
   readonly step: number;

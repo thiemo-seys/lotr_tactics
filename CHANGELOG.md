@@ -47,6 +47,10 @@ What changes in the game for the people who play it: new content, changed rules 
 
 ## 0.3.0 (unreleased)
 
+### Units
+
+- **Changed** Legolas: Flurry is now Shield-surf. He slides on a shield up to 3 hexes away from enemies, keeping his target in range, and looses his 5 arrows on the way at the enemies near his path, his target first. A lone enemy still takes all five.
+
 ### Interface
 
 - **New** A fight against another player opens with who it is against: both crests, levels and names, for a second. Crossed swords mark your opponent in the players list until the next round, with a dashed outline when you fight a ghost of their board.

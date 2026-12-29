@@ -329,9 +329,9 @@ describe('what a cast locks', () => {
   });
 
   it('times a projectile by the distance at the cast, and follows its target as it moves', () => {
-    const { fight, self: legolas, gimli } = gimliStepsAway('legolas');
-    const events = stepTo(fight, 28);
-    expect(abilityHits(events, legolas).map(([tick, target]) => [tick, target])).toEqual([16, 19, 22, 25, 28].map((tick) => [tick, gimli.id]));
+    const { fight, self: gorbag, gimli } = gimliStepsAway('gorbag');
+    const events = stepTo(fight, 22);
+    expect(abilityHits(events, gorbag).map(([tick, target]) => [tick, target])).toEqual([16, 19, 22].map((tick) => [tick, gimli.id]));
   });
 
   it('wastes a bounce hop whose unit is missed, and the later hops still land', () => {

@@ -180,6 +180,7 @@ The words `design.md` and the specs use, each with one meaning. Section 11 lists
 | Lob | A delivery that lands on its locked hexes a fixed time after the release, whatever the distance. | `sim-spec.md` 10.6 |
 | Dash | Fast movement to a chosen hex, from an ability, a Burglar's leap at tick 0 or a Rider's flank charge. The umbrella term for leaps and charges too. | `sim-spec.md` 10.4 |
 | Charge | (1) An ability's ride along a line, striking each enemy on it as it reaches them (`dashThroughLine`). (2) A Rider's flank charge. See section 11. | `sim-spec.md` 10.6, 12.3 |
+| Slide | A dash away from the enemies that looses arrows on the way (Legolas's Shield-surf). | `sim-spec.md` 10.4, 10.6 |
 | Leap | A Burglar's dash next to its target at tick 0. See section 11. | `sim-spec.md` 12.3 |
 | Set off | To start a dash or charge: the unit's hex becomes the destination. | `sim-spec.md` 10.4 |
 | Arrive | To finish a dash. What waits on the dash lands then. | `sim-spec.md` 10.6 |
@@ -201,7 +202,7 @@ The words `design.md` and the specs use, each with one meaning. Section 11 lists
 | Execute | An effect after an ability's damage: a unit left alive below a percent of its max Health dies at once, past any shield, as the caster's kill. Not damage, and not a control effect. | `design.md` 7; `sim-spec.md` 10.3 |
 | Reach | For an ability step, to arrive at a locked unit or hex and apply its effects. | `sim-spec.md` 10.6 |
 | Missed | A locked unit that an ability step doesn't reach, because it has died or, for an enemy, become untargetable, or because it stepped out of a locked hex. See section 11. | `sim-spec.md` 10.6 |
-| Multi-hit | A damage effect with several hits, 3 ticks apart: Volley, Flurry and My precious. | `sim-spec.md` 10.6 |
+| Multi-hit | A damage effect with several hits, 3 ticks apart: Volley and My precious. | `sim-spec.md` 10.6 |
 | Struck, loosed | A multi-hit's hit leaving the caster: struck for a blow, loosed for an arrow. | `sim-spec.md` 10.6 |
 | Delayed step | A step that runs a set time after the release, and selects when it runs. | `sim-spec.md` 10.6 |
 | Aims | What a `cast` event says each ability step locked and when it lands, so the client can show it. | `sim-spec.md` 14 |

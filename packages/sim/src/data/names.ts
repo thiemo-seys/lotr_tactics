@@ -29,7 +29,7 @@ export const UNIT_NAMES: { readonly [K in UnitId]: { readonly name: string; read
   eowyn: { name: 'Éowyn', ability: 'Shieldmaiden' },
   ugluk: { name: 'Uglúk', ability: 'Bred for war' },
   khamul: { name: 'Khamûl', ability: 'Shadow ride' },
-  legolas: { name: 'Legolas', ability: 'Flurry' },
+  legolas: { name: 'Legolas', ability: 'Shield-surf' },
   elrond: { name: 'Elrond', ability: 'Healer of Rivendell' },
   aragorn: { name: 'Aragorn', ability: 'Andúril' },
   theoden: { name: 'Théoden', ability: 'Forth Eorlingas!' },

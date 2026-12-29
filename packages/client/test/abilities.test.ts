@@ -47,7 +47,7 @@ describe('ability text', () => {
 
   it('describes hits, bounces, delays, summons and passives', () => {
     expect(at('gollum')).toEqual(['Hits its target 3 times for 120 physical damage each and heals itself for 50% of the damage dealt.']);
-    expect(at('legolas')).toEqual(['Hits its target 5 times for 120 physical damage each (can crit).']);
+    expect(at('legolas')).toEqual(['Slides up to 3 hexes away from enemies, loosing 5 arrows at those within 4 hexes: 120 physical damage each (can crit).']);
     expect(at('pippin')).toEqual(['Deals 140 physical damage to its target, bouncing to up to 2 more enemies.']);
     expect(at('frodo')).toEqual(['Becomes untargetable for 2s, then deals 525 physical damage to its target (×1.5 against Mordor and Isengard).']);
     expect(at('treebeard')).toEqual(['Throws its target onto the largest enemy group (a boulder if Large).', 'Deals 400 physical damage to it and enemies beside it.']);

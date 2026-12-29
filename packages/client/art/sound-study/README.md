@@ -11,7 +11,7 @@ One take for every unit, marked `chosen` in `takes.ts`: the first four rounds on
 | Unit | Ability | Take |
 |---|---|---|
 | Gandalf | You shall not pass | Staff on stone |
-| Legolas | Flurry | Bowstring rhythm |
+| Legolas | Shield-surf | Bowstring rhythm |
 | Elrond | Healer of Rivendell | Rivendell waters |
 | Frodo | Slip away | Ring slips on |
 | Saruman | Fire of Orthanc | Fireball arc |
@@ -93,7 +93,7 @@ The fight follows the audio clock, so what is seen and heard stay together. The 
 | Unit | Ability | Shape |
 |---|---|---|
 | Gandalf | You shall not pass | a strike on an area, with stuns |
-| Legolas | Flurry | five projectiles, 0.1 s apart |
+| Legolas | Shield-surf | five projectiles, 0.1 s apart, on a slide |
 | Elrond | Healer of Rivendell | a heal and a buff on two allies |
 | Frodo | Slip away | untargetable for 2 s, then a delayed strike, more against Orcs |
 | Saruman | Fire of Orthanc | a lob onto an area, with true damage |

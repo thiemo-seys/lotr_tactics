@@ -16,6 +16,7 @@ import {
   type Hex,
 } from '../hex.js';
 import type { Team } from '../types.js';
+import { nearPath } from './slide.js';
 import type { Candidate } from './targeting.js';
 
 export interface AbilityUnit extends Candidate {
@@ -32,6 +33,7 @@ export interface SelectionContext<U extends AbilityUnit> {
   readonly target: () => U | null;
   readonly origin?: Hex;
   readonly throwLanding?: Hex | null;
+  readonly path?: readonly Hex[] | undefined;
 }
 
 export interface Selection<U> {
@@ -147,6 +149,8 @@ export function select<U extends AbilityUnit>(selector: Selector, ctx: Selection
       }
       return units(hit);
     }
+    case 'nearSlide':
+      return units(nearPath(caster.team, ctx.path ?? [origin], selector.radius, enemies, ctx.target()));
   }
 }
 

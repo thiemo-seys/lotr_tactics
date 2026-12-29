@@ -193,7 +193,7 @@ describe('an interrupted cast', () => {
   const channels = (colour: number) => [(colour >> 16) & 0xff, (colour >> 8) & 0xff, colour & 0xff];
 
   it('drops its telegraph and glow to nothing over 3 ticks, fizzles, and shows nothing more', () => {
-    const { p, fx } = fight('full', 'items', 1);
+    const { p, fx } = fight('full', 'items', 76);
     const cast = toCast(p, fx, 'Iron Hills', 1);
     expect(cast).toMatchObject({ tick: 202, releaseTick: 214 });
     const look = ABILITY_LOOKS.dain!;
@@ -264,7 +264,7 @@ describe('an interrupted cast', () => {
 
   it('drops its aim line to nothing over 3 ticks, and looses no projectile', () => {
     const { p, fx } = fight('full', 'rohirrim', 1);
-    const cast = toCast(p, fx, 'Flurry', 15);
+    const cast = toCast(p, fx, 'Shield-surf', 15);
     expect(cast).toMatchObject({ tick: 202, releaseTick: 214 });
     const target = cast.aims[0]!.units[0]!.unit;
     const line = fx.aimLines.find((l) => l.source === 15)!;
@@ -308,20 +308,21 @@ describe('an interrupted cast', () => {
 describe('a caster dying with its projectiles or lobs in flight', () => {
   it('lands a projectile loosed before its caster dies, with its sparks, and none loosed after', () => {
     const probe = fight('tanks', 'archers', 1);
-    const cast = toCast(probe.p, probe.fx, 'Flurry');
+    const cast = toCast(probe.p, probe.fx, 'Shield-surf');
     const aim = cast.aims[0]!;
     const { unit: target, landTick } = aim.units[0]!;
+    const last = Math.max(...aim.units.map((u) => u.landTick));
     const death = cast.releaseTick + 2;
     expect(death).toBeLessThan(landTick);
     expect(death).toBeLessThan(cast.releaseTick + aim.hitGap);
     const { p, fx } = fight('tanks', 'archers', 1, withDeath(cast.unit, death));
-    toCast(p, fx, 'Flurry');
+    toCast(p, fx, 'Shield-surf');
     stepTo(p, fx, death);
     const own = fx.missiles.filter((m) => m.from === cast.unit);
     expect(own.filter((m) => m.end > m.start).map((m) => m.start)).toEqual([cast.releaseTick]);
     const sparks = new Set<number>();
     const glows = new Set<number>();
-    while (p.combat.tick <= landTick + (aim.hits - 1) * aim.hitGap) {
+    while (p.combat.tick <= last) {
       stepTo(p, fx, p.combat.tick + 1);
       for (const b of fx.bursts) if (b.unit === target && b.colour === EFFECTS.sparks.physical) sparks.add(b.start);
       for (const g of fx.glows) if (g.unit === target && g.size === EFFECTS.impactGlow.size) glows.add(g.start);
@@ -355,9 +356,9 @@ describe('a caster dying with its projectiles or lobs in flight', () => {
 
 describe('the end of the fight', () => {
   it('shows nothing of a cast still winding up as the fight ends: no telegraph, ribbon, shockwave or big moment after it', () => {
-    const { p, fx } = fight('tanks', 'rohirrim', 2);
+    const { p, fx } = fight('tanks', 'rohirrim', 12);
     const cast = toCast(p, fx, 'Forth Eorlingas!', 6);
-    expect(cast).toMatchObject({ tick: 252 });
+    expect(cast).toMatchObject({ tick: 261 });
     const colour = ABILITY_LOOKS.theoden!.colour;
     const marks = fx.marks.filter((m) => m.start === cast.tick && m.colour === colour);
     const gather = fx.gathers.find((g) => g.unit === cast.unit && g.start === cast.tick)!;
@@ -388,11 +389,11 @@ describe('the end of the fight', () => {
 
   it('shows nothing of a projectile cast released after the end: no aim line or missile in the afterglow', () => {
     const { p, fx } = fight('duel', 'archers', 4);
-    const cast = toCast(p, fx, 'Flurry');
+    const cast = toCast(p, fx, 'Shield-surf');
     const lines = fx.aimLines.filter((l) => l.source === cast.unit);
     const missiles = fx.missiles.filter((m) => m.from === cast.unit);
     expect(lines.length).toBe(1);
-    expect(missiles.length).toBe(cast.aims[0]!.hits);
+    expect(missiles.length).toBe(cast.aims[0]!.units.length);
     while (!p.combat.isOver()) {
       p.step();
       fx.update();
@@ -426,15 +427,25 @@ describe('travel', () => {
   });
 
   it('looses one projectile a hit, hitGap ticks apart, for a multi-hit ability', () => {
-    const { p, fx } = fight('tanks', 'archers', 1);
-    const cast = toCast(p, fx, 'Flurry');
+    const { p, fx } = fight('lair', 'tanks', 1);
+    const cast = toCast(p, fx, UNITS.gorbag.ability.name);
     const aim = cast.aims[0]!;
-    expect(aim.hits).toBe(5);
-    const own = fx.missiles.filter((m) => m.from === cast.unit);
-    const starts = own.map((m) => m.start);
-    const ends = own.map((m) => m.end);
-    expect(starts).toEqual([0, 1, 2, 3, 4].map((k) => cast.releaseTick + k * aim.hitGap));
-    expect(ends).toEqual([0, 1, 2, 3, 4].map((k) => aim.units[0]!.landTick + k * aim.hitGap));
+    expect(aim.hits).toBe(3);
+    const own = fx.missiles.filter((m) => m.from === cast.unit && m.start >= cast.releaseTick);
+    expect(own.map((m) => m.start)).toEqual([0, 1, 2].map((k) => cast.releaseTick + k * aim.hitGap));
+    expect(own.map((m) => m.end)).toEqual([0, 1, 2].map((k) => aim.units[0]!.landTick + k * aim.hitGap));
+  });
+
+  it('looses one arrow after another through a slide, each to its own unit, with one aim line a unit and no ribbon', () => {
+    const { p, fx } = fight('tanks', 'archers', 1);
+    const cast = toCast(p, fx, 'Shield-surf');
+    const aim = cast.aims[0]!;
+    expect(aim).toMatchObject({ delivery: 'slide', hits: 1, hitGap: 3 });
+    expect(aim.units.length).toBe(5);
+    const own = fx.missiles.filter((m) => m.from === cast.unit && m.start >= cast.releaseTick);
+    expect(own.map((m) => [m.to, m.start, m.end])).toEqual(aim.units.map((u, k) => [u.unit, cast.releaseTick + 3 * k, u.landTick]));
+    expect(fx.aimLines.filter((l) => l.source === cast.unit).map((l) => l.target)).toEqual([...new Set(aim.units.map((u) => u.unit))]);
+    expect(fx.ribbons.filter((r) => r.unit === cast.unit)).toEqual([]);
   });
 
   it('hops a bounce from unit to unit, landing on each one’s landTick, with an aim line to the first only', () => {

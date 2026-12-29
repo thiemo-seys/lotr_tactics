@@ -39,7 +39,8 @@ export type Selector =
     }
   | { readonly kind: 'line'; readonly length: number | 'edge' }
   | { readonly kind: 'cone' }
-  | { readonly kind: 'bounce'; readonly count: number; readonly jump: number };
+  | { readonly kind: 'bounce'; readonly count: number; readonly jump: number }
+  | { readonly kind: 'nearSlide'; readonly radius: number };
 
 export type BuffStat = 'attackDamagePct' | 'attackSpeedPct' | 'armor' | 'magicResist' | 'abilityPower';
 
@@ -75,6 +76,7 @@ export type Effect =
   | { readonly kind: 'stunImmune'; readonly seconds: number }
   | { readonly kind: 'dashAdjacentTo' }
   | { readonly kind: 'dashThroughLine' }
+  | { readonly kind: 'slide'; readonly hexes: number }
   | { readonly kind: 'summon'; readonly unit: SummonId; readonly count: number }
   | { readonly kind: 'taunt'; readonly seconds: number }
   | { readonly kind: 'silence'; readonly seconds: number }

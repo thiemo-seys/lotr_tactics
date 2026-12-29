@@ -771,16 +771,10 @@ describe('abilities', () => {
     expect(c.events[1]).toEqual({ type: 'dash', tick: 1, unit: c.caster.id, from: at(3, 3), to: at(2, 6), departTick: 12, arriveTick: 27, kind: 'ability' });
   });
 
-  it('Legolas shoots the target five times, 3 ticks apart, and each arrow can crit', () => {
-    let crits = 0;
-    for (const seed of [1, 2, 3, 4]) {
-      const c = castBy([placed('legolas', 3, 3)], [placed('gimli', 3, 3)], { seed, until: 28, ready: 28 });
-      const hits = ofType(c.events, 'damage');
-      expect(hits.map((h) => h.tick)).toEqual([16, 19, 22, 25, 28]);
-      for (const hit of hits) expect(hit.amount).toBe(hit.crit ? 120 : 86);
-      crits += hits.filter((h) => h.crit).length;
-    }
-    expect(crits).toBeGreaterThan(0);
+  it('Legolas slides clear of his target and shoots it five times as he goes, 3 ticks apart', () => {
+    const c = castBy([placed('legolas', 3, 3)], [placed('gimli', 3, 3)], { until: 13 + 12 + 10, ready: 13 + 15 + 3 });
+    expect(ofType(c.events, 'damage').map((h) => h.tick)).toEqual([0, 3, 6, 9, 12].map((loosed) => 13 + loosed + 10));
+    expect(ofType(c.events, 'dash')).toMatchObject([{ tick: 1, from: at(3, 3), departTick: 13, arriveTick: 13 + 15, kind: 'slide' }]);
   });
 
   it('Elrond heals the two allies with the lowest Health % and gives them Magic Resist', () => {

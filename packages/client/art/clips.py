@@ -2698,7 +2698,7 @@ def let_down(rig, b, off, ahead, droop, swing):
 
 @style('cast', 'flurry')
 def flurry(rig, bow='l', seconds=0.8, height=3, shots=5, every=3, deeper=0.5, recoil=0.7, snap=(0.08, 0.1, 0.03),
-           sweep=0.0, string='string', arrow='arrow', point=0.0):
+           sweep=0.0, string='string', arrow='arrow', point=0.0, surf=0.0, apart=0.16, board=0.06):
     w = Bow(rig, bow, string, arrow)
     b = Body(rig, bow)
     n = frames_for(seconds)
@@ -2742,9 +2742,15 @@ def flurry(rig, bow='l', seconds=0.8, height=3, shots=5, every=3, deeper=0.5, re
     hand = Keys().key(height, at=released).key(last, at=released)
     hand.key(last + 2, 'out', at=released - 0.05 * w.aim + V(0, 0, 0.04))
     hidden = {f for loose in looses for f in range(loose, loose + 1 if loose != last else back)}
+    riding = Keys().key(0, u=0.0).key(height, 'smooth', u=1.0).key(last + 3, u=1.0).key(n, 'smooth', u=0.0)
 
     def pose(f):
         ch = keyed(f)
+        if surf:
+            u = riding.value('u', f)
+            ch['hips_at'] = ch['hips_at'] + u * V(0, 0, board - surf * leg)
+            for side, ahead in ((bow, -1), (draw, 1)):
+                ch[f'foot_{side}_at'] = ch[f'foot_{side}_at'] + u * V(0, ahead * apart * leg, board)
         s = s_keys.value('s', f)
         w.strung(ch, s, nocked=f not in hidden)
         motions = rig.solve(ch)

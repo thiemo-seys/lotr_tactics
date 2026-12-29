@@ -233,22 +233,22 @@ describe('displacement effects', () => {
   });
 
   it('flies the boulder when no unit is thrown, and flares at a Hobbit’s feet as it shrugs off a throw or knockback', () => {
-    const { p, fx } = fight('control', 'random', 293);
-    stepTo(p, fx, 179);
+    const { p, fx } = fight('control', 'random', 1911);
+    stepTo(p, fx, 194);
     expect(p.combat.events.filter((e) => e.type === 'shrug')).toEqual([
-      { type: 'shrug', tick: 179, unit: 13, source: 1, status: 'throw', left: 0 },
-      { type: 'shrug', tick: 179, unit: 7, source: 4, status: 'knockback', left: 0 },
+      { type: 'shrug', tick: 194, unit: 8, source: 1, status: 'throw', left: 0 },
+      { type: 'shrug', tick: 194, unit: 12, source: 4, status: 'knockback', left: 0 },
     ]);
-    expect(displaces(p).filter((e) => e.unit === 13 && e.kind === 'throw')).toEqual([]);
+    expect(displaces(p).filter((e) => e.unit === 8 && e.kind === 'throw')).toEqual([]);
     expect(fx.thrown).toEqual([]);
-    expect(fx.missiles.filter((m) => m.from === 1 && m.lob)).toEqual([expect.objectContaining({ start: 179, end: 202 })]);
-    expect(fx.boulderHidden(1, 178)).toBe(false);
-    expect(fx.boulderHidden(1, 180)).toBe(false);
+    expect(fx.missiles.filter((m) => m.from === 1 && m.lob)).toEqual([expect.objectContaining({ start: 194, end: 217 })]);
+    expect(fx.boulderHidden(1, 193)).toBe(false);
+    expect(fx.boulderHidden(1, 195)).toBe(false);
     expect(fx.shrugFlares).toEqual([
-      expect.objectContaining({ start: 179, unit: 13, source: 1, feet: true }),
-      expect.objectContaining({ start: 179, unit: 7, source: 4, feet: true }),
+      expect.objectContaining({ start: 194, unit: 8, source: 1, feet: true }),
+      expect.objectContaining({ start: 194, unit: 12, source: 4, feet: true }),
     ]);
-    expect(displaces(p).filter((e) => e.unit === 7 && e.kind === 'knockback')).toEqual([]);
+    expect(displaces(p).filter((e) => e.unit === 12 && e.kind === 'knockback')).toEqual([]);
   });
 
   it('flares at a Hobbit’s head as it shrugs off a taunt', () => {

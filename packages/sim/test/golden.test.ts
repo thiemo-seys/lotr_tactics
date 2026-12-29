@@ -115,14 +115,14 @@ describe('golden hashes', () => {
     };
     expect(hashes).toMatchInlineSnapshot(`
       {
-        "crests": "f0e1f566",
-        "gifts": "b84964f5",
-        "itemsAgainstTraits": "6253bcf4",
-        "mirrors": "cf4b03cf",
-        "monsters": "72da6810",
-        "oneRing": "e448934e",
-        "ringsOfPower": "fd224c44",
-        "stackedItems": "77bee838",
+        "crests": "134b50f",
+        "gifts": "3ca10578",
+        "itemsAgainstTraits": "2df6e313",
+        "mirrors": "ca81fb89",
+        "monsters": "a757d173",
+        "oneRing": "8e3c3018",
+        "ringsOfPower": "d116fbe9",
+        "stackedItems": "2c5ddbd7",
       }
     `);
   });
@@ -154,7 +154,7 @@ describe('golden hashes', () => {
       [
         "f9cbbaa0",
         "88f77734",
-        "adc9cc5b",
+        "a42531dc",
       ]
     `);
   });
