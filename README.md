@@ -14,6 +14,7 @@ Playable: whole games on the game server, against 7 bots or in lobbies of up to 
 - [`docs/sim-spec.md`](docs/sim-spec.md): implementation spec for the combat simulation.
 - [`docs/viewer-spec.md`](docs/viewer-spec.md): spec for the fight viewer and how the game looks.
 - [`docs/game-spec.md`](docs/game-spec.md): implementation spec for the game around the fights: shop, economy, rounds, bots and the play page.
+- [`docs/phone-spec.md`](docs/phone-spec.md): spec for the play page on phones, not built yet.
 - [`docs/server-spec.md`](docs/server-spec.md): spec for online play: lobbies, the match runner, the protocol and the server.
 - [`docs/data-spec.md`](docs/data-spec.md): spec for what a server stores about its games, and the owner's statistics.
 - [`docs/status.md`](docs/status.md): what is built, where each part is specified and its main files.

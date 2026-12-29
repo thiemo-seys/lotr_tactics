@@ -36,7 +36,7 @@ Two kinds: the structural pillars say what the game is, and the experience pilla
 | Unit upgrades | Merging: 3 copies of a 1★ make a 2★; 3 copies of a 2★ make a 3★ |
 | Story transformations | No (units do not evolve into other characters) |
 | Roster | Sandbox: good and evil characters can share a board; 45 units in the first set |
-| Platform | Browser, on desktops and laptops, with a mouse and keyboard. Phones and tablets aren't supported in the browser; they are to get apps of their own (section 13, Phone and tablet apps) |
+| Platform | Browser, on desktops and laptops with a mouse and keyboard, and on phones in landscape by touch, with a layout of their own (`phone-spec.md`) |
 | Rendering | Three.js |
 | Art style | Low-poly 3D models in the Faceted style: flat-shaded facets, grounded heroic proportions, and a muted palette in which the livery, in the unit's faction's colour or one of its own, is the only saturated part; units look the same on both sides, and their health bars tell the sides apart: green and square-ended for the person's, red and ending in a forked swallowtail for the opponent's, so the sides read without telling colours apart ([`viewer-spec.md`](viewer-spec.md) section 4) |
 | Lobby size | 8 players |
@@ -963,9 +963,9 @@ These are deliberately left out of the base game and will be revisited once it i
 
 The breeding pits (Isengard) and the forge of Erebor (Dwarf) are the first traits whose progress a player keeps from round to round (section 4); more such traits, once the roster has been played and tuned.
 
-### Phone and tablet apps
+### Tablets and store apps
 
-The game on Android and iPhone, as apps of their own rather than the browser's play page, with a layout and touch controls made for them. The play page once had a compact layout and touch controls for phones in landscape; they were taken out so the browser game could stay a desktop one until the apps are built.
+A layout made for tablets, and the game in Google's and Apple's stores. The play page comes to phones first, in their browsers (`phone-spec.md`).
 
 ### Bonds
 

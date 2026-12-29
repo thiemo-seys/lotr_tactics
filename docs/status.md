@@ -106,7 +106,7 @@ The milestone in `server-spec.md` is built. Everything here but `server.ts`, `ma
 | Who the fight is against: the versus card and the opponent's mark in the players list | built | `game-spec.md` 12.6, 12.9 | `versus.ts`, `play/versus.ts`, `play/side-panels.ts`, `styles/versus.css` |
 | Interrupts in the client: `stun` taking over the cast, the dash never setting off, the telegraph dropping away, the fizzle, the log line | built | `viewer-spec.md` 5 | `playback.ts`, `animation.ts`, `effects.ts`, `fx.ts`, `look.ts`, `log.ts` |
 | The first game, for teaching: no timers, gentler bots (`FIRST_GAME_BOTS`), Gandalf's lessons and nudges, offered by Play until a final place or Normal game, and by Learn to play | built, untuned | `design.md` 9; `game-spec.md` 11, 12.19; `server-spec.md` 5.5, 10 | `packages/sim/src/data/bots.ts`, `packages/server/src/match.ts`; client `lessons.ts`, `placing.ts`, `nudges.ts`, `mentor.ts`, `mentor.json`, `mentor-ring.ts`, `first-game.ts`, `fights.ts`, `play/lesson-card.ts`, `play/first-game-menu.ts`, `styles/first-game.css` |
-| Desktops only: phones and tablets aren't supported, the compact layout and touch controls taken out until they get apps of their own | built | `game-spec.md` 12, Desktops only; `design.md` 13, Phone and tablet apps | |
+| The play page on phones: a layout and touch controls of its own. An earlier one was taken out; until this is built, phones get the desktop's page | designed | `phone-spec.md` | |
 
 ## Sound (play page only; the fight viewer is silent)
 
@@ -158,7 +158,7 @@ The five arenas after the ruins were chosen in `art/arena-study/`. Mordor, once 
 - **Tuning:** every number is *(placeholder)* until balancing (`design.md` 12).
 - **More traits that carry something across rounds, and Bonds,** once the roster has been played and tuned (`design.md` 13).
 - **Smoothness on a real GPU:** full boards have only been checked with software WebGL, in which rigging the 2★ models cost about 5 to 7% of the frame rate and 1.5 to 2.3 ms more of the main thread a frame. The playtester or the user plays both pages with full boards on a machine with a GPU.
-- **Phone and tablet apps:** the game on Android and iPhone, as apps of their own (`design.md` 13).
+- **Phones:** build `phone-spec.md`, in its section 9's order.
 - **An `attack` cut short by a `cast`:** the swing doesn't hold the attacker (`sim-spec.md` 9), so an `attack` one or two ticks before a `cast` is cut short by it, and its blow lands unseen. Which clip wins is for the user.
 - **Cross-fades out of a clip's room:** a cross-fade between two clips, or a hit-stop's catch-up, can take a Large model a little past its room for a tick, or up to 3 cm into the board (the Mûmak from `move` into `idle`).
 - **More clips:** reactions to hits, a second attack and channelled casts.

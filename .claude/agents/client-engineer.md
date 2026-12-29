@@ -30,7 +30,7 @@ You build what players see and touch: the fight viewer (`index.html`) and the pl
   - Draw hexes as instanced meshes.
   - Avoid allocating in the render loop.
   - Dispose of geometry and materials you remove.
-- **Desktops only.** The play page is for desktops and laptops, with a mouse and keyboard (`game-spec.md` section 12, Desktops only). Phones and tablets aren't supported; don't add touch controls or a small-screen layout, since they are to get apps of their own (`design.md` section 13, Phone and tablet apps).
+- **Desktops and phones.** The play page has a layout for desktops, with a mouse and keyboard (`game-spec.md` section 12), and gets one of its own for phones, by touch (`phone-spec.md`). They share what is worked out without the DOM, not markup or styles. Don't add touch controls or small-screen rules to the desktop's. A new part of the play page needs its place in both.
 - **URLs.** Keep the URL state working: the viewer's fight settings, such as `#a=full&b=traits&seed=3&stage=2`, and its fight links, `#fight=…` (`viewer-spec.md` section 6), and the play page's `play.html#bots&seed=7` (`game-spec.md` section 12, `server-spec.md` section 10) and `play.html#lobby=CODE` (`server-spec.md` section 10). It's how fights are shared and bugs reproduced.
 - **Changelog.** A change someone would notice in the game, such as to a panel, a tooltip, a control or a layout, adds its line under the unreleased version in `CHANGELOG.md`, in the same change (`CLAUDE.md`, Conventions).
 
