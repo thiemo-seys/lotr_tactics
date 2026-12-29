@@ -348,7 +348,7 @@ export class Match {
       case 'planning': {
         this.chronicle.fighting(this.readySeats);
         const report = this.game.fight();
-        this.chronicle.fought(report, report.eliminated);
+        this.chronicle.fought(report);
         const record = roundRecord(report);
         const longest = longestShown(report.fights);
         this.readySeats.clear();

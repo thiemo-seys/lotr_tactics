@@ -4,7 +4,7 @@ import { FPS_STEPS, LOAD_SECONDS, type BotNumbers, type Placing } from '@lotr-ta
 import BOTS from '../src/stats/bot-numbers.json';
 import { daysAfter, hashOf, statsQuery, viewOf } from '../src/stats/filter.js';
 import {
-  FPS_LABELS, LOAD_LABELS, boardKey, boardName, compared, gameDays, gameLengths, hourGrid, percent, placingText, shareWithin, sorted, stageSeries, stepOf, traitName,
+  FPS_LABELS, LOAD_LABELS, boardKey, boardName, compared, gameDays, gameLengths, hourGrid, percent, placingText, shareWithin, sorted, stageSeries, stepOf, traitName, type PlacingColumn,
 } from '../src/stats/rows.js';
 
 const placing = (count: number, averagePlace: number, pickPct = count): Placing => ({ count, averagePlace, top4Pct: 50, winPct: 12.5, pickPct });
@@ -34,7 +34,7 @@ describe('the statistics’ rows (data-spec section 5)', () => {
   });
 
   it('sorts by a column either way, with rows without a number last', () => {
-    const keys = (column: Parameters<typeof sorted>[1], descending: boolean) => sorted(rows, column, descending, (key) => key).map(({ key }) => key);
+    const keys = (column: PlacingColumn | 'name', descending: boolean) => sorted(rows, column, descending, (key) => key).map(({ key }) => key);
     expect(keys('pickPct', true)).toEqual(['sam', 'frodo', 'pippin']);
     expect(keys('averagePlace', false)).toEqual(['frodo', 'sam', 'pippin']);
     expect(keys('averagePlace', true)).toEqual(['sam', 'frodo', 'pippin']);

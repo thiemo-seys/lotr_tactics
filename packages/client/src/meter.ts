@@ -1,6 +1,6 @@
-import { GIFT_IDS, type CombatEvent, type DamageType, type GiftId, type SpawnEvent, type Team } from '@lotr-tactics/sim';
+import { GIFT_IDS, creditsOf, type CombatEvent, type CreditKind, type DamageType, type GiftId, type SpawnEvent, type Team } from '@lotr-tactics/sim';
 
-export type MeterTab = 'dealt' | 'taken' | 'healing';
+export type MeterTab = CreditKind;
 
 export const METER_TABS: readonly { readonly tab: MeterTab; readonly label: string }[] = [
   { tab: 'dealt', label: 'Dealt' },
@@ -28,33 +28,17 @@ export interface MeterRow {
 const PART_ORDER: readonly MeterPart[] = ['physical', 'magic', 'true', 'heal', 'shield'];
 
 export function meterRows(events: readonly CombatEvent[], team: Team, tab: MeterTab): MeterRow[] {
-  const credit = new Map<number, number>();
   const rows = new Map<number, { spawn: SpawnEvent; dead: boolean; parts: Map<MeterPart | GiftId, number> }>();
-  const add = (unit: number, part: MeterPart | GiftId, amount: number) => {
-    const row = rows.get(credit.get(unit) ?? -1);
-    if (row !== undefined) row.parts.set(part, (row.parts.get(part) ?? 0) + amount);
-  };
   for (const event of events) {
-    switch (event.type) {
-      case 'spawn':
-        credit.set(event.unit, event.owner ?? event.unit);
-        if (event.owner === null && event.team === team) rows.set(event.unit, { spawn: event, dead: false, parts: new Map() });
-        break;
-      case 'death': {
-        const row = rows.get(event.unit);
-        if (row !== undefined) row.dead = true;
-        break;
-      }
-      case 'damage':
-        if (tab !== 'healing') add(tab === 'dealt' ? event.source : event.target, event.damageType, event.amount);
-        break;
-      case 'heal':
-        if (tab === 'healing') add(event.source, event.gift ?? 'heal', event.amount);
-        break;
-      case 'shield':
-        if (tab === 'healing') add(event.source, event.gift ?? 'shield', event.amount);
-        break;
-    }
+    if (event.type === 'spawn' && event.owner === null && event.team === team) rows.set(event.unit, { spawn: event, dead: false, parts: new Map() });
+    const died = event.type === 'death' ? rows.get(event.unit) : undefined;
+    if (died !== undefined) died.dead = true;
+  }
+  for (const { kind, unit, event } of creditsOf(events)) {
+    const row = kind === tab ? rows.get(unit) : undefined;
+    if (row === undefined) continue;
+    const part = event.type === 'damage' ? event.damageType : (event.gift ?? event.type);
+    row.parts.set(part, (row.parts.get(part) ?? 0) + event.amount);
   }
   return [...rows.values()]
     .map(({ spawn, dead, parts }) => {

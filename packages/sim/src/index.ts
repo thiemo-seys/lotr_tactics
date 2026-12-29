@@ -28,13 +28,14 @@ export type {
   UnitState,
 } from './combat/combat.js';
 export type { ReducibleStat, StatusKind, StatusState, TimedStatus } from './combat/statuses.js';
-export { ampSourceOf, giftStatModifiers, preyOf, teamGiftAmpPct, teamTraitCounts } from './combat/fighters.js';
+export { ampSourceOf, giftStatModifiers, isUnitId, preyOf, teamGiftAmpPct, teamTraitCounts } from './combat/fighters.js';
 export { fedUnitOf } from './combat/sage.js';
 export { standingAmpPct, type AmpSource } from './combat/modifiers.js';
 export type { TraitHolder } from './combat/fighters.js';
 export { traitLevelsOf } from './combat/traits.js';
 export type { TraitCounts } from './combat/traits.js';
 export type * from './combat/events.js';
+export * from './combat/credit.js';
 export { UNIT_IDS, copiesIn } from './game/pool.js';
 export { TEAM_ROWS, boardPlace, boardSlot, isPlace, ownedUnits, placeOf, samePlace, unitAt } from './game/places.js';
 export type { BoardPlace, OwnedUnit, Owner, Place } from './game/places.js';

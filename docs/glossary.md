@@ -344,6 +344,7 @@ The words `design.md` and the specs use, each with one meaning. Section 11 lists
 | Seat token | What a page gets for the seat it takes in a lobby, to rejoin it, and to add its game to an account. | `server-spec.md` 7 |
 | Practice game | A game from a chosen seed or a test start, stored but left out of the statistics. | `data-spec.md` 2.2 |
 | Played to the end | Of a seat: a person's, with a place, who didn't leave early. Of a game: one with such a seat. | `data-spec.md` 5 |
+| Relative damage | What a unit dealt, or took, over the bots' average for its cost, ★ and stage. | `data-spec.md` 5.1 |
 | Page count | A total the play page or the server adds to for a day, such as visits or panels opened, tied to nobody. | `data-spec.md` 4 |
 | Protocol version | The version of what a client and the server must agree on to play online, a whole number separate from the game version (`PROTOCOL_VERSION`), shown beside it on the menu and listed in `PROTOCOL-CHANGELOG.md`. | `server-spec.md` 8 |
 | Handshake | The first exchange on each connection to the server: the client's `hello` with its protocol version, and the server's `welcome` with its own and its build id, after which the client plays, reloads or goes back to the menu. | `server-spec.md` 8 |

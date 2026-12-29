@@ -2,14 +2,17 @@ import {
   teamTraitCounts,
   traitLevelsOf,
   type CouncilOptionView,
+  type FightReport,
   type GameState,
   type GiftId,
   type ItemId,
   type PlayerView,
+  type RoundReport,
   type Star,
   type TraitId,
   type UnitId,
 } from '@lotr-tactics/sim';
+import { ownFights, type FoughtUnit } from './fought.js';
 
 export interface RoundPoint {
   readonly stage: number;
@@ -34,7 +37,8 @@ export interface SeatRound extends RoundPoint {
   readonly hp: number;
   readonly rerolls: number;
   readonly ready: boolean;
-  readonly board: readonly BoardUnit[];
+  readonly fight: FightReport['kind'] | null;
+  readonly board: readonly FoughtUnit[];
 }
 
 export interface CouncilPick extends RoundPoint {
@@ -118,21 +122,20 @@ export class Chronicle {
         hp: player.hp,
         rerolls: notes.rerolls,
         ready: ready.has(player.seat),
+        fight: null,
         board: [],
       });
       notes.rerolls = 0;
     }
   }
 
-  fought(at: RoundPoint, eliminated: readonly number[]): void {
-    for (const player of this.state.players) {
-      const notes = this.notes[player.seat]!;
-      const last = notes.rounds.at(-1);
-      if (last?.stage !== at.stage || last.round !== at.round) continue;
-      notes.gifts = [...player.gifts];
-      notes.rounds[notes.rounds.length - 1] = { ...last, board: boardOf(player) };
+  fought({ stage, round, fights, eliminated }: RoundReport): void {
+    for (const { seat, fight, board } of ownFights(fights)) {
+      const notes = this.notes[seat]!;
+      notes.gifts = [...this.state.players[seat]!.gifts];
+      notes.rounds[notes.rounds.length - 1] = { ...notes.rounds.at(-1)!, fight, board };
     }
-    for (const seat of eliminated) this.notes[seat]!.out = { stage: at.stage, round: at.round };
+    for (const seat of eliminated) this.notes[seat]!.out = { stage, round };
   }
 
   left(seat: number): void {
@@ -163,7 +166,7 @@ export class Chronicle {
     const { seat, placement } = player;
     const notes = this.notes[seat]!;
     const last = notes.rounds.at(-1);
-    const board = last?.board ?? [];
+    const board = (last?.board ?? []).map(({ unitId, star, items }) => ({ unitId, star, items }));
     return {
       seat,
       person: this.people[seat]!,
@@ -190,8 +193,4 @@ export class Chronicle {
   private point(): RoundPoint {
     return { stage: this.state.stage, round: this.state.round };
   }
-}
-
-function boardOf(player: PlayerView): BoardUnit[] {
-  return player.board.flatMap((unit) => (unit === null ? [] : [{ unitId: unit.unitId, star: unit.star, items: [...unit.items] }]));
 }

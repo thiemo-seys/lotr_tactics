@@ -1,10 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import type { BoardUnit, SeatRound } from '../src/chronicle.js';
+import { unitStageTotals, type FoughtUnit } from '../src/fought.js';
 import type { LogEntry } from '../src/log.js';
 import { bucketOf, countedError, healthStats, median, parsePageCounts, playStats, stageNumbers, useStats, type PlayedSeat, type UsedGame } from '../src/stats/index.js';
 
 const unit = (unitId: BoardUnit['unitId'], ...items: BoardUnit['items'][number][]): BoardUnit => ({ unitId, star: 1, items });
-const seat = (place: number, board: BoardUnit[], more: Partial<PlayedSeat> = {}): PlayedSeat => ({ place, board, traits: [], gifts: [], picks: [], stages: [], ...more });
+const seat = (place: number, board: BoardUnit[], more: Partial<PlayedSeat> = {}): PlayedSeat => ({ place, board, traits: [], gifts: [], picks: [], stages: [], units: [], ...more });
 
 describe('how they play (data-spec section 5.1)', () => {
   const seats = [
@@ -41,7 +42,7 @@ describe('how they play (data-spec section 5.1)', () => {
   });
 
   it("takes a stage's level, gold and HP from its first round, and its rerolls from all of them", () => {
-    const round = (stage: number, inStage: number, gold: number, rerolls: number): SeatRound => ({ stage, round: inStage, level: 3, gold, hp: 100, rerolls, ready: false, board: [] });
+    const round = (stage: number, inStage: number, gold: number, rerolls: number): SeatRound => ({ stage, round: inStage, level: 3, gold, hp: 100, rerolls, ready: false, fight: 'pvp', board: [] });
     expect(stageNumbers([round(1, 1, 5, 1), round(1, 2, 9, 2), round(2, 1, 7, 0)])).toEqual([
       { stage: 1, level: 3, gold: 5, hp: 100, rerolls: 1 + 2 },
       { stage: 2, level: 3, gold: 7, hp: 100, rerolls: 0 },
@@ -49,7 +50,40 @@ describe('how they play (data-spec section 5.1)', () => {
   });
 
   it('is empty without games', () => {
-    expect(playStats([])).toMatchObject({ seats: 0, units: [], stages: [], boards: [] });
+    expect(playStats([])).toMatchObject({ seats: 0, units: [], stages: [], boards: [], fights: [] });
+  });
+
+  const fought = (unitId: FoughtUnit['unitId'], star: FoughtUnit['star'], dealt: number, taken: number, healing: number): FoughtUnit => ({ unitId, star, items: [], dealt, taken, healing });
+  const round = (stage: number, fight: SeatRound['fight'], board: FoughtUnit[]): SeatRound => ({ stage, round: 1, level: 3, gold: 0, hp: 100, rerolls: 0, ready: false, fight, board });
+
+  it("adds up each unit's fights against other players' boards by star level and stage, two of a kind as two fights, without monsters", () => {
+    const totals = unitStageTotals([
+      round(2, 'pve', [fought('gimli', 1, 900, 900, 900)]),
+      round(2, 'pvp', [fought('gimli', 1, 100, 50, 5), fought('gimli', 1, 200, 60, 0), fought('sam', 1, 30, 80, 40)]),
+      round(2, 'ghost', [fought('gimli', 1, 400, 70, 0)]),
+      round(3, 'pvp', [fought('gimli', 2, 500, 90, 0)]),
+      round(3, null, []),
+    ]);
+    expect(totals).toEqual([
+      { unitId: 'gimli', star: 1, stage: 2, fights: 2 + 1, dealt: 100 + 200 + 400, taken: 50 + 60 + 70, healing: 5, teamDealt: 2 * (100 + 200 + 30) + 400 },
+      { unitId: 'sam', star: 1, stage: 2, fights: 1, dealt: 30, taken: 80, healing: 40, teamDealt: 100 + 200 + 30 },
+      { unitId: 'gimli', star: 2, stage: 3, fights: 1, dealt: 500, taken: 90, healing: 0, teamDealt: 500 },
+    ]);
+  });
+
+  it("adds up every seat's fights, and counts a seat once for each unit it fought with", () => {
+    const gimli = (star: 1 | 2, dealt: number) => ({ unitId: 'gimli', star, stage: 2, fights: 1, dealt, taken: 10, healing: 0, teamDealt: 1000 }) as const;
+    const { fights } = playStats([seat(1, [], { units: [gimli(2, 300), gimli(1, 100)] }), seat(8, [], { units: [gimli(1, 200)] })]);
+    expect(fights).toEqual([
+      {
+        id: 'gimli',
+        seats: 2,
+        totals: [
+          { star: 1, stage: 2, fights: 1 + 1, dealt: 100 + 200, taken: 10 + 10, healing: 0, teamDealt: 1000 + 1000 },
+          { star: 2, stage: 2, fights: 1, dealt: 300, taken: 10, healing: 0, teamDealt: 1000 },
+        ],
+      },
+    ]);
   });
 });
 

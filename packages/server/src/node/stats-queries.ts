@@ -1,4 +1,5 @@
 import type { ActiveTrait, BoardUnit, CouncilPick } from '../chronicle.js';
+import type { UnitStageTotals } from '../fought.js';
 import type { GameEnd, GameKind } from '../played-game.js';
 import { MAX_STATS_GAMES, compareVersions, healthStats, playStats, useStats, type HealthRow, type PlayStats, type StageNumbers, type StatsFilter, type UseStats } from '../stats/index.js';
 import type { PageKind } from '../stats/page-counts.js';
@@ -49,12 +50,13 @@ interface SeatRow {
   readonly gifts: GiftId[];
   readonly picks: CouncilPick[];
   readonly stages: StageNumbers[];
+  readonly units: UnitStageTotals[];
 }
 
 export async function queryPlay(sql: Sql, filter: StatsQuery): Promise<PlayStats> {
   const { games, values } = chosen(filter, true);
   const seats = await sql.query<SeatRow>(
-    `select place::int, board, traits, gifts, picks, stages, $1::text as zone from ${games}
+    `select place::int, board, traits, gifts, picks, stages, unit_totals as units, $1::text as zone from ${games}
      join game_seats on game_id = games.id where person and place is not null and left_stage is null`,
     values,
   );

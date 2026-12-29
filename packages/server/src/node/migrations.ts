@@ -106,6 +106,7 @@ export const MIGRATIONS: readonly (readonly string[])[] = [
     ])[1 + floor(random() * 24)::int]`,
     'alter table players alter column picture set not null',
   ],
+  [`alter table game_seats add column unit_totals jsonb not null default '[]'`],
 ];
 
 export async function migrate(database: Database, migrations = MIGRATIONS): Promise<void> {
