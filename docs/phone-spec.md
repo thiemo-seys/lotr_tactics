@@ -121,16 +121,11 @@ Each fits the smallest screen without the page scrolling. A list inside one may 
 
 ## 6. Leaving and coming back
 
-Phones ring, lock and switch apps, and may soon cut the page's connection. Today the seat's bot plans at once when that happens, spending the person's gold, and a game against bots is gone 60 seconds later.
+Phones ring, lock and switch apps, and may soon cut the page's connection. A game against bots waits for the person, one with other people keeps their seat until its time runs out, and the page rejoins at once when it shows again, on any device (`server-spec.md` sections 5.2 and 10). On a touch device, whichever layout it has:
 
-- **Coming back:** as the page shows again, it rejoins at once if its connection is closed, or if a `ping` gets no `pong` within 2 seconds. Its tries (`server-spec.md` section 10, Reconnecting) are counted from then.
-- **A game with one person waits for them,** on any device. While they are disconnected everything in it stands still, other groups' Council turns and the bots' Council picks included, and the lobby is kept for 10 minutes rather than 60 seconds. When they rejoin, the match step goes on with the time it had left, and at least 10 seconds. A first game waits the same way, in place of today's 15 seconds (`server-spec.md` section 5.5), and its steps still have no time on their return. On a touch device, a page that is hidden in such a game closes its connection itself, so the wait starts at once.
-- **A game with other people goes on,** and the seat of a disconnected person stays as it is until time runs out, so a glance at a message costs nothing.
-  - A Council turn waits for their pick until its time is up. Then the bots of those who are away pick, in the group's order, before anyone else gets a random pick.
-  - Planning doesn't end early without them. When its time is up, their bots plan, in the order bots plan in, before Gifts left are picked at random and the fights start. From then on the bot has the seat until they rejoin, so someone who is gone for good holds up one planning, no more.
-- **The seat** is kept in local storage on a touch device, not session storage, so that a game opened from the home screen, or a page the phone threw away, finds its game again.
+- **Hidden in a game against bots,** the page closes its connection itself, so the wait starts at once.
 - **The screen stays awake** from a game's start to its end (`navigator.wakeLock`), since a fight can outlast the time a phone waits before it dims.
-- **Back,** Android's button or gesture, closes what is open, as Escape does on the desktop. In a game it never leaves the page.
+- **Back,** Android's button or gesture, closes what is open, as Escape does on the desktop, and doesn't leave the game (`play/back-guard.ts`). A browser may still leave on a second Back with no tap since the first; opening the page again rejoins.
 - **Sound** stops while the page is hidden, as on the desktop.
 
 ---
@@ -148,7 +143,6 @@ The weakest supported phone sets the target: it holds 30 frames a second through
 ## 8. Checks
 
 - **Without the DOM, tested:** which layout a device gets, the camera's framing (every hex and bench slot on screen and clear of the HUD at each size in section 2), and how touches are read: tap, hold, drag, scroll and slide.
-- **Tested on the server:** section 6's waiting, the time left on return, and that a match record with a wait in it replays.
 - **In an emulated phone:** the playtester plays a whole game by touch at 756 × 308 and 734 × 343, and looks at every screen at 568 × 300.
 - **The device check:** people play on real phones, at least a cheap Android phone in Chrome and an iPhone in Safari. Emulation doesn't show what matters most there: the browsers' bars, how touch feels, sound starting, and speed and heat. It is done on a merged build, so no pull request waits for it, and what it finds is fixed before touch devices get the phone layout by themselves.
 
@@ -156,9 +150,8 @@ The weakest supported phone sets the target: it holds 30 frames a second through
 
 ## 9. Building it
 
-In this order, a pull request or more each. Until step 7 the phone layout shows only with `phone` in the link, and phones get today's page. Delete this section once it is built.
+Step 1, coming back to a game (section 6), is built. The rest goes in this order, a pull request or more each. Until step 7 the phone layout shows only with `phone` in the link, and phones get today's page. Delete this section once it is built.
 
-1. **Coming back** (section 6), which helps desktops too. `server-spec.md` takes over its rules for the server.
 2. **The board:** choosing the layout, the camera's framing, the painting, and the corners and edges with taps, enough to buy, level up and press Ready. Once merged, a first device check, for speed above all: if a cheap phone can't hold 30 fps, that is better known early.
 3. **Touch:** drags, selling, items, holds, tooltips and the unit card.
 4. **The round's screens:** the Gift offer, the Council, other players' boards and fights, results and the end.

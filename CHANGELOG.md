@@ -64,6 +64,7 @@ What changes in the game for the people who play it: new content, changed rules 
 ### Interface
 
 - **New** A fight against another player opens with who it is against: both crests, levels and names, for a second. Crossed swords mark your opponent in the players list until the next round, with a dashed outline when you fight a ghost of their board.
+- **New** On phones and tablets, the screen stays on during a game, Back closes what is open instead of leaving the game, and opening the page again takes you back to the game you were in.
 - **Changed** The menu has two large buttons, Play against bots and With friends, which has Create lobby, joining with a code and the open lobbies. Your name and the settings, sound among them, are behind the circle in the top right corner. The news is behind its own button, with a dot while there is a post you haven't opened. In a narrow window the menu is one column that scrolls.
 - **Changed** In planning, the enemy's half of the board is darkened and hatched, with a bright line along the front, so you can see at a glance where your units can go. It gets darker while you drag a unit, and clears for the fight.
 - **Changed** With Mirror of Galadriel, hovering your level or the Gift's badge on it compares your level's own shop odds with the ones the Mirror gives you, marking which go up or down. At level 9 the badge says your shop already has the best odds.
@@ -84,6 +85,11 @@ What changes in the game for the people who play it: new content, changed rules 
 - **New** Leaderboard, always open on the menu: everyone with an account ranked by a rating, with a full table of their average place, wins and games. Games count when at least two people in them are signed in, leaving early counts as 8th, and a rating is provisional for the first 5 games. The end screen shows how a game changed your rating, or why it didn't count.
 - **New** Someone signed in who joins a lobby they already have a seat in gets that seat back, from another device or in a game that has started too.
 - **New** A server can keep data about its games, anonymous unless you are signed in, such as boards, places and how long they took, to balance and improve the game. The menu says so when it does, with a link to a Privacy page.
+- **Changed** A game against bots waits for you when your connection drops, you close the page or you put your phone away. Nothing happens in it for up to 10 minutes, less if the server is full, and planning or a Council goes on with the time it had left, at least 10 seconds.
+- **Changed** In a game with other people, losing your connection no longer hands your seat to a bot at once. The bot acts for you only when planning or your Council turn runs out of time, so a short absence costs nothing. If planning ran out without you, it keeps your seat until you are back.
+- **Changed** The page keeps trying to reconnect for 10 minutes instead of 15 seconds, says so while it does, and is back at once when you return to it. The fight goes on from the moment it has reached, not from its start.
+- **Fix** Reloading the page on a poor connection could throw you out of your game.
+- **Fix** Losing the connection after a game has ended no longer takes its end screen away.
 
 ## 0.2.0 (2026-12-22)
 

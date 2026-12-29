@@ -32,7 +32,7 @@ export class RoundFights {
   own: ShownFight | null = null;
   watched: ShownFight | null = null;
   private round: RoundRecord | null = null;
-  private seconds = 0;
+  seconds = 0;
   private lastWatched: number | null = null;
   private beatenBy: number | null = null;
   private readonly unshown = new WeakSet<FightRecord>();
@@ -108,6 +108,15 @@ export class RoundFights {
     if (watched === null) return events;
     watched.playback.speed = speed;
     return watched.playback.advance(seconds);
+  }
+
+  seek(seconds: number): void {
+    const { own, watched } = this;
+    this.seconds = seconds;
+    if (own !== null) this.own = this.join(own.seat);
+    if (watched !== null) this.watched = this.join(watched.seat);
+    if (this.watched !== null) this.hooks.fight(this.watched.playback, this.watched.team);
+    else if (own !== null) this.showOwn();
   }
 
   private showOwn(): void {

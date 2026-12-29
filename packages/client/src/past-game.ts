@@ -1,7 +1,7 @@
 import type { ActiveTrait, BoardUnit, PastGame, PastGameLine, PastSeat } from '@lotr-tactics/server';
 import { TRAITS, type OwnedUnit } from '@lotr-tactics/sim';
 import { strongestFirst, traitMetal, type EndPlayer, type EndTrait } from './end.js';
-import { ordinal } from './flow.js';
+import { ordinal } from './standings.js';
 import { newsDate } from './news.js';
 import { isTrait, traitName } from './past-content.js';
 

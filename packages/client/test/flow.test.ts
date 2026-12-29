@@ -3,7 +3,8 @@ import { TICKS_PER_SECOND, simulateCombat, type CombatEvent, type CombatInput, t
 import { describe, expect, it } from 'vitest';
 import { allFoughtAt, yourFight, yourTeam } from '../src/fights.js';
 import { coinValues } from '../src/coins.js';
-import { PlayFlow, ordinal, outcomeText, standings, type FlowHooks } from '../src/flow.js';
+import { PlayFlow, type FlowHooks } from '../src/flow.js';
+import { ordinal, outcomeText, standings } from '../src/standings.js';
 import { forgedFor, roundChange, type RoundChange } from '../src/round-change.js';
 import type { ReplayMismatch } from '../src/replay.js';
 import { skip } from '../src/test-mode.js';

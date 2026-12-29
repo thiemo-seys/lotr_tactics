@@ -1,7 +1,7 @@
 import { UNITS, simulateCombat, type CombatEvent, type GiftId, type OwnedUnit, type Star, type Team, type TraitId, type UnitId } from '@lotr-tactics/sim';
 import type { FightRecord, PublicPlayer, RoundRecord } from '@lotr-tactics/server';
 import { victorOf, yourFight, yourTeam } from './fights.js';
-import { standings } from './flow.js';
+import { standings } from './standings.js';
 import { meterRows } from './meter.js';
 import { unitCost, unitName } from './past-content.js';
 import { replayDifferences } from './replay.js';

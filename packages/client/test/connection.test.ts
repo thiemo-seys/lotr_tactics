@@ -1,7 +1,9 @@
-import { DEV_BUILD, PROTOCOL_VERSION, type ClientMessage, type MatchView, type ServerMessage } from '@lotr-tactics/server';
+import { DEV_BUILD, LOBBY, PROTOCOL_VERSION, type ClientMessage, type MatchView, type ServerMessage } from '@lotr-tactics/server';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { SocketConnection, againstBots, linkSeed, linkTestStart, saveTestMode, savedSeat, savedTestMode, takeUpdated } from '../src/connection.js';
 import { yourFight, yourTeam } from '../src/fights.js';
+import { FRESH_MEMORY, LESSON_IDS } from '../src/lessons.js';
+import { FRESH_NUDGES } from '../src/nudges.js';
 import { ServerGame, fakeHost, flush } from './server-game.js';
 
 function lastState(inbox: ServerMessage[]): MatchView {
@@ -65,6 +67,7 @@ describe('a game against bots from a link', () => {
 });
 
 class FakeSocket {
+  static readonly CONNECTING = 0;
   static readonly OPEN = 1;
   static all: FakeSocket[] = [];
   readyState = 0;
@@ -243,6 +246,212 @@ describe('SocketConnection', () => {
     } finally {
       vi.useRealTimers();
     }
+  });
+});
+
+describe('SocketConnection, leaving and coming back (server-spec 10, Reconnecting)', () => {
+  const SEAT = { code: 'ABCDE', token: 't' };
+  const latest = () => FakeSocket.all.at(-1)!;
+  let session: ReturnType<typeof fakeStorage>;
+  let hidden: boolean;
+
+  beforeEach(() => {
+    FakeSocket.all = [];
+    hidden = false;
+    session = fakeStorage();
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'performance'] });
+    vi.stubGlobal('WebSocket', FakeSocket);
+    vi.stubGlobal('sessionStorage', session);
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.unstubAllGlobals();
+  });
+
+  function connection(make = SocketConnection) {
+    const got = { messages: [] as ServerMessage[], closed: [] as string[], lost: 0 };
+    const made = new make(
+      'ws://test/ws',
+      { message: (m) => got.messages.push(m), closed: (reason) => got.closed.push(reason), lost: () => got.lost++ },
+      { page: { protocol: PROTOCOL_VERSION, build: DEV_BUILD }, hidden: () => hidden },
+    );
+    return { made, got };
+  }
+
+  function welcome(socket = latest()): void {
+    socket.open();
+    socket.receive({ type: 'welcome', protocol: PROTOCOL_VERSION, build: DEV_BUILD });
+  }
+
+  function seated() {
+    const { made, got } = connection();
+    made.send({ type: 'create', name: 'Frodo' });
+    welcome();
+    latest().receive({ type: 'joined', ...SEAT, seat: 0 });
+    return { made, got };
+  }
+
+  it('tries after 1, 2, 4 and 8 seconds, then every 8, for as long as a game waits', () => {
+    const { got } = seated();
+    latest().close();
+    const waits: number[] = [];
+    let waited = 0;
+    while (got.closed.length === 0) {
+      const sockets = FakeSocket.all.length;
+      vi.advanceTimersByTime(1000);
+      waited++;
+      if (FakeSocket.all.length === sockets) continue;
+      waits.push(waited);
+      waited = 0;
+      latest().close();
+    }
+    expect(waits.slice(0, 6)).toEqual([1, 2, 4, 8, 8, 8]);
+    const total = waits.reduce((a, b) => a + b, 0);
+    expect(total).toBeGreaterThanOrEqual(LOBBY.waitSeconds);
+    expect(total).toBeLessThan(LOBBY.waitSeconds + 8);
+    expect(got.closed).toEqual(['Lost the connection to the game server.']);
+  });
+
+  it('gives up after four tries when it never reached the server', () => {
+    const { made, got } = connection();
+    made.send({ type: 'rejoin', ...SEAT });
+    latest().close();
+    for (const seconds of [1, 2, 4, 8]) {
+      expect(got.closed).toEqual([]);
+      vi.advanceTimersByTime(seconds * 1000);
+      latest().close();
+    }
+    expect(got.closed).toHaveLength(1);
+    expect(FakeSocket.all).toHaveLength(1 + 4);
+  });
+
+  it('asks for the seat once on a connection that took a second try', () => {
+    const { made } = connection();
+    made.send({ type: 'rejoin', ...SEAT });
+    latest().close();
+    vi.advanceTimersByTime(1000);
+    welcome();
+    expect(latest().sent).toEqual([{ type: 'hello', protocol: PROTOCOL_VERSION }, { type: 'rejoin', ...SEAT }]);
+  });
+
+  it('sleeps with its seat, trying nothing, and rejoins at once when it wakes', () => {
+    const { made, got } = seated();
+    const first = latest();
+    made.sleep();
+    expect([first.readyState, made.net.state, got.lost, got.closed]).toEqual([3, 'reconnecting', 1, []]);
+    vi.advanceTimersByTime(LOBBY.waitSeconds * 1000);
+    expect(FakeSocket.all).toHaveLength(1);
+    expect(savedSeat()).toEqual(SEAT);
+    made.wake();
+    expect(FakeSocket.all).toHaveLength(2);
+    welcome();
+    expect(latest().sent.at(-1)).toEqual({ type: 'rejoin', ...SEAT });
+  });
+
+  it("doesn't give up while the page is hidden, and starts its tries again once it shows", () => {
+    const { made, got } = seated();
+    hidden = true;
+    latest().close();
+    for (const seconds of [1, 2, 4, 8]) {
+      vi.advanceTimersByTime(seconds * 1000);
+      latest().close();
+    }
+    vi.advanceTimersByTime(LOBBY.waitSeconds * 2000);
+    expect([FakeSocket.all.length, got.closed]).toEqual([1 + 4, []]);
+    hidden = false;
+    made.wake();
+    latest().close();
+    vi.advanceTimersByTime(1000);
+    expect([FakeSocket.all.length, got.closed]).toEqual([1 + 4 + 2, []]);
+  });
+
+  it('keeps a connection that answers within 2 seconds of waking, and replaces one that is silent', () => {
+    const { made, got } = seated();
+    const first = latest();
+    made.wake();
+    expect(first.sent.at(-1)).toEqual({ type: 'ping', id: 1 });
+    first.receive({ type: 'pong', id: 1 });
+    vi.advanceTimersByTime(2000);
+    expect([FakeSocket.all.length, got.lost]).toEqual([1, 0]);
+    made.wake();
+    vi.advanceTimersByTime(1999);
+    expect(FakeSocket.all).toHaveLength(1);
+    vi.advanceTimersByTime(1);
+    expect([FakeSocket.all.length, first.readyState, got.lost]).toEqual([2, 3, 1]);
+    const passed = got.messages.length;
+    first.receive({ type: 'left', reason: 'You joined this game from somewhere else.' });
+    expect([got.messages.length, savedSeat()]).toEqual([passed, SEAT]);
+  });
+
+  it('drops the acts and Ready of a page without a connection, whose step may be over by the time it is back', () => {
+    const { made } = seated();
+    latest().close();
+    made.send({ type: 'act', action: { type: 'reroll' } });
+    made.send({ type: 'ready' });
+    vi.advanceTimersByTime(1000);
+    welcome();
+    expect(latest().sent.map((m) => m.type)).toEqual(['hello', 'rejoin']);
+    made.send({ type: 'ready' });
+    expect(latest().sent.at(-1)).toEqual({ type: 'ready' });
+  });
+
+  describe('on a touch device', () => {
+    const refusal: ServerMessage = { type: 'refused', request: 'rejoin', reason: 'That lobby has closed.' };
+    let local: ReturnType<typeof fakeStorage>;
+    let touch: typeof import('../src/connection.js');
+
+    beforeEach(async () => {
+      local = fakeStorage();
+      vi.stubGlobal('localStorage', local);
+      vi.stubGlobal('matchMedia', () => ({ matches: true }));
+      vi.resetModules();
+      touch = await import('../src/connection.js');
+    });
+
+    it("finds the seat of an earlier visit, unless the link is to another lobby, and says nothing when that game is gone", () => {
+      local.setItem('lotr-tactics-seat', JSON.stringify(SEAT));
+      expect([touch.savedSeat(), touch.savedSeat('ABCDE'), touch.savedSeat('OTHER')]).toEqual([SEAT, SEAT, null]);
+      const { made, got } = connection(touch.SocketConnection);
+      made.send({ type: 'rejoin', ...SEAT });
+      welcome();
+      latest().receive(refusal);
+      expect(got.messages).toEqual([{ ...refusal, reason: '' }]);
+      expect(local.getItem('lotr-tactics-seat')).toBeNull();
+    });
+
+    it("keeps the mentor's memory where the seat is, so a first game opened anew repeats no lesson (game-spec 12.19, Kept)", async () => {
+      const { loadMemory, saveMemory } = await import('../src/play/lesson-memory.js');
+      const memory = { ...FRESH_MEMORY, shown: [LESSON_IDS[0]] };
+      saveMemory('ABCDE:t', memory, FRESH_NUDGES);
+      vi.stubGlobal('sessionStorage', fakeStorage());
+      expect(loadMemory('ABCDE:t')).toEqual({ memory, nudges: FRESH_NUDGES });
+      expect(loadMemory('OTHER:t')).toBeNull();
+      sessionStorage.setItem('lotr-tactics-lessons', JSON.stringify({ seat: 'OTHER:t', memory: FRESH_MEMORY, nudges: FRESH_NUDGES }));
+      expect(loadMemory('ABCDE:t')).toEqual({ memory, nudges: FRESH_NUDGES });
+    });
+
+    it('says why when the game of this visit is gone', () => {
+      const { made, got } = connection(touch.SocketConnection);
+      made.send({ type: 'create', name: 'Frodo' });
+      welcome();
+      latest().receive({ type: 'joined', ...SEAT, seat: 0 });
+      expect([local, session].map((storage) => storage.getItem('lotr-tactics-seat'))).toEqual([JSON.stringify(SEAT), JSON.stringify(SEAT)]);
+      made.sleep();
+      made.wake();
+      welcome();
+      latest().receive(refusal);
+      expect(got.messages.at(-1)).toEqual(refusal);
+    });
+  });
+
+  it('keeps the seat for the tab alone on any other device', () => {
+    const local = fakeStorage();
+    vi.stubGlobal('localStorage', local);
+    seated();
+    expect([session.getItem('lotr-tactics-seat'), local.getItem('lotr-tactics-seat')]).toEqual([JSON.stringify(SEAT), null]);
+    local.setItem('lotr-tactics-seat', JSON.stringify(SEAT));
+    session.removeItem('lotr-tactics-seat');
+    expect(savedSeat()).toBeNull();
   });
 });
 

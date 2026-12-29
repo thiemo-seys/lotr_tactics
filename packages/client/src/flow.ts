@@ -7,7 +7,6 @@ import {
   type ActionResult,
   type CombatEvent,
   type CombatInput,
-  type Outcome,
   type PlayerView,
   type RoundType,
   type Team,
@@ -26,11 +25,14 @@ import { allFoughtAt, victorOf, yourFight, yourTeam, type Victor } from './fight
 import type { Playback } from './playback.js';
 import { roundChange, type RoundChange } from './round-change.js';
 import { actionCue, cue } from './sound.js';
+import { newRound, outcomeText, standings } from './standings.js';
+import { StepClock, fightReached } from './step-clock.js';
 import type { DecidedFight } from './hud.js';
 import { foeOf, type Foe } from './versus.js';
 import { RoundFights, type FightHooks, type ShownFight, type TrackedTeam } from './watching.js';
 
 const FIGHT_END_TICKS = TIMERS.fightHold * TICKS_PER_SECOND;
+const APART_SECONDS = 1;
 
 export type Show =
   | { kind: 'menu' }
@@ -75,12 +77,11 @@ export class PlayFlow {
   lobbyMessage = '';
   refusals = 0;
   private boardSeat: number | null = null;
-  private stateAt = 0;
+  readonly clock = new StepClock();
+  private rejoining = false;
   roundAt = 0;
   private planned: MatchView | null = null;
   private masked: { readonly state: MatchView | null; readonly planned: MatchView; readonly view: MatchView } | null = null;
-  private timerKey = '';
-  private timerMs = 0;
   private outcomes = new Map<string, 'Victory' | 'Defeat' | 'Draw'>();
   private changes = new Map<string, RoundChange>();
   private recap: { round: RoundRecord; events: readonly CombatEvent[] } | null = null;
@@ -106,8 +107,7 @@ export class PlayFlow {
     this.menuMessage = menuMessage;
     this.lobbyMessage = '';
     this.boardSeat = null;
-    this.timerKey = '';
-    this.timerMs = 0;
+    this.clock.reset();
     this.outcomes.clear();
     this.changes.clear();
     this.recap = null;
@@ -129,6 +129,7 @@ export class PlayFlow {
       case 'joined':
         this.you = message.seat;
         this.menuMessage = '';
+        this.rejoining = true;
         return;
       case 'lobby': {
         const opened = !message.lobby.started && this.lobby?.code !== message.lobby.code;
@@ -140,21 +141,21 @@ export class PlayFlow {
       case 'state': {
         const previous = this.state;
         this.state = message.state;
-        this.stateAt = now;
         if (message.state.step.kind === 'planning') this.planned = message.state;
-        this.startTimer(message.state);
+        this.clock.see(message.state, now);
         this.follow(message.state, previous);
+        if (this.rejoining) this.pickUp(message.state, now);
         if (previous === null && this.show.kind === 'waiting') this.watchOn();
         return;
       }
       case 'round':
-        this.startRound(message.round, now);
+        if (!this.rejoining || !this.showsRound(message.round)) this.startRound(message.round, now);
         return;
       case 'left':
         this.hooks.menu(message.reason === 'You left the lobby.' ? '' : message.reason);
         return;
       case 'refused':
-        if (message.request === 'create' || message.request === 'join' || message.request === 'rejoin') this.hooks.menu(message.reason);
+        if (message.request === 'create' || message.request === 'join' || (message.request === 'rejoin' && !this.finished)) this.hooks.menu(message.reason);
         else if (message.request === 'start' || message.request === 'setOpen') this.lobbyMessage = message.reason;
         else if (message.request === 'act') this.refusals++;
         return;
@@ -164,10 +165,11 @@ export class PlayFlow {
   update(seconds: number, now: number): void {
     const { show } = this;
     this.fightEvents = [];
+    if (this.clock.held) return;
     if (show.kind === 'fight') {
       const { combat } = show.playback;
       this.fightEvents = this.fights.advance(seconds);
-      if (combat.isOver() && show.playback.time >= combat.tick + FIGHT_END_TICKS && (show.playback.speed > 1 || now >= allFoughtAt(show.round, this.state, this.stateAt, show.at))) this.showResults(show.round, now);
+      if (combat.isOver() && show.playback.time >= combat.tick + FIGHT_END_TICKS && (show.playback.speed > 1 || now >= allFoughtAt(show.round, this.state, this.clock.at, show.at))) this.showResults(show.round, now);
     } else if (show.kind === 'results' || show.kind === 'waiting') {
       if (this.fights.own?.playback.combat.isOver() ?? true) this.fightEvents = this.fights.advance(seconds);
       if (show.kind === 'results' && now >= show.until) {
@@ -184,12 +186,9 @@ export class PlayFlow {
   }
 
   get canShop(): boolean {
-    const { show } = this;
     if (this.out) return false;
-    if (show.kind === 'planning') return true;
-    if (this.state === null) return false;
-    const watching = show.kind === 'fight' || show.kind === 'results' || show.kind === 'waiting';
-    return watching && this.state.step.kind === 'fight' && show.round.stage === this.state.stage && show.round.round === this.state.round;
+    if (this.show.kind === 'planning') return true;
+    return this.state !== null && this.state.step.kind === 'fight' && this.showsRound(this.state);
   }
 
   ready(): void {
@@ -231,6 +230,10 @@ export class PlayFlow {
 
   get inGame(): boolean {
     return this.state !== null && this.show.kind !== 'menu' && this.show.kind !== 'lobby';
+  }
+
+  get finished(): boolean {
+    return this.state?.step.kind === 'over';
   }
 
   get out(): boolean {
@@ -350,35 +353,46 @@ export class PlayFlow {
   }
 
   secondsLeft(now: number): number | null {
-    const ms = this.msLeft(now);
-    return ms === null ? null : Math.ceil(ms / 1000);
+    return this.timed ? this.clock.secondsLeft(now) : null;
   }
 
   timerShare(now: number): number | null {
-    const ms = this.msLeft(now);
-    return ms === null || this.timerMs <= 0 ? null : Math.min(1, ms / this.timerMs);
+    return this.timed ? this.clock.share(now) : null;
   }
 
-  private msLeft(now: number): number | null {
-    const ms = this.state?.step.ms ?? null;
-    if ((this.show.kind !== 'council' && this.show.kind !== 'planning') || ms === null) return null;
-    return Math.max(0, ms - (now - this.stateAt));
+  private get timed(): boolean {
+    return this.show.kind === 'council' || this.show.kind === 'planning';
   }
 
-  private startTimer(state: MatchView): void {
-    const key = `${state.stage}-${state.round}-${state.step.kind}-${state.council?.group ?? ''}`;
-    const ms = state.step.ms ?? 0;
-    this.timerMs = key === this.timerKey ? Math.max(this.timerMs, ms) : ms;
-    this.timerKey = key;
+  get waitsForYou(): boolean {
+    return this.alone && this.inGame && !this.out;
+  }
+
+  private get fought(): RoundRecord | null {
+    return 'round' in this.show ? this.show.round : null;
+  }
+
+  private showsRound({ stage, round }: { readonly stage: number; readonly round: number }): boolean {
+    return this.fought?.stage === stage && this.fought.round === round;
+  }
+
+  private pickUp(state: MatchView, now: number): void {
+    this.rejoining = false;
+    this.refusals++;
+    const away = this.clock.release(now);
+    const { show } = this;
+    if (state.step.kind !== 'fight' || !this.showsRound(state)) return;
+    this.roundAt = now;
+    if (show.kind === 'results') this.show = { ...show, until: show.until + away };
+    else if (show.kind === 'fight') this.show = { ...show, at: show.at + away };
+    else if (show.kind === 'waiting' && !this.out && !state.ready.includes(this.you)) this.show = { ...show, kind: 'results', until: now + TIMERS.slack * 1000 };
+    if (state.step.ms !== null) this.seek(state.step.ms);
   }
 
   decidedFight(): DecidedFight | null {
-    const { show, state } = this;
-    if (state === null || state.step.kind !== 'fight') return null;
-    if (show.kind !== 'fight' && show.kind !== 'results' && show.kind !== 'waiting') return null;
-    const { round } = show;
-    if (round.stage !== state.stage || round.round !== state.round) return null;
-    if (show.kind === 'fight' && this.shownView() !== state) return null;
+    const { state, fought: round } = this;
+    if (state === null || state.step.kind !== 'fight' || round === null || !this.showsRound(state)) return null;
+    if (this.show.kind === 'fight' && this.shownView() !== state) return null;
     const earned = round.gold.find((g) => g.seat === this.you);
     const left = state.players.filter((p) => p.placement === null && !round.eliminated.includes(p.seat)).length;
     return { gold: { win: earned?.win ?? 0, streak: earned?.streak ?? 0, loot: earned?.loot ?? 0, rings: earned?.rings ?? 0 }, goesOn: left > 1 };
@@ -391,8 +405,7 @@ export class PlayFlow {
   }
 
   shownRound(): { readonly stage: number; readonly round: number } {
-    const { show } = this;
-    return show.kind === 'fight' || show.kind === 'results' || show.kind === 'waiting' ? show.round : this.state!;
+    return this.fought ?? this.state!;
   }
 
   results(round: RoundRecord, waiting: boolean): RoundResults {
@@ -439,6 +452,15 @@ export class PlayFlow {
     }
   }
 
+  private seek(ms: number): void {
+    const { show } = this;
+    if (show.kind !== 'fight' && (show.kind !== 'waiting' || this.fights.own !== null)) return;
+    const seconds = fightReached(show.round, ms);
+    if (Math.abs(seconds - this.fights.seconds) <= APART_SECONDS) return;
+    this.fights.seek(seconds);
+    if (show.kind === 'fight') this.show = { ...show, playback: this.fights.own!.playback };
+  }
+
   private startRound(round: RoundRecord, now: number): void {
     this.boardSeat = null;
     this.roundAt = now;
@@ -475,20 +497,4 @@ export class PlayFlow {
     this.outcomes.set(key, outcomeText(fight.result.outcome, yourTeam(fight, this.you)));
     if (this.state !== null) this.changes.set(key, this.roundChange(round));
   }
-}
-
-export function outcomeText(outcome: Outcome, team: Team): 'Victory' | 'Defeat' | 'Draw' {
-  return outcome === 'draw' ? 'Draw' : outcome === team ? 'Victory' : 'Defeat';
-}
-
-export function standings<P extends { readonly placement: number | null; readonly hp: number }>(players: readonly P[]): P[] {
-  return [...players].sort((a, b) => (a.placement ?? 0) - (b.placement ?? 0) || b.hp - a.hp);
-}
-
-export function ordinal(n: number): string {
-  return `${n}${n === 1 ? 'st' : n === 2 ? 'nd' : n === 3 ? 'rd' : 'th'}`;
-}
-
-function newRound(previous: MatchView | null, next: MatchView): boolean {
-  return previous !== null && (previous.stage !== next.stage || previous.round !== next.round);
 }

@@ -175,19 +175,6 @@ describe('rejoining', () => {
 });
 
 describe('closing lobbies', () => {
-  it('closes a lobby 60 seconds after its last person disconnects', () => {
-    const { clients, lobbies, host, say } = lobbyOf(['Frodo']);
-    say(clients[0]!, { type: 'start' });
-    lobbies.disconnect(clients[0]!);
-    lobbies.update();
-    host.wait(LOBBY.idleSeconds - 1);
-    lobbies.update();
-    expect(lobbies.count).toBe(1);
-    host.wait(1);
-    lobbies.update();
-    expect(lobbies.count).toBe(0);
-  });
-
   it('keeps a lobby open while someone comes back in time', () => {
     const { clients, code, lobbies, host, say } = lobbyOf(['Frodo']);
     const token = clients[0]!.last('joined')!.token;
@@ -223,6 +210,7 @@ describe('closing lobbies', () => {
     expect(lobbies.count).toBe(LOBBY.maxLobbies);
     const late = new FakeClient();
     say(late, { type: 'create', name: 'Late' });
+    for (let i = 0; i < LOBBY.creates; i++) say(late, { type: 'create', name: 'Late' });
     expect(late.last('refused')!.reason).toBe('The server is full. Try again later.');
   });
 

@@ -75,9 +75,9 @@ export class Match {
   private readonly log: Logger;
   private finishLogged = false;
   private readonly firstGame: boolean;
-  private readonly idle = new Set<number>();
+  private readonly handedOver = new Set<number>();
   private readonly activeAt = new Map<number, number>();
-  private readonly awayAt = new Map<number, number>();
+  private pausedAt: number | null = null;
 
   constructor(private readonly options: MatchOptions) {
     const seats = options.people.length;
@@ -121,6 +121,10 @@ export class Match {
 
   isOver(): boolean {
     return this.step.kind === 'over';
+  }
+
+  get waiting(): boolean {
+    return this.pausedAt !== null;
   }
 
   view(seat: number): MatchView {
@@ -214,16 +218,30 @@ export class Match {
       this.connected[seat] = connected;
       this.chronicle.connected(seat, connected);
       if (connected) {
-        this.awayAt.delete(seat);
-        this.heard(seat, false);
-        this.resend(seat);
-        return;
-      }
-      this.awayAt.set(seat, this.options.host.now());
-      if (!this.firstGame) this.takeOver(seat);
+        this.resume();
+        this.heard(seat, !this.firstGame);
+      } else this.waitIfAlone();
+      const step = this.step;
       this.endEarly();
-      this.broadcast();
+      if (connected && this.step === step) this.resend(seat);
+      else this.broadcast();
     });
+  }
+
+  private waitIfAlone(): void {
+    const playing = this.seats().filter((seat) => this.people[seat] && this.inGame(seat));
+    if (playing.length === 1 && !this.connected.includes(true)) this.pausedAt = this.options.host.now();
+  }
+
+  private resume(): void {
+    if (this.pausedAt === null) return;
+    const now = this.options.host.now();
+    const away = now - this.pausedAt;
+    this.pausedAt = null;
+    const { kind, endsAt, startedAt } = this.step;
+    const least = kind === 'fight' ? 0 : TIMERS.rejoined * 1000;
+    this.step = { kind, endsAt: endsAt === null ? null : Math.max(endsAt + away, now + least), startedAt: startedAt + away };
+    this.pace.delay(away);
   }
 
   resend(seat: number): void {
@@ -238,7 +256,9 @@ export class Match {
       this.people[seat] = false;
       this.connected[seat] = false;
       this.readySeats.delete(seat);
+      this.pausedAt = null;
       this.takeOver(seat);
+      this.waitIfAlone();
       if (this.everyoneOut() && this.step.kind === 'council') this.enter();
       if (!this.everyoneOut()) this.endEarly();
       this.broadcast();
@@ -250,6 +270,7 @@ export class Match {
   }
 
   update(deadline = Infinity): void {
+    if (this.waiting) return;
     if (this.isFinishing()) {
       if (this.options.host.now() >= deadline) return;
       do this.playStep();
@@ -284,11 +305,11 @@ export class Match {
     if (this.step.kind === 'over') return;
     this.handle({ kind: 'timeout' }, () => {
       const step = this.step;
-      const awaited = this.awaited();
-      const away = this.away();
-      for (const seat of awaited) this.idle.add(seat);
-      for (const seat of [...awaited, ...away]) this.takeOver(seat);
+      const owing = this.owing();
+      if (this.firstGame || step.kind === 'planning') for (const seat of owing) this.handedOver.add(seat);
+      for (const seat of owing) this.takeOver(seat);
       if (this.step === step) this.endStep();
+      this.waitIfAlone();
       this.broadcast();
     });
   }
@@ -368,8 +389,9 @@ export class Match {
 
   private endEarly(): void {
     if (this.step.kind !== 'planning' && this.step.kind !== 'fight') return;
-    const voters = this.seats().filter((seat) => this.people[seat] && this.connected[seat] && this.inGame(seat));
-    if (voters.length > 0 && voters.every((seat) => this.readySeats.has(seat))) this.endStep();
+    const counts = (seat: number) => this.connected[seat] || (this.step.kind === 'planning' && !this.handedOver.has(seat));
+    const voters = this.seats().filter((seat) => this.people[seat] && this.inGame(seat) && counts(seat));
+    if (voters.some((seat) => this.connected[seat]) && voters.every((seat) => this.readySeats.has(seat))) this.endStep();
   }
 
   private over(): void {
@@ -406,27 +428,24 @@ export class Match {
   }
 
   private botControlled(seat: number): boolean {
-    return !this.people[seat] || this.idle.has(seat) || (!this.connected[seat] && !this.firstGame);
+    return !this.people[seat] || this.handedOver.has(seat);
   }
 
   private awaited(): number[] {
-    return this.owing().filter((seat) => this.connected[seat]);
-  }
-
-  private away(): number[] {
-    return this.owing().filter((seat) => !this.connected[seat]);
+    return this.firstGame ? this.owing() : [];
   }
 
   private owing(): number[] {
-    if (!this.firstGame) return [];
-    return this.seats().filter((seat) => !this.botControlled(seat) && this.inGame(seat) && this.owes(seat));
+    const { council } = this.game.state;
+    const order = this.step.kind === 'council' ? council!.groups[council!.group]! : this.autopilot.order;
+    return order.filter((seat) => (this.firstGame || !this.connected[seat]) && !this.botControlled(seat) && this.inGame(seat) && this.owes(seat));
   }
 
   private owes(seat: number): boolean {
     const { council } = this.game.state;
     switch (this.step.kind) {
       case 'council':
-        return council !== null && council.groups[council.group]!.includes(seat) && !council.options.some((o) => o.pickedBy === seat);
+        return council!.groups[council!.group]!.includes(seat) && !council!.options.some((o) => o.pickedBy === seat);
       case 'planning':
       case 'fight':
         return !this.readySeats.has(seat);
@@ -437,19 +456,14 @@ export class Match {
 
   private dueAt(): number | null {
     const awaited = this.awaited();
-    if (awaited.length > 0) {
-      const idleMs = TIMERS.firstGameIdle * 1000;
-      return Math.min(...awaited.map((seat) => Math.max(this.step.startedAt, this.activeAt.get(seat) ?? -Infinity) + idleMs));
-    }
-    const away = this.away();
-    if (away.length === 0 || this.step.endsAt === null) return this.step.endsAt;
-    const rejoinMs = Math.ceil(TIMERS.firstGameRejoin * 1000);
-    return Math.max(this.step.endsAt, Math.min(...away.map((seat) => (this.awayAt.get(seat) ?? -Infinity) + rejoinMs)));
+    if (awaited.length === 0) return this.step.endsAt;
+    const idleMs = TIMERS.firstGameIdle * 1000;
+    return Math.min(...awaited.map((seat) => Math.max(this.step.startedAt, this.activeAt.get(seat) ?? -Infinity) + idleMs));
   }
 
   private heard(seat: number, back: boolean): void {
     this.activeAt.set(seat, this.options.host.now());
-    if (back) this.idle.delete(seat);
+    if (back) this.handedOver.delete(seat);
   }
 
   private stepOf(kind: StepKind, seconds: number | null): Step {

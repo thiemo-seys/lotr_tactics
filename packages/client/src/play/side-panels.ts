@@ -1,6 +1,7 @@
 import { GIFTS, TRAITS, type GiftId, type GiftRecord, type OwnedUnit, type Place, type PlayerView } from '@lotr-tactics/sim';
 import { fellowshipChange, lastingTotal, totalText, type AmpChange } from '../gifts.js';
-import { ordinal, type PlayFlow } from '../flow.js';
+import type { PlayFlow } from '../flow.js';
+import { ordinal } from '../standings.js';
 import { plural } from '../hud.js';
 import { GIFT_TIER_ICONS, TRAIT_ICONS } from '../icons.js';
 import { playerRows, type PlayerRow } from '../players.js';

@@ -1,8 +1,8 @@
 import type { MatchView } from '@lotr-tactics/server';
 import type { Place } from '@lotr-tactics/sim';
 import { bookEntryName } from '../compendium.js';
-import { FRESH_MEMORY, Lessons, STOP_CARD, restoredMemory, type LessonMemory, type MentorCard, type PagePart, type Pointer } from '../lessons.js';
-import { FRESH_NUDGES, NUDGE_IDS, Nudges, restoredNudges, type NudgeMemory } from '../nudges.js';
+import { FRESH_MEMORY, Lessons, STOP_CARD, type LessonMemory, type MentorCard, type PagePart, type Pointer } from '../lessons.js';
+import { FRESH_NUDGES, NUDGE_IDS, Nudges, type NudgeMemory } from '../nudges.js';
 import { MENTOR_UNIT, lessonLine, mentorName } from '../mentor.js';
 import { clampFrame, dockCard, docksOf, protectedOf, type CardShape } from '../lesson-dock.js';
 import type { FightScene } from '../scene.js';
@@ -11,9 +11,9 @@ import type { Compendium } from '../ui/compendium.js';
 import { el, icon, setText, show } from '../ui/dom.js';
 import { portraitOrEmblem } from '../ui/tip-card.js';
 import { readLayout, visibleRect } from './lesson-layout.js';
+import { loadMemory, saveMemory } from './lesson-memory.js';
 import '../styles/first-game.css';
 
-const STORE_KEY = 'lotr-tactics-lessons';
 
 const PARTS: Readonly<Record<PagePart, readonly string[]>> = {
   mentor: ['#mentor-open'],
@@ -274,9 +274,7 @@ export class LessonCard {
     if (memory === null || nudges === null || (memory === this.saved && nudges === this.savedNudges)) return;
     this.saved = memory;
     this.savedNudges = nudges;
-    try {
-      sessionStorage.setItem(STORE_KEY, JSON.stringify({ seat: this.seat, memory, nudges }));
-    } catch {}
+    saveMemory(this.seat, memory, nudges);
   }
 }
 
@@ -292,15 +290,4 @@ function targetOf(pointer: Exclude<Pointer, { kind: 'units' | 'hex' }>): { selec
 
 function isNudge(card: MentorCard | null): boolean {
   return card !== null && (NUDGE_IDS as readonly string[]).includes(card.id);
-}
-
-function loadMemory(seat: string): { memory: LessonMemory; nudges: NudgeMemory | null } | null {
-  try {
-    const text = sessionStorage.getItem(STORE_KEY);
-    const saved = text === null ? null : (JSON.parse(text) as { seat?: unknown; memory?: unknown; nudges?: unknown });
-    const memory = saved !== null && saved.seat === seat ? restoredMemory(saved.memory) : null;
-    return memory === null ? null : { memory, nudges: restoredNudges(saved!.nudges) };
-  } catch {
-    return null;
-  }
 }

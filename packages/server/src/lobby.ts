@@ -80,6 +80,10 @@ export class Lobby {
     return this.match?.isOver() ?? false;
   }
 
+  get waiting(): boolean {
+    return this.match?.waiting ?? false;
+  }
+
   get connected(): boolean {
     return this.members.some((m) => m?.client != null);
   }
@@ -121,6 +125,7 @@ export class Lobby {
     const member = this.members[seat]!;
     const replaced = member.client;
     member.client = client;
+    this.idleSince = null;
     client.send({ type: 'joined', code: this.code, seat, token });
     this.broadcast();
     if (replaced !== null) this.match?.resend(seat);

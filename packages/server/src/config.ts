@@ -11,7 +11,7 @@ export const TIMERS = {
   results: 6,
   slack: 2,
   firstGameIdle: 20 * 60,
-  firstGameRejoin: 15,
+  rejoined: 10,
 } as const;
 
 export function giftTurns(events: readonly CombatEvent[]): number {
@@ -42,6 +42,7 @@ export const LOBBY = {
   nameLength: 20,
   maxLobbies: 200,
   idleSeconds: 60,
+  waitSeconds: 600,
   creates: 10,
   createSeconds: 60,
   listed: 50,

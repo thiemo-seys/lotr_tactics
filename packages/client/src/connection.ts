@@ -1,11 +1,13 @@
 import { isGameSeed } from '@lotr-tactics/sim';
-import { PROTOCOL_VERSION, type ClientMessage, type ServerMessage, type TestStart } from '@lotr-tactics/server';
+import { LOBBY, PROTOCOL_VERSION, type ClientMessage, type ServerMessage, type TestStart } from '@lotr-tactics/server';
 import { checkVersions, type Versions } from './handshake.js';
 import { NetStats, utf8Bytes } from './net-stats.js';
+import { keepWithSeat, keptThisVisit, keptWithSeat } from './ui/seat-storage.js';
 
 export interface ConnectionEvents {
   message(message: ServerMessage): void;
   closed(reason: string): void;
+  lost?(): void;
 }
 
 export interface Connection {
@@ -13,6 +15,8 @@ export interface Connection {
   close(): void;
   readonly net?: NetStats;
   ping?(): void;
+  sleep?(): void;
+  wake?(): void;
 }
 
 export function againstBots(name: string, seed: string | null = null, testStart: TestStart | null = null, firstGame = false): ClientMessage[] {
@@ -50,21 +54,21 @@ const RELOADED_KEY = 'lotr-tactics-reloaded-for';
 const UPDATED_KEY = 'lotr-tactics-updated';
 
 const RETRY_SECONDS = [1, 2, 4, 8];
+const ANSWER_MS = 2000;
 
-export function savedSeat(): Seat | null {
+export function savedSeat(linkedLobby: string | null = null): Seat | null {
+  const thisVisit = seatOf(keptThisVisit(SEAT_KEY));
+  if (thisVisit !== null) return thisVisit;
+  const earlier = seatOf(keptWithSeat(SEAT_KEY)[0] ?? null);
+  return linkedLobby === null || earlier?.code === linkedLobby ? earlier : null;
+}
+
+function seatOf(text: string | null): Seat | null {
   try {
-    const text = sessionStorage.getItem(SEAT_KEY);
     return text === null ? null : (JSON.parse(text) as Seat);
   } catch {
     return null;
   }
-}
-
-function saveSeat(seat: Seat | null): void {
-  try {
-    if (seat === null) sessionStorage.removeItem(SEAT_KEY);
-    else sessionStorage.setItem(SEAT_KEY, JSON.stringify(seat));
-  } catch {}
 }
 
 export function savedTestMode(): boolean {
@@ -109,6 +113,7 @@ function storeText(key: string, text: string): void {
 export interface SocketOptions {
   readonly page?: Versions;
   readonly reload?: () => void;
+  readonly hidden?: () => boolean;
 }
 
 export function socketUrl(): string {
@@ -118,13 +123,19 @@ export function socketUrl(): string {
 export class SocketConnection implements Connection {
   private socket: WebSocket | null = null;
   private readonly queue: string[] = [];
-  private seat: Seat | null = savedSeat();
+  private seat: Seat | null = null;
+  private fromEarlierVisit = false;
   private retries = 0;
+  private retry: ReturnType<typeof setTimeout> | undefined;
+  private lostAt: number | null = null;
+  private openedAt = 0;
+  private heard = false;
   private connected = false;
   private closing = false;
   private welcomed = false;
   private readonly page: Versions;
   private readonly reload: () => void;
+  private readonly hidden: () => boolean;
   readonly net = new NetStats();
 
   constructor(
@@ -134,12 +145,20 @@ export class SocketConnection implements Connection {
   ) {
     this.page = options.page ?? PAGE_VERSIONS;
     this.reload = options.reload ?? (() => location.reload());
+    this.hidden = options.hidden ?? (() => typeof document !== 'undefined' && document.hidden);
     this.open(false);
   }
 
   send(message: ClientMessage): void {
+    if (this.net.state === 'reconnecting' && (message.type === 'act' || message.type === 'ready')) return;
+    const open = this.welcomed && this.socket?.readyState === WebSocket.OPEN;
+    if (message.type === 'rejoin') {
+      this.seat = { code: message.code, token: message.token };
+      this.fromEarlierVisit = keptThisVisit(SEAT_KEY) === null;
+      if (!open) return;
+    }
     const text = JSON.stringify(message);
-    if (this.welcomed && this.socket?.readyState === WebSocket.OPEN) this.write(this.socket, text);
+    if (open) this.write(this.socket!, text);
     else this.queue.push(text);
   }
 
@@ -149,10 +168,58 @@ export class SocketConnection implements Connection {
   }
 
   close(): void {
+    this.setSeat(null);
+    this.end();
+  }
+
+  sleep(): void {
+    if (this.closing || this.seat === null) return;
+    this.drop();
+    this.lose();
+  }
+
+  wake(): void {
+    if (this.closing || this.seat === null) return;
+    this.retries = 0;
+    if (this.lostAt !== null) this.lostAt = performance.now();
+    const { socket } = this;
+    if (socket?.readyState === WebSocket.CONNECTING && performance.now() - this.openedAt < ANSWER_MS) return;
+    if (socket?.readyState !== WebSocket.OPEN) {
+      this.reopen();
+      return;
+    }
+    this.heard = false;
+    this.ping();
+    setTimeout(() => {
+      if (!this.heard && socket === this.socket && !this.closing) this.reopen();
+    }, ANSWER_MS);
+  }
+
+  private end(): void {
     this.closing = true;
     this.net.state = 'closed';
-    this.setSeat(null);
-    this.socket?.close();
+    this.drop();
+  }
+
+  private drop(): void {
+    clearTimeout(this.retry);
+    const { socket } = this;
+    this.socket = null;
+    this.welcomed = false;
+    socket?.close();
+  }
+
+  private lose(): void {
+    this.net.dropped();
+    this.net.state = 'reconnecting';
+    this.lostAt ??= performance.now();
+    this.events.lost?.();
+  }
+
+  private reopen(): void {
+    this.drop();
+    this.lose();
+    this.open(true);
   }
 
   private write(socket: WebSocket, text: string): void {
@@ -160,18 +227,21 @@ export class SocketConnection implements Connection {
     this.net.sent(utf8Bytes(text), performance.now());
   }
 
-  private open(rejoin: boolean): void {
+  private open(again: boolean): void {
     const socket = new WebSocket(this.url);
     this.socket = socket;
+    this.openedAt = performance.now();
     this.welcomed = false;
     socket.addEventListener('open', () => {
+      if (socket !== this.socket) return;
       this.connected = true;
-      if (rejoin) this.net.reconnects++;
+      if (again) this.net.reconnects++;
       this.net.state = 'open';
       this.write(socket, JSON.stringify({ type: 'hello', protocol: this.page.protocol } satisfies ClientMessage));
     });
     socket.addEventListener('message', (event) => {
-      if (this.closing) return;
+      if (socket !== this.socket) return;
+      this.heard = true;
       const text = String(event.data);
       this.net.received(utf8Bytes(text), performance.now());
       const message = JSON.parse(text) as ServerMessage;
@@ -180,27 +250,34 @@ export class SocketConnection implements Connection {
         return;
       }
       if (message.type === 'welcome') {
-        this.welcome(socket, message, rejoin);
+        this.welcome(message);
         return;
       }
       if (message.type === 'joined') {
         this.setSeat({ code: message.code, token: message.token });
+        this.fromEarlierVisit = false;
         this.retries = 0;
-      } else if (message.type === 'left' || (message.type === 'refused' && message.request === 'rejoin')) {
+        this.lostAt = null;
+      } else if (message.type === 'left') {
         this.setSeat(null);
+      } else if (message.type === 'refused' && message.request === 'rejoin') {
+        this.setSeat(null);
+        this.events.message(this.fromEarlierVisit ? { ...message, reason: '' } : message);
+        return;
       }
       this.events.message(message);
     });
     socket.addEventListener('close', () => {
-      if (this.closing) return;
-      this.net.dropped();
-      if (this.seat !== null && this.retries < RETRY_SECONDS.length) {
-        this.net.state = 'reconnecting';
-        setTimeout(() => this.open(true), RETRY_SECONDS[this.retries++]! * 1000);
+      if (socket !== this.socket) return;
+      if (this.seat !== null && this.mayRetry()) {
+        this.lose();
+        if (this.hidden() && this.retries >= RETRY_SECONDS.length) return;
+        const seconds = RETRY_SECONDS[Math.min(this.retries++, RETRY_SECONDS.length - 1)]!;
+        this.retry = setTimeout(() => this.open(true), seconds * 1000);
         return;
       }
-      this.closing = true;
-      this.net.state = 'closed';
+      this.net.dropped();
+      this.end();
       this.events.closed(
         this.connected
           ? 'Lost the connection to the game server.'
@@ -209,35 +286,36 @@ export class SocketConnection implements Connection {
     });
   }
 
-  private welcome(socket: WebSocket, server: Versions, rejoin: boolean): void {
+  private mayRetry(): boolean {
+    if (!this.connected) return this.retries < RETRY_SECONDS.length;
+    return this.hidden() || this.lostAt === null || performance.now() - this.lostAt < LOBBY.waitSeconds * 1000;
+  }
+
+  private welcome(server: Versions): void {
     let check = checkVersions(this.page, server, storedText(RELOADED_KEY));
     if (check.kind === 'reload') {
       storeText(RELOADED_KEY, server.build);
       if (storedText(RELOADED_KEY) === server.build) {
         storeText(UPDATED_KEY, server.build);
-        this.closing = true;
-        this.net.state = 'closed';
-        socket.close();
+        this.end();
         this.reload();
         return;
       }
       check = checkVersions(this.page, server, server.build);
     }
     if (check.kind === 'refused') {
-      this.closing = true;
-      this.net.state = 'closed';
-      this.setSeat(null);
-      socket.close();
+      this.close();
       this.events.closed(check.reason);
       return;
     }
     this.welcomed = true;
-    if (rejoin && this.seat !== null) this.write(socket, JSON.stringify({ type: 'rejoin', ...this.seat }));
+    const socket = this.socket!;
+    if (this.seat !== null) this.write(socket, JSON.stringify({ type: 'rejoin', ...this.seat }));
     for (const text of this.queue.splice(0)) this.write(socket, text);
   }
 
   private setSeat(seat: Seat | null): void {
     this.seat = seat;
-    saveSeat(seat);
+    keepWithSeat(SEAT_KEY, seat === null ? null : JSON.stringify(seat));
   }
 }

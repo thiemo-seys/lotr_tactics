@@ -109,7 +109,7 @@ export class Lobbies {
       if (lobby.connected) lobby.idleSince = null;
       else if (lobby.over) this.remove(lobby, 'over');
       else if (lobby.idleSince === null) lobby.idleSince = now;
-      else if (now - lobby.idleSince >= LOBBY.idleSeconds * 1000) this.remove(lobby, 'idle');
+      else if (now - lobby.idleSince >= (lobby.waiting ? LOBBY.waitSeconds : LOBBY.idleSeconds) * 1000) this.remove(lobby, 'idle');
     }
     this.watchers.update(now);
   }
@@ -155,8 +155,10 @@ export class Lobbies {
     switch (message.type) {
       case 'create': {
         if ((message.seed !== undefined || message.testStart !== undefined) && this.options.chosenSeeds !== true) return "This server doesn't take chosen seeds.";
-        if (this.lobbies.size >= LOBBY.maxLobbies) return 'The server is full. Try again later.';
-        if (!this.mayCreate(client)) return 'You are making new games too quickly. Wait a moment.';
+        const recent = this.recentCreates(client);
+        if (recent.length >= LOBBY.creates) return 'You are making new games too quickly. Wait a moment.';
+        if (this.lobbies.size >= LOBBY.maxLobbies && !this.makeRoom()) return 'The server is full. Try again later.';
+        this.creates.set(client, [...recent, this.host.now()]);
         const setup = { ...(message.testStart === undefined ? {} : { testStart: message.testStart }), ...(message.firstGame === true ? { firstGame: true } : {}), ...(message.seed === undefined ? {} : { chosenSeed: true }) };
         const lobby = new Lobby(this.newCode(), this.host, message.seed ?? this.newSeed(), this.log, setup);
         this.lobbies.set(lobby.code, lobby);
@@ -210,12 +212,19 @@ export class Lobbies {
     return this.enter(client, lobby, result.seat);
   }
 
-  private mayCreate(client: Client): boolean {
+  private makeRoom(): boolean {
+    const until = this.host.now() - LOBBY.idleSeconds * 1000;
+    let longest: Lobby | null = null;
+    for (const lobby of this.lobbies.values()) {
+      if (lobby.idleSince !== null && lobby.idleSince <= until && lobby.idleSince < (longest?.idleSince ?? Infinity)) longest = lobby;
+    }
+    if (longest !== null) this.remove(longest, 'idle');
+    return longest !== null;
+  }
+
+  private recentCreates(client: Client): number[] {
     const now = this.host.now();
-    const recent = (this.creates.get(client) ?? []).filter((at) => now - at < LOBBY.createSeconds * 1000);
-    if (recent.length >= LOBBY.creates) return false;
-    this.creates.set(client, [...recent, now]);
-    return true;
+    return (this.creates.get(client) ?? []).filter((at) => now - at < LOBBY.createSeconds * 1000);
   }
 
   private enter(client: Client, lobby: Lobby, seat: number | string): string | null {
