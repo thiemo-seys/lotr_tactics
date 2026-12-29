@@ -36,60 +36,62 @@ const status = (tick: number, source: number, target: number, kind: 'poison' | '
   trait: null,
 });
 
-const aragornFight = () => fight('full', 21);
+const boromirFight = () => fight('full', 1630);
 
-const gandalfFight = () => fight('gaps', 40);
+const woundedHealFight = () => fight('stars', 1630);
+
+const gandalfFight = () => fight('gaps', 1630);
 
 describe('the drops of venom', () => {
   it('fall from a poisoned unit from its poison’s status event until the poison expires', () => {
-    const { p, fx } = aragornFight();
-    stepTo(p, fx, 263);
-    expect(p.combat.events).toContainEqual(status(263, 1, 10, 'poison', 160, 383));
-    expect(p.combat.events).toContainEqual(status(263, 1, 10, 'wounded', 50, 383));
-    expect(p.combat.events).toContainEqual(expect.objectContaining({ type: 'status', tick: 263, target: 10, status: 'stun', expiresTick: 308 }));
-    expect(fx.poisons.drips).toEqual([{ start: 263, end: 383 + LIFE, unit: 10, until: 383, died: Infinity }]);
+    const { p, fx } = boromirFight();
+    stepTo(p, fx, 283);
+    expect(p.combat.events).toContainEqual(status(283, 1, 12, 'poison', 160, 403));
+    expect(p.combat.events).toContainEqual(status(283, 1, 12, 'wounded', 50, 403));
+    expect(p.combat.events).toContainEqual(expect.objectContaining({ type: 'status', tick: 283, target: 12, status: 'stun', expiresTick: 328 }));
+    expect(fx.poisons.drips).toEqual([{ start: 283, end: 403 + LIFE, unit: 12, until: 403, died: Infinity }]);
     const drip = fx.poisons.drips[0]!;
     const drop: DropState = { fall: 0, size: 0, ring: -1 };
-    expect(fx.poisons.dropInto(drop, drip, 0, 263)).toBe(true);
+    expect(fx.poisons.dropInto(drop, drip, 0, 283)).toBe(true);
     expect(drop).toEqual({ fall: 0, size: 0, ring: -1 });
-    expect(fx.poisons.dropInto(drop, drip, 0, 263 + POISON_LOOKS.drop.gather * T)).toBe(true);
+    expect(fx.poisons.dropInto(drop, drip, 0, 283 + POISON_LOOKS.drop.gather * T)).toBe(true);
     expect(drop).toEqual({ fall: 0, size: 1, ring: -1 });
-    fx.poisons.dropInto(drop, drip, 0, 263 + (POISON_LOOKS.drop.gather + POISON_LOOKS.drop.fall / 2) * T);
+    fx.poisons.dropInto(drop, drip, 0, 283 + (POISON_LOOKS.drop.gather + POISON_LOOKS.drop.fall / 2) * T);
     expect(drop.fall).toBeGreaterThan(0);
     expect(drop.fall).toBeLessThan(0.5);
-    fx.poisons.dropInto(drop, drip, 0, 263 + (POISON_LOOKS.drop.gather + POISON_LOOKS.drop.fall) * T);
+    fx.poisons.dropInto(drop, drip, 0, 283 + (POISON_LOOKS.drop.gather + POISON_LOOKS.drop.fall) * T);
     expect(drop).toEqual({ fall: 1, size: 0, ring: 0 });
-    expect(fx.poisons.dropInto(drop, drip, 0, 263 + LIFE)).toBe(false);
+    expect(fx.poisons.dropInto(drop, drip, 0, 283 + LIFE)).toBe(false);
     expect(DROP_GAP).toBe(T / POISON_LOOKS.drop.rate);
-    expect(fx.poisons.lastDrop(drip, 288)).toBe(Math.floor(25 / DROP_GAP));
-    expect(fx.poisons.lastDrop(drip, 408)).toBe(Math.floor((383 - 263 - 1e-9) / DROP_GAP));
-    expect(fx.poisons.dropInto(drop, drip, Math.ceil(120 / DROP_GAP), 388)).toBe(false);
-    expect(fx.poisons.poisoned(10, 382)).toBe(true);
-    expect(fx.poisons.poisoned(10, 383)).toBe(false);
-    expect(fx.poisons.poisoned(1, 288)).toBe(false);
-    stepTo(p, fx, 383 + LIFE);
+    expect(fx.poisons.lastDrop(drip, 308)).toBe(Math.floor(25 / DROP_GAP));
+    expect(fx.poisons.lastDrop(drip, 428)).toBe(Math.floor((403 - 283 - 1e-9) / DROP_GAP));
+    expect(fx.poisons.dropInto(drop, drip, Math.ceil(120 / DROP_GAP), 408)).toBe(false);
+    expect(fx.poisons.poisoned(12, 402)).toBe(true);
+    expect(fx.poisons.poisoned(12, 403)).toBe(false);
+    expect(fx.poisons.poisoned(1, 308)).toBe(false);
+    stepTo(p, fx, 403 + LIFE);
     expect(fx.poisons.drips).toEqual([]);
   });
 
   it('stop at the unit’s death, shrinking away', () => {
     const { p, fx } = gandalfFight();
-    stepTo(p, fx, 303);
-    expect(p.combat.events).toContainEqual(status(213, 1, 14, 'poison', 160, 333));
+    stepTo(p, fx, 302);
+    expect(p.combat.events).toContainEqual(status(212, 1, 14, 'poison', 160, 332));
     expect(p.combat.events.filter((e) => e.type === 'death' && (e.unit === 14 || e.unit === 1))).toEqual([
-      { type: 'death', tick: 241, unit: 1, executedBy: null },
-      { type: 'death', tick: 303, unit: 14, executedBy: null },
+      { type: 'death', tick: 213, unit: 1, executedBy: null },
+      { type: 'death', tick: 302, unit: 14, executedBy: null },
     ]);
     const drip = fx.poisons.drips.find((d) => d.unit === 14)!;
-    expect(drip).toMatchObject({ start: 213, until: 333, died: 303, end: 303 + SHRINK });
+    expect(drip).toMatchObject({ start: 212, until: 332, died: 302, end: 302 + SHRINK });
     const drop: DropState = { fall: 0, size: 0, ring: -1 };
-    const k = fx.poisons.lastDrop(drip, 303);
-    expect(k).toBe(Math.floor((303 - 213 - 1e-9) / DROP_GAP));
-    expect(fx.poisons.dropInto(drop, drip, k + 1, 305)).toBe(false);
+    const k = fx.poisons.lastDrop(drip, 302);
+    expect(k).toBe(Math.floor((302 - 212 - 1e-9) / DROP_GAP));
+    expect(fx.poisons.dropInto(drop, drip, k + 1, 304)).toBe(false);
     const at = (time: number) => (fx.poisons.dropInto(drop, drip, k, time) ? drop.size : -1);
-    expect(at(303 + SHRINK / 2)).toBeLessThan(at(303));
-    expect(at(303)).toBe(1);
-    expect(fx.poisons.dropInto(drop, drip, k, 303 + SHRINK)).toBe(false);
-    expect(fx.poisons.poisoned(14, 303)).toBe(false);
+    expect(at(302 + SHRINK / 2)).toBeLessThan(at(302));
+    expect(at(302)).toBe(1);
+    expect(fx.poisons.dropInto(drop, drip, k, 302 + SHRINK)).toBe(false);
+    expect(fx.poisons.poisoned(14, 302)).toBe(false);
   });
 
   it('draw one fall for several poisons on a unit, to the latest one’s expiry', () => {
@@ -104,60 +106,60 @@ describe('the drops of venom', () => {
   });
 
   it('are a still bead at the chest under reduced motion', () => {
-    const { p, fx } = aragornFight();
+    const { p, fx } = boromirFight();
     fx.still = true;
-    stepTo(p, fx, 288);
+    stepTo(p, fx, 308);
     expect(fx.poisons.still).toBe(true);
     const drip = fx.poisons.drips[0]!;
-    expect(fx.poisons.beadSize(drip, 263)).toBe(0);
-    expect(fx.poisons.beadSize(drip, 263 + POISON_LOOKS.bead.grow * T)).toBe(1);
-    expect(fx.poisons.beadSize(drip, 378)).toBe(1);
-    expect(fx.poisons.beadSize(drip, 383 + SHRINK)).toBe(0);
+    expect(fx.poisons.beadSize(drip, 283)).toBe(0);
+    expect(fx.poisons.beadSize(drip, 283 + POISON_LOOKS.bead.grow * T)).toBe(1);
+    expect(fx.poisons.beadSize(drip, 398)).toBe(1);
+    expect(fx.poisons.beadSize(drip, 403 + SHRINK)).toBe(0);
   });
 });
 
 describe('a poison’s damage', () => {
   it('shows its number with a drop and its chunk, with no push, squash or sparks', () => {
-    const { p, fx } = aragornFight();
-    stepTo(p, fx, 293);
-    const tick = { type: 'damage', tick: 293, source: 1, target: 10, amount: 160, absorbed: 0, damageType: 'true', crit: false, kind: 'ability', savedBy: null, poison: true };
+    const { p, fx } = boromirFight();
+    stepTo(p, fx, 313);
+    const tick = { type: 'damage', tick: 313, source: 1, target: 12, amount: 160, absorbed: 0, damageType: 'true', crit: false, kind: 'ability', savedBy: null, poison: true };
     expect(p.combat.events).toContainEqual(tick);
-    expect(p.texts.filter((t) => t.unit === 10 && t.startTick === 293)).toEqual([expect.objectContaining({ text: '160', kind: 'true', poison: true })]);
-    expect(fx.hits.filter((h) => h.target === 10 && h.start === 293)).toEqual([expect.objectContaining({ lost: 160, push: false, blow: false })]);
-    expect(fx.drain(10, 293)).toBeGreaterThanOrEqual(160);
+    expect(p.texts.filter((t) => t.unit === 12 && t.startTick === 313)).toEqual([expect.objectContaining({ text: '160', kind: 'true', poison: true })]);
+    expect(fx.hits.filter((h) => h.target === 12 && h.start === 313)).toEqual([expect.objectContaining({ lost: 160, push: false, blow: false })]);
+    expect(fx.drain(12, 313)).toBeGreaterThanOrEqual(160);
     const state: HitState = { x: 0, z: 0, squash: 0 };
-    fx.hitInto(state, 10, 294);
+    fx.hitInto(state, 12, 314);
     expect(state.squash).toBe(0);
-    expect(fx.bursts.filter((b) => b.unit === 10 && b.start === 293)).toEqual([]);
-    expect(p.texts.filter((t) => t.unit === 10 && t.startTick === 273)).toEqual([expect.objectContaining({ text: '94', poison: false })]);
+    expect(fx.bursts.filter((b) => b.unit === 12 && b.start === 313)).toEqual([]);
+    expect(p.texts.filter((t) => t.unit === 12 && t.startTick === 293)).toEqual([expect.objectContaining({ text: '79', poison: false })]);
   });
 
   it('keeps coming after Shelob’s death, the poison’s four ticks', () => {
-    const { p, fx } = aragornFight();
-    stepTo(p, fx, 383);
+    const { p, fx } = boromirFight();
+    stepTo(p, fx, 403);
     const ticks = p.combat.events.filter((e) => e.type === 'damage' && e.poison).map((e) => e.tick);
-    expect(ticks).toEqual([293, 323, 353, 383]);
-    expect(p.combat.events).toContainEqual({ type: 'death', tick: 296, unit: 1, executedBy: null });
+    expect(ticks).toEqual([313, 343, 373, 403]);
+    expect(p.combat.events).toContainEqual({ type: 'death', tick: 338, unit: 1, executedBy: null });
   });
 });
 
 describe('Wounded', () => {
   it('marks the label from its status event until it expires, and draws nothing on the board', () => {
-    const fight = createCombat({ seed: 21, stage: 2, teams: fightBoards('lair', 'full', 21) });
-    const marked = () => STATUSES.filter((s) => hasStatus(fight.state.units[10]!, s));
-    while (fight.tick < 262) fight.step();
+    const fight = createCombat({ seed: 1630, stage: 2, teams: fightBoards('lair', 'full', 1630) });
+    const marked = () => STATUSES.filter((s) => hasStatus(fight.state.units[12]!, s));
+    while (fight.tick < 282) fight.step();
     expect(marked()).not.toContain('wounded');
     fight.step();
     expect(marked()).toContain('wounded');
-    while (fight.tick < 382) fight.step();
+    while (fight.tick < 402) fight.step();
     expect(marked()).toContain('wounded');
     fight.step();
     expect(marked()).not.toContain('wounded');
   });
 
   it('goes from the label as its unit dies', () => {
-    const fight = createCombat({ seed: 40, stage: 2, teams: fightBoards('lair', 'gaps', 40) });
-    while (fight.tick < 302) fight.step();
+    const fight = createCombat({ seed: 1630, stage: 2, teams: fightBoards('lair', 'gaps', 1630) });
+    while (fight.tick < 301) fight.step();
     expect(hasStatus(fight.state.units[14]!, 'wounded')).toBe(true);
     fight.step();
     expect(fight.state.units[14]!.alive).toBe(false);
@@ -165,31 +167,31 @@ describe('Wounded', () => {
   });
 
   it('shows a heal on a Wounded unit as the Health it restored', () => {
-    const { p, fx } = aragornFight();
-    stepTo(p, fx, 378);
-    const heals = p.combat.events.filter((e) => e.type === 'heal' && e.tick === 378);
+    const { p, fx } = woundedHealFight();
+    stepTo(p, fx, 194);
+    const heals = p.combat.events.filter((e) => e.type === 'heal' && e.tick === 194);
     expect(heals).toEqual([
-      { type: 'heal', tick: 378, source: 10, target: 10, amount: 120, gift: null },
-      { type: 'heal', tick: 378, source: 10, target: 8, amount: 240, gift: null },
+      { type: 'heal', tick: 194, source: 12, target: 9, amount: 540, gift: null },
+      { type: 'heal', tick: 194, source: 12, target: 15, amount: 540 / 2, gift: null },
     ]);
-    expect(p.texts.filter((t) => t.startTick === 378 && t.kind === 'heal').map((t) => [t.unit, t.text])).toEqual([
-      [10, '+120'],
-      [8, '+240'],
+    expect(p.texts.filter((t) => t.startTick === 194 && t.kind === 'heal').map((t) => [t.unit, t.text])).toEqual([
+      [9, '+540'],
+      [15, '+270'],
     ]);
   });
 });
 
 describe('the card’s poisoned and Wounded lines', () => {
   it('name the poisoner and its damage a second, and Wounded’s cut, while they last', () => {
-    const fight = createCombat({ seed: 21, stage: 2, teams: fightBoards('lair', 'full', 21) });
-    while (fight.tick < 288) fight.step();
-    const lines = statusLines(fight.state.units[10]!, fight.events);
+    const fight = createCombat({ seed: 1630, stage: 2, teams: fightBoards('lair', 'full', 1630) });
+    while (fight.tick < 308) fight.step();
+    const lines = statusLines(fight.state.units[12]!, fight.events);
     expect(lines).toContainEqual({ icon: 'poison', text: 'Poisoned by Shelob: 160 true damage a second' });
     expect(lines).toContainEqual({ icon: 'wounded', text: 'Wounded: receives 50% less healing' });
-    while (fight.tick < 308) fight.step();
-    expect(statusLines(fight.state.units[10]!, fight.events).filter((l) => l.icon === 'poison')).toHaveLength(1);
-    while (fight.tick < 383) fight.step();
-    expect(statusLines(fight.state.units[10]!, fight.events).filter((l) => l.icon === 'poison' || l.icon === 'wounded')).toEqual([]);
+    while (fight.tick < 328) fight.step();
+    expect(statusLines(fight.state.units[12]!, fight.events).filter((l) => l.icon === 'poison')).toHaveLength(1);
+    while (fight.tick < 403) fight.step();
+    expect(statusLines(fight.state.units[12]!, fight.events).filter((l) => l.icon === 'poison' || l.icon === 'wounded')).toEqual([]);
   });
 });
 
@@ -203,27 +205,28 @@ describe('the lair preset', () => {
   });
 
   it('shows Shelob’s stun, a save by Grace from her poison with its heal cut by Wounded, and a poison kill, against gaps', () => {
-    const forty = createCombat({ seed: 40, stage: 2, teams: fightBoards('lair', 'gaps', 40) });
-    while (!forty.isOver()) forty.step();
-    const events = forty.events;
+    const gaps = createCombat({ seed: 1630, stage: 2, teams: fightBoards('lair', 'gaps', 1630) });
+    while (!gaps.isOver()) gaps.step();
+    const events = gaps.events;
     expect(events.filter((e) => e.type === 'spawn' && e.tick === 0 && e.unitId === 'orc-grunt')).toHaveLength(4);
     expect(events.filter((e) => e.type === 'dash' && e.kind === 'leap').map((e) => e.type === 'dash' && e.unit).toSorted()).toEqual([1, 4]);
-    expect(events).toContainEqual(expect.objectContaining({ type: 'status', tick: 213, source: 1, target: 14, status: 'stun', expiresTick: 258 }));
+    expect(events).toContainEqual(expect.objectContaining({ type: 'status', tick: 212, source: 1, target: 14, status: 'stun', expiresTick: 257 }));
     expect(events.filter((e) => e.type === 'damage' && e.poison && e.target === 14).map((e) => e.type === 'damage' && [e.tick, e.amount, e.savedBy])).toEqual([
-      [243, 176, null],
-      [273, 97, 11],
-      [303, 176, null],
+      [242, 176, null],
+      [272, 157, 11],
+      [302, 176, null],
     ]);
-    expect(events).toContainEqual({ type: 'heal', tick: 273, source: 11, target: 14, amount: 173, gift: null });
-    expect(events).toContainEqual({ type: 'death', tick: 303, unit: 14, executedBy: null });
+    expect(events).toContainEqual({ type: 'heal', tick: 272, source: 11, target: 14, amount: 173, gift: null });
+    expect(events).toContainEqual({ type: 'death', tick: 302, unit: 14, executedBy: null });
   });
 
-  it('shows the poison’s four ticks, after Shelob’s death, and a Wounded heal beside a whole one, against full', () => {
-    const fifty = createCombat({ seed: 21, stage: 2, teams: fightBoards('lair', 'full', 21) });
-    while (fifty.tick < 383) fifty.step();
-    expect(fifty.events).toContainEqual(expect.objectContaining({ type: 'cast', tick: 248, unit: 1, ability: 'Sting of Shelob', releaseTick: 263 }));
-    expect(fifty.events.filter((e) => e.type === 'damage' && e.poison).map((e) => e.tick)).toEqual([293, 323, 353, 383]);
-    expect(fifty.events).toContainEqual({ type: 'death', tick: 296, unit: 1, executedBy: null });
-    expect(fifty.events).toContainEqual({ type: 'heal', tick: 378, source: 10, target: 10, amount: 120, gift: null });
+  it('shows the poison’s four ticks, after Shelob’s death, and a Wounded heal beside a whole one, against stars', () => {
+    const stars = createCombat({ seed: 1630, stage: 2, teams: fightBoards('lair', 'stars', 1630) });
+    while (stars.tick < 211) stars.step();
+    expect(stars.events).toContainEqual(expect.objectContaining({ type: 'cast', tick: 76, unit: 1, ability: 'Sting of Shelob', releaseTick: 91 }));
+    expect(stars.events.filter((e) => e.type === 'damage' && e.poison).map((e) => e.tick)).toEqual([121, 151, 181, 211]);
+    expect(stars.events).toContainEqual({ type: 'death', tick: 94, unit: 1, executedBy: null });
+    expect(stars.events).toContainEqual({ type: 'heal', tick: 194, source: 12, target: 15, amount: 540 / 2, gift: null });
+    expect(stars.events).toContainEqual({ type: 'heal', tick: 194, source: 12, target: 9, amount: 540, gift: null });
   });
 });

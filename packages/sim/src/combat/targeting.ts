@@ -11,6 +11,7 @@ export interface Candidate {
 export interface TargetingRules {
   readonly farthest: boolean;
   readonly prey?: Candidate | null;
+  readonly bound?: boolean;
 }
 
 export function chooseTarget<C extends Candidate>(team: Team, from: Hex, candidates: readonly C[], rules: TargetingRules): C | null {

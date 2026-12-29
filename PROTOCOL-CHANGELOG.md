@@ -31,6 +31,7 @@ A client-only change, such as to a panel, a model or a sound, doesn't change the
 - **Messages** `SeatView` (in `LobbyView`, server to client) carries `account`, whether the seat's name is an account's.
 - **Meaning** For a connection opened with a session cookie, `create` and `join` (client to server) use the account's name in place of theirs, and a `join` to a lobby the account has a seat in gives that seat back, as `rejoin` does, after the start too.
 - **Rules** A Council pays the interest and base income of the round after it as it starts, and that round pays none.
+- **Fights** A unit whose target is out of range goes for the enemy that takes the fewest moves to reach, and Burglars target the farthest enemy only for their leap, so most fights play out differently, and games with them.
 
 ## Version 2 (game 0.2.0)
 

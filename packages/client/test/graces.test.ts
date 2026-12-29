@@ -60,7 +60,7 @@ const grace = (tick: number, source: number, target: number, expiresTick: number
   trait: null,
 });
 
-const gapsFight = () => fight('control', 10);
+const gapsFight = () => fight('control', 2077);
 
 describe('the gem', () => {
   it('hangs at a unit from its Grace’s status event, with a fall of light in Arwen’s colour, and the label’s icon', () => {
@@ -95,107 +95,107 @@ describe('the gem', () => {
 
   it('goes with a unit executed through its Grace, which the execute leaves unspent', () => {
     const { p, fx } = gapsFight();
-    stepTo(p, fx, 159);
-    expect(p.combat.events.filter((e) => e.type === 'death' && e.tick === 159)).toEqual([{ type: 'death', tick: 159, unit: 0, executedBy: 13 }]);
+    stepTo(p, fx, 174);
+    expect(p.combat.events.filter((e) => e.type === 'death' && e.tick === 174)).toEqual([{ type: 'death', tick: 174, unit: 0, executedBy: 13 }]);
     expect(p.combat.events.filter((e) => e.type === 'damage' && e.savedBy !== null)).toEqual([]);
-    expect(fx.slashes).toEqual([expect.objectContaining({ start: 159, unit: 0, executor: 13 })]);
+    expect(fx.slashes).toEqual([expect.objectContaining({ start: 174, unit: 0, executor: 13 })]);
     const gem = fx.graces.gems.find((g) => g.unit === 0)!;
     const shrink = GRACE_LOOKS.gem.grow * T;
-    expect(gem).toMatchObject({ end: 159 + shrink, out: shrink });
+    expect(gem).toMatchObject({ end: 174 + shrink, out: shrink });
     const state: GemState = { grow: 0, glint: 0 };
-    expect(fx.graces.gemInto(state, gem, 159).grow).toBe(1);
-    expect(fx.graces.gemInto(state, gem, 159 + shrink).grow).toBe(0);
+    expect(fx.graces.gemInto(state, gem, 174).grow).toBe(1);
+    expect(fx.graces.gemInto(state, gem, 174 + shrink).grow).toBe(0);
     expect(fx.graces.saves).toEqual([]);
-    stepTo(p, fx, 159 + shrink);
+    stepTo(p, fx, 174 + shrink);
     expect(fx.graces.gems).toEqual([]);
   });
 
   it('is kept through a newer Grace, to the newer one’s expiry, and fades out as an unspent Grace expires', () => {
     const { p, fx } = fight('control', 9);
-    stepTo(p, fx, 380);
-    expect(p.combat.events).toContainEqual(grace(284, 4, 0, 434));
-    expect(p.combat.events).toContainEqual(grace(374, 4, 0, 524));
-    expect(p.combat.events.filter((e) => e.type === 'damage' && e.savedBy !== null && e.tick >= 284)).toEqual([]);
-    const gems = fx.graces.gems.filter((g) => g.unit === 0);
-    expect(gems).toEqual([{ start: 284, end: 524, unit: 0, out: GRACE_LOOKS.gem.fade * T }]);
-    expect(fx.graces.falls.filter((f) => f.unit === 0).map((f) => f.start)).toEqual([374]);
+    stepTo(p, fx, 416);
+    expect(p.combat.events).toContainEqual(grace(290, 4, 2, 440));
+    expect(p.combat.events).toContainEqual(grace(410, 4, 2, 560));
+    expect(p.combat.events.filter((e) => e.type === 'damage' && e.savedBy !== null && e.tick >= 290)).toEqual([]);
+    const gems = fx.graces.gems.filter((g) => g.unit === 2);
+    expect(gems).toEqual([{ start: 290, end: 560, unit: 2, out: GRACE_LOOKS.gem.fade * T }]);
+    expect(fx.graces.falls.filter((f) => f.unit === 2).map((f) => f.start)).toEqual([410]);
     const state: GemState = { grow: 0, glint: 0 };
-    expect(fx.graces.gemInto(state, gems[0]!, 380).grow).toBe(1);
+    expect(fx.graces.gemInto(state, gems[0]!, 416).grow).toBe(1);
     const fade = GRACE_LOOKS.gem.fade * T;
-    expect(fx.graces.gemInto(state, gems[0]!, 524 - fade).grow).toBe(1);
-    expect(fx.graces.gemInto(state, gems[0]!, 524 - fade / 2).grow).toBeCloseTo(0.5, 6);
-    expect(fx.graces.gemInto(state, gems[0]!, 524).grow).toBe(0);
+    expect(fx.graces.gemInto(state, gems[0]!, 560 - fade).grow).toBe(1);
+    expect(fx.graces.gemInto(state, gems[0]!, 560 - fade / 2).grow).toBeCloseTo(0.5, 6);
+    expect(fx.graces.gemInto(state, gems[0]!, 560).grow).toBe(0);
   });
 });
 
 describe('the save', () => {
   it('breaks the gem into a burst of rays with a hit-stop on the unit, and holds the bar at its sliver as the heal fills it', () => {
     const { p, fx } = gapsFight();
-    stepTo(p, fx, 308);
-    const saved = p.combat.events.filter((e) => e.tick === 308 && e.type !== 'attack' && (e.type === 'damage' || e.type === 'heal') && (e.target === 1 || e.source === 4));
+    stepTo(p, fx, 403);
+    const saved = p.combat.events.filter((e) => e.tick === 403 && e.type !== 'attack' && (e.type === 'damage' || e.type === 'heal') && (e.target === 5 || e.source === 4));
     expect(saved).toEqual([
-      { type: 'damage', tick: 308, source: 9, target: 1, amount: 8, absorbed: 0, damageType: 'physical', crit: false, kind: 'attack', savedBy: 4, poison: false },
-      { type: 'heal', tick: 308, source: 4, target: 1, amount: 345, gift: null },
+      { type: 'damage', tick: 403, source: 8, target: 5, amount: 49, absorbed: 0, damageType: 'physical', crit: false, kind: 'attack', savedBy: 4, poison: false },
+      { type: 'heal', tick: 403, source: 4, target: 5, amount: 345, gift: null },
     ]);
-    const gimli = p.combat.state.units[1]!;
-    expect(gimli.health).toBe(346);
-    expect(hasStatus(gimli, 'grace')).toBe(false);
-    expect(fx.graces.gems.filter((g) => g.unit === 1)).toEqual([]);
-    expect(fx.graces.saves).toEqual([expect.objectContaining({ start: 308, unit: 1, source: 4, heal: 345 })]);
+    const gamling = p.combat.state.units[5]!;
+    expect(gamling.health).toBe(346);
+    expect(hasStatus(gamling, 'grace')).toBe(false);
+    expect(fx.graces.gems.filter((g) => g.unit === 5)).toEqual([]);
+    expect(fx.graces.saves).toEqual([expect.objectContaining({ start: 403, unit: 5, source: 4, heal: 345 })]);
     const save = fx.graces.saves[0]!;
-    expect(fx.graces.burstShare(save, 308)).toBe(0);
-    expect(fx.graces.burstShare(save, 308 + (GRACE_LOOKS.save.seconds * T) / 2)).toBeCloseTo(0.5, 9);
-    expect(fx.graces.burstShare(save, 308 + GRACE_LOOKS.save.seconds * T)).toBe(-1);
-    expect(fx.hitStops).toContainEqual({ start: 308, end: 308 + 2 * HIT_STOP_TICKS, units: [1] });
-    expect(fx.shakes.filter((s) => s.start === 308)).toEqual([]);
-    expect(fx.poseTime(1, 309)).toBe(308);
-    expect(fx.drain(1, 308)).toBe(8);
+    expect(fx.graces.burstShare(save, 403)).toBe(0);
+    expect(fx.graces.burstShare(save, 403 + (GRACE_LOOKS.save.seconds * T) / 2)).toBeCloseTo(0.5, 9);
+    expect(fx.graces.burstShare(save, 403 + GRACE_LOOKS.save.seconds * T)).toBe(-1);
+    expect(fx.hitStops).toContainEqual({ start: 403, end: 403 + 2 * HIT_STOP_TICKS, units: [5] });
+    expect(fx.shakes.filter((s) => s.start === 403)).toEqual([]);
+    expect(fx.poseTime(5, 404)).toBe(403);
+    expect(fx.drain(5, 403)).toBe(49);
     const { hold, fill } = GRACE_LOOKS.save;
-    expect(fx.graces.healHeld(1, 308)).toBe(345);
-    expect(fx.graces.healHeld(1, 308 + hold * T)).toBe(345);
-    expect(fx.graces.healHeld(1, 308 + (hold + fill / 2) * T)).toBeCloseTo(172.5, 6);
-    expect(fx.graces.healHeld(1, 308 + (hold + fill) * T)).toBe(0);
-    expect(fx.graces.healHeld(0, 308)).toBe(0);
-    expect(labelMarksInto(noMarks(), fx, 1, 'A').healHeld).toBe(345);
+    expect(fx.graces.healHeld(5, 403)).toBe(345);
+    expect(fx.graces.healHeld(5, 403 + hold * T)).toBe(345);
+    expect(fx.graces.healHeld(5, 403 + (hold + fill / 2) * T)).toBeCloseTo(172.5, 6);
+    expect(fx.graces.healHeld(5, 403 + (hold + fill) * T)).toBe(0);
+    expect(fx.graces.healHeld(0, 403)).toBe(0);
+    expect(labelMarksInto(noMarks(), fx, 5, 'A').healHeld).toBe(345);
   });
 
   it('keeps the gem and the burst under reduced motion, without the hit-stop', () => {
     const { p, fx } = gapsFight();
     fx.still = true;
-    stepTo(p, fx, 308);
+    stepTo(p, fx, 403);
     expect(fx.graces.saves.length).toBe(1);
-    expect(fx.graces.burstShare(fx.graces.saves[0]!, 309)).toBeGreaterThan(0);
-    expect(fx.poseTime(1, 309)).toBe(309);
+    expect(fx.graces.burstShare(fx.graces.saves[0]!, 404)).toBeGreaterThan(0);
+    expect(fx.poseTime(5, 404)).toBe(404);
   });
 
   it('bursts with no heal at Grip, where the Grace’s heal emits no event', () => {
-    const { p, fx } = fight('control', 10, without((e) => e.type === 'heal' && e.tick === 308 && e.source === 4));
-    stepTo(p, fx, 308);
-    expect(p.combat.events.filter((e) => e.type === 'heal' && e.tick === 308 && e.source === 4)).toEqual([]);
-    expect(fx.graces.saves).toEqual([expect.objectContaining({ start: 308, unit: 1, heal: 0 })]);
-    expect(fx.graces.healHeld(1, 308)).toBe(0);
-    expect(fx.graces.burstShare(fx.graces.saves[0]!, 308)).toBe(0);
+    const { p, fx } = fight('control', 2077, without((e) => e.type === 'heal' && e.tick === 403 && e.source === 4));
+    stepTo(p, fx, 403);
+    expect(p.combat.events.filter((e) => e.type === 'heal' && e.tick === 403 && e.source === 4)).toEqual([]);
+    expect(fx.graces.saves).toEqual([expect.objectContaining({ start: 403, unit: 5, heal: 0 })]);
+    expect(fx.graces.healHeld(5, 403)).toBe(0);
+    expect(fx.graces.burstShare(fx.graces.saves[0]!, 403)).toBe(0);
   });
 });
 
 describe('the card’s Grace line', () => {
   it('names the Grace’s giver and the heal it holds while it lasts, and drops it once a save spends it', () => {
     const { p, fx } = gapsFight();
-    stepTo(p, fx, 300);
-    const line = statusLines(p.combat.state.units[1]!, p.combat.events).find((l) => l.icon === 'grace');
+    stepTo(p, fx, 400);
+    const line = statusLines(p.combat.state.units[5]!, p.combat.events).find((l) => l.icon === 'grace');
     expect(line).toEqual({ icon: 'grace', text: 'Grace from Arwen: survives fatal damage at 1 Health, then heals 345' });
-    stepTo(p, fx, 308);
-    expect(statusLines(p.combat.state.units[1]!, p.combat.events).filter((l) => l.icon === 'grace')).toEqual([]);
+    stepTo(p, fx, 403);
+    expect(statusLines(p.combat.state.units[5]!, p.combat.events).filter((l) => l.icon === 'grace')).toEqual([]);
   });
 });
 
 describe('the gaps preset', () => {
   it('shows Glóin’s Cleaving blow, Bandobras’s knockback and Alatar’s Blue fire bouncing', () => {
-    const ten = createCombat({ seed: 10, stage: 2, teams: fightBoards('gaps', 'control', 10) });
-    while (ten.tick < 260) ten.step();
-    const blue = ten.events.find((e) => e.type === 'cast' && e.unit === 6);
+    const bounce = createCombat({ seed: 2077, stage: 2, teams: fightBoards('gaps', 'control', 2077) });
+    while (bounce.tick < 260) bounce.step();
+    const blue = bounce.events.find((e) => e.type === 'cast' && e.unit === 6);
     expect(blue?.type === 'cast' && blue.ability === 'Blue fire' && blue.aims[0]!.units.length).toBe(4);
-    expect(ten.events.find((e) => e.type === 'displace' && e.source === 2)).toMatchObject({ tick: 252, unit: 8, kind: 'knockback' });
+    expect(bounce.events.find((e) => e.type === 'displace' && e.source === 2)).toMatchObject({ tick: 230, unit: 8, kind: 'knockback' });
     const two = createCombat({ seed: 2, stage: 2, teams: fightBoards('gaps', 'control', 2) });
     while (two.tick < 205) two.step();
     expect(two.events.find((e) => e.type === 'cast' && e.unit === 0)).toMatchObject({ tick: 190, ability: 'Cleaving blow' });

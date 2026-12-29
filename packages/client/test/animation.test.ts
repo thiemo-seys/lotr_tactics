@@ -142,16 +142,16 @@ function sauronSweeps(): Playback {
 }
 
 function stunnedAfterAttack(): Playback {
-  return finished(withEvents(combat(PRESETS.items, PRESETS.items), [stunEvent(1, 399, 429, 11)]));
+  return finished(withEvents(combat(PRESETS.items, PRESETS.items), [stunEvent(1, 289, 319, 11)]));
 }
 
 function expectStunnedAfterAttack(p: Playback): void {
   expect(p.combat.state.units[1]).toMatchObject({ unitId: 'dain', team: 'A' });
   expect(p.combat.state.units[11]).toMatchObject({ unitId: 'beregond', team: 'B' });
-  expect(within(ticksOf(p, 'attack', 1), 380, 470)).toEqual([393, 463]);
-  expect(within(ticksOf(p, 'cast', 1), 380, 470)).toEqual([]);
-  expect(startingWithin(stepsOf(p, 1), 380, 470)).toEqual([]);
-  expect(startingWithin(stunsOf(p, 1), 380, 470)).toEqual([[399, 429]]);
+  expect(within(ticksOf(p, 'attack', 1), 270, 360)).toEqual([283, 353]);
+  expect(within(ticksOf(p, 'cast', 1), 270, 360)).toEqual([]);
+  expect(startingWithin(stepsOf(p, 1), 270, 360)).toEqual([]);
+  expect(startingWithin(stunsOf(p, 1), 270, 360)).toEqual([[289, 319]]);
 }
 
 function presets(a: keyof typeof PRESETS, b: keyof typeof PRESETS, seed = 1): Playback {
@@ -290,7 +290,7 @@ describe('a dash', () => {
   });
 
   it('plays the cast through the wind-up, then cuts to move from when it sets off, and idles after it arrives', () => {
-    const p = finished(combat([placed('grishnakh', 3, 3)], [placed('dain', 3, 3), placed('legolas', 5, 0)]));
+    const p = finished(combat([placed('grishnakh', 3, 3)], [placed('dain', 3, 3), placed('legolas', 5, 0)], 6));
     expect(unitsOf(p)).toEqual(['grishnakh', 'dain', 'legolas']);
     expect(within(ticksOf(p, 'attack', 0), 70, 140)).toEqual([77, 137]);
     expect(p.combat.events.find((e) => e.type === 'cast' && e.unit === 0)).toMatchObject({ tick: 108, releaseTick: 119, readyTick: 137 });
@@ -420,20 +420,20 @@ describe('an action', () => {
   });
 
   it('fades back in when it comes back after a step hid it', () => {
-    const p = presets('control', 'control', 5);
-    expect(p.combat.state.units[9]).toMatchObject({ unitId: 'theoden', team: 'B' });
-    expect(within(ticksOf(p, 'attack', 9), 204, 264)).toEqual([216, 259]);
-    expect(within(ticksOf(p, 'cast', 9), 204, 264)).toEqual([]);
-    expect(startingWithin(stepsOf(p, 9), 204, 264)).toEqual([[219, 234]]);
-    expect(startingWithin(stunsOf(p, 9), 204, 264)).toEqual([]);
-    expectPlaying(pose(p, 9, 217), 'attack', 1 / 30);
-    expectFading(pose(p, 9, 220), 'move', 0.04, 'attack', 4 / 30, 1 / 3);
-    expectPlaying(pose(p, 9, 224), 'move', 0.2);
-    expectFading(pose(p, 9, 235), 'attack', 19 / 30, 'move', 0.04, 1 / 3);
-    expectFading(pose(p, 9, 235.5), 'attack', 19.5 / 30, 'move', 0.06, 0.5);
-    expectPlaying(pose(p, 9, 237), 'attack', 21 / 30);
-    expectFading(pose(p, 9, 244), 'idle', 244 / 30 + 9 * 0.37 - 4 * 2.4, 'attack', 0.9, 1 / 3);
-    expectPlaying(pose(p, 9, 259), 'attack', 0);
+    const p = presets('tanks', 'items', 2);
+    expect(p.combat.state.units[6]).toMatchObject({ unitId: 'aragorn', team: 'B' });
+    expect(within(ticksOf(p, 'attack', 6), 80, 135)).toEqual([92, 130]);
+    expect(within(ticksOf(p, 'cast', 6), 80, 135)).toEqual([]);
+    expect(startingWithin(stepsOf(p, 6), 80, 135)).toEqual([[95, 110]]);
+    expect(startingWithin(stunsOf(p, 6), 80, 135)).toEqual([]);
+    expectPlaying(pose(p, 6, 93), 'attack', 1 / 30);
+    expectFading(pose(p, 6, 96), 'move', 0.04, 'attack', 4 / 30, 1 / 3);
+    expectPlaying(pose(p, 6, 100), 'move', 0.2);
+    expectFading(pose(p, 6, 111), 'attack', 19 / 30, 'move', 0.04, 1 / 3);
+    expectFading(pose(p, 6, 111.5), 'attack', 19.5 / 30, 'move', 0.06, 0.5);
+    expectPlaying(pose(p, 6, 113), 'attack', 21 / 30);
+    expectFading(pose(p, 6, 120), 'idle', 120 / 30 + 6 * 0.37 - 2 * 2.4, 'attack', 0.9, 1 / 3);
+    expectPlaying(pose(p, 6, 130), 'attack', 0);
   });
 
   it('fades back in when it comes back after a stun hid it', () => {
@@ -441,15 +441,15 @@ describe('an action', () => {
     const p = stunnedAfterAttack();
     const at = (time: number) => fightPose(p, 1, lengths, { time });
     expectStunnedAfterAttack(p);
-    expectPlaying(at(393.5), 'attack', 0.5 / 30);
-    expectFading(at(400), 'stun', 1 / 30, 'attack', 7 / 30, 1 / 3);
-    expectPlaying(at(412), 'stun', 13 / 30);
-    expectFading(at(429), 'attack', 36 / 30, 'stun', 30 / 30 - 0.8, 0);
-    expectFading(at(430), 'attack', 37 / 30, 'stun', 31 / 30 - 0.8, 1 / 3);
-    expectFading(at(430.5), 'attack', 37.5 / 30, 'stun', 31.5 / 30 - 0.8, 0.5);
-    expectPlaying(at(432), 'attack', 39 / 30);
-    expectFading(at(439), 'idle', 439 / 30 + 0.37 - 6 * 2.4, 'attack', 1.5, 1 / 3);
-    expectPlaying(at(463), 'attack', 0);
+    expectPlaying(at(283.5), 'attack', 0.5 / 30);
+    expectFading(at(290), 'stun', 1 / 30, 'attack', 7 / 30, 1 / 3);
+    expectPlaying(at(302), 'stun', 13 / 30);
+    expectFading(at(319), 'attack', 36 / 30, 'stun', 30 / 30 - 0.8, 0);
+    expectFading(at(320), 'attack', 37 / 30, 'stun', 31 / 30 - 0.8, 1 / 3);
+    expectFading(at(320.5), 'attack', 37.5 / 30, 'stun', 31.5 / 30 - 0.8, 0.5);
+    expectPlaying(at(322), 'attack', 39 / 30);
+    expectFading(at(329), 'idle', 329 / 30 + 0.37 - 4 * 2.4, 'attack', 1.5, 1 / 3);
+    expectPlaying(at(353), 'attack', 0);
   });
 });
 
@@ -559,33 +559,33 @@ describe('a stun', () => {
   });
 
   it('carries on without restarting when another starts on the tick it ends', () => {
-    const fight = withEvents(combat(PRESETS.items, PRESETS.items, 8), [stunEvent(1, 525, 537, 13)]);
+    const fight = withEvents(combat(PRESETS.full, PRESETS.items), [stunEvent(10, 196, 208, 4)]);
     const p = finished(fight);
-    expect(p.combat.state.units[1]).toMatchObject({ unitId: 'dain', team: 'A' });
-    expect(startingWithin(stunsOf(p, 1), 499, 629)).toEqual([
-      [525, 537],
-      [537, 597],
+    expect(p.combat.state.units[10]).toMatchObject({ unitId: 'dain', team: 'B' });
+    expect(startingWithin(stunsOf(p, 10), 160, 300)).toEqual([
+      [196, 208],
+      [208, 268],
     ]);
-    expect(within(ticksOf(p, 'attack', 1), 499, 609)).toEqual([515]);
-    expect(within(ticksOf(p, 'cast', 1), 499, 609)).toEqual([597]);
-    expect(startingWithin(stepsOf(p, 1), 499, 609)).toEqual([]);
-    expectPlaying(pose(p, 1, 535), 'stun', 10 / 30);
-    expectPlaying(pose(p, 1, 536.5), 'stun', 11.5 / 30);
-    expectPlaying(pose(p, 1, 537.5), 'stun', 12.5 / 30);
-    expectPlaying(pose(p, 1, 596.5), 'stun', 71.5 / 30 - 2 * 0.8);
-    expectPlaying(pose(p, 1, 597), 'cast', 0);
+    expect(within(ticksOf(p, 'attack', 10), 160, 280)).toEqual([169]);
+    expect(within(ticksOf(p, 'cast', 10), 160, 280)).toEqual([268]);
+    expect(startingWithin(stepsOf(p, 10), 160, 280)).toEqual([]);
+    expectPlaying(pose(p, 10, 206), 'stun', 10 / 30);
+    expectPlaying(pose(p, 10, 207.5), 'stun', 11.5 / 30);
+    expectPlaying(pose(p, 10, 208.5), 'stun', 12.5 / 30);
+    expectPlaying(pose(p, 10, 267.5), 'stun', 71.5 / 30 - 2 * 0.8);
+    expectPlaying(pose(p, 10, 268), 'cast', 0);
   });
 
   it('plays over a step that is still sliding to its hex', () => {
-    const p = presets('items', 'ring', 65);
-    expect(p.combat.state.units[0]).toMatchObject({ unitId: 'gimli', team: 'A' });
-    expect(p.combat.state.units[13]).toMatchObject({ unitId: 'gandalf', team: 'B' });
-    expect(within(ticksOf(p, 'attack', 0), 140, 290)).toEqual([144]);
-    expect(within(ticksOf(p, 'cast', 0), 150, 290)).toEqual([]);
-    expect(startingWithin(stepsOf(p, 0), 230, 280)).toEqual([[240, 255]]);
-    expect(startingWithin(stunsOf(p, 0), 230, 280)).toEqual([[250, 310]]);
-    expectFading(pose(p, 0, 251.5), 'stun', 0.05, 'move', 0.46, 0.5);
-    expectPlaying(pose(p, 0, 253), 'stun', 3 / 30);
+    const p = presets('ring', 'full');
+    expect(p.combat.state.units[7]).toMatchObject({ unitId: 'beregond', team: 'B' });
+    expect(p.combat.state.units[4]).toMatchObject({ unitId: 'gandalf', team: 'A' });
+    expect(within(ticksOf(p, 'attack', 7), 140, 240)).toEqual([151]);
+    expect(within(ticksOf(p, 'cast', 7), 140, 240)).toEqual([]);
+    expect(startingWithin(stepsOf(p, 7), 189, 239)).toEqual([[198, 213]]);
+    expect(startingWithin(stunsOf(p, 7), 189, 239)).toEqual([[208, 268]]);
+    expectFading(pose(p, 7, 209.5), 'stun', 0.05, 'move', 0.46, 0.5);
+    expectPlaying(pose(p, 7, 211), 'stun', 3 / 30);
   });
 });
 
@@ -661,48 +661,48 @@ describe('an attack or cast on the tick a stun starts', () => {
 });
 
 describe('a cast a stun interrupts', () => {
-  const eomerFight = () => combat(PRESETS.traits, PRESETS.stars, 21);
+  const eomerFight = () => combat(PRESETS.rings, PRESETS.stars, 2);
 
   function expectEomerInterrupted(p: Playback): void {
-    expect(p.combat.state.units[10]).toMatchObject({ unitId: 'eomer', star: 2, team: 'B' });
-    expect(p.combat.events.find((e) => e.type === 'cast' && e.unit === 10 && e.tick === 217)).toMatchObject({ ability: 'Spear thrust', releaseTick: 229 });
-    expect(p.combat.events.filter((e) => e.type === 'interrupt')).toContainEqual({ type: 'interrupt', tick: 221, unit: 10, source: 6, castTick: 217 });
-    expect(startingWithin(stunsOf(p, 10), 163, 303)).toEqual([[221, 281]]);
-    expect(within(ticksOf(p, 'attack', 10), 217, 281)).toEqual([]);
-    expect(startingWithin(stepsOf(p, 10), 215, 313)).toEqual([]);
-    expect(endOf(p)).toEqual({ tick: 285, outcome: 'B' });
+    expect(p.combat.state.units[8]).toMatchObject({ unitId: 'eomer', star: 2, team: 'B' });
+    expect(p.combat.events.find((e) => e.type === 'cast' && e.unit === 8 && e.tick === 137)).toMatchObject({ ability: 'Spear thrust', releaseTick: 149 });
+    expect(p.combat.events.filter((e) => e.type === 'interrupt')).toContainEqual({ type: 'interrupt', tick: 147, unit: 8, source: 5, castTick: 137 });
+    expect(startingWithin(stunsOf(p, 8), 131, 219)).toEqual([[147, 207]]);
+    expect(within(ticksOf(p, 'attack', 8), 137, 207)).toEqual([]);
+    expect(startingWithin(stepsOf(p, 8), 131, 219)).toEqual([]);
+    expect(endOf(p)).toEqual({ tick: 333, outcome: 'B' });
   }
 
   it('plays stun from the interrupt’s tick, fading in over the cast', () => {
     const p = finished(eomerFight());
     expectEomerInterrupted(p);
-    expect(within(ticksOf(p, 'cast', 10), 163, 293)).toEqual([217, 281]);
-    expectPlaying(pose(p, 10, 217), 'cast', 0);
-    expectPlaying(pose(p, 10, 220.5), 'cast', 3.5 / 30);
-    expectFading(pose(p, 10, 221), 'stun', 0, 'cast', 4 / 30, 0);
-    expectFading(pose(p, 10, 222.5), 'stun', 1.5 / 30, 'cast', 5.5 / 30, 0.5);
-    expectPlaying(pose(p, 10, 224), 'stun', 3 / 30);
-    expectPlaying(pose(p, 10, 254), 'stun', 33 / 30 - 0.8);
-    expectPlaying(pose(p, 10, 281), 'cast', 0);
+    expect(within(ticksOf(p, 'cast', 8), 131, 219)).toEqual([137, 207]);
+    expectPlaying(pose(p, 8, 137), 'cast', 0);
+    expectPlaying(pose(p, 8, 146.5), 'cast', 9.5 / 30);
+    expectFading(pose(p, 8, 147), 'stun', 0, 'cast', 10 / 30, 0);
+    expectFading(pose(p, 8, 148.5), 'stun', 1.5 / 30, 'cast', 11.5 / 30, 0.5);
+    expectPlaying(pose(p, 8, 150), 'stun', 3 / 30);
+    expectPlaying(pose(p, 8, 180), 'stun', 33 / 30 - 0.8);
+    expectPlaying(pose(p, 8, 207), 'cast', 0);
   });
 
   it('doesn’t bring the interrupted cast back once the stun has ended', () => {
     const long: ClipLengths = { ...LENGTHS, cast: 5 };
-    const recast = (e: CombatEvent) => e.type === 'cast' && e.unit === 10 && e.tick === 281;
+    const recast = (e: CombatEvent) => e.type === 'cast' && e.unit === 8 && e.tick === 207;
     const p = finished(without(eomerFight(), recast));
     expectEomerInterrupted(p);
-    expect(within(ticksOf(p, 'cast', 10), 163, 293)).toEqual([217]);
-    expect(within(ticksOf(p, 'attack', 10), 281, 285)).toEqual([]);
-    expect(fightPose(p, 10, long, { time: 254 })).toMatchObject({ clip: 'stun', from: null });
-    const idle = (t: number) => (t / 30 + 0.37 * 10) % 2.4;
-    const fading = fightPose(p, 10, long, { time: 281.5 });
+    expect(within(ticksOf(p, 'cast', 8), 131, 219)).toEqual([137]);
+    expect(within(ticksOf(p, 'attack', 8), 207, 219)).toEqual([]);
+    expect(fightPose(p, 8, long, { time: 180 })).toMatchObject({ clip: 'stun', from: null });
+    const idle = (t: number) => (t / 30 + 0.37 * 8) % 2.4;
+    const fading = fightPose(p, 8, long, { time: 207.5 });
     expect(fading).toMatchObject({ clip: 'idle', from: { clip: 'stun' } });
-    expect(fading.time).toBeCloseTo(idle(281.5), 9);
+    expect(fading.time).toBeCloseTo(idle(207.5), 9);
     expect(fading.from?.time).toBeCloseTo(60.5 / 30 - 2 * 0.8, 9);
     expect(fading.weight).toBeCloseTo(0.5 / 3, 9);
-    expect(fightPose(p, 10, long, { time: 284 })).toMatchObject({ clip: 'idle', from: null });
+    expect(fightPose(p, 8, long, { time: 210 })).toMatchObject({ clip: 'idle', from: null });
     const uninterrupted = finished(without(eomerFight(), (e) => recast(e) || e.type === 'interrupt'));
-    expect(fightPose(uninterrupted, 10, long, { time: 284 })).toMatchObject({ clip: 'cast', time: 67 / 30 });
+    expect(fightPose(uninterrupted, 8, long, { time: 210 })).toMatchObject({ clip: 'cast', time: 73 / 30 });
   });
 });
 
@@ -732,12 +732,12 @@ describe('death', () => {
   });
 
   it('comes before a stun', () => {
-    const p = presets('full', 'full', 4);
-    expect(p.combat.state.units[11]).toMatchObject({ unitId: 'beregond', team: 'B' });
-    expect(stunsOf(p, 11).at(-1)).toEqual([208, 268]);
-    expect(ticksOf(p, 'death', 11)).toEqual([244]);
-    expectFading(pose(p, 11, 244.5), 'death', 0.5 / 30, 'stun', 36.5 / 30 - 0.8, 1 / 6);
-    expectPlaying(pose(p, 11, 262), 'death', 0.4);
+    const p = presets('full', 'full', 2);
+    expect(p.combat.state.units[2]).toMatchObject({ unitId: 'beregond', team: 'A' });
+    expect(stunsOf(p, 2).at(-1)).toEqual([208, 268]);
+    expect(ticksOf(p, 'death', 2)).toEqual([248]);
+    expectFading(pose(p, 2, 248.5), 'death', 0.5 / 30, 'stun', 40.5 / 30 - 0.8, 1 / 6);
+    expectPlaying(pose(p, 2, 266), 'death', 0.4);
   });
 });
 
@@ -822,20 +822,17 @@ describe('victory', () => {
   });
 
   it('comes before a stun', () => {
-    const p = presets('full', 'items', 65);
-    expect(p.combat.state.units[12]).toMatchObject({ unitId: 'aragorn', team: 'B' });
-    expect(startingWithin(stunsOf(p, 12), 374, 520)).toEqual([[454, 514]]);
-    expect(within([...ticksOf(p, 'attack', 12), ...ticksOf(p, 'cast', 12)], 330, 520)).toEqual([345]);
-    expect(startingWithin(stepsOf(p, 12), 411, 520)).toEqual([
-      [425, 440],
-      [440, 455],
-    ]);
-    expect(dashesOf(p, 12).filter((d) => d.tick >= 374)).toEqual([]);
-    expect(endOf(p)).toEqual({ tick: 483, outcome: 'B' });
-    expectPlaying(pose(p, 12, 466), 'stun', 12 / 30);
-    expectFading(pose(p, 12, 484), 'victory', 1 / 30, 'stun', 30 / 30 - 0.8, 1 / 3);
-    expectPlaying(pose(p, 12, 494), 'victory', 11 / 30);
-    expectPlaying(pose(p, 12, 502), 'victory', 0.5);
+    const p = presets('ring', 'rohirrim', 19);
+    expect(p.combat.state.units[9]).toMatchObject({ unitId: 'aragorn', team: 'B' });
+    expect(startingWithin(stunsOf(p, 9), 361, 463)).toEqual([[403, 463]]);
+    expect(within([...ticksOf(p, 'attack', 9), ...ticksOf(p, 'cast', 9)], 361, 463)).toEqual([375]);
+    expect(startingWithin(stepsOf(p, 9), 361, 463)).toEqual([]);
+    expect(dashesOf(p, 9).filter((d) => d.tick >= 361)).toEqual([]);
+    expect(endOf(p)).toEqual({ tick: 425, outcome: 'B' });
+    expectPlaying(pose(p, 9, 415), 'stun', 12 / 30);
+    expectFading(pose(p, 9, 426), 'victory', 1 / 30, 'stun', 23 / 30, 1 / 3);
+    expectPlaying(pose(p, 9, 436), 'victory', 11 / 30);
+    expectPlaying(pose(p, 9, 444), 'victory', 0.5);
   });
 
   it('isn’t played by anyone after a draw', () => {
@@ -895,8 +892,8 @@ describe('reduced motion', () => {
     expectPlaying(pose(q, 1, 251, true), 'cast', 1 / 30);
     const r = stunnedAfterAttack();
     expectStunnedAfterAttack(r);
-    expectFading(pose(r, 1, 430, true), 'idle', 0, 'stun', 0, 1 / 3);
-    expectFading(pose(r, 1, 430), 'idle', 430 / 30 + 0.37 - 6 * 2.4, 'stun', 31 / 30 - 0.8, 1 / 3);
+    expectFading(pose(r, 1, 320, true), 'idle', 0, 'stun', 0, 1 / 3);
+    expectFading(pose(r, 1, 320), 'idle', 320 / 30 + 0.37 - 4 * 2.4, 'stun', 31 / 30 - 0.8, 1 / 3);
   });
 });
 
@@ -1125,28 +1122,28 @@ describe('facing', () => {
   });
 
   it('turns the same way around a step that a stun cuts into', () => {
-    const fight = () => combat(PRESETS.full, PRESETS.stars);
+    const fight = () => combat(PRESETS.ring, PRESETS.full);
     const p = finished(fight());
-    expect(p.combat.state.units[14]).toMatchObject({ unitId: 'aragorn', team: 'B' });
-    expect(p.combat.state.units[0]).toMatchObject({ unitId: 'gimli', team: 'A' });
-    expect(motionsOf(p, 'move', 14).filter((m) => m.tick > 170 && m.tick < 268)).toEqual([{ tick: 200, from: { q: -1, r: 4 }, to: { q: 0, r: 3 } }]);
-    expect(startingWithin(stepsOf(p, 14), 170, 267)).toEqual([[200, 215]]);
-    expect(within(ticksOf(p, 'attack', 14), 170, 267)).toEqual([]);
-    expect(within(ticksOf(p, 'cast', 14), 170, 267)).toEqual([]);
-    expect(p.combat.events.filter((e) => e.type === 'displace' && e.unit === 14 && e.tick > 170 && e.tick < 268)).toEqual([]);
-    expect(motionsOf(p, 'move', 0).filter((m) => m.tick < 268)).toEqual([]);
-    expect(motionsOf(p, 'dash', 0).filter((m) => m.tick < 268)).toEqual([]);
-    expect(spawnHexOf(p, 0)).toEqual({ q: 1, r: 3 });
-    expect(startingWithin(stunsOf(p, 14), 170, 267)).toEqual([[208, 268]]);
-    expectAngle(facingAt(fight, 14, 200, 0), PI / 3);
-    const q = playbackAt(fight, 201.5);
-    expectTurningIn(fightFacing(q, 14, 0), 0.5, facing(q.position(14, 200), q.position(0, 200))!, facing(q.position(14), q.position(0))!, PI / 6);
-    expectAngle(facingAt(fight, 14, 203, 0), PI / 6);
-    expectAngle(facingAt(fight, 14, 214.5, 0), PI / 6);
-    expectAngle(facingAt(fight, 14, 215, 0), PI / 6);
-    expectAngle(facingAt(fight, 14, 216.5, 0), PI / 3);
-    expectAngle(facingAt(fight, 14, 218, 0), PI / 2);
-    expectAngle(facingAt(fight, 14, 267, 0), PI / 2);
+    expect(p.combat.state.units[7]).toMatchObject({ unitId: 'beregond', team: 'B' });
+    expect(p.combat.state.units[1]).toMatchObject({ unitId: 'aragorn', team: 'A' });
+    expect(motionsOf(p, 'move', 7).filter((m) => m.tick > 170 && m.tick < 268)).toEqual([{ tick: 198, from: { q: 0, r: 4 }, to: { q: 1, r: 3 } }]);
+    expect(startingWithin(stepsOf(p, 7), 170, 267)).toEqual([[198, 213]]);
+    expect(within(ticksOf(p, 'attack', 7), 170, 267)).toEqual([]);
+    expect(within(ticksOf(p, 'cast', 7), 170, 267)).toEqual([]);
+    expect(p.combat.events.filter((e) => e.type === 'displace' && e.unit === 7 && e.tick > 170 && e.tick < 268)).toEqual([]);
+    expect(motionsOf(p, 'move', 1).filter((m) => m.tick < 268)).toEqual([]);
+    expect(motionsOf(p, 'dash', 1).filter((m) => m.tick < 268)).toEqual([]);
+    expect(spawnHexOf(p, 1)).toEqual({ q: 2, r: 3 });
+    expect(startingWithin(stunsOf(p, 7), 170, 267)).toEqual([[208, 268]]);
+    expectAngle(facingAt(fight, 7, 198, 1), PI / 3);
+    const q = playbackAt(fight, 199.5);
+    expectTurningIn(fightFacing(q, 7, 1), 0.5, facing(q.position(7, 198), q.position(1, 198))!, facing(q.position(7), q.position(1))!, PI / 6);
+    expectAngle(facingAt(fight, 7, 201, 1), PI / 6);
+    expectAngle(facingAt(fight, 7, 212.5, 1), PI / 6);
+    expectAngle(facingAt(fight, 7, 213, 1), PI / 6);
+    expectAngle(facingAt(fight, 7, 214.5, 1), PI / 3);
+    expectAngle(facingAt(fight, 7, 216, 1), PI / 2);
+    expectAngle(facingAt(fight, 7, 267, 1), PI / 2);
   });
 
   it('is the way a dash goes from 3 ticks after it sets off until it arrives, and turns back to its target over the 3 ticks after', () => {
@@ -1182,22 +1179,22 @@ describe('facing', () => {
     expect(p.combat.state.units[2]).toMatchObject({ unitId: 'faramir', team: 'A' });
     expect(p.combat.events.find((e) => e.type === 'cast' && e.unit === 8)).toMatchObject({ tick: 105, releaseTick: 116 });
     expect(motionsOf(p, 'dash', 8).map((m) => m.tick)).toEqual([0, 105]);
-    expect(motionsOf(p, 'dash', 8)[1]).toEqual({ tick: 105, from: { q: 1, r: 2 }, to: { q: 4, r: 1 } });
-    expect(dashesOf(p, 8)[1]).toEqual({ tick: 105, departTick: 116, arriveTick: 131 });
+    expect(motionsOf(p, 'dash', 8)[1]).toEqual({ tick: 105, from: { q: 1, r: 2 }, to: { q: 5, r: 0 } });
+    expect(dashesOf(p, 8)[1]).toEqual({ tick: 105, departTick: 116, arriveTick: 136 });
     expect(dashesOf(p, 8)[0]!.arriveTick).toBeLessThan(100);
-    expect(motionsOf(p, 'move', 8).filter((m) => m.tick > 90 && m.tick < 131)).toEqual([]);
+    expect(motionsOf(p, 'move', 8).filter((m) => m.tick > 90 && m.tick < 136)).toEqual([]);
     expect(spawnHexOf(p, 2)).toEqual({ q: 5, r: 1 });
     expect(motionsOf(p, 'move', 2)).toEqual([]);
-    expect(ticksOf(p, 'death', 8)).toEqual([137]);
+    expect(ticksOf(p, 'death', 8)).toEqual([139]);
     const aimed = Math.atan2(3.5 * Math.sqrt(3), 1.5);
-    const dash = Math.atan2(2.5 * Math.sqrt(3), 1.5);
+    const dash = Math.atan2(3 * Math.sqrt(3), 3);
     const turning = dash - aimed;
     expect(turning).toBeLessThan(0);
     for (const t of [105, 108, 113, 115.5, 116]) expectAngle(facingAt(fight, 8, t, 2), aimed);
     expectAngle(facingAt(fight, 8, 117, 2), aimed + turning / 3);
     expectAngle(facingAt(fight, 8, 117.5, 2), aimed + turning / 2);
     expectAngle(facingAt(fight, 8, 125, 2), dash);
-    expect(fightFacing(playbackAt(fight, 137), 8, 0)).toBeNull();
+    expect(fightFacing(playbackAt(fight, 139), 8, 0)).toBeNull();
   });
 
   it('is towards its target otherwise, from its position to the target’s, without the lunge', () => {

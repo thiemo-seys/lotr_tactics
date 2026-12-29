@@ -55,12 +55,12 @@ describe("Alatar's Blue fire", () => {
       for (const s of fx.bolts.strikes) struck.add(`${s.unit} ${s.start}`);
     }
     expect(hits.map((h) => [h.target, h.tick])).toEqual([
-      [5, 213],
-      [4, 218],
-      [3, 220],
+      [1, 218],
+      [0, 220],
+      [3, 223],
     ]);
     expect(struck).toEqual(new Set(hits.map((h) => `${h.target} ${h.tick}`)));
     const strike = fx.bolts.strikes.find((s) => s.unit === 3)!;
-    expect(strike).toMatchObject({ start: 220, end: 220 + BOLT_LOOKS.strike.scorchSeconds * T, colour: ABILITY_LOOKS.alatar!.colour });
+    expect(strike).toMatchObject({ start: 223, end: 223 + BOLT_LOOKS.strike.scorchSeconds * T, colour: ABILITY_LOOKS.alatar!.colour });
   });
 });

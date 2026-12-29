@@ -115,7 +115,7 @@ describe('execute (sim-spec 10.3)', () => {
   });
 
   it('isn’t shrugged off: a Hobbit with a shrug left is executed, spending none', () => {
-    const { grishnakh, target, events } = sneak(b('merry', 3, 4), 293, { B: [b('pippin', 3, 7)] });
+    const { grishnakh, target, events } = sneak(b('merry', 3, 4), 284, { B: [b('pippin', 3, 7)] });
     expect(deathsOf(events)).toEqual([{ type: 'death', tick: 12, unit: target.id, executedBy: grishnakh.id }]);
     expect(shrugEventsOf(events)).toEqual([]);
     expect(target.shrugs).toBe(1);

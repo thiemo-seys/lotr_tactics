@@ -11,8 +11,9 @@ import {
   overtimeCrowdControlCutPct,
   overtimeHealShieldCutPct,
 } from '../src/combat/time.js';
+import { MOVE_TICKS } from '../src/combat/movement.js';
 import { UNITS, type UnitId } from '../src/data/units.js';
-import { boardIndex, distance, fromOffset } from '../src/hex.js';
+import { boardIndex, distance, fromOffset, neighbours } from '../src/hex.js';
 import { createRng } from '../src/rng.js';
 import type { Star } from '../src/types.js';
 import { BOARDS, input, mirrorMatch, placed, stepTo } from './helpers.js';
@@ -309,7 +310,44 @@ describe('targeting and movement', () => {
     expect(targetOf(withoutTrait)).toBe('sam');
   });
 
-  it('makes Burglars target the farthest enemy only while their team has the Burglar trait', () => {
+  it('makes a unit let go of a target out of range for an enemy that steps into its range (sim-spec 8)', () => {
+    const fight = new Fight(input([placed('beregond', 3, 3)], [placed('gimli', 3, 1), placed('hama', 0, 0)]));
+    const [beregond, gimli, hama] = ['beregond', 'gimli', 'hama'].map((id) => fight.state.units.find((u) => u.unitId === id)!) as [UnitState, UnitState, UnitState];
+    for (const enemy of [gimli, hama]) fight.applyStatus(enemy.id, enemy.id, { kind: 'stun', seconds: 10 });
+    fight.step();
+    expect(beregond.target).toBe(gimli.id);
+    const beside = neighbours('A', beregond.hex).find((hex) => distance(hex, gimli.hex) > 1)!;
+    Object.assign(hama, { hex: beside });
+    while (fight.tick < 1 + MOVE_TICKS) fight.step();
+    expect(distance(beregond.hex, gimli.hex)).toBeGreaterThan(1);
+    expect(beregond.target).toBe(hama.id);
+  });
+
+  it('keeps a target in range when another enemy comes nearer (sim-spec 8)', () => {
+    const fight = new Fight(input([placed('legolas', 3, 1)], [placed('gimli', 3, 3), placed('hama', 0, 0)]));
+    const [legolas, gimli, hama] = ['legolas', 'gimli', 'hama'].map((id) => fight.state.units.find((u) => u.unitId === id)!) as [UnitState, UnitState, UnitState];
+    for (const enemy of [gimli, hama]) fight.applyStatus(enemy.id, enemy.id, { kind: 'stun', seconds: 10 });
+    fight.step();
+    expect(legolas.target).toBe(gimli.id);
+    Object.assign(hama, { hex: neighbours('A', legolas.hex)[0]! });
+    while (fight.tick < 60) fight.step();
+    expect(legolas.target).toBe(gimli.id);
+  });
+
+  it('makes a Burglar go for the nearest enemy, not the farthest, once its leap’s target dies (sim-spec 8)', () => {
+    const fight = new Fight(input([placed('merry', 3, 3), placed('grishnakh', 0, 0)], [placed('hama', 0, 0), placed('gimli', 1, 0), placed('beregond', 6, 3)]));
+    const unit = (id: string) => fight.state.units.find((u) => u.unitId === id)!;
+    const [merry, hama, gimli, beregond] = [unit('merry'), unit('hama'), unit('gimli'), unit('beregond')];
+    for (const u of fight.state.units) if (u !== merry) fight.applyStatus(u.id, u.id, { kind: 'stun', seconds: 10 });
+    expect(merry.target).toBe(hama.id);
+    expect(distance(merry.hex, gimli.hex)).toBeLessThan(distance(merry.hex, beregond.hex));
+    Object.assign(hama, { health: 1 });
+    while (hama.alive) fight.step();
+    while (merry.target === hama.id) fight.step();
+    expect(merry.target).toBe(gimli.id);
+  });
+
+  it('makes Burglars leap to the farthest enemy only while their team has the Burglar trait', () => {
     const enemies = [placed('beregond', 3, 3), placed('hama', 0, 0)];
     const withTrait = createCombat(input([placed('merry', 3, 3), placed('grishnakh', 0, 0)], enemies));
     const withoutTrait = createCombat(input([placed('merry', 3, 3), placed('sam', 0, 0)], enemies));

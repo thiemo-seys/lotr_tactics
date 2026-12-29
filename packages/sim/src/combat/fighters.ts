@@ -29,7 +29,6 @@ export type Unit = { -readonly [K in Exclude<keyof UnitState, 'statuses'>]: Unit
   busyUntil: number;
   readonly melee: boolean;
   flankCharged: boolean;
-  targetsFarthest: boolean;
   nextAttackTick: number;
   readonly ability: AbilityDef | null;
   readonly cost: Cost;
@@ -153,7 +152,6 @@ export function createUnit(p: PlacedUnit, { id, team, slot, stage, setup, placem
     mana: Math.min(base.startMana + setup.giftMana, base.maxMana),
     base,
     stats,
-    targetsFarthest: setup.traits.burglar !== undefined && fighter.classes.includes('burglar'),
     melee: fighter.melee,
     shrugs: hobbit?.shrugs ?? 0,
     ability: fighter.ability,
@@ -187,7 +185,6 @@ export function createSummon(id: number, team: Team, slot: number, unitId: Summo
     mana: 0,
     base,
     stats: finalStats(base, {}),
-    targetsFarthest: false,
     melee: base.range < 2,
     shrugs: 0,
     ability: null,

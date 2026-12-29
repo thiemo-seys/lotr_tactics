@@ -23,7 +23,7 @@ describe('chooseTarget', () => {
     expect(chooseTarget('A', from, spread, NEAREST)?.name).toBe('d2');
   });
 
-  it('picks the farthest candidate for Burglars', () => {
+  it('picks the farthest candidate for a Burglar’s leap', () => {
     expect(chooseTarget('A', from, spread, { ...NEAREST, farthest: true })?.name).toBe('d5');
   });
 

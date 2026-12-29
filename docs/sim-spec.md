@@ -393,7 +393,7 @@ Each definition holds:
 | Tank | 650 | 45 | 0.60 | 1 | 40 | 40 | 30 / 90 | blows |
 | Bruiser | 700 | 55 | 0.65 | 1 | 30 | 30 | 10 / 80 | blows |
 | Fighter | 600 | 55 | 0.70 | 1 | 30 | 30 | 0 / 60 | blows |
-| Skirmisher | 500 | 55 | 0.80 | 1 | 20 | 20 | 0 / 50 | blows |
+| Skirmisher | 450 | 50 | 0.80 | 1 | 20 | 20 | 0 / 50 | blows |
 | Archer | 450 | 46 | 0.75 | 4 | 15 | 15 | 0 / 60 | projectiles |
 | Caster | 450 | 35 | 0.65 | 4 | 15 | 15 | 20 / 70 | projectiles |
 | Support | 500 | 35 | 0.60 | 3 | 20 | 20 | 40 / 80 | projectiles |
@@ -473,18 +473,24 @@ The first of these that applies:
 - **A taunted unit** targets its taunter, while the taunt holds (section 12.1, Taunt) and the taunter is targetable to it. This comes ahead of every rule below, the Eye's Nazgûl's and the prey included. When the taunt takes hold, the unit's target becomes the taunter at once; while it holds, the unit's target is the taunter whenever the unit makes sure of it (section 6.4, step 4.3), and whenever a rule asks for its target: a cast's `target` selector and a flank charge (section 12.3). A bearer in Betrayal still attacks its allies for its 3 seconds (section 12.6), and a taunt that outlasts them holds from then.
 - **The Eye's Nazgûl** targets the One Ring's bearer while it lives, and a bearer in Betrayal chooses no enemy target in its first 3 seconds (section 12.6).
 - **Nazgûl**, while their team's Nazgûl trait is active: their team's prey (section 12.3, Hunters of the Ring), if it is targetable to them. This comes ahead of the Burglar rule, so a Nazgûl Burglar's leap at tick 0 goes to the prey.
-- **Burglars**, while their team's Burglar trait is active: the farthest targetable enemy, with the tie-break from section 5.
+- **A Burglar's leap** at tick 0, while its team's Burglar trait is active (section 12.3): the farthest targetable enemy, with the tie-break from section 5. After it, Burglars follow the default rule.
 - **Default:** the nearest targetable enemy by hex distance, with the same tie-break.
 
-Without their trait, Nazgûl and Burglars follow the default rule. "Targetable" is from the chooser's side (section 9): to a Nazgûl hunting it, the One Ring's bearer is targetable while it is invisible (section 12.3).
+Without their trait, Nazgûl follow the default rule. "Targetable" is from the chooser's side (section 9): to a Nazgûl hunting it, the One Ring's bearer is targetable while it is invisible (section 12.3).
 
 ### Keeping a target
 
-A unit keeps its target until the target dies or becomes untargetable. So a Nazgûl that has a target other than the prey keeps it; once the prey dies, those that targeted it choose again, and take the new prey. A taunt is the exception: when it ends, at its `expiresTick` (section 6.4, step 1) or early as its taunter dies or becomes untargetable to the unit (section 12.1), the unit's target is cleared, whatever it then is, and it chooses afresh by the rules above at its next act (section 6.4, step 4.3), so a unit that has been taunted doesn't stay on its taunter. A taunt replaced by a newer one hasn't ended: the target becomes the new taunter.
+A unit keeps its target until the target dies, becomes untargetable, or is out of range when the unit would move (below). While the target is in range, neither a nearer enemy nor one hitting the unit draws it away. Once the prey dies, the Nazgûl that targeted it choose again, and take the new prey. A taunt is the exception: when it ends, at its `expiresTick` (section 6.4, step 1) or early as its taunter dies or becomes untargetable to the unit (section 12.1), the unit's target is cleared, whatever it then is, and it chooses afresh by the rules above at its next act (section 6.4, step 4.3), so a unit that has been taunted doesn't stay on its taunter. A taunt replaced by a newer one hasn't ended: the target becomes the new taunter.
 
-### Unreachable targets
+### Letting go of a target
 
-If a unit can't find a path to any hex within range of its target, it switches to the target it would choose (by the rules above) among the enemies it can reach: those already in range, and those with a path to a hex in range. If the new target is in range, the unit doesn't move this tick. If it can't reach any enemy, it waits and tries again next tick. So a Nazgûl goes for the prey only if it can reach it: if it can't, it switches to the target the Burglar or default rule gives among the enemies it can reach. A taunted unit that can't reach its taunter likewise switches to the target the rules after the taunt give among the enemies it can reach; at its next act the taunt makes the taunter its target again, so it goes back to the taunter as soon as it can reach it.
+A unit whose target is out of range when it acts chooses again before it moves, so it doesn't chase one enemy past others it could fight. It counts the moves to each targetable enemy: 0 for one in range, else the length of the path to a hex in range (section 11). An enemy with no path is out of reach. It takes the first of these that it can reach:
+
+1. its taunter, or for the Eye's Nazgûl the bearer;
+2. for a Nazgûl hunting a prey, the prey;
+3. the enemy that takes the fewest moves. Its current target wins a tie, so units don't waver; then the nearest by hex distance, with the section 5 tie-break.
+
+If the enemy it takes is in range, it doesn't move this tick. If it can reach none, it waits, keeping its target, and tries again next tick. A taunted unit goes back to its taunter as soon as it can reach it, since each act makes the taunter its target again.
 
 ### Abilities and the flank charge
 
@@ -1069,7 +1075,7 @@ Numbers are from `design.md` section 4. Where a trait lists several values, they
 | Guardian | Tick 0 | Guardians gain a shield that lasts 8 seconds. |
 | Archer | On attack | Each basic attack an Archer fires gives it an Attack Speed % stack for the rest of the fight, up to 15 stacks. Each stack emits a `status` event with `expiresTick` null. |
 | Rider | From tick 60 | The flank charge (below). |
-| Burglar | Tick 0; targeting | Each Burglar picks its target (section 8, so the prey for a Nazgûl hunting one, otherwise the farthest enemy) and leaps next to it (section 10.4), with no wind-up: it claims its destination and sets off at tick 0, its hex becoming the destination at once, and arrives `5 × distance` ticks later. It is busy until it arrives plus 3 ticks (`MOVEMENT.dashRecoverySeconds`, 0.1 s), even if it couldn't move. Burglars gain Crit Damage and use farthest-enemy targeting. |
+| Burglar | Tick 0 | Each Burglar picks its target (section 8, so the prey for a Nazgûl hunting one, otherwise the farthest enemy) and leaps next to it (section 10.4), with no wind-up: it claims its destination and sets off at tick 0, its hex becoming the destination at once, and arrives `5 × distance` ticks later. It is busy until it arrives plus 3 ticks (`MOVEMENT.dashRecoverySeconds`, 0.1 s), even if it couldn't move. Burglars gain Crit Damage. |
 | Captain | Damage | A unit, summons included, that deals damage while standing in the file (section 5, File) of a living allied Captain (not itself) gets the damage amp. It is checked when the damage is dealt, from both units' hexes at that moment, so a file moves with its Captain. Several Captains don't stack. |
 | Sorcerer | Static | Sorcerers gain flat Ability Power. |
 | Sage | At a release | Feeding the carry (below). |
@@ -1129,7 +1135,7 @@ While a team's Nazgûl trait is active, its Nazgûl hunt a **prey** on the other
   - Monsters hold no items, and their cost only scales their abilities (section 7.6), so among monsters the prey is the one with the most max Health, then the lower action slot.
   - Summons are never prey.
 - **When:** at tick 0, step 6, for each team with the trait active, team A's first. Again when the prey dies: right after its `death` event and the other on-death hooks (section 9.1), among the units then living, if the fight isn't over. With no non-summon enemy left there is no prey. Each new prey emits a `prey` event (section 14); the prey doesn't change for anything else, such as becoming untargetable.
-- **Going for it:** a Nazgûl choosing a target chooses the prey if it is targetable to it, ahead of the Burglar rule (section 8), and goes for another enemy only if it can't reach the prey (section 8, Unreachable targets). A Nazgûl Rider's flank charge goes to the prey if it qualifies (The flank charge below). The Witch-king's Morgul mace still dashes to the `highestHealthEnemy` and makes it his target (section 8, Abilities and the flank charge).
+- **Going for it:** a Nazgûl choosing a target chooses the prey if it is targetable to it, ahead of the Burglar rule (section 8), and goes for another enemy only if it can't reach the prey (section 8, Letting go of a target). A Nazgûl Rider's flank charge goes to the prey if it qualifies (The flank charge below). The Witch-king's Morgul mace still dashes to the `highestHealthEnemy` and makes it his target (section 8, Abilities and the flank charge).
 - **The damage amp:** all damage a Nazgûl deals to its team's prey, of any kind (`attack`, `ability`, `trait` or `item`), gets the trait level's amp (section 9.1), or the larger amp while the prey bears the One Ring.
 - **Seeing through:** the One Ring's bearer is targetable to the Nazgûl of a team whose trait is active, as it is to the Eye's Nazgûl (section 12.6): they can choose it while it is invisible, their blows and projectiles at it aren't wasted, and their abilities' selectors and landings reach it (sections 9 and 10.6). As for the Eye's Nazgûl, this holds while the bearer is untargetable for any reason.
 - **The Eye's Nazgûl** is a Nazgûl, so it has the amp too. Its own rule comes first in targeting (section 12.6), and while the bearer lives, the bearer is the prey anyway.
@@ -1402,12 +1408,12 @@ Every event has a `tick`.
 **Movement**
 - Pathing around blockers.
 - No two units on one hex.
-- Switching target when the current target is unreachable; waiting when nothing is reachable.
+- With the target out of range: switching to an enemy in range, or that takes fewer moves; keeping the target on a tie, or while it is in range; waiting when nothing is reachable.
 
 **Targeting**
 - Nearest enemy, with tie-breaks.
-- Burglar farthest-enemy targeting.
-- Nazgûl with their trait active choose the prey ahead of the Burglar rule, a Nazgûl Burglar leaps to it at tick 0, one that can't reach it switches to the Burglar or default choice among those it can reach, and those targeting a prey that dies take the new prey; without the trait they follow the default rule.
+- A Burglar leaps to the farthest enemy, then targets the nearest once that one dies.
+- Nazgûl with their trait active choose the prey ahead of the Burglar rule, a Nazgûl Burglar leaps to it at tick 0, one that can't reach it switches to the enemy that takes the fewest moves, and those targeting a prey that dies take the new prey; without the trait they follow the default rule.
 - No Hobbit targeting rule: enemies target a Hobbit next to a non-Hobbit ally as any other unit.
 - Choosing again after the target becomes untargetable.
 

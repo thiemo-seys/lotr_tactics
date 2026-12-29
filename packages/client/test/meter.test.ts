@@ -103,15 +103,15 @@ describe('damage meter', () => {
   });
 
   it('counts a poison’s damage for its poisoner in its type’s part, after its death too, and a Wounded heal as what it restored', () => {
-    const events = simulateCombat({ seed: 21, stage: 2, teams: fightBoards('lair', 'full', 21) }).events;
-    expect(events).toContainEqual({ type: 'death', tick: 296, unit: 1, executedBy: null });
+    const events = simulateCombat({ seed: 1630, stage: 2, teams: fightBoards('lair', 'stars', 1630) }).events;
+    expect(events).toContainEqual({ type: 'death', tick: 94, unit: 1, executedBy: null });
     const upTo = (tick: number) => events.filter((e) => e.tick <= tick);
     const trueDealt = (list: CombatEvent[]) => meterRows(list, 'A', 'dealt').find((r) => r.unitId === 'shelob')!.parts.find((p) => p.part === 'true')?.amount ?? 0;
-    expect(trueDealt(upTo(292))).toBe(0);
-    expect(trueDealt(upTo(383))).toBe(640);
-    expect(meterRows(upTo(383), 'A', 'dealt').find((r) => r.unitId === 'shelob')!.dead).toBe(true);
-    const healing = (list: CombatEvent[]) => meterRows(list, 'B', 'healing').find((r) => r.unitId === 'aragorn')!.total;
-    expect(healing(upTo(378)) - healing(upTo(377))).toBe(120 + 240);
+    expect(trueDealt(upTo(120))).toBe(0);
+    expect(trueDealt(upTo(211))).toBe(4 * 176);
+    expect(meterRows(upTo(211), 'A', 'dealt').find((r) => r.unitId === 'shelob')!.dead).toBe(true);
+    const healing = (list: CombatEvent[]) => meterRows(list, 'B', 'healing').find((r) => r.unit === 12)!.total;
+    expect(healing(upTo(194)) - healing(upTo(193))).toBe(540 + 540 / 2);
   });
 
   it('breaks ties by unit id', () => {

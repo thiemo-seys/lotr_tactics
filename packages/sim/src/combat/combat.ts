@@ -217,7 +217,7 @@ export class Fight implements Combat, CastContext {
   }
 
   private leap(unit: Unit): void {
-    const target = this.ensureTarget(unit);
+    const target = this.ensureTarget(unit, true);
     if (target === null) return;
     const arriveTick = this.dashNow(unit, dashHex(unit.team, unit.hex, target.hex, this.isFreeFor(unit)), 'leap');
     unit.busyUntil = arriveTick + DASH_RECOVERY_TICKS;
@@ -837,7 +837,7 @@ export class Fight implements Combat, CastContext {
     unit.mana = Math.min(unit.mana + amount, unit.base.maxMana);
   }
 
-  ensureTarget(unit: Unit): Unit | null {
+  ensureTarget(unit: Unit, farthest = false): Unit | null {
     if (unit.taunter !== null) {
       const taunter = this.units[unit.taunter]!;
       if (this.targetableTo(unit, taunter)) {
@@ -852,13 +852,13 @@ export class Fight implements Combat, CastContext {
     }
     const current = unit.target === null ? null : this.units[unit.target]!;
     if (current !== null && this.targetableTo(unit, current)) return current;
-    const chosen = chooseTarget(unit.team, unit.hex, this.targetableEnemies(unit), this.targetingRules(unit));
+    const chosen = chooseTarget(unit.team, unit.hex, this.targetableEnemies(unit), this.targetingRules(unit, farthest));
     unit.target = chosen?.id ?? null;
     return chosen;
   }
 
-  private targetingRules(unit: Unit): TargetingRules {
-    return { farthest: unit.targetsFarthest, prey: this.preyHuntedBy(unit) };
+  private targetingRules(unit: Unit, farthest = false): TargetingRules {
+    return { farthest, prey: this.preyHuntedBy(unit), bound: unit.taunter !== null || unit.hunts?.alive === true };
   }
 
   private moveTo(unit: Unit, to: Hex): void {
