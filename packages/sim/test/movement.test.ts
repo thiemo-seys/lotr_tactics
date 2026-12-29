@@ -140,6 +140,14 @@ describe('planMove', () => {
       expect(plan('B', mirrored[0]!, mirrored)?.target.name).toBe('left');
     });
 
+    it('chooses the nearest by hex distance when several are in range already, ahead of the section 5 tie-break', () => {
+      const target = enemy('target', o(3, 7));
+      const [farther, nearer] = [enemy('farther', o(2, 5)), enemy('nearer', o(4, 3))];
+      expect([farther, nearer].map((e) => distance(o(3, 3), e.hex))).toEqual([2, 1]);
+      const all = [target, farther, nearer];
+      expect(planMove('A', o(3, 3), 2, target, all, rules, freeExcept(all.map((e) => e.hex)))).toEqual({ target: nearer, step: null });
+    });
+
     it('goes past nearer enemies for a target it is bound to or its prey, while it can reach them', () => {
       const far = enemy('far', o(3, 7));
       const near = enemy('near', o(3, 4));
