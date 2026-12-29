@@ -401,6 +401,10 @@ The words `design.md` and the specs use, each with one meaning. Section 11 lists
 | Display name | The name a unit, ability, summon, monster, trait, item or Gift is shown by, from `data/names.ts`. Unlike its id, it can change without a protocol change. | `ip-swap.md` |
 | Test start | A game against bots started at a later round for testing, as with `play.html#bots&round=3-2&gold=50`: bots play every seat, the person's too, until that round begins, and then the person gets the gold. Only a server that takes chosen seeds plays one. | `game-spec.md` 12; `server-spec.md` 5.4 |
 | Test mode | The play page's mode for testing a game against bots, from `&test` in a `#bots` link, in a dev build only: the fight's speed and Skip in the top bar. It changes what is shown, never the game. | `game-spec.md` 12 |
+| Touch device | A device whose main pointer can't hover and is coarse, such as a phone or a tablet. A laptop with a touch screen isn't one. | `phone-spec.md` 2 |
+| Phone layout | The play page's layout for touch devices, apart from the desktop layout: no bars, the shop dropping from the top, and the buttons in the corners. | `phone-spec.md` 3 |
+| Supported phone | One of the phones the phone layout has to fit and play well on, listed with their sizes. | `phone-spec.md` 2 |
+| Device check | A person playing the play page on two real phones, a cheap Android one and an iPhone. Emulation doesn't count. | `phone-spec.md` 8 |
 | Last board (end) | On the end of the game, the board a player is shown with: their board, or for a player who was eliminated, whose units went back to the pool, the last board the page saw them with while they were still in. The person's is their Fellowship. | `game-spec.md` 12 |
 | MVP (end) | The person's unit that dealt the most damage in their last fight, shown on the end with its share. | `game-spec.md` 12.11 |
 | Mentor | The character who gives a first game's lessons, Gandalf, with his unit's name and portrait. | `game-spec.md` 12.19 |

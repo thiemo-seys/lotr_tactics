@@ -581,7 +581,7 @@ The play page, `play.html` in `packages/client`. Out of a game, its Settings lin
 - **Running the game:** every game runs on the game server's match runner, one against bots too. Play against bots makes a lobby with the person alone in seat 0 and starts it at once, so bots take the other seats. How bots pace their picks and plans, and finish a game the person is out of, is in `server-spec.md` section 5.1.
 - **Timers:** 30 seconds of planning (`design.md` section 9), or 45 with a Gift offer, ended early by Ready. 15 seconds for the person's Council pick, after which they get a random option. The match runner keeps them. A first game waits for the person (12.19).
 - **Seed:** random, from the game server, which never sends it (`server-spec.md` section 4). `play.html#bots` starts a game against bots, and `play.html#bots&seed=7` asks for seed 7, to play the same start again (`server-spec.md` section 10, Links).
-- **Desktops only:** the play page is for desktops and laptops, with a mouse and keyboard: no small-screen layout or touch gestures, since phones and tablets are to get apps of their own (`design.md` section 13, Phone and tablet apps). The page doesn't scroll; the board fills it. It draws at most two device pixels per CSS pixel (`viewer-spec.md` sections 2, 3 and 5).
+- **Desktops and phones:** this section describes the play page on desktops and laptops, with a mouse and keyboard. Phones get a layout of their own, by touch (`phone-spec.md`). The page doesn't scroll; the board fills it. It draws at most two device pixels per CSS pixel (`viewer-spec.md` sections 2, 3 and 5).
 
 ### 12.1 HUD
 
