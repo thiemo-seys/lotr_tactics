@@ -136,7 +136,7 @@ Every class has members from both sides.
 | Guardian | 10 | 2/4/6 | At combat start, Guardians gain a 200 / 400 / 700 shield for 8 seconds |
 | Archer | 7 | 2/4/6 | Archers gain +3% / +6% / +10% Attack Speed per attack, up to 15 stacks |
 | Rider | 8 | 2/4/6 | **The flank charge:** 2 seconds into the fight, each Rider charges the farthest enemy within 3 hexes of it, dealing 100 / 220 / 400 bonus physical damage on arrival, and makes it its target |
-| Burglar | 7 | 2/4/6 | Burglars leap to the enemy backline at combat start, target the farthest enemy, and gain +20% / +45% / +75% Crit Damage |
+| Burglar | 7 | 2/4/6 | Burglars leap to the farthest enemy at combat start, and gain +20% / +45% / +75% Crit Damage |
 | Captain | 10 | 2/4/6 | Allies in a Captain's **file** deal +10% / +20% / +35% damage |
 | Sorcerer | 8 | 2/4/6 | Sorcerers gain +20 / +45 / +80 Ability Power |
 | Sage | 7 | 2/4/6 | **Feeding the carry:** when a Sage's ability goes off, the non-Sage ally holding the most items gains 10 / 20 / 35 mana, wherever it stands |
@@ -293,7 +293,7 @@ A unit tag for Treebeard, Sauron, the Olog-hai, Shelob and the big PvE enemies (
   - **The poison:** 0.4 D true damage a second for 4 seconds, dealt every 1 s, each time its share: the first 1 s after Sting of Shelob lands, the last as the poison ends. It is the ability's damage, so it counts as any ability damage does, for kills, mana and the rest, but it can't crit, even if she holds Sting, or be dodged. It is worked out as Sting of Shelob lands, and once it has landed it is the target's: it goes on if Shelob falls, as an arrow in flight lands after its archer has fallen, and if the target becomes untargetable (section 7, Damage).
   - **Wounded,** while poisoned: the healing the target receives is cut by 50% (section 7, Healing). It answers the heals: Elrond's, Aragorn's and Sam's, Gollum's bites, Grace's heal, and the items, Gifts and rings that heal.
   - Neither the poison nor Wounded is a control effect: stout hearts don't shrug them, stun immunity doesn't block them, and Large units are poisoned like any other.
-- **Her place:** a Bruiser, so she holds up in the back line her leap takes her to, where a Burglar's target, the farthest enemy, is often a healer or the carry. She brings one of the roster's four stuns (Beregond's, Bilbo's, Gandalf's and hers), and Sting of Shelob's 0.5 s wind-up, a Large unit's heavy blow, is a window to stun her in. Shields, which Wounded doesn't touch, and Grace, which saves at 1 Health whatever is cut, are the answers to her poison (section 7, Healing).
+- **Her place:** a Bruiser, so she holds up in the back line her leap takes her to, where the farthest enemy is often a healer or the carry. She brings one of the roster's four stuns (Beregond's, Bilbo's, Gandalf's and hers), and Sting of Shelob's 0.5 s wind-up, a Large unit's heavy blow, is a window to stun her in. Shields, which Wounded doesn't touch, and Grace, which saves at 1 Health whatever is cut, are the answers to her poison (section 7, Healing).
 - The poison's damage a second scales with star level, as damage does; its 4 seconds, the stun's 1.5 and Wounded's percent don't (Ability values below).
 
 ### Ability values
@@ -362,7 +362,7 @@ Each unit names its own template, in the unit tables above. Values are for a 1鈽
 | Tank | 650 | 45 | 0.60 | 1 | 40 | 30/90 | blows |
 | Bruiser | 700 | 55 | 0.65 | 1 | 30 | 10/80 | blows |
 | Fighter | 600 | 55 | 0.70 | 1 | 30 | 0/60 | blows |
-| Skirmisher | 500 | 55 | 0.80 | 1 | 20 | 0/50 | blows |
+| Skirmisher | 450 | 50 | 0.80 | 1 | 20 | 0/50 | blows |
 | Archer | 450 | 46 | 0.75 | 4 | 15 | 0/60 | projectiles |
 | Caster | 450 | 35 | 0.65 | 4 | 15 | 20/70 | projectiles |
 | Support | 500 | 35 | 0.60 | 3 | 20 | 40/80 | projectiles |
@@ -552,8 +552,8 @@ A **control effect** takes a unit's choices from it for a while: a stun, a silen
 ### Targeting
 
 - A unit targets the nearest enemy by hex distance. Ties are broken by a fixed order.
-- It keeps that target until the target dies or becomes untargetable.
-- Active traits and some abilities override the default. With the Nazg没l trait, Nazg没l target their prey if they can reach it (section 4, Hunters of the Ring), ahead of the Burglar rule. With the Burglar trait, Burglars target the farthest enemy. A Rider's flank charge makes the enemy it charges its target. Without their trait, Nazg没l and Burglars follow the default rules.
+- It keeps that target while it is in range, until it dies or becomes untargetable. Out of range, it lets go rather than chase: it goes for whichever enemy it can attack after the fewest moves, one already in range first, and keeps its target on a tie.
+- Active traits and some abilities override the default. With the Nazg没l trait, Nazg没l target their prey if they can reach it (section 4, Hunters of the Ring), ahead of the Burglar rule. With the Burglar trait, Burglars leap to the farthest enemy, then follow the default rules. A Rider's flank charge makes the enemy it charges its target. Without their trait, Nazg没l follow the default rules.
 - **A taunt** comes ahead of all of these: a taunted unit targets its taunter while the taunt lasts, if it can reach it, and a taunted Rider's flank charge goes to the taunter. If it can't reach the taunter, it targets as if untaunted among the enemies it can reach, and turns back to the taunter once it can. When the taunt ends it picks a new target afresh (Control effects above).
 
 ### Movement

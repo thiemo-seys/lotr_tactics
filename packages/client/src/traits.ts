@@ -90,7 +90,7 @@ const RULES: { readonly [K in TraitId]: TraitText<TraitValues[K]> } = {
     value: (v) => String(v.chargeDamage),
   },
   burglar: {
-    rule: 'Burglars leap to the enemy backline at combat start and target the farthest enemy.',
+    rule: 'Burglars leap to the farthest enemy at combat start.',
     effect: 'Burglars gain Crit Damage.',
     value: (v) => `+${v.critDamagePct}%`,
   },

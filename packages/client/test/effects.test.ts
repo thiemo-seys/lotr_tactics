@@ -193,7 +193,7 @@ describe('an interrupted cast', () => {
   const channels = (colour: number) => [(colour >> 16) & 0xff, (colour >> 8) & 0xff, colour & 0xff];
 
   it('drops its telegraph and glow to nothing over 3 ticks, fizzles, and shows nothing more', () => {
-    const { p, fx } = fight('full', 'items', 76);
+    const { p, fx } = fight('full', 'items', 51);
     const cast = toCast(p, fx, 'Iron Hills', 1);
     expect(cast).toMatchObject({ tick: 202, releaseTick: 214 });
     const look = ABILITY_LOOKS.dain!;
@@ -239,15 +239,15 @@ describe('an interrupted cast', () => {
   });
 
   it('keeps dropping the hexes and glow of a cast interrupted a tick before it lands, with no flash', () => {
-    const { p, fx } = fight('full', 'items', 1);
+    const { p, fx } = fight('random', 'full', 168);
     stepTo(p, fx, 196);
-    const cast = toCast(p, fx, 'Iron Hills', 10);
+    const cast = toCast(p, fx, 'Iron Hills', 0);
     expect(cast).toMatchObject({ tick: 197, releaseTick: 209 });
-    const marks = fx.marks.filter((m) => m.start === 197 && m.colour === ABILITY_LOOKS.dain!.colour && m.team === 'B');
+    const marks = fx.marks.filter((m) => m.start === 197 && m.colour === ABILITY_LOOKS.dain!.colour && m.team === 'A');
     expect(marks.length).toBe(cast.aims[0]!.hexes.length);
     expect(marks.every((m) => m.land === 209)).toBe(true);
-    const gather = fx.gathers.find((g) => g.unit === 10 && g.start === 197)!;
-    expect(stepTo(p, fx, 208)).toContainEqual({ type: 'interrupt', tick: 208, unit: 10, source: 7, castTick: 197 });
+    const gather = fx.gathers.find((g) => g.unit === 0 && g.start === 197)!;
+    expect(stepTo(p, fx, 208)).toContainEqual({ type: 'interrupt', tick: 208, unit: 0, source: 14, castTick: 197 });
     for (const m of [...marks, gather]) expect(m).toMatchObject({ dropped: 208, end: 211 });
     const m = marks[0]!;
     const atLanding = fx.markInto(mark(), { ...m, dropped: null }, 208.999);
@@ -263,34 +263,34 @@ describe('an interrupted cast', () => {
   });
 
   it('drops its aim line to nothing over 3 ticks, and looses no projectile', () => {
-    const { p, fx } = fight('full', 'rohirrim', 1);
-    const cast = toCast(p, fx, 'Shield-surf', 15);
+    const { p, fx } = fight('random', 'full', 8);
+    const cast = toCast(p, fx, 'Shield-surf', 4);
     expect(cast).toMatchObject({ tick: 202, releaseTick: 214 });
     const target = cast.aims[0]!.units[0]!.unit;
-    const line = fx.aimLines.find((l) => l.source === 15)!;
+    const line = fx.aimLines.find((l) => l.source === 4)!;
     expect(line).toMatchObject({ start: 202, end: 214, target, release: 214, dropped: null });
-    expect(fx.missiles.filter((x) => x.from === 15).length).toBeGreaterThan(0);
-    expect(stepTo(p, fx, 208)).toContainEqual({ type: 'interrupt', tick: 208, unit: 15, source: 7, castTick: 202 });
+    expect(fx.missiles.filter((x) => x.from === 4).length).toBeGreaterThan(0);
+    expect(stepTo(p, fx, 208)).toContainEqual({ type: 'interrupt', tick: 208, unit: 4, source: 14, castTick: 202 });
     expect(line).toMatchObject({ dropped: 208, end: 211 });
     expect(fx.aimFirmness(line, 208)).toBeCloseTo(6 / 12, 10);
     expect(fx.aimStrength(line, 207)).toBe(1);
     expect(fx.aimStrength(line, 209.5)).toBeCloseTo(0.5, 10);
     expect(fx.aimStrength(line, 211)).toBe(0);
-    expect(fx.fizzles).toContainEqual(expect.objectContaining({ unit: 15, start: 208 }));
-    expect(fx.missiles.filter((x) => x.from === 15)).toEqual([]);
+    expect(fx.fizzles).toContainEqual(expect.objectContaining({ unit: 4, start: 208 }));
+    expect(fx.missiles.filter((x) => x.from === 4)).toEqual([]);
     stepTo(p, fx, 235);
-    expect(fx.missiles.filter((x) => x.from === 15)).toEqual([]);
-    expect(fx.aimLines.filter((l) => l.source === 15)).toEqual([]);
-    expect(p.combat.events.filter((e) => e.type === 'damage' && e.source === 15 && e.kind === 'ability')).toEqual([]);
+    expect(fx.missiles.filter((x) => x.from === 4)).toEqual([]);
+    expect(fx.aimLines.filter((l) => l.source === 4)).toEqual([]);
+    expect(p.combat.events.filter((e) => e.type === 'damage' && e.source === 4 && e.kind === 'ability')).toEqual([]);
   });
 
   it('never trails a ribbon for a charge that never sets off, and keeps its reduced-motion fizzle', () => {
-    const { p, fx } = fight('traits', 'rohirrim', 22);
+    const { p, fx } = fight('traits', 'rohirrim', 6);
     fx.still = true;
     toCast(p, fx, 'Forth Eorlingas!', 12);
     const ribbon = fx.ribbons.find((r) => r.unit === 12 && !r.swap)!;
-    expect(ribbon).toMatchObject({ start: 218 });
-    const marks = fx.marks.filter((m) => m.start === 207 && m.colour === ABILITY_LOOKS.theoden!.colour && m.team === 'B');
+    expect(ribbon).toMatchObject({ start: 217 });
+    const marks = fx.marks.filter((m) => m.start === 206 && m.colour === ABILITY_LOOKS.theoden!.colour && m.team === 'B');
     expect(marks.length).toBe(3);
     stepTo(p, fx, 208);
     expect(ribbon.end).toBeLessThanOrEqual(ribbon.start);
@@ -356,9 +356,9 @@ describe('a caster dying with its projectiles or lobs in flight', () => {
 
 describe('the end of the fight', () => {
   it('shows nothing of a cast still winding up as the fight ends: no telegraph, ribbon, shockwave or big moment after it', () => {
-    const { p, fx } = fight('tanks', 'rohirrim', 12);
-    const cast = toCast(p, fx, 'Forth Eorlingas!', 6);
-    expect(cast).toMatchObject({ tick: 261 });
+    const { p, fx } = fight('items', 'traits', 4);
+    const cast = toCast(p, fx, 'Forth Eorlingas!', 4);
+    expect(cast).toMatchObject({ tick: 268 });
     const colour = ABILITY_LOOKS.theoden!.colour;
     const marks = fx.marks.filter((m) => m.start === cast.tick && m.colour === colour);
     const gather = fx.gathers.find((g) => g.unit === cast.unit && g.start === cast.tick)!;
@@ -479,7 +479,7 @@ describe('travel', () => {
   });
 
   it('trails a ribbon behind a charge from departTick to arriveTick, and lights its hexes in turn', () => {
-    const { p, fx } = fight('archers', 'rings', 1);
+    const { p, fx } = fight('stars', 'rings', 1);
     const cast = toCast(p, fx, 'Forth Eorlingas!');
     const dash = p.combat.events.find((e) => e.type === 'dash' && e.unit === cast.unit && e.tick === cast.tick);
     if (dash?.type !== 'dash') throw new Error('Théoden should charge');
@@ -731,7 +731,7 @@ describe('statuses', () => {
   });
 
   it('keeps a ring under a slowed unit while the slow lasts', () => {
-    const { p, fx } = fight('full', 'traits', 5);
+    const { p, fx } = fight('items', 'traits', 5);
     const cast = toCast(p, fx, 'Warg bite');
     const events = stepTo(p, fx, cast.releaseTick);
     const slow = events.find((e) => e.type === 'status' && e.status === 'slow' && e.source === cast.unit);
@@ -764,9 +764,9 @@ describe('statuses', () => {
     }
     const sam = p.combat.state.units.findIndex((u) => u.unitId === 'sam' && u.team === 'A');
     const hama = p.combat.state.units.findIndex((u) => u.unitId === 'hama' && u.team === 'A');
-    expect([p.history(sam).death, p.history(hama).death]).toEqual([186, 132]);
-    expect(cut).toContainEqual(expect.objectContaining({ unit: sam, kind: 'reduce', end: 186 + shrink }));
-    expect(cut).toContainEqual(expect.objectContaining({ unit: hama, kind: 'buff', end: 132 + shrink }));
+    expect([p.history(sam).death, p.history(hama).death]).toEqual([190, 137]);
+    expect(cut).toContainEqual(expect.objectContaining({ unit: sam, kind: 'reduce', end: 190 + shrink }));
+    expect(cut).toContainEqual(expect.objectContaining({ unit: hama, kind: 'buff', end: 137 + shrink }));
   });
 
   it('puts an aegis round each unit an ability shields until its shield expires, dropped on by a column of light', () => {
@@ -1094,19 +1094,23 @@ describe('slice A1 marks', () => {
     expect(fx.preyHunter(4)).toBe('B');
     expect(fx.preyHunter(3)).toBeNull();
     for (let unit = 7; unit < 16; unit++) expect(fx.preyHunter(unit)).toBeNull();
-    stepTo(p, fx, 246);
+    stepTo(p, fx, 207);
     expect(fx.preyHunter(4)).toBe('B');
-    stepTo(p, fx, 247);
-    expect(p.combat.events.filter((e) => e.type === 'prey').at(-1)).toEqual({ type: 'prey', tick: 247, team: 'B', unit: 3 });
+    stepTo(p, fx, 208);
+    expect(p.combat.events.filter((e) => e.type === 'prey').at(-1)).toEqual({ type: 'prey', tick: 208, team: 'B', unit: 3 });
     expect(fx.preyHunter(4)).toBeNull();
     expect(fx.preyHunter(3)).toBe('B');
     expect(fx.preys.map((m) => m.unit)).toEqual([3]);
-    stepTo(p, fx, 316);
-    expect(p.combat.events.filter((e) => e.type === 'prey').at(-1)).toEqual({ type: 'prey', tick: 316, team: 'B', unit: 5 });
+    stepTo(p, fx, 228);
+    expect(p.combat.events.filter((e) => e.type === 'prey').at(-1)).toEqual({ type: 'prey', tick: 228, team: 'B', unit: 5 });
     expect(fx.preyHunter(3)).toBeNull();
     expect(fx.preys.map((m) => m.unit)).toEqual([5]);
-    stepTo(p, fx, 394);
+    stepTo(p, fx, 280);
+    expect(p.combat.events.filter((e) => e.type === 'prey').at(-1)).toEqual({ type: 'prey', tick: 280, team: 'B', unit: 0 });
     expect(fx.preyHunter(5)).toBeNull();
+    expect(fx.preys.map((m) => m.unit)).toEqual([0]);
+    stepTo(p, fx, 333);
+    expect(fx.preyHunter(0)).toBeNull();
     expect(fx.preys).toEqual([]);
   });
 
@@ -1132,8 +1136,8 @@ describe('slice A1 marks', () => {
     fx.preyRingInto(ring, mark, ping / 4);
     expect(ring.pulse).toBe(-1);
     fx.still = false;
-    stepTo(p, fx, 247);
-    expect(fx.preyRingInto(ring, mark, 247)).toBe(false);
+    stepTo(p, fx, 208);
+    expect(fx.preyRingInto(ring, mark, 208)).toBe(false);
   });
 
   it('flares gold at a Hobbit’s head as it shrugs off a stun, and puts out one of its pips', () => {
@@ -1161,13 +1165,13 @@ describe('slice A1 marks', () => {
 
   it('counts the stacks of the tide of battle and growing power from their status events, from the first on', () => {
     const { p, fx } = rohirrim();
-    stepTo(p, fx, 84);
+    stepTo(p, fx, 74);
     expect(fx.stacks(1, 'rohan')).toBe(0);
-    stepTo(p, fx, 85);
+    stepTo(p, fx, 75);
     expect(fx.stacks(1, 'rohan')).toBe(1);
     stepTo(p, fx, 207);
     expect(fx.stacks(1, 'rohan')).toBe(4);
-    expect(fx.stacks(1, 'rohan', 150)).toBe(2);
+    expect(fx.stacks(1, 'rohan', 150)).toBe(3);
     expect(fx.stacks(1, 'istari')).toBe(0);
     const two = istari();
     stepTo(two.p, two.fx, 208);

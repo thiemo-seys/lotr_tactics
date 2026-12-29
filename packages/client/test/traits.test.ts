@@ -39,7 +39,7 @@ describe('trait text', () => {
     expect(traitInfo('mordor').levels.map((l) => l.text)).toEqual(['1 grunt', '2 grunts', '4 grunts']);
     expect(traitInfo('sorcerer')).toMatchObject({ effect: 'Sorcerers gain Ability Power.' });
     expect(traitInfo('sorcerer').levels.map((l) => l.text)).toEqual(['+20', '+45', '+80']);
-    expect(traitInfo('burglar')).toMatchObject({ kind: 'Class', rule: expect.stringContaining('farthest enemy') });
+    expect(traitInfo('burglar')).toMatchObject({ kind: 'Class', rule: 'Burglars leap to the farthest enemy at combat start.' });
     expect(traitInfo('ent')).toMatchObject({ kind: 'Origin', rule: 'Treebeard is Large.', effect: null });
   });
 

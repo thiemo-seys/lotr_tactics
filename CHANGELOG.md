@@ -50,6 +50,12 @@ What changes in the game for the people who play it: new content, changed rules 
 ### Units
 
 - **Changed** Legolas: Flurry is now Shield-surf. He slides on a shield up to 3 hexes away from enemies, keeping his target in range, and looses his 5 arrows on the way at the enemies near his path, his target first. A lone enemy still takes all five.
+- **Changed** Units no longer chase one enemy around the board: when their target is out of range, they go for whichever enemy they can attack soonest, starting with any already in range. Nazgûl still hunt their prey, and taunted units their taunter.
+- **Nerf** Skirmishers (Grishnákh, Merry, the Ringwraith, Bilbo, Gollum and Frodo), who now spend more of the fight fighting: base Health 500 → 450 and Attack Damage 55 → 50, before cost and star level.
+
+### Traits
+
+- **Changed** Burglars leap to the farthest enemy at the start of a fight, then fight whoever is near, instead of crossing the board for the farthest enemy after every kill.
 
 ### Shop, economy and rounds
 

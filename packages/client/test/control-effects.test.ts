@@ -64,53 +64,65 @@ function displaces(p: Playback): DisplaceEvent[] {
 }
 
 function controlFight(): { p: Playback; fx: Effects } {
-  return fight('control', 'rohirrim', 4);
+  return fight('control', 'rohirrim', 16);
+}
+
+function knockedMidMoveFight(): { p: Playback; fx: Effects } {
+  return fight('full', 'control', 3);
+}
+
+function swappedMidMoveFight(): { p: Playback; fx: Effects } {
+  return fight('rohirrim', 'ring', 6);
+}
+
+function silencedDeathFight(): { p: Playback; fx: Effects } {
+  return fight('control', 'tanks', 165);
 }
 
 describe('displacement playback', () => {
   it('carries a knocked-back unit from where it is drawn part-way through a move, taking over from it', () => {
-    const { p, fx } = controlFight();
-    stepTo(p, fx, 237);
-    expect(p.combat.events).toContainEqual({ type: 'move', tick: 232, unit: 5, from: { q: -1, r: 6 }, to: { q: -1, r: 5 }, arriveTick: 247 });
-    expect(displaces(p).at(-1)).toEqual({ type: 'displace', tick: 237, unit: 5, source: 10, kind: 'knockback', path: [{ q: -1, r: 5 }, { q: -2, r: 6 }], departTick: 237, arriveTick: 242 });
-    const drawn = between(at(-1, 6), at(-1, 5), 5 / 15);
-    expectNear(p.position(5, 237), drawn);
-    expectNear(p.position(5, 239.5), between(drawn, at(-2, 6), 0.5));
-    expectNear(p.position(5, 242), at(-2, 6));
-    expectNear(p.position(5, 246), at(-2, 6));
+    const { p, fx } = knockedMidMoveFight();
+    stepTo(p, fx, 292);
+    expect(p.combat.events).toContainEqual({ type: 'move', tick: 286, unit: 3, from: { q: -1, r: 6 }, to: { q: 0, r: 6 }, arriveTick: 301 });
+    expect(displaces(p).at(-1)).toEqual({ type: 'displace', tick: 292, unit: 3, source: 13, kind: 'knockback', path: [{ q: 0, r: 6 }, { q: 0, r: 7 }], departTick: 292, arriveTick: 297 });
+    const drawn = between(at(-1, 6), at(0, 6), 6 / 15);
+    expectNear(p.position(3, 292), drawn);
+    expectNear(p.position(3, 294.5), between(drawn, at(0, 7), 0.5));
+    expectNear(p.position(3, 297), at(0, 7));
+    expectNear(p.position(3, 300), at(0, 7));
   });
 
   it('goes through each hex of a knockback’s path at an even pace', () => {
     const { p, fx } = controlFight();
     stepTo(p, fx, 299);
-    expect(displaces(p).at(-1)).toMatchObject({ unit: 10, source: 4, kind: 'knockback', path: [{ q: 2, r: 2 }, { q: 1, r: 2 }, { q: 0, r: 2 }], arriveTick: 309 });
-    expectNear(p.position(10, 299), at(2, 2));
-    expectNear(p.position(10, 304), at(1, 2));
-    expectNear(p.position(10, 306.5), between(at(1, 2), at(0, 2), 0.5));
-    expectNear(p.position(10, 309), at(0, 2));
+    expect(displaces(p).at(-1)).toMatchObject({ unit: 11, source: 4, kind: 'knockback', path: [{ q: 1, r: 2 }, { q: 0, r: 2 }, { q: -1, r: 2 }], arriveTick: 309 });
+    expectNear(p.position(11, 299), at(1, 2));
+    expectNear(p.position(11, 304), at(0, 2));
+    expectNear(p.position(11, 306.5), between(at(0, 2), at(-1, 2), 0.5));
+    expectNear(p.position(11, 309), at(-1, 2));
   });
 
   it('carries both units of a swap to each other’s hexes, one from part-way through its move', () => {
-    const { p, fx } = controlFight();
-    stepTo(p, fx, 284);
-    expect(displaces(p).filter((e) => e.tick === 284)).toEqual([
-      { type: 'displace', tick: 284, unit: 3, source: 3, kind: 'swap', path: [{ q: -2, r: 6 }, { q: -1, r: 5 }], departTick: 284, arriveTick: 289 },
-      { type: 'displace', tick: 284, unit: 5, source: 3, kind: 'swap', path: [{ q: -1, r: 4 }, { q: -2, r: 6 }], departTick: 284, arriveTick: 289 },
+    const { p, fx } = swappedMidMoveFight();
+    stepTo(p, fx, 214);
+    expect(displaces(p).filter((e) => e.tick === 214)).toEqual([
+      { type: 'displace', tick: 214, unit: 0, source: 0, kind: 'swap', path: [{ q: 1, r: 3 }, { q: 1, r: 2 }], departTick: 214, arriveTick: 219 },
+      { type: 'displace', tick: 214, unit: 3, source: 0, kind: 'swap', path: [{ q: 2, r: 2 }, { q: 1, r: 3 }], departTick: 214, arriveTick: 219 },
     ]);
-    const drawn = between(at(-1, 5), at(-1, 4), 7 / 15);
-    expectNear(p.position(5, 284), drawn);
-    expectNear(p.position(5, 286.5), between(drawn, at(-2, 6), 0.5));
-    expectNear(p.position(5, 289), at(-2, 6));
-    expectNear(p.position(3, 286.5), between(at(-2, 6), at(-1, 5), 0.5));
-    expectNear(p.position(3, 289), at(-1, 5));
+    const drawn = between(at(1, 2), at(2, 2), 5 / 15);
+    expectNear(p.position(3, 214), drawn);
+    expectNear(p.position(3, 216.5), between(drawn, at(1, 3), 0.5));
+    expectNear(p.position(3, 219), at(1, 3));
+    expectNear(p.position(0, 216.5), between(at(1, 3), at(1, 2), 0.5));
+    expectNear(p.position(0, 219), at(1, 2));
   });
 
   it('carries a thrown unit across the ground with the lob, from its release to its landing', () => {
     const { p, fx } = controlFight();
-    stepTo(p, fx, 267);
-    expect(displaces(p).at(-1)).toEqual({ type: 'displace', tick: 267, unit: 8, source: 1, kind: 'throw', path: [{ q: 1, r: 3 }, { q: 1, r: 2 }], departTick: 267, arriveTick: 290 });
-    expectNear(p.position(8, 278.5), between(at(1, 3), at(1, 2), 0.5));
-    expectNear(p.position(8, 290), at(1, 2));
+    stepTo(p, fx, 217);
+    expect(displaces(p).at(-1)).toEqual({ type: 'displace', tick: 217, unit: 8, source: 1, kind: 'throw', path: [{ q: 1, r: 4 }, { q: 2, r: 4 }], departTick: 217, arriveTick: 240 });
+    expectNear(p.position(8, 228.5), between(at(1, 4), at(2, 4), 0.5));
+    expectNear(p.position(8, 240), at(2, 4));
   });
 
   it('sets a dash off from where its caster was displaced to in its wind-up, on the same ticks', () => {
@@ -137,43 +149,43 @@ describe('displacement playback', () => {
 
 describe('displacement clips and facing', () => {
   it('plays stun while knocked back, and keeps the way it faced as it was struck', () => {
-    const { p, fx } = controlFight();
-    stepTo(p, fx, 250);
-    const pose = (time: number): Pose => fightPose(p, 5, LENGTHS, { time });
-    expect(pose(236).clip).toBe('move');
-    expect(pose(238)).toMatchObject({ clip: 'stun', from: { clip: 'move' } });
-    expect(pose(241)).toMatchObject({ clip: 'stun', from: null, weight: 1 });
-    expect(pose(241).time).toBeCloseTo(4 / T, 9);
-    expect(pose(244).clip).not.toBe('stun');
-    expect(p.history(5).stuns).toEqual([]);
-    const stepping = facing(at(-1, 6), at(-1, 5))!;
-    for (const time of [237.5, 239, 241.5]) {
+    const { p, fx } = knockedMidMoveFight();
+    stepTo(p, fx, 302);
+    const pose = (time: number): Pose => fightPose(p, 3, LENGTHS, { time });
+    expect(pose(291).clip).toBe('move');
+    expect(pose(293)).toMatchObject({ clip: 'stun', from: { clip: 'move' } });
+    expect(pose(296)).toMatchObject({ clip: 'stun', from: null, weight: 1 });
+    expect(pose(296).time).toBeCloseTo(4 / T, 9);
+    expect(pose(299).clip).not.toBe('stun');
+    expect(p.history(3).stuns).toEqual([]);
+    const stepping = facing(at(-1, 6), at(0, 6))!;
+    for (const time of [292.5, 294, 296.5]) {
       p.time = time;
-      expect(fightFacing(p, 5, p.combat.state.units[5]!.target)).toBeCloseTo(stepping, 9);
+      expect(fightFacing(p, 3, p.combat.state.units[3]!.target)).toBeCloseTo(stepping, 9);
     }
-    expect(facing(at(-1, 5), at(-2, 6))).not.toBeCloseTo(stepping, 3);
+    expect(facing(at(0, 6), at(0, 7))).not.toBeCloseTo(stepping, 3);
   });
 
   it('plays stun for a thrown unit through its flight', () => {
     const { p, fx } = controlFight();
-    stepTo(p, fx, 295);
-    expect(fightPose(p, 8, LENGTHS, { time: 280 }).clip).toBe('stun');
-    expect(fightPose(p, 8, LENGTHS, { time: 289 }).clip).toBe('stun');
+    stepTo(p, fx, 245);
+    expect(fightPose(p, 8, LENGTHS, { time: 230 }).clip).toBe('stun');
+    expect(fightPose(p, 8, LENGTHS, { time: 239 }).clip).toBe('stun');
   });
 
   it('plays move at a dash’s pace for both units of a swap, cutting in, and faces the way each goes', () => {
     const { p, fx } = controlFight();
-    stepTo(p, fx, 225);
-    expect(displaces(p).filter((e) => e.tick === 212).map((e) => [e.unit, e.kind, e.arriveTick])).toEqual([
-      [7, 'swap', 222],
-      [9, 'swap', 222],
+    stepTo(p, fx, 217);
+    expect(displaces(p).filter((e) => e.tick === 204).map((e) => [e.unit, e.kind, e.arriveTick])).toEqual([
+      [7, 'swap', 214],
+      [9, 'swap', 214],
     ]);
-    expect(fightPose(p, 7, LENGTHS, { time: 205 }).clip).toBe('cast');
+    expect(fightPose(p, 7, LENGTHS, { time: 197 }).clip).toBe('cast');
     for (const unit of [7, 9]) {
-      expect(fightPose(p, unit, LENGTHS, { time: 212 })).toMatchObject({ clip: 'move', from: null, weight: 1, time: 0 });
-      expect(fightPose(p, unit, LENGTHS, { time: 216 }).time).toBeCloseTo((2 * 4) / T, 9);
+      expect(fightPose(p, unit, LENGTHS, { time: 204 })).toMatchObject({ clip: 'move', from: null, weight: 1, time: 0 });
+      expect(fightPose(p, unit, LENGTHS, { time: 208 }).time).toBeCloseTo((2 * 4) / T, 9);
     }
-    p.time = 217;
+    p.time = 209;
     expect(fightFacing(p, 9, p.combat.state.units[9]!.target)).toBeCloseTo(facing(at(0, 4), at(1, 5))!, 9);
     expect(fightFacing(p, 7, p.combat.state.units[7]!.target)).toBeCloseTo(facing(at(1, 5), at(0, 4))!, 9);
   });
@@ -181,74 +193,74 @@ describe('displacement clips and facing', () => {
 
 describe('displacement effects', () => {
   it('kicks dust up behind a knocked-back unit until just after it arrives, and skips its hit’s push', () => {
-    const { p, fx } = controlFight();
-    stepTo(p, fx, 237);
-    const dust = fx.knockDust.find((d) => d.unit === 5)!;
-    expect(dust).toMatchObject({ start: 237, arrive: 242 });
-    expect(dust.end).toBeCloseTo(242 + EFFECTS.knockback.fade * T, 9);
-    const hit = fx.hits.find((h) => h.target === 5 && h.start === 237)!;
-    expect(hit).toMatchObject({ source: 10, push: false });
-    p.time = 238;
-    const state = fx.hitInto({ x: 0, z: 0, squash: 0 }, 5);
+    const { p, fx } = knockedMidMoveFight();
+    stepTo(p, fx, 292);
+    const dust = fx.knockDust.find((d) => d.unit === 3)!;
+    expect(dust).toMatchObject({ start: 292, arrive: 297 });
+    expect(dust.end).toBeCloseTo(297 + EFFECTS.knockback.fade * T, 9);
+    const hit = fx.hits.find((h) => h.target === 3 && h.start === 292)!;
+    expect(hit).toMatchObject({ source: 13, push: false });
+    p.time = 293;
+    const state = fx.hitInto({ x: 0, z: 0, squash: 0 }, 3);
     expect([state.x, state.z]).toEqual([0, 0]);
     expect(state.squash).toBeGreaterThan(0);
-    stepTo(p, fx, 255);
+    stepTo(p, fx, 310);
     expect(fx.knockDust).not.toContain(dust);
   });
 
   it('trails a faint ribbon in the ability’s colour after each unit of a swap', () => {
     const { p, fx } = controlFight();
-    stepTo(p, fx, 212);
+    stepTo(p, fx, 204);
     const ribbons = fx.ribbons.filter((r) => r.swap);
     expect(ribbons.map((r) => [r.unit, r.start, r.arrive, r.colour])).toEqual([
-      [7, 212, 222, ABILITY_LOOKS.sam!.colour],
-      [9, 212, 222, ABILITY_LOOKS.sam!.colour],
+      [7, 204, 214, ABILITY_LOOKS.sam!.colour],
+      [9, 204, 214, ABILITY_LOOKS.sam!.colour],
     ]);
   });
 
   it('flies a thrown unit in the lob’s arc in place of the boulder, tumbling, and hides the thrower’s boulder', () => {
     const { p, fx } = controlFight();
-    stepTo(p, fx, 266);
+    stepTo(p, fx, 216);
     const boulder = fx.missiles.find((m) => m.from === 1 && m.lob)!;
-    expect(boulder).toMatchObject({ start: 267, end: 290, kind: 'stone' });
-    expect(fx.boulderHidden(1, 251.5)).toBe(false);
-    expect(fx.boulderHidden(1, 252)).toBe(true);
-    expect(fx.boulderHidden(1, 266.5)).toBe(true);
-    stepTo(p, fx, 267);
+    expect(boulder).toMatchObject({ start: 217, end: 240, kind: 'stone' });
+    expect(fx.boulderHidden(1, 201.5)).toBe(false);
+    expect(fx.boulderHidden(1, 202)).toBe(true);
+    expect(fx.boulderHidden(1, 216.5)).toBe(true);
+    stepTo(p, fx, 217);
     expect(fx.missiles).not.toContain(boulder);
-    expect(fx.thrown).toEqual([{ start: 267, end: 290, unit: 8, source: 1, colour: abilityLook('treebeard').colour }]);
+    expect(fx.thrown).toEqual([{ start: 217, end: 240, unit: 8, source: 1, colour: abilityLook('treebeard').colour }]);
     const flying: ThrownState = { lift: 0, tumble: 0, way: 0 };
-    expect(fx.thrownInto(flying, 8, 278.5)).toBe(true);
+    expect(fx.thrownInto(flying, 8, 228.5)).toBe(true);
     expect(flying.lift).toBeCloseTo(EFFECTS.lob.arc, 9);
     expect(flying.tumble).toBeCloseTo(Math.PI * EFFECTS.throw.tumble, 9);
-    expect(flying.way).toBeCloseTo(facing(at(1, 3), at(1, 2))!, 9);
-    expect(fx.thrownInto(flying, 8, 267)).toBe(true);
+    expect(flying.way).toBeCloseTo(facing(at(1, 4), at(2, 4))!, 9);
+    expect(fx.thrownInto(flying, 8, 217)).toBe(true);
     expect(flying.lift).toBe(0);
-    expect(fx.thrownInto(flying, 8, 290)).toBe(false);
-    expect(fx.thrownInto(flying, 1, 278.5)).toBe(false);
-    expect(fx.boulderHidden(1, 268)).toBe(true);
-    expect(fx.boulderHidden(1, 267 + EFFECTS.throw.hideBoulder * T)).toBe(false);
-    stepTo(p, fx, 290);
-    expect(fx.bursts.some((b) => b.heart && b.start === 290)).toBe(true);
+    expect(fx.thrownInto(flying, 8, 240)).toBe(false);
+    expect(fx.thrownInto(flying, 1, 228.5)).toBe(false);
+    expect(fx.boulderHidden(1, 218)).toBe(true);
+    expect(fx.boulderHidden(1, 217 + EFFECTS.throw.hideBoulder * T)).toBe(false);
+    stepTo(p, fx, 240);
+    expect(fx.bursts.some((b) => b.heart && b.start === 240)).toBe(true);
   });
 
   it('flies the boulder when no unit is thrown, and flares at a Hobbit’s feet as it shrugs off a throw or knockback', () => {
-    const { p, fx } = fight('control', 'random', 1911);
-    stepTo(p, fx, 194);
+    const { p, fx } = fight('control', 'random', 2731);
+    stepTo(p, fx, 211);
     expect(p.combat.events.filter((e) => e.type === 'shrug')).toEqual([
-      { type: 'shrug', tick: 194, unit: 8, source: 1, status: 'throw', left: 0 },
-      { type: 'shrug', tick: 194, unit: 12, source: 4, status: 'knockback', left: 0 },
+      { type: 'shrug', tick: 211, unit: 7, source: 1, status: 'throw', left: 0 },
+      { type: 'shrug', tick: 211, unit: 8, source: 4, status: 'knockback', left: 0 },
     ]);
-    expect(displaces(p).filter((e) => e.unit === 8 && e.kind === 'throw')).toEqual([]);
+    expect(displaces(p).filter((e) => e.unit === 7 && e.kind === 'throw')).toEqual([]);
     expect(fx.thrown).toEqual([]);
-    expect(fx.missiles.filter((m) => m.from === 1 && m.lob)).toEqual([expect.objectContaining({ start: 194, end: 217 })]);
-    expect(fx.boulderHidden(1, 193)).toBe(false);
-    expect(fx.boulderHidden(1, 195)).toBe(false);
+    expect(fx.missiles.filter((m) => m.from === 1 && m.lob)).toEqual([expect.objectContaining({ start: 211, end: 234 })]);
+    expect(fx.boulderHidden(1, 210)).toBe(false);
+    expect(fx.boulderHidden(1, 212)).toBe(false);
     expect(fx.shrugFlares).toEqual([
-      expect.objectContaining({ start: 194, unit: 8, source: 1, feet: true }),
-      expect.objectContaining({ start: 194, unit: 12, source: 4, feet: true }),
+      expect.objectContaining({ start: 211, unit: 7, source: 1, feet: true }),
+      expect.objectContaining({ start: 211, unit: 8, source: 4, feet: true }),
     ]);
-    expect(displaces(p).filter((e) => e.unit === 12 && e.kind === 'knockback')).toEqual([]);
+    expect(displaces(p).filter((e) => e.unit === 8 && e.kind === 'knockback')).toEqual([]);
   });
 
   it('flares at a Hobbit’s head as it shrugs off a taunt', () => {
@@ -263,13 +275,13 @@ describe('displacement effects', () => {
 
 describe('status marks', () => {
   it('seals a silenced unit’s head while its silence lasts, ending it as it dies', () => {
-    const { p, fx } = controlFight();
-    stepTo(p, fx, 123);
-    expect(p.combat.events).toContainEqual(expect.objectContaining({ type: 'status', tick: 123, target: 13, status: 'silence', expiresTick: 213 }));
-    expect(fx.seals).toEqual([{ start: 123, end: 213, unit: 13 }]);
-    expect(p.combat.state.units[13]!.statuses.has('silence')).toBe(true);
-    stepTo(p, fx, 154);
-    expect(fx.seals[0]!.end).toBeCloseTo(154 + EFFECTS.silence.grow * T, 9);
+    const { p, fx } = silencedDeathFight();
+    stepTo(p, fx, 199);
+    expect(p.combat.events).toContainEqual(expect.objectContaining({ type: 'status', tick: 199, target: 7, status: 'silence', expiresTick: 289 }));
+    expect(fx.seals).toEqual([{ start: 199, end: 289, unit: 7 }]);
+    expect(p.combat.state.units[7]!.statuses.has('silence')).toBe(true);
+    stepTo(p, fx, 203);
+    expect(fx.seals[0]!.end).toBeCloseTo(203 + EFFECTS.silence.grow * T, 9);
   });
 
   it('draws a taunt’s line while combat.state gives the unit its taunter, ending as the taunt does', () => {
@@ -285,11 +297,11 @@ describe('status marks', () => {
   });
 
   it('ends a taunt’s line early as its taunter dies', () => {
-    const { p, fx } = fight('control', 'random', 1);
-    stepTo(p, fx, 357);
+    const { p, fx } = fight('control', 'random', 5);
+    stepTo(p, fx, 213);
     const taunted = p.combat.state.units.filter((u) => fx.taunterOf(u.id) === 0).map((u) => u.id);
     expect(taunted.length).toBeGreaterThan(0);
-    stepTo(p, fx, 358);
+    stepTo(p, fx, 214);
     expect(p.combat.state.units[0]!.alive).toBe(false);
     expect(taunted.map((u) => fx.taunterOf(u))).toEqual(taunted.map(() => null));
   });
@@ -313,7 +325,7 @@ describe('status marks', () => {
 
 describe('execute', () => {
   it('slashes an executed unit in the executor’s ability colour, with dark-red sparks, a hit-stop and its bar’s chunk', () => {
-    const { p, fx } = fight('control', 'rohirrim', 5);
+    const { p, fx } = fight('control', 'rohirrim', 1);
     stepTo(p, fx, 159);
     expect(p.combat.events.filter((e) => e.type === 'death' && e.tick === 159)).toEqual([{ type: 'death', tick: 159, unit: 9, executedBy: 5 }]);
     expect(fx.slashes).toEqual([expect.objectContaining({ start: 159, unit: 9, executor: 5, colour: ABILITY_LOOKS.grishnakh!.colour })]);
@@ -334,20 +346,20 @@ describe('execute', () => {
 
   it('marks a death without executedBy as no execute', () => {
     const { p, fx } = controlFight();
-    stepTo(p, fx, 154);
-    expect(p.combat.events).toContainEqual({ type: 'death', tick: 154, unit: 13, executedBy: null });
+    stepTo(p, fx, 137);
+    expect(p.combat.events).toContainEqual({ type: 'death', tick: 137, unit: 5, executedBy: null });
     expect(fx.slashes).toEqual([]);
-    expect(fx.executeDrain(13, 154)).toBe(-1);
+    expect(fx.executeDrain(5, 137)).toBe(-1);
   });
 });
 
 describe('frames between ticks', () => {
   it('keeps the A2 lists from frame to frame between ticks', () => {
     const { p, fx } = controlFight();
-    stepTo(p, fx, 270);
+    stepTo(p, fx, 230);
     const lists = [fx.knockDust, fx.thrown, fx.slashes, fx.seals, fx.ribbons];
     const lengths = lists.map((l) => l.length);
-    p.time = 270.4;
+    p.time = 230.4;
     fx.update();
     [fx.knockDust, fx.thrown, fx.slashes, fx.seals, fx.ribbons].forEach((list, i) => {
       expect(list).toBe(lists[i]);

@@ -274,8 +274,9 @@ describe('what a cast locks', () => {
     stunUntil(fight, beregond, 41);
     stunUntil(fight, sharku, 2);
     fill(radagast);
-    const events = stepTo(fight, 39);
+    const events = stepTo(fight, 1);
     expect(radagast.target).toBe(beregond.id);
+    events.push(...stepTo(fight, 39));
     expect(ofType(events, 'move').filter((e) => e.unit === sharku.id)).toMatchObject([{ tick: 2, from: at(4, 4), to: at(4, 3) }]);
     expect(abilityHits(events, radagast)).toEqual([[39, beregond.id, 143]]);
   });

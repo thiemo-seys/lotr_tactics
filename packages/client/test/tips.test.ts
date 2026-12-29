@@ -238,30 +238,30 @@ describe('tooltips', () => {
   });
 
   it('show a silenced unit, and a taunted one with its taunter’s name, from combat.state', () => {
-    const fight = createCombat({ seed: 4, stage: 2, teams: fightBoards('control', 'rohirrim', 4) });
-    while (fight.tick < 123) fight.step();
-    const legolas = fight.state.units[13]!;
-    expect(legolas.unitId).toBe('legolas');
-    expect(fighterTip(legolas, 'Legolas', fight.events).unit!.statuses).toEqual([{ icon: 'silence', text: 'Silenced' }]);
-    while (fight.tick < 155) fight.step();
-    const hama = fight.state.units[8]!;
+    const fight = createCombat({ seed: 165, stage: 2, teams: fightBoards('control', 'tanks', 165) });
+    while (fight.tick < 199) fight.step();
+    const sam = fight.state.units[7]!;
+    expect(sam.unitId).toBe('sam');
+    expect(fighterTip(sam, 'Sam', fight.events).unit!.statuses).toEqual([{ icon: 'silence', text: 'Silenced' }]);
+    while (fight.tick < 214) fight.step();
+    const hama = fight.state.units[9]!;
     expect(hama.taunter).toBe(0);
     expect(fighterTip(hama, 'Háma', fight.events).unit!.statuses).toEqual([{ icon: 'taunt', text: 'Taunted by Boromir' }]);
-    while (fight.tick < 215) fight.step();
+    while (fight.tick < 274) fight.step();
     expect(fighterTip(hama, 'Háma', fight.events).unit!.statuses).toEqual([]);
   });
 
   it('show a unit in Despair with its percent', () => {
-    const fight = createCombat({ seed: 4, stage: 2, teams: fightBoards('shadow', 'traits', 4) });
-    while (fight.tick < 167) fight.step();
-    const wraith = fight.state.units[12]!;
-    expect(wraith.unitId).toBe('ringwraith');
-    expect(fighterTip(wraith, 'Ringwraith', fight.events).unit!.statuses).toContainEqual({ icon: 'despair', text: 'In Despair: deals 25% less damage' });
+    const fight = createCombat({ seed: 1, stage: 2, teams: fightBoards('shadow', 'traits', 1) });
+    while (fight.tick < 451) fight.step();
+    const sauron = fight.state.units[16]!;
+    expect(sauron.unitId).toBe('sauron');
+    expect(fighterTip(sauron, 'Sauron', fight.events).unit!.statuses).toContainEqual({ icon: 'despair', text: 'In Despair: deals 25% less damage' });
   });
 
   it('show a unit with Grace, its giver and the heal it holds', () => {
-    const fight = createCombat({ seed: 10, stage: 2, teams: fightBoards('gaps', 'control', 10) });
-    while (fight.tick < 286) fight.step();
+    const fight = createCombat({ seed: 16, stage: 2, teams: fightBoards('gaps', 'control', 16) });
+    while (fight.tick < 135) fight.step();
     const gimli = fight.state.units[1]!;
     expect(fighterTip(gimli, 'Gimli', fight.events).unit!.statuses).toContainEqual({ icon: 'grace', text: 'Grace from Arwen: survives fatal damage at 1 Health, then heals 345' });
   });

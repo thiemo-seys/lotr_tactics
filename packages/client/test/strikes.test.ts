@@ -113,7 +113,7 @@ describe("Gimli's And my axe!", () => {
 
 describe("Dáin's Iron Hills, interrupted", () => {
   it('drops its hexes and its gathering over DROP_TICKS from the stun, and nothing of its blow lands', () => {
-    const { p, fx, cast } = toCast('full', 'items', 'Iron Hills', 1, 76);
+    const { p, fx, cast } = toCast('full', 'items', 'Iron Hills', 1, 51);
     expect(cast).toMatchObject({ tick: 202, releaseTick: 214 });
     const events = stepTo(p, fx, 208);
     expect(events).toContainEqual({ type: 'interrupt', tick: 208, unit: 1, source: 16, castTick: 202 });

@@ -256,9 +256,10 @@ describe('statuses in a fight', () => {
     const events = stepTo(fight, 2);
     expect(sam.target).toBe(2);
     expect(ticksOf(events, 'move', 0)).toEqual([2]);
-    events.push(...stepTo(fight, 60));
+    events.push(...stepTo(fight, 30));
     expect(sam.target).toBe(2);
     expect(ofType(events, 'damage').some((e) => e.source === 0 && e.target === 1)).toBe(false);
+    events.push(...stepTo(fight, 60));
     expect(ticksOf(events, 'attack', 1)).toEqual([51]);
   });
 

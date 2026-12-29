@@ -59,12 +59,12 @@ group('event log', () => {
   });
 
   it('names an interrupted caster, its ability from the cast it interrupts, and the unit whose stun interrupted it', () => {
-    const fight = createCombat({ seed: 4, stage: 2, teams: fightBoards('items', 'stars', 4) });
-    while (fight.tick < 208) fight.step();
+    const fight = createCombat({ seed: 15, stage: 2, teams: fightBoards('items', 'stars', 15) });
+    while (fight.tick < 422) fight.step();
     const interrupt = fight.events.find((e) => e.type === 'interrupt')!;
-    expect(interrupt).toEqual({ type: 'interrupt', tick: 208, unit: 13, source: 7, castTick: 199 });
-    expect(describe(interrupt, fight.state.units, fight.events)).toBe("[208] Aragorn (B)'s Andúril is interrupted by Gandalf (A)");
-    expect(describe(interrupt, fight.state.units)).toBe("[208] Aragorn (B)'s cast is interrupted by Gandalf (A)");
+    expect(interrupt).toEqual({ type: 'interrupt', tick: 422, unit: 12, source: 2, castTick: 412 });
+    expect(describe(interrupt, fight.state.units, fight.events)).toBe("[422] Aragorn (B)'s Andúril is interrupted by Beregond (A)");
+    expect(describe(interrupt, fight.state.units)).toBe("[422] Aragorn (B)'s cast is interrupted by Beregond (A)");
   });
 
   it('names a shrugging Hobbit, the unit whose control effect it shrugged off, the effect and the shrugs it has left', () => {
@@ -74,23 +74,24 @@ group('event log', () => {
   });
 
   it('describes slice A2’s displacements, silences, taunts and executes', () => {
-    const fight = createCombat({ seed: 4, stage: 2, teams: fightBoards('control', 'rohirrim', 4) });
+    const fight = createCombat({ seed: 121, stage: 2, teams: fightBoards('control', 'control', 121) });
     while (fight.tick < 300) fight.step();
     const lines = fight.events.filter((e) => e.type === 'displace' || (e.type === 'status' && (e.status === 'silence' || e.status === 'taunt'))).map((e) => describe(e, fight.state.units, fight.events));
     expect(lines).toEqual([
-      '[123] Legolas (B) is silenced until tick 213',
-      '[155] Háma (B) is taunted by Boromir (A) until tick 215',
-      '[155] Théoden (B) is taunted by Boromir (A) until tick 215',
-      '[155] Aragorn (B) is taunted by Boromir (A) until tick 215',
-      '[212] Sam (B) swaps places with Merry (B)',
+      '[128] Théoden (B) is silenced until tick 218',
+      '[147] Théoden (A) knocks Boromir (B) back 1 hex',
+      '[192] Boromir (A) is taunted by Boromir (B) until tick 252',
+      '[192] Treebeard (A) is taunted by Boromir (B) until tick 252',
+      '[192] Théoden (A) is taunted by Boromir (B) until tick 252',
+      '[192] Sam (A) is taunted by Boromir (B) until tick 252',
+      '[192] Grishnákh (A) is taunted by Boromir (B) until tick 252',
+      '[214] Treebeard (A) is silenced until tick 304',
+      '[217] Treebeard (A) throws Boromir (B) to (4, 4)',
+      '[264] Sam (B) swaps places with Boromir (B)',
       null,
-      '[237] Théoden (B) knocks Grishnákh (A) back 1 hex',
-      '[267] Treebeard (A) throws Háma (B) to (2, 2)',
-      '[284] Sam (A) swaps places with Grishnákh (A)',
-      null,
-      '[299] Sauron (A) knocks Théoden (B) back 2 hexes',
+      '[299] Sauron (A) knocks Sam (B) back 2 hexes',
     ]);
-    const execute = createCombat({ seed: 5, stage: 2, teams: fightBoards('control', 'rohirrim', 5) });
+    const execute = createCombat({ seed: 4, stage: 2, teams: fightBoards('control', 'rohirrim', 4) });
     while (execute.tick < 159) execute.step();
     const death = execute.events.find((e) => e.type === 'death' && e.executedBy !== null)!;
     expect(death).toEqual({ type: 'death', tick: 159, unit: 9, executedBy: 5 });
@@ -107,9 +108,9 @@ group('event log', () => {
     const fight = createCombat({ seed: 1, stage: 2, teams: fightBoards('mixed', 'traits', 1) });
     while (fight.tick < 60) fight.step();
     const charge = fight.events.find((e) => e.type === 'dash' && e.kind === 'flank')!;
-    expect(describe(charge, fight.state.units, fight.events)).toBe('[60] Sharku (B) makes a flank charge to (3, 2) at Boromir (A)');
+    expect(describe(charge, fight.state.units, fight.events)).toBe('[60] Éomer (B) makes a flank charge to (2, 3) at Éomer (A)');
     while (!fight.isOver()) fight.step();
-    expect(describe(charge, fight.state.units, fight.events)).toBe('[60] Sharku (B) makes a flank charge to (3, 2) at Boromir (A)');
+    expect(describe(charge, fight.state.units, fight.events)).toBe('[60] Éomer (B) makes a flank charge to (2, 3) at Éomer (A)');
     const leap = { type: 'dash', tick: 0, unit: 0, from: units[0]!.hex, to: units[1]!.hex, departTick: 0, arriveTick: 20, kind: 'leap' } as const;
     expect(describe(leap, units)).toBe('[0] Sam (A) leaps to (3, 4)');
   });
@@ -149,16 +150,16 @@ group("the event log's Gift lines", () => {
 
 group("the event log's Grace and save lines", () => {
   it('reads a Grace as its giver giving it, and a save as the hit with whose Grace left the unit at 1 Health', () => {
-    const fight = createCombat({ seed: 10, stage: 2, teams: fightBoards('gaps', 'control', 10) });
-    while (fight.tick < 308) fight.step();
+    const fight = createCombat({ seed: 2077, stage: 2, teams: fightBoards('gaps', 'control', 2077) });
+    while (fight.tick < 403) fight.step();
     const line = (e: CombatEvent | undefined) => describe(e!, fight.state.units, fight.events);
-    const grace = fight.events.find((e) => e.type === 'status' && e.status === 'grace' && e.target === 1);
-    expect(line(grace)).toBe('[286] Arwen (A) gives Gimli (A) Grace until tick 436');
+    const grace = fight.events.find((e) => e.type === 'status' && e.status === 'grace' && e.target === 5);
+    expect(line(grace)).toBe('[272] Arwen (A) gives Gamling (A) Grace until tick 422');
     const save = fight.events.find((e) => e.type === 'damage' && e.savedBy !== null);
-    expect(save).toEqual({ type: 'damage', tick: 308, source: 9, target: 1, amount: 8, absorbed: 0, damageType: 'physical', crit: false, kind: 'attack', savedBy: 4, poison: false });
-    expect(line(save)).toBe("[308] Treebeard (B) deals 8 physical damage to Gimli (A), saved by Arwen's Grace at 1 Health");
+    expect(save).toEqual({ type: 'damage', tick: 403, source: 8, target: 5, amount: 49, absorbed: 0, damageType: 'physical', crit: false, kind: 'attack', savedBy: 4, poison: false });
+    expect(line(save)).toBe("[403] Boromir (B) deals 49 physical damage to Gamling (A), saved by Arwen's Grace at 1 Health");
     const heal = fight.events[fight.events.indexOf(save!) + 1];
-    expect(line(heal)).toBe('[308] Arwen (A) heals Gimli (A) for 345');
+    expect(line(heal)).toBe('[403] Arwen (A) heals Gamling (A) for 345');
   });
 
   it('marks a save as a death is marked, and other lines by their type', () => {
@@ -172,16 +173,16 @@ group("the event log's Grace and save lines", () => {
 
 group("the event log's poison and Wounded lines", () => {
   it('reads a poison as its poisoner poisoning the unit, Wounded as its cut, a tick as from the poison, and a Wounded heal', () => {
-    const fight = createCombat({ seed: 21, stage: 2, teams: fightBoards('lair', 'full', 21) });
-    while (fight.tick < 383) fight.step();
+    const fight = createCombat({ seed: 1630, stage: 2, teams: fightBoards('lair', 'stars', 1630) });
+    while (fight.tick < 211) fight.step();
     const line = (e: CombatEvent | undefined) => describe(e!, fight.state.units, fight.events);
     const find = (test: (e: CombatEvent) => boolean) => fight.events.find(test);
-    expect(line(find((e) => e.type === 'status' && e.status === 'poison'))).toBe('[263] Shelob (A) poisons Aragorn (B), 160 damage a second, until tick 383');
-    expect(line(find((e) => e.type === 'status' && e.status === 'wounded'))).toBe('[263] Aragorn (B) is Wounded, receiving 50% less healing, until tick 383');
+    expect(line(find((e) => e.type === 'status' && e.status === 'poison'))).toBe('[91] Shelob (A) poisons Frodo (B), 160 damage a second, until tick 211');
+    expect(line(find((e) => e.type === 'status' && e.status === 'wounded'))).toBe('[91] Frodo (B) is Wounded, receiving 50% less healing, until tick 211');
     const ticks = fight.events.filter((e) => e.type === 'damage' && e.poison);
-    expect(ticks.map(line)).toEqual([293, 323, 353, 383].map((t) => `[${t}] Shelob (A) deals 160 true damage to Aragorn (B) from Shelob's poison`));
-    expect(line(find((e) => e.type === 'heal' && e.tick === 378 && e.target === 10))).toBe('[378] Aragorn (B) heals Aragorn (B) for 120 (Wounded)');
-    expect(line(find((e) => e.type === 'heal' && e.tick === 378 && e.target === 8))).toBe('[378] Aragorn (B) heals Dáin (B) for 240');
+    expect(ticks.map(line)).toEqual([121, 151, 181, 211].map((t) => `[${t}] Shelob (A) deals 176 true damage to Frodo (B) from Shelob's poison`));
+    expect(line(find((e) => e.type === 'heal' && e.tick === 194 && e.target === 15))).toBe('[194] Aragorn (B) heals Frodo (B) for 270 (Wounded)');
+    expect(line(find((e) => e.type === 'heal' && e.tick === 194 && e.target === 9))).toBe('[194] Aragorn (B) heals Éomer (B) for 540');
     expect(logClass(ticks[0]!)).toBe('line damage poison');
     expect(logClass(find((e) => e.type === 'status' && e.status === 'poison')!)).toBe('line status poison');
     expect(logClass(find((e) => e.type === 'status' && e.status === 'wounded')!)).toBe('line status');

@@ -63,7 +63,7 @@ describe('an eruption', () => {
   it("comes for the Mordor trait's grunt and Gothmog's in a real fight", () => {
     const A = [placed('gothmog', 3, 3, 2), placed('shagrat', 2, 3), placed('grishnakh', 4, 3)];
     const B = [placed('beregond', 3, 3), placed('bilbo', 4, 3), placed('frodo', 2, 3)];
-    const p = new Playback(createCombat({ seed: 1, stage: 2, teams: { A, B } }));
+    const p = new Playback(createCombat({ seed: 7, stage: 2, teams: { A, B } }));
     p.playing = false;
     const fx = new Effects(p);
     const seen: string[] = [];
@@ -73,8 +73,8 @@ describe('an eruption', () => {
       for (const e of fx.eruptions.list) if (!seen.includes(`${e.unit}<${e.owner}@${e.start}`)) seen.push(`${e.unit}<${e.owner}@${e.start}`);
     }
     const summons = p.combat.events.filter((e): e is SpawnEvent => e.type === 'spawn' && e.summon).map((e) => `${e.tick}:${e.unit}<${e.owner}`);
-    expect(summons).toEqual(['0:6<0', '251:7<1', '251:8<1', '531:9<1', '531:10<1']);
+    expect(summons).toEqual(['0:6<0', '251:7<1', '251:8<1', '460:9<1', '460:10<1']);
     const s = stagger * T;
-    expect(seen).toEqual(['6<0@0', '7<1@251', `8<1@${251 + s}`, '9<1@531', `10<1@${531 + s}`]);
+    expect(seen).toEqual(['6<0@0', '7<1@251', `8<1@${251 + s}`, '9<1@460', `10<1@${460 + s}`]);
   });
 });

@@ -102,6 +102,55 @@ describe('planMove', () => {
     expect(plan).toEqual({ target: near, step: null });
   });
 
+  describe('with its target out of range (sim-spec 8, Letting go of a target)', () => {
+    const plan = (team: 'A' | 'B', target: ReturnType<typeof enemy>, all: ReturnType<typeof enemy>[], more = {}) =>
+      planMove(team, team === 'A' ? o(3, 3) : mirror(o(3, 3)), 1, target, all, { ...rules, ...more }, freeExcept(all.map((e) => e.hex)));
+
+    it('lets go of a target it could reach for an enemy already in range', () => {
+      const far = enemy('far', o(3, 7));
+      const near = enemy('near', o(3, 4));
+      expect(plan('A', far, [far, near])).toEqual({ target: near, step: null });
+    });
+
+    it('lets go for an enemy that takes fewer moves, and keeps its target when they take as many', () => {
+      const target = enemy('target', o(3, 7));
+      const closer = enemy('closer', o(3, 6));
+      expect([distance(o(3, 3), target.hex) - 1, distance(o(3, 3), closer.hex) - 1]).toEqual([3, 2]);
+      expect(plan('A', target, [target, closer])?.target).toBe(closer);
+      const [left, right] = [enemy('left', o(2, 6)), enemy('right', o(4, 6))];
+      expect(distance(o(3, 3), left.hex)).toBe(distance(o(3, 3), right.hex));
+      expect(plan('A', left, [left, right])?.target).toBe(left);
+      expect(plan('A', right, [left, right])?.target).toBe(right);
+    });
+
+    it('counts moves, not hexes: a nearer enemy behind a wall loses to a farther one in the open', () => {
+      const walled = enemy('walled', o(0, 4));
+      const open = enemy('open', o(6, 3));
+      expect(distance(o(0, 0), walled.hex)).toBeLessThan(distance(o(0, 0), open.hex));
+      const got = planMove('A', o(0, 0), 1, walled, [walled, open], rules, freeExcept([...WALL, walled.hex, open.hex]));
+      expect(got?.target).toBe(open);
+    });
+
+    it('chooses the nearest, with the section 5 tie-break, among the enemies that take the fewest moves, the same for team B', () => {
+      const target = enemy('target', o(3, 7));
+      const [left, right] = [enemy('left', o(2, 5)), enemy('right', o(4, 5))];
+      expect(distance(o(3, 3), left.hex)).toBe(distance(o(3, 3), right.hex));
+      expect(plan('A', target, [target, right, left])?.target).toBe(left);
+      const mirrored = [target, right, left].map((e) => ({ ...e, hex: mirror(e.hex) }));
+      expect(plan('B', mirrored[0]!, mirrored)?.target.name).toBe('left');
+    });
+
+    it('goes past nearer enemies for a target it is bound to or its prey, while it can reach them', () => {
+      const far = enemy('far', o(3, 7));
+      const near = enemy('near', o(3, 4));
+      expect(plan('A', far, [far, near], { bound: true })?.target).toBe(far);
+      expect(plan('A', far, [far, near], { prey: far })?.target).toBe(far);
+      const prey = enemy('prey', o(0, 7));
+      expect(plan('A', far, [far, near, prey], { prey })?.target).toBe(prey);
+      expect(plan('A', far, [far, near, prey], { bound: true, prey })?.target).toBe(far);
+    });
+  });
+
   describe('for a Nazgûl hunting a prey (section 12.3)', () => {
     it('switches to the enemy it would choose without the prey when the prey is walled in', () => {
       const prey = enemy('prey', o(6, 7));

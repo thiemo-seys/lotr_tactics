@@ -82,7 +82,7 @@ const TRAIT_EFFECTS: { readonly [K in TraitId]: () => string } = {
     `farthest enemy within ${once(values('rider', (l) => l.reach))} hexes of it, dealing ` +
     `${slash(values('rider', (l) => l.chargeDamage))} bonus physical damage on arrival, and makes it its target`,
   burglar: () =>
-    `Burglars leap to the enemy backline at combat start, target the farthest enemy, and gain ` +
+    `Burglars leap to the farthest enemy at combat start, and gain ` +
     `${slash(values('burglar', (l) => l.critDamagePct), '+', '%')} Crit Damage`,
   captain: () => `Allies in a Captain's **file** deal ${slash(values('captain', (l) => l.damageAmpPct), '+', '%')} damage`,
   sorcerer: () => `Sorcerers gain ${slash(values('sorcerer', (l) => l.abilityPower), '+')} Ability Power`,

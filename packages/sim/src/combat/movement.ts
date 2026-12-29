@@ -24,28 +24,34 @@ export function freeTo(mover: Unit | null, units: readonly Unit[], claims: reado
 export interface Reach {
   readonly hexes: readonly Hex[];
   readonly firstSteps: readonly Hex[];
+  readonly moves: readonly number[];
 }
 
 export function explore(team: Team, start: Hex, isFree: (hex: Hex) => boolean): Reach {
   const seen = new Set([boardIndex(start)]);
   const hexes: Hex[] = [];
   const firstSteps: Hex[] = [];
-  const visitNeighbours = (from: Hex, firstStep: Hex | null) => {
+  const moves: number[] = [];
+  const visitNeighbours = (from: Hex, firstStep: Hex | null, movesThere: number) => {
     for (const next of neighbours(team, from)) {
       if (!isOnBoard(next) || seen.has(boardIndex(next)) || !isFree(next)) continue;
       seen.add(boardIndex(next));
       hexes.push(next);
       firstSteps.push(firstStep ?? next);
+      moves.push(movesThere);
     }
   };
-  visitNeighbours(start, null);
-  for (let i = 0; i < hexes.length; i++) visitNeighbours(hexes[i]!, firstSteps[i]!);
-  return { hexes, firstSteps };
+  visitNeighbours(start, null, 1);
+  for (let i = 0; i < hexes.length; i++) visitNeighbours(hexes[i]!, firstSteps[i]!, moves[i]! + 1);
+  return { hexes, firstSteps, moves };
+}
+
+function indexInRange(reach: Reach, target: Hex, range: number): number {
+  return reach.hexes.findIndex((hex) => distance(hex, target) <= range);
 }
 
 export function stepTowards(reach: Reach, target: Hex, range: number): Hex | null {
-  const i = reach.hexes.findIndex((hex) => distance(hex, target) <= range);
-  return i < 0 ? null : reach.firstSteps[i]!;
+  return reach.firstSteps[indexInRange(reach, target, range)] ?? null;
 }
 
 export interface MovePlan<C> {
@@ -63,12 +69,17 @@ export function planMove<C extends Candidate>(
   isFree: (hex: Hex) => boolean,
 ): MovePlan<C> | null {
   const reach = explore(team, from, isFree);
-  const step = stepTowards(reach, target.hex, range);
-  if (step !== null) return { target, step };
-
   const inRange = (c: C) => distance(from, c.hex) <= range;
-  const reachable = candidates.filter((c) => inRange(c) || stepTowards(reach, c.hex, range) !== null);
-  const next = chooseTarget(team, from, reachable, rules);
-  if (next === null) return null;
-  return { target: next, step: inRange(next) ? null : stepTowards(reach, next.hex, range) };
+  const movesTo = (c: C) => (inRange(c) ? 0 : (reach.moves[indexInRange(reach, c.hex, range)] ?? Infinity));
+  const goFor = (c: C): MovePlan<C> => ({ target: c, step: inRange(c) ? null : stepTowards(reach, c.hex, range) });
+
+  const reachable = candidates.filter((c) => movesTo(c) < Infinity);
+  if (reachable.length === 0) return null;
+  if (rules.bound === true && reachable.includes(target)) return goFor(target);
+  const prey = reachable.find((c) => c === rules.prey);
+  if (prey !== undefined) return goFor(prey);
+
+  const fewestMoves = Math.min(...reachable.map(movesTo));
+  const soonest = reachable.filter((c) => movesTo(c) === fewestMoves);
+  return goFor(soonest.includes(target) ? target : chooseTarget(team, from, soonest, { farthest: false })!);
 }

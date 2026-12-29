@@ -97,7 +97,7 @@ describe('a unit unseen', () => {
 
 describe("Frodo's Slip away", () => {
   it('takes him out of sight for each of his three untargetable stretches, and brings him back at their ends', () => {
-    const p = new Playback(createCombat({ seed: 1, stage: 2, teams: fightBoards('full', 'gaps', 1) }));
+    const p = new Playback(createCombat({ seed: 3, stage: 2, teams: fightBoards('shadow', 'gaps', 3) }));
     p.playing = false;
     const fx = new Effects(p);
     const seen: StatusEvent[] = [];
@@ -112,9 +112,9 @@ describe("Frodo's Slip away", () => {
     }
     expect(seen.map((e) => [e.tick, e.target, e.expiresTick])).toEqual([
       [181, 12, 241],
-      [375, 12, 435],
-      [509, 12, 569],
+      [355, 12, 415],
+      [513, 12, 573],
     ]);
-    expect([...windows]).toEqual(['12:181-241', '12:375-435', '12:509-569']);
+    expect([...windows]).toEqual(['12:181-241', '12:355-415', '12:513-573']);
   });
 });

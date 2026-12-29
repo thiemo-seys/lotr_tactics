@@ -115,14 +115,14 @@ describe('golden hashes', () => {
     };
     expect(hashes).toMatchInlineSnapshot(`
       {
-        "crests": "134b50f",
-        "gifts": "3ca10578",
-        "itemsAgainstTraits": "2df6e313",
-        "mirrors": "ca81fb89",
-        "monsters": "a757d173",
-        "oneRing": "8e3c3018",
-        "ringsOfPower": "d116fbe9",
-        "stackedItems": "2c5ddbd7",
+        "crests": "6bbb0bdd",
+        "gifts": "cad3ccc6",
+        "itemsAgainstTraits": "87f4329c",
+        "mirrors": "fc9dbe9e",
+        "monsters": "e72274b4",
+        "oneRing": "a78965cb",
+        "ringsOfPower": "5c006030",
+        "stackedItems": "4d988055",
       }
     `);
   });
@@ -152,9 +152,9 @@ describe('golden hashes', () => {
     });
     expect(games).toMatchInlineSnapshot(`
       [
-        "f9cbbaa0",
-        "88f77734",
-        "a42531dc",
+        "b88e8fe9",
+        "16aeaed1",
+        "f99bef2c",
       ]
     `);
   });
