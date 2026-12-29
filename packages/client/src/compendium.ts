@@ -197,7 +197,7 @@ export function bookRules(): BookRule[] {
       title: 'Gold',
       icon: 'gold',
       lines: [
-        `Each PvP and PvE round pays ${INCOME.standard} gold (${special}), plus 1 interest for every ${INCOME.goldPerInterest} gold held, up to ${INCOME.maxInterest}.`,
+        `Each PvP and PvE round pays ${INCOME.standard} gold (${special}), plus 1 interest for every ${INCOME.goldPerInterest} gold held, up to ${INCOME.maxInterest}. A Council pays the next round's gold early.`,
         `A PvP win pays ${INCOME.pvpWin} more. A streak of wins or losses pays more again, by its length: ${streak}.`,
         'A unit sells for the cost of every copy in it.',
       ],

@@ -90,10 +90,6 @@ export function sellPrice(unit: { readonly unitId: UnitId; readonly star: Star }
   return UNITS[unit.unitId].cost * copiesIn(unit.star);
 }
 
-export function baseIncome(stage: number, round: number): number {
-  return INCOME.base[`${stage}-${round}`] ?? INCOME.standard;
-}
-
 export function interestOn(gold: number, gifts: readonly GiftId[]): number {
   return Math.min(INCOME.maxInterest + giftBonus(gifts, 'maxInterest'), Math.floor(gold / INCOME.goldPerInterest));
 }

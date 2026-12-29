@@ -1,11 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { PLAYER, POOL_COPIES, SHOP } from '../src/data/economy.js';
+import { INCOME, PLAYER, POOL_COPIES, SHOP } from '../src/data/economy.js';
 import type { ItemId } from '../src/data/items.js';
 import { UNITS, type UnitId } from '../src/data/units.js';
 import { boardSlot, unitAt, type Place } from '../src/game/places.js';
-import { Player, baseIncome, interestOn, sellPrice, shopOdds, shopOddsLevel, streakGold, xpForNextLevel } from '../src/game/player.js';
+import { Player, interestOn, sellPrice, shopOdds, shopOddsLevel, streakGold, xpForNextLevel } from '../src/game/player.js';
 import { addItem } from '../src/game/rules.js';
 import { Pool, UNIT_IDS, copiesIn } from '../src/game/pool.js';
+import { baseIncome } from '../src/game/schedule.js';
 import { createRng, randomInt } from '../src/rng.js';
 import type { Star } from '../src/types.js';
 
@@ -512,6 +513,16 @@ describe('gold', () => {
   it('pays the base income from docs/design.md section 8', () => {
     const rounds: [number, number][] = [[1, 1], [1, 2], [1, 3], [2, 1], [2, 2], [2, 7], [5, 3]];
     expect(rounds.map(([stage, round]) => baseIncome(stage, round))).toEqual([3, 3, 3, 4, 5, 5, 5]);
+  });
+
+  it("pays the next round's base income at a Council (game-spec 8.1)", () => {
+    const base = INCOME.base as Record<string, number>;
+    base['2-5'] = 9;
+    try {
+      expect([baseIncome(2, 4), baseIncome(2, 5), baseIncome(3, 4)]).toEqual([9, 9, INCOME.standard]);
+    } finally {
+      delete base['2-5'];
+    }
   });
 
   it('pays the streak bonus from docs/design.md section 8', () => {

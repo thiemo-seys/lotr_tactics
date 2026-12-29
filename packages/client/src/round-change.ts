@@ -1,4 +1,4 @@
-import { baseIncome, interestOn, nextRound, roundType, type GiftId, type ItemId, type PlayerView } from '@lotr-tactics/sim';
+import { baseIncome, interestOn, nextRound, type GiftId, type ItemId, type PlayerView } from '@lotr-tactics/sim';
 import type { RoundRecord } from '@lotr-tactics/server';
 
 export type IncomeSource = 'win' | 'winStreak' | 'lossStreak' | 'loot' | 'rings' | 'interest' | 'base';
@@ -27,10 +27,9 @@ export function roundChange(round: RoundRecord, me: PlayerView, paid: boolean, g
   const fights = earned.win + earned.streak + earned.loot + earned.rings;
   const [stage, next] = nextRound(round.stage, round.round);
   const name = `${stage}-${next}`;
-  const pays = goesOn && roundType(stage, next) !== 'council';
-  const base = pays ? baseIncome(stage, next) : 0;
-  const held = !paid ? me.gold + fights : pays ? heldBefore(me.gold, base, me.gifts) : me.gold;
-  const interest = pays ? interestOn(held, me.gifts) : 0;
+  const base = goesOn ? baseIncome(stage, next) : 0;
+  const held = !paid ? me.gold + fights : goesOn ? heldBefore(me.gold, base, me.gifts) : me.gold;
+  const interest = goesOn ? interestOn(held, me.gifts) : 0;
   const streak = Math.abs(me.streak);
   const lines: IncomeLine[] = [
     { source: 'win', amount: earned.win, label: 'Win', detail: null },

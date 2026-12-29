@@ -1,4 +1,5 @@
 import type { Survivor } from '../combat/combat.js';
+import { INCOME } from '../data/economy.js';
 import { PVE_ROUNDS, type PveRound } from '../data/pve.js';
 import { COUNCIL, SCHEDULE, STAGE_DAMAGE, SURVIVOR_DAMAGE, type RoundType } from '../data/rounds.js';
 import type { Cost } from '../data/units.js';
@@ -19,6 +20,11 @@ export function roundType(stage: number, round: number): RoundType {
 
 export function nextRound(stage: number, round: number): [number, number] {
   return round < roundsInStage(stage) ? [stage, round + 1] : [stage + 1, 1];
+}
+
+export function baseIncome(stage: number, round: number): number {
+  const [paidStage, paidRound] = roundType(stage, round) === 'council' ? nextRound(stage, round) : [stage, round];
+  return INCOME.base[`${paidStage}-${paidRound}`] ?? INCOME.standard;
 }
 
 function byStage<T>(table: readonly T[], stage: number): T {

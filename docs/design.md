@@ -579,7 +579,7 @@ All numbers are *(placeholder)*.
 
 ### Gold
 
-- **Base income:** 3 gold in each of rounds 1-1 to 1-3, 4 gold at 2-1, then 5 gold every PvP and PvE round. Council rounds pay nothing.
+- **Base income:** 3 gold in each of rounds 1-1 to 1-3, 4 gold at 2-1, then 5 gold every PvP and PvE round. A Council pays the next round's income early.
 - **Interest:** +1 gold for every 10 gold held, up to +5 at 50 gold.
 - **Streaks** (win or loss):
 
@@ -654,7 +654,7 @@ The pool holds 702 copies. With 9 units per cost tier (TFT has about 13), a spec
 **Stage 1:**
 
 - Before 1-1, each player is given a random 1-cost unit, a random item component and a Smith's Tongs (section 6).
-- 1-1 to 1-3: PvE. The game opens straight on 1-1's planning, with the starting unit, a shop and the first income, so there is no round spent only placing the starting unit.
+- 1-1 to 1-3: PvE. The game opens straight on 1-1's planning, with the starting unit, a shop and the first income.
 
 **Stage 2 onwards** (7 rounds per stage):
 

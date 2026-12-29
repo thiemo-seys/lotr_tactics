@@ -73,7 +73,7 @@ export const DESIGN_PHRASES: readonly Phrase[] = [
     `| Max level | ${PLAYER.maxLevel} |`,
     `${COPIES_PER_STAR[1]} copies of a 1★ make a 2★; ${COPIES_PER_STAR[2] / COPIES_PER_STAR[1]} copies of a 2★ make a 3★`,
     `Shop of ${SHOP.size} units each round`,
-    `**Base income:** ${baseIncome()}. Council rounds pay nothing.`,
+    `**Base income:** ${baseIncome()}. A Council pays the next round's income early.`,
     `**Interest:** +1 gold for every ${INCOME.goldPerInterest} gold held, up to +${INCOME.maxInterest} at ${INCOME.goldPerInterest * INCOME.maxInterest} gold.`,
     `**Winning a PvP round:** +${INCOME.pvpWin} gold.`,
     `${SHOP.size} units per shop.`,
