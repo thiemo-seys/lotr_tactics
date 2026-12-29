@@ -21,10 +21,10 @@
     "@lotr-tactics/sim": "workspace:*",
     "pg": "^8.23.1",
     "tsx": "^4.23.16",
-    "ws": "^8.23.2"
+    "ws": "^8.23.4"
   },
   "devDependencies": {
-    "@electric-sql/pglite": "0.6.2",
+    "@electric-sql/pglite": "0.6.4",
     "@types/node": "^26.6.12",
     "@types/pg": "^8.23.1",
     "@types/ws": "^8.18.2",
