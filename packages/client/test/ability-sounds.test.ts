@@ -164,6 +164,23 @@ describe('the ability watch', () => {
     expect(played(volley, 17)).toEqual([1, 13, 16, 20, 23]);
   });
 
+  it("times each arrow of a slide to its own landing, whichever lands first, and looses none with nobody near (viewer-spec section 5)", () => {
+    const slide = (lands: readonly number[]): CastEvent => ({
+      ...cast(0, 1),
+      aims: [{ side: 'enemy', select: 'nearSlide', delivery: 'slide', units: lands.map((landTick, k) => ({ unit: 2 + (k % 2), landTick })), hexes: [], hits: 1, hitGap: 3 }] as unknown as CastEvent['aims'],
+    });
+    const releases = (lands: readonly number[]) => {
+      const watch = new AbilityWatch();
+      const f = { combat: { state: { units: [{ unitId: 'saruman' }] } }, time: 1, speed: 1 };
+      const parts = watch.hear(f, [slide(lands)]).play.slice(1);
+      for (f.time = 2; f.time <= 13 + 3 * 3; f.time++) if ((f.time - 13) % 3 === 0) parts.push(...watch.hear(f, []).play.slice(0, 1));
+      return parts.map((p) => p.tones);
+    };
+    const lands = [13 + 11, 13 + 3 + 8, 13 + 2 * 3 + 10, 13 + 3 * 3 + 7];
+    expect(releases(lands)).toEqual([11, 8, 10, 7].map((ticks) => ABILITY_SOUNDS.saruman.release!(0, ticks / TICKS_PER_SECOND)));
+    expect(releases([])).toEqual([]);
+  });
+
   it('drops the strike hits and delayed steps that land after their caster has died', () => {
     expect(played(aimed(0, 'strike', 3, 5, 13))).toEqual([1, 13, 18, 23]);
     expect(played(aimed(0, 'strike', 3, 5, 13), 15)).toEqual([1, 13]);
