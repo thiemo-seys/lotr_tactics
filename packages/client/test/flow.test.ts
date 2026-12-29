@@ -843,15 +843,17 @@ describe('what a round does to the person', () => {
     ]);
   });
 
-  it('has no interest or base income when a Council comes next', () => {
+  it('has the interest and base income that a Council pays as it starts', () => {
     const beforeCouncil = round({ round: 3, damage: [], gold: [{ seat: 1, win: 1, streak: 2, loot: 0, rings: 0 }] });
     const change = roundChange(beforeCouncil, me({ gold: 47, streak: 4 }), false, true);
     expect(amounts(change)).toEqual([
       ['win', 1],
       ['winStreak', 2],
+      ['interest', 5],
+      ['base', 5],
     ]);
     expect(change.hp).toEqual({ before: 64, after: 64 });
-    expect(roundChange(beforeCouncil, me({ gold: 50, streak: 4 }), true, true).gold!.from).toBe(47);
+    expect(roundChange(beforeCouncil, me({ gold: 47 + 1 + 2 + 5 + 5, streak: 4 }), true, true).gold!.from).toBe(47);
   });
 
   it('has no interest or base income in the round that ends the game', () => {

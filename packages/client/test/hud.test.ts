@@ -498,17 +498,18 @@ describe("the gold tooltip's next round", () => {
     );
   });
 
-  it("pays no interest or base income when a Council comes next, and says so", () => {
+  it("pays interest and base income when a Council comes next", () => {
     expect(roundType(2, 4)).toBe("council");
     const view = incomeView(player({ gold: 30 }), planning(2, 3))!;
-    expect(row(view, "Interest")).toBeNull();
-    expect(row(view, "Base income")).toBeNull();
-    expect(view.note).toBe(
-      "No interest or base income: round 2-4 is a Council.",
-    );
+    expect(row(view, "Interest")).toEqual([3, 3]);
+    expect(row(view, "Base income")).toEqual([
+      baseIncome(2, 5),
+      baseIncome(2, 5),
+    ]);
+    expect(view.note).toBeNull();
   });
 
-  it("in a Council, has no fight to pay and looks to the round after it", () => {
+  it("in a Council, has nothing left to pay for the round after it, and says so", () => {
     const view = incomeView(player({ gold: 30, streak: 3 }), {
       stage: 2,
       round: 4,
@@ -516,8 +517,11 @@ describe("the gold tooltip's next round", () => {
       phase: "council",
     })!;
     expect(view.columns).toHaveLength(1);
-    expect(view.rows.map((r) => r.label)).toEqual(["Interest", "Base income"]);
-    expect(view.totals).toEqual([interestOn(30, []) + baseIncome(2, 5)]);
+    expect(view.rows).toEqual([]);
+    expect(view.totals).toEqual([0]);
+    expect(view.note).toBe(
+      "This Council has already paid round 2-5's interest and base income.",
+    );
   });
 });
 

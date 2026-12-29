@@ -13,13 +13,13 @@ import { createStreamRng, isGameSeed, randomInt, randomSeed, shuffle, type GameS
 import { pickGroups, rollCouncilOptions, type CouncilOption } from './council.js';
 import { pairPlayers } from './matchmaking.js';
 import { placeOf, unitAt, type Place } from './places.js';
-import { Player, baseIncome, type PlayerView } from './player.js';
+import { Player, type PlayerView } from './player.js';
 import { Pool } from './pool.js';
 import { Ring, type RingView } from './ring.js';
 import { RingSupply, type RingSupplyView } from './ring-supply.js';
 import { OK, checkAction, fail, type ActionResult } from './rules.js';
 import type { FightReport, RoundReport } from './reports.js';
-import { nextRound, playerDamage, pveRound, roundType } from './schedule.js';
+import { baseIncome, nextRound, playerDamage, pveRound, roundType } from './schedule.js';
 
 export type { FightReport, RoundGold, RoundReport } from './reports.js';
 
@@ -233,8 +233,10 @@ class GameImpl implements Game, GameState {
 
   private startRound(): void {
     this.turn++;
+    const paidAtCouncil = this.type === 'council';
     this.type = roundType(this.stage, this.round);
     if (this.type === 'council') {
+      for (const player of this.living()) player.collectIncome(baseIncome(this.stage, this.round));
       this.phase = 'council';
       this.council = {
         options: this.offerRingsOfPower(this.offerRing(rollCouncilOptions(this.pool, this.stage, this.rng))),
@@ -247,7 +249,7 @@ class GameImpl implements Game, GameState {
     this.corruptRing();
     for (const player of this.living()) {
       for (const auto of XP.automatic) if (auto.stage === this.stage && auto.round === this.round) player.reachLevel(auto.level);
-      player.collectIncome(baseIncome(this.stage, this.round));
+      if (!paidAtCouncil) player.collectIncome(baseIncome(this.stage, this.round));
       if (this.stage >= XP.perRoundFromStage) player.addRoundXp(XP.perRound);
       player.startRound();
     }

@@ -290,6 +290,29 @@ describe('eliminations', () => {
 });
 
 describe('later Councils', () => {
+  it("pay the next round's interest and base income as they start, once (game-spec 8.1)", () => {
+    const game = createGame({ seed: 14, players: 2 });
+    skipTo(game, 2, 3);
+    for (const seat of [0, 1]) {
+      clear(game, seat);
+      playerOf(game, seat).gold = 29;
+      playerOf(game, seat).streak = 0;
+    }
+    field(game, 0, 'sam', { col: 3, row: 3 });
+    const xp = playerOf(game, 0).xp;
+    game.advance();
+    expect(game.state.phase).toBe('council');
+    const paid = [29 + 1 + 3 + 5, 29 + 2 + 5];
+    expect(game.state.players.map((p) => p.gold)).toEqual(paid);
+    expect(playerOf(game, 0).xp).toBe(xp);
+    while (game.state.phase === 'council') game.advance();
+    expect([game.state.round, game.state.phase]).toEqual([5, 'planning']);
+    expect(game.state.players.map((p) => p.gold)).toEqual(paid);
+    expect(playerOf(game, 0).xp).toBe(xp + 2);
+    game.advance();
+    expect(game.state.players.every((p) => p.gold >= 36 + 3 + 5)).toBe(true);
+  });
+
   it('let players pick in pairs, lowest HP first', () => {
     const game = createGame({ seed: 14, players: 4 });
     skipTo(game, 2, 3);

@@ -330,7 +330,7 @@ export function incomeView(
   );
   const fights = outcomes.map((_, i) => win[i]! + streak[i]! + loot + rings);
   const [stage, round] = nextRound(at.stage, at.round);
-  const pays = goesOn && roundType(stage, round) !== "council";
+  const pays = goesOn && at.type !== "council";
   const interest = fights.map((gold) =>
     pays ? interestOn(p.gold + gold, p.gifts) : 0,
   );
@@ -352,7 +352,7 @@ export function incomeView(
     note: pays
       ? null
       : goesOn
-        ? `No interest or base income: round ${stage}-${round} is a Council.`
+        ? `This Council has already paid round ${stage}-${round}'s interest and base income.`
         : "No interest or base income: the game ends with this round.",
     interest: interestSteps(p),
   };

@@ -69,7 +69,7 @@ The words `design.md` and the specs use, each with one meaning. Section 11 lists
 | Star level | 1★, 2★ or 3★. | `design.md` 7 |
 | Level (player) | A player's level, from 1 to 9: the number of units they may have on the board, and the shop odds they roll with. See section 11. | `design.md` 8 |
 | XP | Experience points towards the next level. | `game-spec.md` 8.3 |
-| Income | The gold paid at the start of each PvP and PvE round: interest, then base income. | `game-spec.md` 8.1 |
+| Income | The gold paid for each PvP and PvE round: interest, then base income. | `game-spec.md` 8.1 |
 | Interest | Gold paid for the gold a player holds, up to a cap. | `game-spec.md` 8.1 |
 | Fight gold | Win and streak gold from a PvP fight, paid when the fight phase ends. | `game-spec.md` 8.2 |
 | Loot | What a PvE round gives every living player: components, sometimes gold, and at 4-7 a Smith's Tongs. | `game-spec.md` 9.7 |

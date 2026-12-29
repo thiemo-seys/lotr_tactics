@@ -39,8 +39,8 @@ These are not in `design.md` yet. They were chosen to remove ambiguity and can b
 |---|---|
 | Players | 2 to 8 seats, numbered from 0. Bots and people are interchangeable |
 | Starting state | 100 HP, 0 gold, level 1, 0 XP, and the starting kit (9.1) |
-| When income is paid | At the start of every PvP and PvE round. Council rounds pay nothing |
-| Interest | Counted on the gold held at the start of the round, before that round's income |
+| When income is paid | As every PvP and PvE round starts, or the Council before it (8.1) |
+| Interest | Counted on the gold held before that round's income |
 | Win and streak gold | Paid at the end of each PvP fight |
 | Streaks | Only PvP fights count, ghost fights included. A draw counts as a loss for both players. PvE fights leave streaks unchanged |
 | Buying XP | Allowed from level 3 until level 9 |
@@ -241,7 +241,7 @@ Items are in `design.md` section 6 and `data/items.ts`.
 
 ### 8.1 Income
 
-At the start of every PvP and PvE round, in this order:
+As every PvP and PvE round starts, or the Council before it, so every fight's results show the next shop's gold:
 
 1. **Interest:** 1 gold per 10 gold held, up to 5, or 3 more with Treasure of Erebor.
 2. **Base income:** 3 at 1-1, 3 at 1-2, 3 at 1-3, 4 at 2-1, then 5.
@@ -274,20 +274,20 @@ From `design.md` section 9:
 The game starts at 1-1 and goes on until at most one player is left.
 
 - **Starting kit:** when the game is created, before 1-1 starts (9.2), each player in seat order is given a 1★ unit and an item component, both drawn with the game generator. The unit's cost is drawn evenly from the kit's costs (1-cost only, `STARTING_KIT` in `data/rounds.ts`) that have copies left, and the unit is picked as in 6.2, taken out of the pool and gained (7.2); then the component is drawn evenly from the six. Each player also starts with the kit's Smith's Tongs (`STARTING_KIT.tongs`, 1), which draws nothing.
-- **No start round:** 1-1 is an ordinary PvE round, so the game opens on its planning with the starting kit, the first income and level 2 already given and the shop rolled. There is no round spent only placing the starting unit.
+- **No start round:** the game opens on 1-1's planning, with the starting kit, first income and level 2 given and the shop rolled.
 
 ### 9.2 Round start
 
 At the start of a PvP or PvE round, the One Ring gains Corruption if it has a bearer (9.11). Then, for every living player in seat order:
 
 1. the automatic level (8.3)
-2. income (8.1)
+2. income (8.1), unless a Council paid it
 3. passive XP (8.3), plus 2 for The Road Goes Ever On
 4. free rerolls for the round, from Second Breakfast (9.10)
 
 Then the shops refresh (6.3). In a Gift round, every living player then gets a Gift offer, in seat order (9.10). Then planning begins.
 
-A Council round sets up the Council instead (9.6).
+A Council round pays every living player's income (8.1), then sets up the Council (9.6).
 
 ### 9.3 Planning
 
@@ -636,7 +636,7 @@ Items, the One Ring, Rings of Power, Gifts, traits, units, shop cards and button
 - **Level and Buy XP:** the shop odds by cost, with any Mirror of Galadriel, now and at the next level when they differ, marking which go up or down. The level also gives the odds without the Mirror when they differ, the XP to the next level and the Buy XP and gold that takes, or, before XP can be bought, the round that brings it.
 - **Gold:** the gold the next round brings, in the order it is paid. First the fight's gold while it is unpaid: win and streak gold in PvP, loot in PvE, and the Seven's gold with the board as the game fills it (7.6). Then the next round's interest, on the gold held with the fight's gold in, and its base income (8.1). Under it, the interest steps up to the cap (more with a Treasure of Erebor), those reached marked.
   - A PvP round has a column for a win and one for a loss, since a draw counts as a loss and win gold can reach another interest step. They stay while the fight plays, so as not to give the outcome away. Once the fight is decided on screen, the fight's gold comes from the round's report (`RoundGold`), in one column.
-  - With a Council next, or no next round, there is no interest or base income, and the tooltip says so. A person who is out, or whom the fight on show knocks out, has no gold tooltip.
+  - In a Council, which has paid them, or with no next round, there is no interest or base income, as the tooltip says. A person who is out, or whom the fight on show knocks out, has no gold tooltip.
 - **Streak:** the streak gold at each streak length (8.2), those reached marked, and what the next result in a row brings.
 - **HP:** what the last round with a result on the stage tracker cost them. While they are still in, what losing the next fight costs (9.9): this round's until it is decided, then the next round's.
 
