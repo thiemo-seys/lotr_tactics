@@ -295,6 +295,33 @@ describe('taunt: taking hold (sim-spec 8, 12.1 and 14)', () => {
   });
 });
 
+describe('a unit bound to its target (sim-spec 8, Letting go of a target)', () => {
+  it('walks past an enemy it could fight to its taunter', () => {
+    const fight = new Fight(input([placed('gimli', 3, 3)], [b('hama', 3, 4), b('boromir', 3, 7)]));
+    const [gimli, hama, boromir] = [unitOf(fight, 'gimli', 'A'), unitOf(fight, 'hama', 'B'), unitOf(fight, 'boromir', 'B')];
+    for (const unit of [hama, boromir]) stunUntil(fight, unit, 200);
+    applyControl(fight, boromir, gimli, 'taunt', 4);
+    expect([hama, boromir].map((u) => distance(gimli.hex, u.hex))).toEqual([1, 4]);
+    const events = stepTo(fight, 100);
+    expect(distance(gimli.hex, boromir.hex)).toBe(1);
+    expect(new Set(attacks(events, gimli).map(([, target]) => target))).toEqual(new Set([boromir.id]));
+  });
+
+  it('as the Eye’s Nazgûl, goes after the bearer past an enemy next to it', () => {
+    const fight = new Fight(input([{ ...placed('haldir', 3, 3), ring: 0 }, placed('gimli', 2, 3), placed('hama', 4, 3)], [b('sam', 0, 7)]));
+    const bearer = unitOf(fight, 'haldir', 'A');
+    const eye = unitOf(fight, 'eye-nazgul', 'B');
+    for (const unit of fight.state.units) if (unit !== eye) stunUntil(fight, unit, 200);
+    Object.assign(bearer, { hex: at(3, 0) });
+    const others = [unitOf(fight, 'gimli', 'A'), unitOf(fight, 'hama', 'A')];
+    expect(Math.min(...others.map((u) => distance(eye.hex, u.hex)))).toBe(1);
+    expect(distance(eye.hex, bearer.hex)).toBeGreaterThan(1);
+    const events = stepTo(fight, 100);
+    expect(distance(eye.hex, bearer.hex)).toBe(1);
+    expect(new Set(attacks(events, eye).map(([, target]) => target))).toEqual(new Set([bearer.id]));
+  });
+});
+
 describe('taunt: ending and choosing afresh (sim-spec 8, Keeping a target, and 12.1)', () => {
   function horn(options: { boromirItems?: readonly ItemId[]; second?: boolean; boromirStays?: boolean } = {}) {
     const A = [placed('boromir', 4, 3, 1, options.boromirItems ?? []), placed('legolas', 3, 3), ...(options.second ? [placed('boromir', 2, 3)] : [])];
