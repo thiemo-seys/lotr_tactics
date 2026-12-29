@@ -6,1760 +6,1768 @@
   "units": [
    {
     "id": "ugluk",
-    "count": 2472,
-    "averagePlace": 4.37,
-    "top4Pct": 52.14,
-    "winPct": 16.67,
-    "pickPct": 30.9
+    "count": 2375,
+    "averagePlace": 4.41,
+    "top4Pct": 51.87,
+    "winPct": 15.07,
+    "pickPct": 29.69
    },
    {
     "id": "boromir",
     "count": 2028,
-    "averagePlace": 4.15,
-    "top4Pct": 56.46,
-    "winPct": 16.67,
+    "averagePlace": 4.13,
+    "top4Pct": 55.62,
+    "winPct": 16.32,
     "pickPct": 25.35
    },
    {
     "id": "faramir",
-    "count": 1922,
-    "averagePlace": 3.82,
-    "top4Pct": 61.29,
-    "winPct": 22.16,
-    "pickPct": 24.03
+    "count": 1932,
+    "averagePlace": 3.89,
+    "top4Pct": 60.2,
+    "winPct": 20.08,
+    "pickPct": 24.15
    },
    {
     "id": "shagrat",
-    "count": 1788,
-    "averagePlace": 4.2,
-    "top4Pct": 55.65,
-    "winPct": 15.6,
-    "pickPct": 22.35
+    "count": 1798,
+    "averagePlace": 4.27,
+    "top4Pct": 54.12,
+    "winPct": 14.85,
+    "pickPct": 22.48
    },
    {
     "id": "bilbo",
-    "count": 1728,
-    "averagePlace": 4.17,
-    "top4Pct": 55.9,
-    "winPct": 13.89,
-    "pickPct": 21.6
-   },
-   {
-    "id": "gimli",
-    "count": 1582,
-    "averagePlace": 3.74,
-    "top4Pct": 63.15,
-    "winPct": 24.02,
-    "pickPct": 19.77
+    "count": 1672,
+    "averagePlace": 4.21,
+    "top4Pct": 55.8,
+    "winPct": 15.19,
+    "pickPct": 20.9
    },
    {
     "id": "lurtz",
-    "count": 1559,
-    "averagePlace": 4.33,
-    "top4Pct": 52.28,
-    "winPct": 18.47,
-    "pickPct": 19.49
+    "count": 1546,
+    "averagePlace": 4.36,
+    "top4Pct": 52.33,
+    "winPct": 16.82,
+    "pickPct": 19.33
+   },
+   {
+    "id": "gimli",
+    "count": 1532,
+    "averagePlace": 3.72,
+    "top4Pct": 64.36,
+    "winPct": 23.37,
+    "pickPct": 19.15
    },
    {
     "id": "gollum",
-    "count": 1480,
-    "averagePlace": 4.04,
-    "top4Pct": 58.38,
-    "winPct": 13.65,
-    "pickPct": 18.5
+    "count": 1526,
+    "averagePlace": 4.03,
+    "top4Pct": 58.78,
+    "winPct": 16.25,
+    "pickPct": 19.08
    },
    {
     "id": "sam",
-    "count": 1172,
-    "averagePlace": 4.95,
-    "top4Pct": 41.89,
-    "winPct": 9.13,
-    "pickPct": 14.65
-   },
-   {
-    "id": "pippin",
-    "count": 1162,
-    "averagePlace": 4.32,
-    "top4Pct": 52.5,
-    "winPct": 15.75,
-    "pickPct": 14.53
+    "count": 1189,
+    "averagePlace": 4.75,
+    "top4Pct": 45.75,
+    "winPct": 10.51,
+    "pickPct": 14.86
    },
    {
     "id": "merry",
-    "count": 1148,
+    "count": 1164,
     "averagePlace": 4.02,
-    "top4Pct": 59.41,
-    "winPct": 13.76,
-    "pickPct": 14.35
+    "top4Pct": 58.51,
+    "winPct": 17.53,
+    "pickPct": 14.55
    },
    {
-    "id": "gorbag",
-    "count": 1060,
-    "averagePlace": 4.6,
-    "top4Pct": 47.64,
-    "winPct": 13.87,
-    "pickPct": 13.25
+    "id": "pippin",
+    "count": 1139,
+    "averagePlace": 4.37,
+    "top4Pct": 52.5,
+    "winPct": 14.66,
+    "pickPct": 14.24
    },
    {
     "id": "balin",
-    "count": 1042,
-    "averagePlace": 3.26,
-    "top4Pct": 71.4,
-    "winPct": 32.15,
-    "pickPct": 13.03
+    "count": 1083,
+    "averagePlace": 3.27,
+    "top4Pct": 71.93,
+    "winPct": 30.56,
+    "pickPct": 13.54
    },
    {
-    "id": "sharku",
-    "count": 966,
-    "averagePlace": 4.72,
-    "top4Pct": 46.58,
-    "winPct": 12.42,
-    "pickPct": 12.08
+    "id": "gorbag",
+    "count": 1070,
+    "averagePlace": 4.69,
+    "top4Pct": 45.79,
+    "winPct": 13.08,
+    "pickPct": 13.38
    },
    {
     "id": "grima",
-    "count": 960,
-    "averagePlace": 5.36,
-    "top4Pct": 35.31,
-    "winPct": 8.96,
-    "pickPct": 12
+    "count": 961,
+    "averagePlace": 5.44,
+    "top4Pct": 33.09,
+    "winPct": 10.09,
+    "pickPct": 12.01
+   },
+   {
+    "id": "sharku",
+    "count": 955,
+    "averagePlace": 4.7,
+    "top4Pct": 46.28,
+    "winPct": 13.72,
+    "pickPct": 11.94
    },
    {
     "id": "gloin",
-    "count": 925,
-    "averagePlace": 3.19,
-    "top4Pct": 73.08,
-    "winPct": 32.76,
-    "pickPct": 11.56
-   },
-   {
-    "id": "hama",
-    "count": 865,
-    "averagePlace": 4.77,
-    "top4Pct": 46.24,
-    "winPct": 10.4,
-    "pickPct": 10.81
-   },
-   {
-    "id": "dain",
-    "count": 853,
-    "averagePlace": 3.87,
-    "top4Pct": 60.61,
-    "winPct": 22.27,
-    "pickPct": 10.66
+    "count": 913,
+    "averagePlace": 3.29,
+    "top4Pct": 72.07,
+    "winPct": 28.59,
+    "pickPct": 11.41
    },
    {
     "id": "olog-hai",
-    "count": 813,
-    "averagePlace": 4.51,
-    "top4Pct": 49.69,
-    "winPct": 11.69,
-    "pickPct": 10.16
+    "count": 872,
+    "averagePlace": 4.48,
+    "top4Pct": 50.11,
+    "winPct": 11.58,
+    "pickPct": 10.9
    },
    {
-    "id": "frodo",
-    "count": 789,
-    "averagePlace": 3.5,
-    "top4Pct": 68.69,
-    "winPct": 19.9,
-    "pickPct": 9.86
-   },
-   {
-    "id": "haldir",
-    "count": 786,
-    "averagePlace": 4,
-    "top4Pct": 58.52,
-    "winPct": 20.48,
-    "pickPct": 9.82
+    "id": "hama",
+    "count": 856,
+    "averagePlace": 4.76,
+    "top4Pct": 43.93,
+    "winPct": 9.81,
+    "pickPct": 10.7
    },
    {
     "id": "beregond",
-    "count": 766,
-    "averagePlace": 4.54,
-    "top4Pct": 49.09,
-    "winPct": 12.92,
-    "pickPct": 9.57
+    "count": 801,
+    "averagePlace": 4.42,
+    "top4Pct": 51.56,
+    "winPct": 12.98,
+    "pickPct": 10.01
+   },
+   {
+    "id": "dain",
+    "count": 798,
+    "averagePlace": 3.66,
+    "top4Pct": 64.91,
+    "winPct": 23.93,
+    "pickPct": 9.98
+   },
+   {
+    "id": "haldir",
+    "count": 798,
+    "averagePlace": 4.16,
+    "top4Pct": 56.64,
+    "winPct": 16.67,
+    "pickPct": 9.98
+   },
+   {
+    "id": "frodo",
+    "count": 767,
+    "averagePlace": 3.44,
+    "top4Pct": 68.58,
+    "winPct": 23.08,
+    "pickPct": 9.59
    },
    {
     "id": "bandobras",
-    "count": 724,
-    "averagePlace": 4.1,
-    "top4Pct": 56.91,
-    "winPct": 16.57,
-    "pickPct": 9.05
+    "count": 757,
+    "averagePlace": 4.16,
+    "top4Pct": 56.01,
+    "winPct": 16.78,
+    "pickPct": 9.46
    },
    {
     "id": "eowyn",
-    "count": 678,
-    "averagePlace": 4.31,
-    "top4Pct": 53.83,
-    "winPct": 13.42,
-    "pickPct": 8.48
+    "count": 670,
+    "averagePlace": 4.19,
+    "top4Pct": 55.82,
+    "winPct": 13.88,
+    "pickPct": 8.38
    },
    {
     "id": "grishnakh",
-    "count": 666,
-    "averagePlace": 4.6,
-    "top4Pct": 48.8,
+    "count": 656,
+    "averagePlace": 4.63,
+    "top4Pct": 47.56,
     "winPct": 10.21,
-    "pickPct": 8.32
+    "pickPct": 8.2
    },
    {
     "id": "gothmog",
-    "count": 609,
-    "averagePlace": 3.74,
-    "top4Pct": 62.07,
-    "winPct": 23.65,
-    "pickPct": 7.61
+    "count": 631,
+    "averagePlace": 3.83,
+    "top4Pct": 62.28,
+    "winPct": 21.39,
+    "pickPct": 7.89
    },
    {
     "id": "arwen",
     "count": 515,
-    "averagePlace": 4.33,
-    "top4Pct": 54.95,
-    "winPct": 13.98,
+    "averagePlace": 4.47,
+    "top4Pct": 52.43,
+    "winPct": 12.23,
     "pickPct": 6.44
    },
    {
     "id": "theoden",
-    "count": 495,
-    "averagePlace": 3.81,
-    "top4Pct": 64.24,
-    "winPct": 18.18,
-    "pickPct": 6.19
+    "count": 490,
+    "averagePlace": 3.75,
+    "top4Pct": 63.88,
+    "winPct": 21.22,
+    "pickPct": 6.13
    },
    {
     "id": "eomer",
-    "count": 477,
-    "averagePlace": 4.25,
-    "top4Pct": 55.77,
-    "winPct": 12.37,
-    "pickPct": 5.96
+    "count": 479,
+    "averagePlace": 4.21,
+    "top4Pct": 57.2,
+    "winPct": 12.94,
+    "pickPct": 5.99
    },
    {
     "id": "ringwraith",
-    "count": 454,
-    "averagePlace": 4.31,
-    "top4Pct": 53.74,
-    "winPct": 14.54,
-    "pickPct": 5.68
+    "count": 462,
+    "averagePlace": 4.08,
+    "top4Pct": 58.23,
+    "winPct": 17.32,
+    "pickPct": 5.78
    },
    {
     "id": "mouth-of-sauron",
-    "count": 442,
-    "averagePlace": 4.67,
-    "top4Pct": 47.06,
-    "winPct": 10.63,
-    "pickPct": 5.53
+    "count": 450,
+    "averagePlace": 4.65,
+    "top4Pct": 46,
+    "winPct": 12.22,
+    "pickPct": 5.63
    },
    {
     "id": "gamling",
-    "count": 391,
-    "averagePlace": 4.54,
-    "top4Pct": 51.15,
-    "winPct": 10.49,
-    "pickPct": 4.89
+    "count": 418,
+    "averagePlace": 4.55,
+    "top4Pct": 50.48,
+    "winPct": 9.57,
+    "pickPct": 5.23
    },
    {
     "id": "alatar",
     "count": 307,
-    "averagePlace": 4.92,
-    "top4Pct": 41.69,
-    "winPct": 9.12,
+    "averagePlace": 4.96,
+    "top4Pct": 43.32,
+    "winPct": 10.1,
     "pickPct": 3.84
    },
    {
     "id": "radagast",
-    "count": 282,
-    "averagePlace": 5.2,
-    "top4Pct": 39.01,
-    "winPct": 10.28,
-    "pickPct": 3.53
+    "count": 261,
+    "averagePlace": 5.34,
+    "top4Pct": 35.63,
+    "winPct": 11.11,
+    "pickPct": 3.26
    },
    {
     "id": "elrond",
-    "count": 240,
-    "averagePlace": 4.45,
-    "top4Pct": 50.83,
-    "winPct": 16.25,
-    "pickPct": 3
+    "count": 213,
+    "averagePlace": 4.54,
+    "top4Pct": 49.3,
+    "winPct": 16.43,
+    "pickPct": 2.66
    },
    {
     "id": "khamul",
-    "count": 67,
+    "count": 51,
     "averagePlace": 3.88,
-    "top4Pct": 61.19,
-    "winPct": 11.94,
-    "pickPct": 0.84
+    "top4Pct": 66.67,
+    "winPct": 5.88,
+    "pickPct": 0.64
    },
    {
     "id": "aragorn",
-    "count": 42,
-    "averagePlace": 1.81,
-    "top4Pct": 97.62,
-    "winPct": 57.14,
-    "pickPct": 0.53
+    "count": 43,
+    "averagePlace": 2.3,
+    "top4Pct": 88.37,
+    "winPct": 46.51,
+    "pickPct": 0.54
    },
    {
     "id": "legolas",
-    "count": 41,
-    "averagePlace": 2.12,
-    "top4Pct": 87.8,
-    "winPct": 56.1,
-    "pickPct": 0.51
-   },
-   {
-    "id": "shelob",
-    "count": 41,
-    "averagePlace": 2.95,
-    "top4Pct": 87.8,
-    "winPct": 14.63,
-    "pickPct": 0.51
+    "count": 43,
+    "averagePlace": 2.44,
+    "top4Pct": 88.37,
+    "winPct": 37.21,
+    "pickPct": 0.54
    },
    {
     "id": "saruman",
-    "count": 34,
-    "averagePlace": 2.62,
-    "top4Pct": 82.35,
-    "winPct": 47.06,
-    "pickPct": 0.43
+    "count": 42,
+    "averagePlace": 3.5,
+    "top4Pct": 69.05,
+    "winPct": 23.81,
+    "pickPct": 0.53
    },
    {
     "id": "treebeard",
-    "count": 33,
-    "averagePlace": 3.12,
-    "top4Pct": 81.82,
-    "winPct": 21.21,
-    "pickPct": 0.41
+    "count": 40,
+    "averagePlace": 3.45,
+    "top4Pct": 70,
+    "winPct": 30,
+    "pickPct": 0.5
+   },
+   {
+    "id": "shelob",
+    "count": 35,
+    "averagePlace": 3,
+    "top4Pct": 80,
+    "winPct": 17.14,
+    "pickPct": 0.44
    },
    {
     "id": "sauron",
-    "count": 13,
-    "averagePlace": 2.31,
-    "top4Pct": 92.31,
-    "winPct": 38.46,
-    "pickPct": 0.16
+    "count": 22,
+    "averagePlace": 2.68,
+    "top4Pct": 90.91,
+    "winPct": 31.82,
+    "pickPct": 0.28
    },
    {
     "id": "galadriel",
-    "count": 10,
-    "averagePlace": 1.6,
+    "count": 8,
+    "averagePlace": 2,
     "top4Pct": 100,
-    "winPct": 60,
-    "pickPct": 0.13
-   },
-   {
-    "id": "witch-king",
-    "count": 6,
-    "averagePlace": 2.5,
-    "top4Pct": 83.33,
     "winPct": 50,
-    "pickPct": 0.08
+    "pickPct": 0.1
    },
    {
     "id": "gandalf",
-    "count": 4,
-    "averagePlace": 1.75,
+    "count": 7,
+    "averagePlace": 1.43,
     "top4Pct": 100,
-    "winPct": 50,
-    "pickPct": 0.05
+    "winPct": 71.43,
+    "pickPct": 0.09
+   },
+   {
+    "id": "witch-king",
+    "count": 7,
+    "averagePlace": 4,
+    "top4Pct": 57.14,
+    "winPct": 14.29,
+    "pickPct": 0.09
    }
   ],
   "traits": [
    {
-    "count": 2490,
-    "averagePlace": 4.19,
-    "top4Pct": 55.54,
-    "winPct": 15.3,
-    "pickPct": 31.13,
+    "count": 2473,
+    "averagePlace": 4.25,
+    "top4Pct": 54.67,
+    "winPct": 13.42,
+    "pickPct": 30.91,
     "id": "captain",
     "level": 0
    },
    {
-    "count": 2140,
-    "averagePlace": 4.63,
-    "top4Pct": 46.59,
-    "winPct": 13.04,
-    "pickPct": 26.75,
+    "count": 2143,
+    "averagePlace": 4.59,
+    "top4Pct": 47.83,
+    "winPct": 12.55,
+    "pickPct": 26.79,
     "id": "guardian",
     "level": 0
    },
    {
-    "count": 2066,
-    "averagePlace": 4.55,
-    "top4Pct": 48.45,
-    "winPct": 12.88,
-    "pickPct": 25.83,
+    "count": 2052,
+    "averagePlace": 4.56,
+    "top4Pct": 48,
+    "winPct": 12.33,
+    "pickPct": 25.65,
     "id": "archer",
     "level": 0
    },
    {
     "count": 1509,
-    "averagePlace": 4.71,
-    "top4Pct": 46.12,
-    "winPct": 14.51,
+    "averagePlace": 4.87,
+    "top4Pct": 43.94,
+    "winPct": 11.33,
     "pickPct": 18.86,
     "id": "isengard",
     "level": 0
    },
    {
-    "count": 1368,
-    "averagePlace": 4.91,
-    "top4Pct": 42.4,
-    "winPct": 5.56,
-    "pickPct": 17.1,
+    "count": 1436,
+    "averagePlace": 4.96,
+    "top4Pct": 41.5,
+    "winPct": 6.2,
+    "pickPct": 17.95,
     "id": "hobbit",
     "level": 0
    },
    {
-    "count": 1142,
-    "averagePlace": 4.47,
-    "top4Pct": 50.35,
-    "winPct": 12.87,
-    "pickPct": 14.28,
-    "id": "mordor",
-    "level": 0
-   },
-   {
-    "count": 1102,
-    "averagePlace": 4.51,
-    "top4Pct": 49.82,
-    "winPct": 7.99,
-    "pickPct": 13.78,
+    "count": 1107,
+    "averagePlace": 4.57,
+    "top4Pct": 49.59,
+    "winPct": 9.39,
+    "pickPct": 13.84,
     "id": "burglar",
     "level": 0
    },
    {
-    "count": 885,
-    "averagePlace": 4.02,
-    "top4Pct": 60.34,
-    "winPct": 16.72,
-    "pickPct": 11.06,
+    "count": 1104,
+    "averagePlace": 4.58,
+    "top4Pct": 47.46,
+    "winPct": 12.59,
+    "pickPct": 13.8,
+    "id": "mordor",
+    "level": 0
+   },
+   {
+    "count": 886,
+    "averagePlace": 3.9,
+    "top4Pct": 60.27,
+    "winPct": 18.51,
+    "pickPct": 11.08,
     "id": "guardian",
     "level": 1
    },
    {
-    "count": 791,
-    "averagePlace": 3.74,
-    "top4Pct": 63.34,
-    "winPct": 23.26,
-    "pickPct": 9.89,
+    "count": 822,
+    "averagePlace": 3.84,
+    "top4Pct": 60.34,
+    "winPct": 21.41,
+    "pickPct": 10.28,
     "id": "gondor",
     "level": 0
    },
    {
-    "count": 789,
-    "averagePlace": 3.53,
-    "top4Pct": 68.06,
-    "winPct": 19.14,
-    "pickPct": 9.86,
+    "count": 756,
+    "averagePlace": 3.42,
+    "top4Pct": 70.5,
+    "winPct": 23.54,
+    "pickPct": 9.45,
     "id": "hobbit",
     "level": 1
    },
    {
-    "count": 689,
-    "averagePlace": 3.65,
-    "top4Pct": 66.33,
-    "winPct": 21.04,
-    "pickPct": 8.61,
+    "count": 714,
+    "averagePlace": 3.6,
+    "top4Pct": 67.93,
+    "winPct": 20.59,
+    "pickPct": 8.93,
     "id": "dwarf",
     "level": 0
    },
    {
-    "count": 645,
-    "averagePlace": 3.07,
-    "top4Pct": 75.97,
-    "winPct": 32.71,
-    "pickPct": 8.06,
+    "count": 643,
+    "averagePlace": 3.11,
+    "top4Pct": 75.74,
+    "winPct": 29.7,
+    "pickPct": 8.04,
     "id": "captain",
     "level": 1
    },
    {
-    "count": 580,
-    "averagePlace": 3.56,
-    "top4Pct": 66.38,
-    "winPct": 28.97,
-    "pickPct": 7.25,
+    "count": 579,
+    "averagePlace": 3.25,
+    "top4Pct": 72.37,
+    "winPct": 26.42,
+    "pickPct": 7.24,
+    "id": "burglar",
+    "level": 1
+   },
+   {
+    "count": 565,
+    "averagePlace": 3.59,
+    "top4Pct": 67.08,
+    "winPct": 25.31,
+    "pickPct": 7.06,
     "id": "archer",
     "level": 1
    },
    {
-    "count": 572,
-    "averagePlace": 3.37,
-    "top4Pct": 70.8,
-    "winPct": 21.33,
-    "pickPct": 7.15,
-    "id": "burglar",
-    "level": 1
-   },
-   {
-    "count": 545,
-    "averagePlace": 4.71,
-    "top4Pct": 46.79,
-    "winPct": 8.81,
-    "pickPct": 6.81,
+    "count": 542,
+    "averagePlace": 4.67,
+    "top4Pct": 47.97,
+    "winPct": 8.67,
+    "pickPct": 6.78,
     "id": "rohan",
     "level": 0
    },
    {
-    "count": 515,
-    "averagePlace": 4.96,
-    "top4Pct": 41.94,
-    "winPct": 10.68,
-    "pickPct": 6.44,
+    "count": 473,
+    "averagePlace": 5.2,
+    "top4Pct": 38.69,
+    "winPct": 10.99,
+    "pickPct": 5.91,
     "id": "sage",
     "level": 0
    },
    {
-    "count": 492,
-    "averagePlace": 2.45,
-    "top4Pct": 82.52,
-    "winPct": 48.98,
-    "pickPct": 6.15,
+    "count": 448,
+    "averagePlace": 2.34,
+    "top4Pct": 87.05,
+    "winPct": 49.11,
+    "pickPct": 5.6,
     "id": "dwarf",
     "level": 1
    },
    {
-    "count": 434,
-    "averagePlace": 4.53,
-    "top4Pct": 50.92,
-    "winPct": 10.83,
-    "pickPct": 5.43,
+    "count": 433,
+    "averagePlace": 4.61,
+    "top4Pct": 49.65,
+    "winPct": 10.39,
+    "pickPct": 5.41,
     "id": "rider",
     "level": 0
    },
    {
-    "count": 394,
-    "averagePlace": 5.53,
-    "top4Pct": 30.96,
-    "winPct": 6.85,
-    "pickPct": 4.93,
+    "count": 397,
+    "averagePlace": 5.63,
+    "top4Pct": 30.73,
+    "winPct": 5.04,
+    "pickPct": 4.96,
     "id": "sorcerer",
     "level": 0
    },
    {
-    "count": 205,
-    "averagePlace": 3.69,
-    "top4Pct": 65.37,
-    "winPct": 23.9,
-    "pickPct": 2.56,
-    "id": "elf",
-    "level": 0
-   },
-   {
-    "count": 198,
-    "averagePlace": 4.24,
-    "top4Pct": 53.03,
-    "winPct": 23.74,
-    "pickPct": 2.48,
+    "count": 183,
+    "averagePlace": 3.79,
+    "top4Pct": 61.2,
+    "winPct": 32.24,
+    "pickPct": 2.29,
     "id": "isengard",
     "level": 1
    },
    {
-    "count": 192,
-    "averagePlace": 4.2,
-    "top4Pct": 53.65,
-    "winPct": 16.15,
-    "pickPct": 2.4,
+    "count": 181,
+    "averagePlace": 3.86,
+    "top4Pct": 61.33,
+    "winPct": 18.23,
+    "pickPct": 2.26,
+    "id": "elf",
+    "level": 0
+   },
+   {
+    "count": 180,
+    "averagePlace": 3.83,
+    "top4Pct": 61.11,
+    "winPct": 20,
+    "pickPct": 2.25,
     "id": "nazgul",
     "level": 0
    },
    {
-    "count": 174,
-    "averagePlace": 3.5,
-    "top4Pct": 68.39,
-    "winPct": 26.44,
-    "pickPct": 2.17,
-    "id": "gondor",
-    "level": 1
-   },
-   {
-    "count": 163,
-    "averagePlace": 4.72,
-    "top4Pct": 46.63,
-    "winPct": 13.5,
-    "pickPct": 2.04,
+    "count": 166,
+    "averagePlace": 4.64,
+    "top4Pct": 47.59,
+    "winPct": 15.66,
+    "pickPct": 2.08,
     "id": "istari",
     "level": 0
    },
    {
-    "count": 126,
-    "averagePlace": 3.84,
-    "top4Pct": 61.11,
-    "winPct": 20.63,
-    "pickPct": 1.58,
+    "count": 164,
+    "averagePlace": 3.23,
+    "top4Pct": 73.17,
+    "winPct": 26.22,
+    "pickPct": 2.05,
+    "id": "gondor",
+    "level": 1
+   },
+   {
+    "count": 154,
+    "averagePlace": 3.94,
+    "top4Pct": 60.39,
+    "winPct": 17.53,
+    "pickPct": 1.93,
     "id": "mordor",
     "level": 1
    },
    {
-    "count": 112,
-    "averagePlace": 3.96,
-    "top4Pct": 65.18,
-    "winPct": 12.5,
-    "pickPct": 1.4,
+    "count": 115,
+    "averagePlace": 3.76,
+    "top4Pct": 67.83,
+    "winPct": 14.78,
+    "pickPct": 1.44,
     "id": "rider",
     "level": 1
    },
    {
-    "count": 95,
-    "averagePlace": 3.6,
-    "top4Pct": 70.53,
-    "winPct": 20,
-    "pickPct": 1.19,
+    "count": 105,
+    "averagePlace": 3.46,
+    "top4Pct": 68.57,
+    "winPct": 23.81,
+    "pickPct": 1.31,
     "id": "rohan",
     "level": 1
    },
    {
-    "count": 84,
-    "averagePlace": 4.19,
-    "top4Pct": 58.33,
-    "winPct": 16.67,
-    "pickPct": 1.05,
-    "id": "sorcerer",
-    "level": 1
-   },
-   {
-    "count": 80,
-    "averagePlace": 1.39,
-    "top4Pct": 98.75,
-    "winPct": 77.5,
-    "pickPct": 1,
+    "count": 77,
+    "averagePlace": 1.4,
+    "top4Pct": 97.4,
+    "winPct": 84.42,
+    "pickPct": 0.96,
     "id": "captain",
     "level": 2
    },
    {
-    "count": 60,
-    "averagePlace": 4.22,
-    "top4Pct": 63.33,
-    "winPct": 16.67,
-    "pickPct": 0.75,
+    "count": 75,
+    "averagePlace": 4.05,
+    "top4Pct": 58.67,
+    "winPct": 26.67,
+    "pickPct": 0.94,
+    "id": "sorcerer",
+    "level": 1
+   },
+   {
+    "count": 68,
+    "averagePlace": 4.47,
+    "top4Pct": 51.47,
+    "winPct": 16.18,
+    "pickPct": 0.85,
     "id": "sage",
     "level": 1
    },
    {
-    "count": 49,
-    "averagePlace": 1.73,
-    "top4Pct": 95.92,
-    "winPct": 59.18,
-    "pickPct": 0.61,
+    "count": 50,
+    "averagePlace": 2.02,
+    "top4Pct": 96,
+    "winPct": 48,
+    "pickPct": 0.63,
     "id": "guardian",
     "level": 2
    },
    {
+    "count": 40,
+    "averagePlace": 3.45,
+    "top4Pct": 70,
+    "winPct": 30,
+    "pickPct": 0.5,
+    "id": "ent",
+    "level": 0
+   },
+   {
     "count": 39,
-    "averagePlace": 1.64,
+    "averagePlace": 1.59,
     "top4Pct": 94.87,
-    "winPct": 64.1,
+    "winPct": 71.79,
     "pickPct": 0.49,
     "id": "hobbit",
     "level": 2
    },
    {
-    "count": 33,
-    "averagePlace": 3.12,
-    "top4Pct": 81.82,
-    "winPct": 21.21,
-    "pickPct": 0.41,
-    "id": "ent",
+    "count": 22,
+    "averagePlace": 2.68,
+    "top4Pct": 90.91,
+    "winPct": 31.82,
+    "pickPct": 0.28,
+    "id": "dark-lord",
     "level": 0
    },
    {
-    "count": 21,
-    "averagePlace": 1.76,
-    "top4Pct": 95.24,
-    "winPct": 52.38,
-    "pickPct": 0.26,
-    "id": "burglar",
-    "level": 2
-   },
-   {
-    "count": 20,
-    "averagePlace": 1.65,
-    "top4Pct": 90,
-    "winPct": 80,
-    "pickPct": 0.25,
+    "count": 14,
+    "averagePlace": 1.57,
+    "top4Pct": 100,
+    "winPct": 71.43,
+    "pickPct": 0.18,
     "id": "archer",
     "level": 2
    },
    {
     "count": 13,
-    "averagePlace": 2.31,
+    "averagePlace": 2.08,
     "top4Pct": 92.31,
     "winPct": 38.46,
     "pickPct": 0.16,
-    "id": "dark-lord",
-    "level": 0
+    "id": "burglar",
+    "level": 2
    },
    {
-    "count": 12,
-    "averagePlace": 1.75,
-    "top4Pct": 91.67,
-    "winPct": 75,
-    "pickPct": 0.15,
+    "count": 11,
+    "averagePlace": 1.64,
+    "top4Pct": 90.91,
+    "winPct": 63.64,
+    "pickPct": 0.14,
     "id": "nazgul",
     "level": 1
    },
    {
-    "count": 6,
-    "averagePlace": 3,
-    "top4Pct": 83.33,
-    "winPct": 16.67,
-    "pickPct": 0.08,
+    "count": 10,
+    "averagePlace": 2.4,
+    "top4Pct": 90,
+    "winPct": 40,
+    "pickPct": 0.13,
     "id": "elf",
     "level": 1
    },
    {
-    "count": 4,
-    "averagePlace": 2,
+    "count": 6,
+    "averagePlace": 2.67,
     "top4Pct": 100,
-    "winPct": 25,
-    "pickPct": 0.05,
+    "winPct": 33.33,
+    "pickPct": 0.08,
     "id": "rider",
     "level": 2
    },
    {
-    "count": 3,
-    "averagePlace": 1.33,
+    "count": 2,
+    "averagePlace": 1,
     "top4Pct": 100,
-    "winPct": 66.67,
-    "pickPct": 0.04,
-    "id": "mordor",
+    "winPct": 100,
+    "pickPct": 0.03,
+    "id": "sorcerer",
     "level": 2
    },
    {
-    "count": 3,
-    "averagePlace": 1.67,
+    "count": 2,
+    "averagePlace": 3,
     "top4Pct": 100,
-    "winPct": 66.67,
-    "pickPct": 0.04,
-    "id": "sorcerer",
+    "winPct": 0,
+    "pickPct": 0.03,
+    "id": "mordor",
     "level": 2
    }
   ],
   "items": [
    {
     "id": "black-arrow",
-    "count": 2553,
-    "averagePlace": 3.89,
-    "top4Pct": 61.89,
-    "winPct": 17.04,
-    "pickPct": 31.91
+    "count": 2505,
+    "averagePlace": 3.72,
+    "top4Pct": 64.79,
+    "winPct": 18.96,
+    "pickPct": 31.31
    },
    {
     "id": "elven-rope",
-    "count": 2328,
-    "averagePlace": 4.08,
-    "top4Pct": 58.12,
+    "count": 2334,
+    "averagePlace": 4.02,
+    "top4Pct": 58.78,
     "winPct": 16.24,
-    "pickPct": 29.1
+    "pickPct": 29.18
    },
    {
     "id": "mithril-shirt",
-    "count": 2306,
-    "averagePlace": 3.94,
-    "top4Pct": 60.06,
-    "winPct": 18.39,
-    "pickPct": 28.83
-   },
-   {
-    "id": "dragon-helm",
-    "count": 2263,
-    "averagePlace": 3.71,
-    "top4Pct": 64.25,
-    "winPct": 19.62,
-    "pickPct": 28.29
+    "count": 2293,
+    "averagePlace": 4.01,
+    "top4Pct": 58.44,
+    "winPct": 17.31,
+    "pickPct": 28.66
    },
    {
     "id": "palantir",
-    "count": 2158,
-    "averagePlace": 3.82,
-    "top4Pct": 63.02,
-    "winPct": 17.52,
-    "pickPct": 26.98
+    "count": 2219,
+    "averagePlace": 3.78,
+    "top4Pct": 63.81,
+    "winPct": 18.66,
+    "pickPct": 27.74
+   },
+   {
+    "id": "dragon-helm",
+    "count": 2217,
+    "averagePlace": 3.89,
+    "top4Pct": 60.85,
+    "winPct": 18.22,
+    "pickPct": 27.71
    },
    {
     "id": "glamdring",
-    "count": 2145,
-    "averagePlace": 3.81,
-    "top4Pct": 63.36,
-    "winPct": 17.86,
-    "pickPct": 26.81
+    "count": 2169,
+    "averagePlace": 3.79,
+    "top4Pct": 63.95,
+    "winPct": 18.44,
+    "pickPct": 27.11
    },
    {
     "id": "staff",
-    "count": 1770,
-    "averagePlace": 4.55,
-    "top4Pct": 48.47,
-    "winPct": 13.11,
-    "pickPct": 22.13
-   },
-   {
-    "id": "bow",
-    "count": 1573,
-    "averagePlace": 4.49,
-    "top4Pct": 50.48,
-    "winPct": 12.52,
-    "pickPct": 19.66
-   },
-   {
-    "id": "wizards-staff",
-    "count": 1571,
-    "averagePlace": 3.98,
-    "top4Pct": 59.26,
-    "winPct": 18.2,
-    "pickPct": 19.64
+    "count": 1702,
+    "averagePlace": 4.51,
+    "top4Pct": 50,
+    "winPct": 12.87,
+    "pickPct": 21.28
    },
    {
     "id": "blade",
-    "count": 1529,
-    "averagePlace": 4.53,
-    "top4Pct": 48.92,
-    "winPct": 12.03,
-    "pickPct": 19.11
+    "count": 1602,
+    "averagePlace": 4.54,
+    "top4Pct": 49.38,
+    "winPct": 11.67,
+    "pickPct": 20.02
+   },
+   {
+    "id": "wizards-staff",
+    "count": 1551,
+    "averagePlace": 4.04,
+    "top4Pct": 58.74,
+    "winPct": 15.99,
+    "pickPct": 19.39
+   },
+   {
+    "id": "bow",
+    "count": 1548,
+    "averagePlace": 4.43,
+    "top4Pct": 51.03,
+    "winPct": 12.98,
+    "pickPct": 19.35
    },
    {
     "id": "anduril",
-    "count": 1410,
-    "averagePlace": 3.92,
-    "top4Pct": 60.85,
-    "winPct": 17.09,
-    "pickPct": 17.63
+    "count": 1393,
+    "averagePlace": 3.94,
+    "top4Pct": 60.73,
+    "winPct": 16.44,
+    "pickPct": 17.41
    },
    {
     "id": "cloak",
+    "count": 1389,
+    "averagePlace": 4.68,
+    "top4Pct": 46.22,
+    "winPct": 11.59,
+    "pickPct": 17.36
+   },
+   {
+    "id": "lembas",
     "count": 1384,
-    "averagePlace": 4.62,
-    "top4Pct": 48.77,
-    "winPct": 11.71,
+    "averagePlace": 4.42,
+    "top4Pct": 51.08,
+    "winPct": 13.51,
     "pickPct": 17.3
    },
    {
     "id": "galadhrim-bow",
-    "count": 1383,
-    "averagePlace": 3.62,
-    "top4Pct": 65.73,
-    "winPct": 20.32,
-    "pickPct": 17.29
+    "count": 1376,
+    "averagePlace": 3.71,
+    "top4Pct": 64.75,
+    "winPct": 19.19,
+    "pickPct": 17.2
    },
    {
     "id": "mail",
-    "count": 1369,
-    "averagePlace": 4.58,
-    "top4Pct": 47.99,
-    "winPct": 11.91,
-    "pickPct": 17.11
-   },
-   {
-    "id": "ent-draught",
-    "count": 1332,
-    "averagePlace": 3.83,
-    "top4Pct": 62.31,
-    "winPct": 18.84,
-    "pickPct": 16.65
-   },
-   {
-    "id": "lembas",
-    "count": 1327,
-    "averagePlace": 4.54,
-    "top4Pct": 49.66,
-    "winPct": 12.21,
-    "pickPct": 16.59
+    "count": 1372,
+    "averagePlace": 4.53,
+    "top4Pct": 49.78,
+    "winPct": 12.83,
+    "pickPct": 17.15
    },
    {
     "id": "elven-cloak",
-    "count": 1302,
-    "averagePlace": 4.02,
-    "top4Pct": 59.06,
-    "winPct": 16.9,
-    "pickPct": 16.27
+    "count": 1323,
+    "averagePlace": 3.99,
+    "top4Pct": 59.33,
+    "winPct": 17.23,
+    "pickPct": 16.54
+   },
+   {
+    "id": "ent-draught",
+    "count": 1295,
+    "averagePlace": 3.9,
+    "top4Pct": 62.32,
+    "winPct": 16.6,
+    "pickPct": 16.19
    },
    {
     "id": "oakenshield",
-    "count": 1247,
-    "averagePlace": 3.98,
-    "top4Pct": 59.18,
-    "winPct": 17.32,
-    "pickPct": 15.59
-   },
-   {
-    "id": "sting",
-    "count": 1214,
-    "averagePlace": 3.86,
-    "top4Pct": 61.29,
-    "winPct": 18.04,
-    "pickPct": 15.18
-   },
-   {
-    "id": "orcrist",
-    "count": 1193,
-    "averagePlace": 3.62,
-    "top4Pct": 66.22,
-    "winPct": 21.12,
-    "pickPct": 14.91
-   },
-   {
-    "id": "herugrim",
-    "count": 1192,
-    "averagePlace": 3.62,
-    "top4Pct": 66.36,
-    "winPct": 20.22,
-    "pickPct": 14.9
-   },
-   {
-    "id": "kings-banner",
-    "count": 1183,
-    "averagePlace": 3.61,
-    "top4Pct": 64.75,
-    "winPct": 22.74,
-    "pickPct": 14.79
+    "count": 1255,
+    "averagePlace": 3.83,
+    "top4Pct": 61.2,
+    "winPct": 18.49,
+    "pickPct": 15.69
    },
    {
     "id": "grond",
-    "count": 1162,
+    "count": 1191,
+    "averagePlace": 3.64,
+    "top4Pct": 66.41,
+    "winPct": 20.99,
+    "pickPct": 14.89
+   },
+   {
+    "id": "sting",
+    "count": 1190,
+    "averagePlace": 3.91,
+    "top4Pct": 61.68,
+    "winPct": 17.98,
+    "pickPct": 14.88
+   },
+   {
+    "id": "herugrim",
+    "count": 1171,
+    "averagePlace": 3.59,
+    "top4Pct": 66.35,
+    "winPct": 21.09,
+    "pickPct": 14.64
+   },
+   {
+    "id": "orcrist",
+    "count": 1161,
     "averagePlace": 3.68,
-    "top4Pct": 65.15,
-    "winPct": 19.45,
-    "pickPct": 14.53
+    "top4Pct": 64.94,
+    "winPct": 20.5,
+    "pickPct": 14.51
    },
    {
     "id": "miruvor",
-    "count": 1162,
-    "averagePlace": 3.97,
-    "top4Pct": 59.12,
-    "winPct": 17.64,
-    "pickPct": 14.53
-   },
-   {
-    "id": "phial",
-    "count": 1153,
-    "averagePlace": 4.04,
-    "top4Pct": 57.94,
-    "winPct": 16.48,
-    "pickPct": 14.41
-   },
-   {
-    "id": "athelas",
-    "count": 1121,
-    "averagePlace": 3.75,
-    "top4Pct": 62.8,
-    "winPct": 21.77,
-    "pickPct": 14.01
+    "count": 1156,
+    "averagePlace": 4.01,
+    "top4Pct": 59.34,
+    "winPct": 17.21,
+    "pickPct": 14.45
    },
    {
     "id": "star-of-elendil",
-    "count": 1106,
-    "averagePlace": 3.6,
-    "top4Pct": 66.37,
-    "winPct": 21.34,
-    "pickPct": 13.83
+    "count": 1151,
+    "averagePlace": 3.74,
+    "top4Pct": 63.6,
+    "winPct": 19.9,
+    "pickPct": 14.39
+   },
+   {
+    "id": "kings-banner",
+    "count": 1149,
+    "averagePlace": 3.52,
+    "top4Pct": 67.8,
+    "winPct": 21.67,
+    "pickPct": 14.36
+   },
+   {
+    "id": "phial",
+    "count": 1116,
+    "averagePlace": 4.19,
+    "top4Pct": 55.56,
+    "winPct": 14.87,
+    "pickPct": 13.95
+   },
+   {
+    "id": "athelas",
+    "count": 1085,
+    "averagePlace": 3.73,
+    "top4Pct": 64.61,
+    "winPct": 21.01,
+    "pickPct": 13.56
    }
   ],
   "rings": [
    {
     "id": "ring-of-the-seven",
-    "count": 2642,
-    "averagePlace": 4.13,
-    "top4Pct": 56.43,
-    "winPct": 17.49,
-    "pickPct": 33.03
+    "count": 2615,
+    "averagePlace": 4.06,
+    "top4Pct": 58.01,
+    "winPct": 17.4,
+    "pickPct": 32.69
    },
    {
     "id": "ring-of-the-nine",
-    "count": 1412,
-    "averagePlace": 4.57,
-    "top4Pct": 47.66,
-    "winPct": 13.88,
-    "pickPct": 17.65
+    "count": 1386,
+    "averagePlace": 4.43,
+    "top4Pct": 50.29,
+    "winPct": 14.72,
+    "pickPct": 17.33
+   },
+   {
+    "id": "nenya",
+    "count": 169,
+    "averagePlace": 3.97,
+    "top4Pct": 56.8,
+    "winPct": 19.53,
+    "pickPct": 2.11
+   },
+   {
+    "id": "narya",
+    "count": 165,
+    "averagePlace": 4.16,
+    "top4Pct": 56.97,
+    "winPct": 13.94,
+    "pickPct": 2.06
    },
    {
     "id": "vilya",
     "count": 165,
-    "averagePlace": 4.13,
-    "top4Pct": 53.33,
-    "winPct": 18.79,
+    "averagePlace": 4.22,
+    "top4Pct": 54.55,
+    "winPct": 17.58,
     "pickPct": 2.06
-   },
-   {
-    "id": "narya",
-    "count": 161,
-    "averagePlace": 4.14,
-    "top4Pct": 56.52,
-    "winPct": 17.39,
-    "pickPct": 2.01
-   },
-   {
-    "id": "nenya",
-    "count": 154,
-    "averagePlace": 3.9,
-    "top4Pct": 61.04,
-    "winPct": 18.83,
-    "pickPct": 1.93
    }
   ],
   "gifts": [
    {
     "id": "road-goes-ever-on",
     "count": 1706,
-    "averagePlace": 4.29,
-    "top4Pct": 53.28,
-    "winPct": 16.88,
+    "averagePlace": 4.23,
+    "top4Pct": 53.93,
+    "winPct": 17.58,
     "pickPct": 21.33
    },
    {
     "id": "second-breakfast",
     "count": 1697,
-    "averagePlace": 4.83,
-    "top4Pct": 43.49,
-    "winPct": 9.66,
+    "averagePlace": 4.85,
+    "top4Pct": 44.08,
+    "winPct": 9.61,
     "pickPct": 21.21
    },
    {
     "id": "pocketses",
     "count": 1690,
-    "averagePlace": 4.58,
-    "top4Pct": 49.64,
-    "winPct": 10,
+    "averagePlace": 4.7,
+    "top4Pct": 46.09,
+    "winPct": 9.17,
     "pickPct": 21.13
    },
    {
     "id": "bilbos-purse",
     "count": 1562,
-    "averagePlace": 4.33,
-    "top4Pct": 52.69,
-    "winPct": 15.17,
+    "averagePlace": 4.24,
+    "top4Pct": 55.63,
+    "winPct": 14.66,
     "pickPct": 19.52
+   },
+   {
+    "id": "march-of-the-ents",
+    "count": 1482,
+    "averagePlace": 3.63,
+    "top4Pct": 65.52,
+    "winPct": 24.49,
+    "pickPct": 18.52
    },
    {
     "id": "fellowship",
     "count": 1471,
-    "averagePlace": 5.24,
-    "top4Pct": 35.96,
-    "winPct": 6.93,
+    "averagePlace": 5.32,
+    "top4Pct": 33.11,
+    "winPct": 5.91,
     "pickPct": 18.39
    },
    {
-    "id": "march-of-the-ents",
-    "count": 1459,
-    "averagePlace": 3.66,
-    "top4Pct": 65.66,
-    "winPct": 22.96,
-    "pickPct": 18.24
-   },
-   {
     "id": "horn-of-helm",
-    "count": 1453,
-    "averagePlace": 5.4,
-    "top4Pct": 31.52,
-    "winPct": 5.16,
-    "pickPct": 18.16
+    "count": 1465,
+    "averagePlace": 5.35,
+    "top4Pct": 33.31,
+    "winPct": 5.53,
+    "pickPct": 18.31
    },
    {
     "id": "wisdom-of-the-istari",
-    "count": 1438,
+    "count": 1447,
     "averagePlace": 4.56,
-    "top4Pct": 49.17,
-    "winPct": 12.17,
-    "pickPct": 17.98
+    "top4Pct": 49.34,
+    "winPct": 12.02,
+    "pickPct": 18.09
    },
    {
     "id": "treasure-of-erebor",
-    "count": 1271,
-    "averagePlace": 4.62,
-    "top4Pct": 46.97,
-    "winPct": 10.39,
-    "pickPct": 15.89
+    "count": 1277,
+    "averagePlace": 4.53,
+    "top4Pct": 49.88,
+    "winPct": 10.34,
+    "pickPct": 15.96
    },
    {
     "id": "elven-smiths",
-    "count": 1268,
-    "averagePlace": 4.28,
-    "top4Pct": 54.18,
-    "winPct": 11.04,
-    "pickPct": 15.85
+    "count": 1266,
+    "averagePlace": 4.24,
+    "top4Pct": 54.58,
+    "winPct": 12.64,
+    "pickPct": 15.83
    },
    {
     "id": "smaugs-hoard",
-    "count": 1267,
+    "count": 1251,
     "averagePlace": 4.01,
-    "top4Pct": 58.41,
-    "winPct": 18.63,
-    "pickPct": 15.84
+    "top4Pct": 58.27,
+    "winPct": 18.47,
+    "pickPct": 15.64
    },
    {
     "id": "muster-of-rohan",
-    "count": 1203,
-    "averagePlace": 4.33,
-    "top4Pct": 53.28,
-    "winPct": 13.05,
-    "pickPct": 15.04
+    "count": 1199,
+    "averagePlace": 4.39,
+    "top4Pct": 52.04,
+    "winPct": 11.84,
+    "pickPct": 14.99
    },
    {
     "id": "light-of-valinor",
     "count": 650,
-    "averagePlace": 4.6,
-    "top4Pct": 47.85,
-    "winPct": 12.15,
+    "averagePlace": 4.7,
+    "top4Pct": 47.08,
+    "winPct": 11.69,
     "pickPct": 8.13
    },
    {
     "id": "hands-of-the-king",
-    "count": 644,
-    "averagePlace": 4.95,
-    "top4Pct": 42.24,
-    "winPct": 11.02,
-    "pickPct": 8.05
+    "count": 646,
+    "averagePlace": 5.01,
+    "top4Pct": 41.33,
+    "winPct": 11.92,
+    "pickPct": 8.07
    },
    {
     "id": "last-alliance",
-    "count": 577,
-    "averagePlace": 5.03,
-    "top4Pct": 41.25,
-    "winPct": 10.4,
-    "pickPct": 7.21
-   },
-   {
-    "id": "mirror-of-galadriel",
-    "count": 357,
-    "averagePlace": 3.57,
-    "top4Pct": 67.79,
-    "winPct": 11.76,
-    "pickPct": 4.46
+    "count": 604,
+    "averagePlace": 5.12,
+    "top4Pct": 39.57,
+    "winPct": 8.77,
+    "pickPct": 7.55
    },
    {
     "id": "quiver-of-lorien",
-    "count": 355,
-    "averagePlace": 4.71,
-    "top4Pct": 46.2,
-    "winPct": 12.11,
-    "pickPct": 4.44
-   },
-   {
-    "id": "arkenstone",
-    "count": 347,
-    "averagePlace": 2.82,
-    "top4Pct": 81.84,
-    "winPct": 29.39,
-    "pickPct": 4.34
+    "count": 346,
+    "averagePlace": 4.58,
+    "top4Pct": 45.95,
+    "winPct": 12.14,
+    "pickPct": 4.33
    },
    {
     "id": "guard-of-the-citadel",
-    "count": 343,
-    "averagePlace": 4.91,
-    "top4Pct": 42.57,
-    "winPct": 7.87,
-    "pickPct": 4.29
+    "count": 342,
+    "averagePlace": 4.79,
+    "top4Pct": 42.98,
+    "winPct": 8.48,
+    "pickPct": 4.28
    },
    {
     "id": "celebrimbors-forge",
+    "count": 339,
+    "averagePlace": 3.1,
+    "top4Pct": 80.83,
+    "winPct": 17.4,
+    "pickPct": 4.24
+   },
+   {
+    "id": "arkenstone",
     "count": 336,
-    "averagePlace": 3.13,
-    "top4Pct": 77.38,
-    "winPct": 19.05,
+    "averagePlace": 2.86,
+    "top4Pct": 82.44,
+    "winPct": 27.98,
     "pickPct": 4.2
    },
    {
     "id": "return-of-the-king",
-    "count": 333,
-    "averagePlace": 3.16,
-    "top4Pct": 79.58,
-    "winPct": 16.82,
-    "pickPct": 4.16
+    "count": 325,
+    "averagePlace": 3.34,
+    "top4Pct": 72.62,
+    "winPct": 13.54,
+    "pickPct": 4.06
+   },
+   {
+    "id": "mirror-of-galadriel",
+    "count": 324,
+    "averagePlace": 3.35,
+    "top4Pct": 74.69,
+    "winPct": 13.58,
+    "pickPct": 4.05
+   },
+   {
+    "id": "shire-folk",
+    "count": 245,
+    "averagePlace": 5.19,
+    "top4Pct": 35.92,
+    "winPct": 6.94,
+    "pickPct": 3.06
    },
    {
     "id": "shield-wall",
     "count": 243,
-    "averagePlace": 4.5,
-    "top4Pct": 49.79,
-    "winPct": 12.35,
+    "averagePlace": 4.46,
+    "top4Pct": 52.26,
+    "winPct": 13.58,
     "pickPct": 3.04
-   },
-   {
-    "id": "shire-folk",
-    "count": 237,
-    "averagePlace": 5.14,
-    "top4Pct": 35.86,
-    "winPct": 5.49,
-    "pickPct": 2.96
    },
    {
     "id": "beorns-honey",
     "count": 230,
-    "averagePlace": 3.87,
-    "top4Pct": 62.61,
-    "winPct": 14.78,
+    "averagePlace": 4.09,
+    "top4Pct": 57.83,
+    "winPct": 11.74,
     "pickPct": 2.88
    },
    {
     "id": "gandalfs-fireworks",
     "count": 224,
-    "averagePlace": 4.53,
-    "top4Pct": 47.77,
-    "winPct": 11.61,
+    "averagePlace": 4.65,
+    "top4Pct": 48.21,
+    "winPct": 10.27,
     "pickPct": 2.8
    },
    {
     "id": "swift-as-the-wind",
     "count": 220,
-    "averagePlace": 4.26,
-    "top4Pct": 53.18,
-    "winPct": 11.36,
+    "averagePlace": 4.28,
+    "top4Pct": 52.73,
+    "winPct": 14.55,
     "pickPct": 2.75
    },
    {
     "id": "high-ground",
     "count": 215,
-    "averagePlace": 4.69,
-    "top4Pct": 50.7,
-    "winPct": 6.05,
+    "averagePlace": 4.59,
+    "top4Pct": 48.37,
+    "winPct": 7.91,
     "pickPct": 2.69
    },
    {
     "id": "lore-of-the-wise",
     "count": 213,
-    "averagePlace": 4.83,
-    "top4Pct": 43.66,
-    "winPct": 6.57,
+    "averagePlace": 4.69,
+    "top4Pct": 45.07,
+    "winPct": 9.86,
     "pickPct": 2.66
    },
    {
     "id": "pits-of-isengard",
-    "count": 162,
-    "averagePlace": 5.89,
-    "top4Pct": 26.54,
-    "winPct": 1.23,
-    "pickPct": 2.03
+    "count": 165,
+    "averagePlace": 5.81,
+    "top4Pct": 28.48,
+    "winPct": 1.82,
+    "pickPct": 2.06
    },
    {
     "id": "captains-horn",
-    "count": 150,
-    "averagePlace": 3.79,
-    "top4Pct": 64,
-    "winPct": 22.67,
-    "pickPct": 1.88
+    "count": 151,
+    "averagePlace": 3.76,
+    "top4Pct": 63.58,
+    "winPct": 21.85,
+    "pickPct": 1.89
    },
    {
     "id": "black-gate",
-    "count": 143,
-    "averagePlace": 5.33,
-    "top4Pct": 32.17,
-    "winPct": 4.2,
-    "pickPct": 1.79
+    "count": 148,
+    "averagePlace": 5.22,
+    "top4Pct": 35.14,
+    "winPct": 4.05,
+    "pickPct": 1.85
    },
    {
     "id": "burglars-contract",
-    "count": 113,
-    "averagePlace": 4.59,
-    "top4Pct": 45.13,
-    "winPct": 10.62,
-    "pickPct": 1.41
+    "count": 118,
+    "averagePlace": 4.88,
+    "top4Pct": 44.07,
+    "winPct": 11.86,
+    "pickPct": 1.48
    },
    {
     "id": "sons-of-durin",
-    "count": 108,
-    "averagePlace": 3.91,
-    "top4Pct": 55.56,
-    "winPct": 20.37,
-    "pickPct": 1.35
+    "count": 102,
+    "averagePlace": 3.92,
+    "top4Pct": 59.8,
+    "winPct": 17.65,
+    "pickPct": 1.27
    },
    {
     "id": "eorlingas",
     "count": 75,
-    "averagePlace": 4.97,
-    "top4Pct": 45.33,
-    "winPct": 2.67,
+    "averagePlace": 4.77,
+    "top4Pct": 44,
+    "winPct": 10.67,
     "pickPct": 0.94
    },
    {
     "id": "wizards-hat",
-    "count": 73,
+    "count": 66,
     "averagePlace": 5.47,
-    "top4Pct": 32.88,
-    "winPct": 8.22,
-    "pickPct": 0.91
+    "top4Pct": 34.85,
+    "winPct": 10.61,
+    "pickPct": 0.83
    },
    {
     "id": "red-book",
-    "count": 46,
-    "averagePlace": 5.91,
-    "top4Pct": 30.43,
-    "winPct": 2.17,
-    "pickPct": 0.57
-   },
-   {
-    "id": "men-of-the-west",
-    "count": 40,
-    "averagePlace": 4.63,
-    "top4Pct": 52.5,
-    "winPct": 10,
-    "pickPct": 0.5
+    "count": 45,
+    "averagePlace": 5.6,
+    "top4Pct": 28.89,
+    "winPct": 2.22,
+    "pickPct": 0.56
    },
    {
     "id": "horse-lords",
-    "count": 40,
+    "count": 39,
     "averagePlace": 5.15,
-    "top4Pct": 47.5,
-    "winPct": 5,
-    "pickPct": 0.5
+    "top4Pct": 43.59,
+    "winPct": 7.69,
+    "pickPct": 0.49
+   },
+   {
+    "id": "men-of-the-west",
+    "count": 36,
+    "averagePlace": 4.39,
+    "top4Pct": 61.11,
+    "winPct": 2.78,
+    "pickPct": 0.45
    },
    {
     "id": "elven-kinship",
     "count": 15,
-    "averagePlace": 4.8,
+    "averagePlace": 4.2,
     "top4Pct": 53.33,
-    "winPct": 0,
+    "winPct": 6.67,
     "pickPct": 0.19
+   },
+   {
+    "id": "order-of-wizards",
+    "count": 1,
+    "averagePlace": 8,
+    "top4Pct": 0,
+    "winPct": 0,
+    "pickPct": 0.01
    }
   ],
   "councilUnits": [
    {
     "id": "bilbo",
-    "count": 2369,
-    "averagePlace": 4.7,
-    "top4Pct": 47.78,
-    "winPct": 11.4,
-    "pickPct": 29.61
+    "count": 2302,
+    "averagePlace": 4.75,
+    "top4Pct": 46.44,
+    "winPct": 11.51,
+    "pickPct": 28.78
    },
    {
     "id": "gollum",
-    "count": 863,
-    "averagePlace": 4.01,
-    "top4Pct": 60.02,
-    "winPct": 13.09,
-    "pickPct": 10.79
-   },
-   {
-    "id": "eomer",
-    "count": 840,
-    "averagePlace": 3.66,
-    "top4Pct": 66.43,
-    "winPct": 18.33,
-    "pickPct": 10.5
+    "count": 868,
+    "averagePlace": 3.95,
+    "top4Pct": 59.79,
+    "winPct": 16.24,
+    "pickPct": 10.85
    },
    {
     "id": "boromir",
-    "count": 821,
-    "averagePlace": 4.06,
-    "top4Pct": 58.83,
-    "winPct": 15.96,
-    "pickPct": 10.26
-   },
-   {
-    "id": "merry",
-    "count": 812,
-    "averagePlace": 4.49,
-    "top4Pct": 50.74,
-    "winPct": 10.71,
-    "pickPct": 10.15
-   },
-   {
-    "id": "gimli",
-    "count": 808,
-    "averagePlace": 3.89,
-    "top4Pct": 60.89,
-    "winPct": 18.19,
-    "pickPct": 10.1
-   },
-   {
-    "id": "faramir",
-    "count": 807,
-    "averagePlace": 3.89,
-    "top4Pct": 59.98,
-    "winPct": 18.84,
-    "pickPct": 10.09
+    "count": 858,
+    "averagePlace": 4.11,
+    "top4Pct": 56.29,
+    "winPct": 13.64,
+    "pickPct": 10.73
    },
    {
     "id": "ugluk",
-    "count": 807,
-    "averagePlace": 4.11,
-    "top4Pct": 55.39,
-    "winPct": 17.1,
-    "pickPct": 10.09
+    "count": 847,
+    "averagePlace": 4.26,
+    "top4Pct": 53.36,
+    "winPct": 14.17,
+    "pickPct": 10.59
    },
    {
     "id": "alatar",
-    "count": 788,
-    "averagePlace": 3.89,
+    "count": 824,
+    "averagePlace": 3.91,
     "top4Pct": 61.29,
-    "winPct": 15.36,
+    "winPct": 16.99,
+    "pickPct": 10.3
+   },
+   {
+    "id": "eomer",
+    "count": 823,
+    "averagePlace": 3.71,
+    "top4Pct": 64.4,
+    "winPct": 16.89,
+    "pickPct": 10.29
+   },
+   {
+    "id": "gimli",
+    "count": 799,
+    "averagePlace": 3.95,
+    "top4Pct": 59.82,
+    "winPct": 18.52,
+    "pickPct": 9.99
+   },
+   {
+    "id": "merry",
+    "count": 799,
+    "averagePlace": 4.52,
+    "top4Pct": 49.81,
+    "winPct": 11.51,
+    "pickPct": 9.99
+   },
+   {
+    "id": "lurtz",
+    "count": 788,
+    "averagePlace": 4.58,
+    "top4Pct": 49.11,
+    "winPct": 12.06,
     "pickPct": 9.85
    },
    {
     "id": "shagrat",
-    "count": 778,
-    "averagePlace": 4.61,
-    "top4Pct": 48.71,
-    "winPct": 9.77,
-    "pickPct": 9.73
-   },
-   {
-    "id": "lurtz",
-    "count": 757,
-    "averagePlace": 4.42,
-    "top4Pct": 49.93,
-    "winPct": 14.27,
-    "pickPct": 9.46
+    "count": 782,
+    "averagePlace": 4.62,
+    "top4Pct": 47.06,
+    "winPct": 10.23,
+    "pickPct": 9.78
    },
    {
     "id": "arwen",
-    "count": 754,
-    "averagePlace": 3.93,
-    "top4Pct": 62.2,
-    "winPct": 14.06,
-    "pickPct": 9.43
+    "count": 764,
+    "averagePlace": 3.98,
+    "top4Pct": 59.69,
+    "winPct": 15.45,
+    "pickPct": 9.55
    },
    {
-    "id": "sharku",
-    "count": 748,
-    "averagePlace": 4.5,
-    "top4Pct": 49.33,
-    "winPct": 14.04,
-    "pickPct": 9.35
+    "id": "faramir",
+    "count": 757,
+    "averagePlace": 3.81,
+    "top4Pct": 62.35,
+    "winPct": 18.76,
+    "pickPct": 9.46
    },
    {
     "id": "balin",
-    "count": 747,
-    "averagePlace": 3.86,
-    "top4Pct": 61.58,
-    "winPct": 20.35,
-    "pickPct": 9.34
+    "count": 755,
+    "averagePlace": 3.75,
+    "top4Pct": 62.25,
+    "winPct": 20.79,
+    "pickPct": 9.44
    },
    {
     "id": "bandobras",
-    "count": 740,
-    "averagePlace": 4.39,
-    "top4Pct": 51.22,
-    "winPct": 13.38,
-    "pickPct": 9.25
+    "count": 752,
+    "averagePlace": 4.37,
+    "top4Pct": 53.86,
+    "winPct": 11.84,
+    "pickPct": 9.4
+   },
+   {
+    "id": "sharku",
+    "count": 732,
+    "averagePlace": 4.45,
+    "top4Pct": 51.37,
+    "winPct": 13.39,
+    "pickPct": 9.15
    },
    {
     "id": "gamling",
-    "count": 700,
-    "averagePlace": 4.43,
-    "top4Pct": 50.71,
-    "winPct": 11.86,
-    "pickPct": 8.75
+    "count": 710,
+    "averagePlace": 4.28,
+    "top4Pct": 54.23,
+    "winPct": 13.24,
+    "pickPct": 8.88
    },
    {
     "id": "ringwraith",
-    "count": 687,
-    "averagePlace": 4.3,
-    "top4Pct": 54.15,
-    "winPct": 11.21,
-    "pickPct": 8.59
+    "count": 682,
+    "averagePlace": 4.23,
+    "top4Pct": 53.67,
+    "winPct": 14.08,
+    "pickPct": 8.53
    },
    {
     "id": "radagast",
-    "count": 669,
-    "averagePlace": 4.43,
-    "top4Pct": 50.67,
-    "winPct": 14.05,
-    "pickPct": 8.36
+    "count": 660,
+    "averagePlace": 4.32,
+    "top4Pct": 54.85,
+    "winPct": 13.64,
+    "pickPct": 8.25
    },
    {
     "id": "gothmog",
-    "count": 527,
-    "averagePlace": 3.55,
-    "top4Pct": 66.98,
-    "winPct": 20.3,
-    "pickPct": 6.59
-   },
-   {
-    "id": "eowyn",
-    "count": 527,
-    "averagePlace": 3.87,
-    "top4Pct": 61.29,
-    "winPct": 15.75,
-    "pickPct": 6.59
-   },
-   {
-    "id": "olog-hai",
-    "count": 520,
-    "averagePlace": 4.14,
-    "top4Pct": 56.15,
-    "winPct": 14.04,
-    "pickPct": 6.5
-   },
-   {
-    "id": "theoden",
-    "count": 518,
-    "averagePlace": 3.62,
-    "top4Pct": 66.8,
-    "winPct": 19.69,
-    "pickPct": 6.48
+    "count": 556,
+    "averagePlace": 3.7,
+    "top4Pct": 64.57,
+    "winPct": 17.99,
+    "pickPct": 6.95
    },
    {
     "id": "dain",
-    "count": 517,
-    "averagePlace": 3.63,
-    "top4Pct": 65.57,
-    "winPct": 20.12,
-    "pickPct": 6.46
+    "count": 526,
+    "averagePlace": 3.48,
+    "top4Pct": 69.01,
+    "winPct": 22.81,
+    "pickPct": 6.58
    },
    {
     "id": "frodo",
-    "count": 514,
-    "averagePlace": 3.56,
-    "top4Pct": 66.73,
-    "winPct": 19.65,
-    "pickPct": 6.43
-   },
-   {
-    "id": "elrond",
-    "count": 509,
-    "averagePlace": 3.51,
-    "top4Pct": 67.39,
-    "winPct": 21.41,
-    "pickPct": 6.36
+    "count": 516,
+    "averagePlace": 3.45,
+    "top4Pct": 69.96,
+    "winPct": 21.71,
+    "pickPct": 6.45
    },
    {
     "id": "mouth-of-sauron",
-    "count": 497,
-    "averagePlace": 3.82,
-    "top4Pct": 61.17,
-    "winPct": 17.51,
-    "pickPct": 6.21
+    "count": 509,
+    "averagePlace": 3.79,
+    "top4Pct": 61.3,
+    "winPct": 17.68,
+    "pickPct": 6.36
    },
    {
-    "id": "khamul",
-    "count": 491,
-    "averagePlace": 3.55,
-    "top4Pct": 68.23,
-    "winPct": 18.33,
-    "pickPct": 6.14
+    "id": "theoden",
+    "count": 507,
+    "averagePlace": 3.65,
+    "top4Pct": 64.89,
+    "winPct": 19.33,
+    "pickPct": 6.34
    },
    {
-    "id": "haldir",
-    "count": 488,
-    "averagePlace": 4.54,
-    "top4Pct": 48.77,
-    "winPct": 11.68,
-    "pickPct": 6.1
+    "id": "eowyn",
+    "count": 503,
+    "averagePlace": 3.85,
+    "top4Pct": 62.43,
+    "winPct": 16.3,
+    "pickPct": 6.29
    },
    {
-    "id": "pippin",
-    "count": 483,
-    "averagePlace": 4.3,
-    "top4Pct": 53.21,
-    "winPct": 12.42,
-    "pickPct": 6.04
+    "id": "olog-hai",
+    "count": 494,
+    "averagePlace": 3.91,
+    "top4Pct": 60.53,
+    "winPct": 15.38,
+    "pickPct": 6.18
    },
    {
     "id": "beregond",
-    "count": 483,
-    "averagePlace": 4.72,
-    "top4Pct": 45.13,
-    "winPct": 12.01,
-    "pickPct": 6.04
+    "count": 494,
+    "averagePlace": 4.82,
+    "top4Pct": 44.74,
+    "winPct": 10.73,
+    "pickPct": 6.18
+   },
+   {
+    "id": "elrond",
+    "count": 486,
+    "averagePlace": 3.6,
+    "top4Pct": 67.7,
+    "winPct": 18.31,
+    "pickPct": 6.08
+   },
+   {
+    "id": "pippin",
+    "count": 486,
+    "averagePlace": 4.31,
+    "top4Pct": 51.65,
+    "winPct": 13.99,
+    "pickPct": 6.08
+   },
+   {
+    "id": "haldir",
+    "count": 481,
+    "averagePlace": 4.52,
+    "top4Pct": 48.86,
+    "winPct": 11.64,
+    "pickPct": 6.01
+   },
+   {
+    "id": "khamul",
+    "count": 470,
+    "averagePlace": 3.34,
+    "top4Pct": 70.85,
+    "winPct": 20,
+    "pickPct": 5.88
    },
    {
     "id": "hama",
-    "count": 467,
-    "averagePlace": 4.78,
-    "top4Pct": 44.75,
-    "winPct": 9.42,
-    "pickPct": 5.84
+    "count": 466,
+    "averagePlace": 4.71,
+    "top4Pct": 47.64,
+    "winPct": 9.87,
+    "pickPct": 5.83
    },
    {
     "id": "gloin",
     "count": 464,
-    "averagePlace": 3.94,
-    "top4Pct": 62.28,
-    "winPct": 19.61,
+    "averagePlace": 4.07,
+    "top4Pct": 58.19,
+    "winPct": 18.97,
     "pickPct": 5.8
    },
    {
     "id": "gorbag",
-    "count": 449,
-    "averagePlace": 4.61,
-    "top4Pct": 48.11,
-    "winPct": 10.69,
-    "pickPct": 5.61
+    "count": 453,
+    "averagePlace": 4.75,
+    "top4Pct": 45.47,
+    "winPct": 8.83,
+    "pickPct": 5.66
    },
    {
     "id": "sam",
-    "count": 442,
-    "averagePlace": 4.75,
-    "top4Pct": 46.15,
-    "winPct": 9.28,
-    "pickPct": 5.53
+    "count": 438,
+    "averagePlace": 4.64,
+    "top4Pct": 48.86,
+    "winPct": 9.59,
+    "pickPct": 5.48
    },
    {
     "id": "grima",
-    "count": 427,
+    "count": 428,
     "averagePlace": 5.11,
-    "top4Pct": 37.24,
-    "winPct": 11.24,
-    "pickPct": 5.34
+    "top4Pct": 36.92,
+    "winPct": 10.75,
+    "pickPct": 5.35
    },
    {
     "id": "grishnakh",
     "count": 424,
-    "averagePlace": 4.79,
-    "top4Pct": 46.93,
-    "winPct": 7.31,
+    "averagePlace": 4.85,
+    "top4Pct": 42.45,
+    "winPct": 7.78,
     "pickPct": 5.3
    },
    {
     "id": "aragorn",
-    "count": 82,
-    "averagePlace": 1.85,
+    "count": 76,
+    "averagePlace": 1.87,
     "top4Pct": 100,
-    "winPct": 40.24,
-    "pickPct": 1.02
+    "winPct": 36.84,
+    "pickPct": 0.95
    },
    {
     "id": "legolas",
-    "count": 79,
-    "averagePlace": 2.01,
-    "top4Pct": 94.94,
-    "winPct": 40.51,
-    "pickPct": 0.99
-   },
-   {
-    "id": "treebeard",
-    "count": 75,
-    "averagePlace": 2.13,
-    "top4Pct": 98.67,
-    "winPct": 32,
-    "pickPct": 0.94
-   },
-   {
-    "id": "galadriel",
     "count": 74,
-    "averagePlace": 1.65,
+    "averagePlace": 1.78,
     "top4Pct": 100,
-    "winPct": 52.7,
+    "winPct": 47.3,
     "pickPct": 0.93
    },
    {
-    "id": "saruman",
-    "count": 73,
-    "averagePlace": 1.82,
+    "id": "treebeard",
+    "count": 72,
+    "averagePlace": 1.83,
     "top4Pct": 100,
-    "winPct": 47.95,
-    "pickPct": 0.91
-   },
-   {
-    "id": "sauron",
-    "count": 70,
-    "averagePlace": 1.91,
-    "top4Pct": 100,
-    "winPct": 38.57,
-    "pickPct": 0.88
+    "winPct": 40.28,
+    "pickPct": 0.9
    },
    {
     "id": "shelob",
-    "count": 69,
-    "averagePlace": 1.99,
-    "top4Pct": 98.55,
-    "winPct": 37.68,
-    "pickPct": 0.86
+    "count": 68,
+    "averagePlace": 1.94,
+    "top4Pct": 100,
+    "winPct": 33.82,
+    "pickPct": 0.85
    },
    {
-    "id": "witch-king",
-    "count": 65,
-    "averagePlace": 2.14,
-    "top4Pct": 100,
-    "winPct": 30.77,
-    "pickPct": 0.81
+    "id": "saruman",
+    "count": 66,
+    "averagePlace": 2.05,
+    "top4Pct": 98.48,
+    "winPct": 34.85,
+    "pickPct": 0.83
    },
    {
     "id": "gandalf",
     "count": 64,
-    "averagePlace": 1.77,
-    "top4Pct": 98.44,
-    "winPct": 48.44,
+    "averagePlace": 1.83,
+    "top4Pct": 100,
+    "winPct": 45.31,
     "pickPct": 0.8
+   },
+   {
+    "id": "sauron",
+    "count": 62,
+    "averagePlace": 1.84,
+    "top4Pct": 100,
+    "winPct": 41.94,
+    "pickPct": 0.78
+   },
+   {
+    "id": "witch-king",
+    "count": 50,
+    "averagePlace": 1.84,
+    "top4Pct": 100,
+    "winPct": 40,
+    "pickPct": 0.63
+   },
+   {
+    "id": "galadriel",
+    "count": 47,
+    "averagePlace": 2.04,
+    "top4Pct": 100,
+    "winPct": 31.91,
+    "pickPct": 0.59
    }
   ],
   "councilItems": [
    {
     "id": "ring-of-the-seven",
-    "count": 3113,
-    "averagePlace": 4.23,
-    "top4Pct": 55.03,
-    "winPct": 15.64,
-    "pickPct": 38.91
-   },
-   {
-    "id": "cloak",
-    "count": 2522,
-    "averagePlace": 4.09,
-    "top4Pct": 57.49,
-    "winPct": 14.91,
-    "pickPct": 31.53
-   },
-   {
-    "id": "ring-of-the-nine",
-    "count": 2508,
-    "averagePlace": 4.73,
-    "top4Pct": 44.98,
-    "winPct": 11.64,
-    "pickPct": 31.35
+    "count": 3086,
+    "averagePlace": 4.18,
+    "top4Pct": 55.8,
+    "winPct": 15.59,
+    "pickPct": 38.58
    },
    {
     "id": "staff",
-    "count": 2507,
-    "averagePlace": 4.06,
-    "top4Pct": 58.2,
-    "winPct": 15.36,
-    "pickPct": 31.34
+    "count": 2529,
+    "averagePlace": 3.98,
+    "top4Pct": 59.23,
+    "winPct": 16.33,
+    "pickPct": 31.61
    },
    {
-    "id": "lembas",
-    "count": 2472,
-    "averagePlace": 3.93,
-    "top4Pct": 60.36,
-    "winPct": 16.79,
-    "pickPct": 30.9
-   },
-   {
-    "id": "mail",
-    "count": 2468,
-    "averagePlace": 3.9,
-    "top4Pct": 61.3,
-    "winPct": 16.21,
-    "pickPct": 30.85
+    "id": "cloak",
+    "count": 2529,
+    "averagePlace": 4.13,
+    "top4Pct": 56.74,
+    "winPct": 14.95,
+    "pickPct": 31.61
    },
    {
     "id": "blade",
-    "count": 2464,
-    "averagePlace": 4,
-    "top4Pct": 58.89,
-    "winPct": 15.87,
-    "pickPct": 30.8
+    "count": 2498,
+    "averagePlace": 3.95,
+    "top4Pct": 60.13,
+    "winPct": 17.21,
+    "pickPct": 31.23
+   },
+   {
+    "id": "ring-of-the-nine",
+    "count": 2475,
+    "averagePlace": 4.71,
+    "top4Pct": 45.45,
+    "winPct": 11.76,
+    "pickPct": 30.94
+   },
+   {
+    "id": "mail",
+    "count": 2460,
+    "averagePlace": 4.03,
+    "top4Pct": 58.41,
+    "winPct": 15.08,
+    "pickPct": 30.75
    },
    {
     "id": "bow",
-    "count": 2443,
-    "averagePlace": 3.94,
-    "top4Pct": 59.8,
-    "winPct": 16.09,
-    "pickPct": 30.54
+    "count": 2433,
+    "averagePlace": 3.92,
+    "top4Pct": 61.04,
+    "winPct": 16.4,
+    "pickPct": 30.41
+   },
+   {
+    "id": "lembas",
+    "count": 2429,
+    "averagePlace": 3.95,
+    "top4Pct": 60.72,
+    "winPct": 15.64,
+    "pickPct": 30.36
    },
    {
     "id": "vilya",
-    "count": 333,
-    "averagePlace": 4.62,
-    "top4Pct": 45.65,
-    "winPct": 12.31,
-    "pickPct": 4.16
+    "count": 325,
+    "averagePlace": 4.43,
+    "top4Pct": 50.46,
+    "winPct": 13.54,
+    "pickPct": 4.06
    },
    {
     "id": "nenya",
-    "count": 316,
-    "averagePlace": 4.32,
-    "top4Pct": 54.11,
-    "winPct": 13.92,
-    "pickPct": 3.95
+    "count": 314,
+    "averagePlace": 4.34,
+    "top4Pct": 50.32,
+    "winPct": 15.29,
+    "pickPct": 3.93
    },
    {
     "id": "narya",
-    "count": 309,
-    "averagePlace": 4.36,
-    "top4Pct": 50.49,
-    "winPct": 15.21,
-    "pickPct": 3.86
+    "count": 308,
+    "averagePlace": 4.57,
+    "top4Pct": 48.38,
+    "winPct": 11.04,
+    "pickPct": 3.85
    }
   ],
   "stages": [
@@ -1776,57 +1784,49 @@
     "seats": 8000,
     "level": 4,
     "gold": 7.53,
-    "hp": 99.87,
+    "hp": 99.82,
     "rerolls": 0
    },
    {
     "stage": 3,
     "seats": 8000,
     "level": 5,
-    "gold": 36.32,
-    "hp": 85,
+    "gold": 36.36,
+    "hp": 84.81,
     "rerolls": 0
    },
    {
     "stage": 4,
     "seats": 8000,
-    "level": 6.96,
-    "gold": 31.43,
-    "hp": 59.57,
+    "level": 6.95,
+    "gold": 31.26,
+    "hp": 59.08,
     "rerolls": 0
    },
    {
     "stage": 5,
-    "seats": 5624,
-    "level": 7.12,
-    "gold": 2.01,
-    "hp": 36.13,
+    "seats": 5539,
+    "level": 7.11,
+    "gold": 1.9,
+    "hp": 35.88,
     "rerolls": 0
    },
    {
     "stage": 6,
-    "seats": 1430,
+    "seats": 1367,
     "level": 8,
-    "gold": 1.27,
-    "hp": 30.09,
-    "rerolls": 0
-   },
-   {
-    "stage": 7,
-    "seats": 6,
-    "level": 9,
-    "gold": 3.17,
-    "hp": 13.5,
+    "gold": 1.33,
+    "hp": 28.68,
     "rerolls": 0
    }
   ],
   "boards": [
    {
-    "count": 419,
-    "averagePlace": 4.81,
-    "top4Pct": 43.44,
-    "winPct": 5.73,
-    "pickPct": 5.24,
+    "count": 437,
+    "averagePlace": 5.03,
+    "top4Pct": 39.13,
+    "winPct": 3.43,
+    "pickPct": 5.46,
     "traits": [
      {
       "trait": "archer",
@@ -1842,46 +1842,94 @@
      "faramir",
      "lurtz",
      "gorbag",
-     "pippin"
+     "boromir"
     ]
    },
    {
-    "count": 364,
-    "averagePlace": 3.11,
-    "top4Pct": 76.37,
-    "winPct": 24.18,
-    "pickPct": 4.55,
+    "count": 388,
+    "averagePlace": 5.01,
+    "top4Pct": 39.18,
+    "winPct": 3.35,
+    "pickPct": 4.85,
     "traits": [
      {
+      "trait": "hobbit",
+      "level": 0
+     },
+     {
       "trait": "burglar",
+      "level": 0
+     }
+    ],
+    "units": [
+     "bilbo",
+     "gollum",
+     "merry",
+     "frodo",
+     "bandobras"
+    ]
+   },
+   {
+    "count": 375,
+    "averagePlace": 2.9,
+    "top4Pct": 78.93,
+    "winPct": 29.33,
+    "pickPct": 4.69,
+    "traits": [
+     {
+      "trait": "hobbit",
       "level": 1
      },
      {
-      "trait": "hobbit",
+      "trait": "burglar",
       "level": 1
      }
     ],
     "units": [
-     "gollum",
      "bilbo",
+     "gollum",
      "merry",
      "frodo",
      "ringwraith"
     ]
    },
    {
-    "count": 359,
-    "averagePlace": 5.31,
-    "top4Pct": 36.77,
-    "winPct": 3.34,
-    "pickPct": 4.49,
+    "count": 351,
+    "averagePlace": 5.35,
+    "top4Pct": 32.19,
+    "winPct": 1.14,
+    "pickPct": 4.39,
     "traits": [
      {
-      "trait": "archer",
+      "trait": "guardian",
       "level": 0
      },
      {
+      "trait": "captain",
+      "level": 0
+     }
+    ],
+    "units": [
+     "boromir",
+     "shagrat",
+     "gimli",
+     "balin",
+     "hama"
+    ]
+   },
+   {
+    "count": 339,
+    "averagePlace": 5.27,
+    "top4Pct": 35.1,
+    "winPct": 3.24,
+    "pickPct": 4.24,
+    "traits": [
+     {
       "trait": "isengard",
+      "level": 0
+     },
+     {
+      "trait": "archer",
       "level": 0
      }
     ],
@@ -1894,59 +1942,11 @@
     ]
    },
    {
-    "count": 351,
-    "averagePlace": 4.95,
-    "top4Pct": 41.31,
-    "winPct": 1.71,
-    "pickPct": 4.39,
-    "traits": [
-     {
-      "trait": "hobbit",
-      "level": 0
-     },
-     {
-      "trait": "burglar",
-      "level": 0
-     }
-    ],
-    "units": [
-     "bilbo",
-     "gollum",
-     "merry",
-     "frodo",
-     "sam"
-    ]
-   },
-   {
-    "count": 330,
-    "averagePlace": 5.28,
-    "top4Pct": 34.24,
-    "winPct": 2.12,
-    "pickPct": 4.13,
-    "traits": [
-     {
-      "trait": "captain",
-      "level": 0
-     },
-     {
-      "trait": "guardian",
-      "level": 0
-     }
-    ],
-    "units": [
-     "boromir",
-     "shagrat",
-     "gimli",
-     "ugluk",
-     "balin"
-    ]
-   },
-   {
-    "count": 291,
-    "averagePlace": 4.09,
-    "top4Pct": 61.17,
-    "winPct": 9.28,
-    "pickPct": 3.64,
+    "count": 274,
+    "averagePlace": 4.25,
+    "top4Pct": 55.11,
+    "winPct": 6.57,
+    "pickPct": 3.43,
     "traits": [
      {
       "trait": "guardian",
@@ -1961,88 +1961,16 @@
      "boromir",
      "shagrat",
      "gimli",
-     "beregond",
-     "hama"
+     "olog-hai",
+     "beregond"
     ]
    },
    {
-    "count": 278,
-    "averagePlace": 4.32,
-    "top4Pct": 54.32,
-    "winPct": 6.12,
-    "pickPct": 3.48,
-    "traits": [
-     {
-      "trait": "hobbit",
-      "level": 1
-     },
-     {
-      "trait": "burglar",
-      "level": 0
-     }
-    ],
-    "units": [
-     "bilbo",
-     "gollum",
-     "merry",
-     "bandobras",
-     "pippin"
-    ]
-   },
-   {
-    "count": 236,
-    "averagePlace": 5.49,
-    "top4Pct": 30.93,
-    "winPct": 2.54,
-    "pickPct": 2.95,
-    "traits": [
-     {
-      "trait": "guardian",
-      "level": 0
-     },
-     {
-      "trait": "hobbit",
-      "level": 0
-     }
-    ],
-    "units": [
-     "sam",
-     "gollum",
-     "gimli",
-     "bandobras",
-     "boromir"
-    ]
-   },
-   {
-    "count": 234,
-    "averagePlace": 4.03,
-    "top4Pct": 58.12,
-    "winPct": 17.52,
-    "pickPct": 2.93,
-    "traits": [
-     {
-      "trait": "archer",
-      "level": 1
-     },
-     {
-      "trait": "captain",
-      "level": 0
-     }
-    ],
-    "units": [
-     "ugluk",
-     "faramir",
-     "lurtz",
-     "gorbag",
-     "haldir"
-    ]
-   },
-   {
-    "count": 232,
-    "averagePlace": 5.37,
-    "top4Pct": 32.33,
-    "winPct": 2.59,
-    "pickPct": 2.9,
+    "count": 259,
+    "averagePlace": 5.2,
+    "top4Pct": 38.22,
+    "winPct": 3.47,
+    "pickPct": 3.24,
     "traits": [
      {
       "trait": "hobbit",
@@ -2056,17 +1984,89 @@
     "units": [
      "pippin",
      "ugluk",
+     "gollum",
      "bilbo",
-     "faramir",
-     "gollum"
+     "faramir"
     ]
    },
    {
-    "count": 193,
-    "averagePlace": 3.52,
-    "top4Pct": 69.95,
-    "winPct": 20.21,
-    "pickPct": 2.41,
+    "count": 253,
+    "averagePlace": 4.23,
+    "top4Pct": 58.1,
+    "winPct": 11.07,
+    "pickPct": 3.16,
+    "traits": [
+     {
+      "trait": "hobbit",
+      "level": 1
+     },
+     {
+      "trait": "burglar",
+      "level": 0
+     }
+    ],
+    "units": [
+     "gollum",
+     "bilbo",
+     "merry",
+     "bandobras",
+     "pippin"
+    ]
+   },
+   {
+    "count": 246,
+    "averagePlace": 5.54,
+    "top4Pct": 29.27,
+    "winPct": 2.44,
+    "pickPct": 3.08,
+    "traits": [
+     {
+      "trait": "hobbit",
+      "level": 0
+     },
+     {
+      "trait": "guardian",
+      "level": 0
+     }
+    ],
+    "units": [
+     "sam",
+     "gimli",
+     "bilbo",
+     "gollum",
+     "bandobras"
+    ]
+   },
+   {
+    "count": 216,
+    "averagePlace": 3.98,
+    "top4Pct": 63.43,
+    "winPct": 14.35,
+    "pickPct": 2.7,
+    "traits": [
+     {
+      "trait": "archer",
+      "level": 1
+     },
+     {
+      "trait": "captain",
+      "level": 0
+     }
+    ],
+    "units": [
+     "ugluk",
+     "faramir",
+     "lurtz",
+     "haldir",
+     "gorbag"
+    ]
+   },
+   {
+    "count": 175,
+    "averagePlace": 3.43,
+    "top4Pct": 70.29,
+    "winPct": 21.71,
+    "pickPct": 2.19,
     "traits": [
      {
       "trait": "captain",
@@ -2078,19 +2078,19 @@
      }
     ],
     "units": [
-     "faramir",
      "ugluk",
+     "faramir",
      "balin",
      "boromir",
      "gloin"
     ]
    },
    {
-    "count": 147,
-    "averagePlace": 3.95,
-    "top4Pct": 63.27,
-    "winPct": 21.09,
-    "pickPct": 1.84,
+    "count": 156,
+    "averagePlace": 3.9,
+    "top4Pct": 61.54,
+    "winPct": 17.95,
+    "pickPct": 1.95,
     "traits": [
      {
       "trait": "archer",
@@ -2102,19 +2102,19 @@
      }
     ],
     "units": [
-     "lurtz",
      "ugluk",
-     "haldir",
-     "gorbag",
-     "sharku"
+     "lurtz",
+     "sharku",
+     "faramir",
+     "haldir"
     ]
    },
    {
-    "count": 147,
-    "averagePlace": 4.46,
-    "top4Pct": 51.02,
-    "winPct": 5.44,
-    "pickPct": 1.84,
+    "count": 151,
+    "averagePlace": 4.48,
+    "top4Pct": 50.99,
+    "winPct": 7.95,
+    "pickPct": 1.89,
     "traits": [
      {
       "trait": "burglar",
@@ -2126,19 +2126,43 @@
      }
     ],
     "units": [
-     "bilbo",
      "gollum",
-     "merry",
+     "bilbo",
      "ringwraith",
+     "merry",
      "grishnakh"
     ]
    },
    {
-    "count": 141,
-    "averagePlace": 3.35,
-    "top4Pct": 66.67,
-    "winPct": 27.66,
-    "pickPct": 1.76,
+    "count": 144,
+    "averagePlace": 5.31,
+    "top4Pct": 31.25,
+    "winPct": 2.78,
+    "pickPct": 1.8,
+    "traits": [
+     {
+      "trait": "mordor",
+      "level": 0
+     },
+     {
+      "trait": "archer",
+      "level": 0
+     }
+    ],
+    "units": [
+     "gorbag",
+     "grishnakh",
+     "olog-hai",
+     "faramir",
+     "lurtz"
+    ]
+   },
+   {
+    "count": 122,
+    "averagePlace": 3.16,
+    "top4Pct": 76.23,
+    "winPct": 23.77,
+    "pickPct": 1.53,
     "traits": [
      {
       "trait": "dwarf",
@@ -2150,19 +2174,19 @@
      }
     ],
     "units": [
-     "balin",
      "gloin",
+     "balin",
      "gimli",
      "dain",
      "ugluk"
     ]
    },
    {
-    "count": 133,
-    "averagePlace": 4.74,
-    "top4Pct": 45.11,
-    "winPct": 12.03,
-    "pickPct": 1.66,
+    "count": 119,
+    "averagePlace": 4.1,
+    "top4Pct": 57.14,
+    "winPct": 24.37,
+    "pickPct": 1.49,
     "traits": [
      {
       "trait": "isengard",
@@ -2174,43 +2198,19 @@
      }
     ],
     "units": [
-     "ugluk",
      "lurtz",
+     "ugluk",
      "sharku",
      "grima",
      "faramir"
     ]
    },
    {
-    "count": 131,
-    "averagePlace": 5.43,
-    "top4Pct": 31.3,
-    "winPct": 3.05,
-    "pickPct": 1.64,
-    "traits": [
-     {
-      "trait": "archer",
-      "level": 0
-     },
-     {
-      "trait": "mordor",
-      "level": 0
-     }
-    ],
-    "units": [
-     "gorbag",
-     "lurtz",
-     "grishnakh",
-     "mouth-of-sauron",
-     "faramir"
-    ]
-   },
-   {
-    "count": 128,
-    "averagePlace": 6.21,
-    "top4Pct": 17.97,
+    "count": 110,
+    "averagePlace": 5.97,
+    "top4Pct": 22.73,
     "winPct": 0,
-    "pickPct": 1.6,
+    "pickPct": 1.38,
     "traits": [
      {
       "trait": "guardian",
@@ -2218,43 +2218,19 @@
      }
     ],
     "units": [
-     "sam",
      "gimli",
+     "sam",
      "hama",
      "boromir",
      "beregond"
     ]
    },
    {
-    "count": 127,
-    "averagePlace": 5.58,
-    "top4Pct": 29.92,
-    "winPct": 1.57,
-    "pickPct": 1.59,
-    "traits": [
-     {
-      "trait": "guardian",
-      "level": 0
-     },
-     {
-      "trait": "mordor",
-      "level": 0
-     }
-    ],
-    "units": [
-     "shagrat",
-     "olog-hai",
-     "grishnakh",
-     "gorbag",
-     "gimli"
-    ]
-   },
-   {
-    "count": 122,
-    "averagePlace": 1.7,
-    "top4Pct": 94.26,
-    "winPct": 65.57,
-    "pickPct": 1.53,
+    "count": 109,
+    "averagePlace": 1.81,
+    "top4Pct": 94.5,
+    "winPct": 59.63,
+    "pickPct": 1.36,
     "traits": [
      {
       "trait": "captain",
@@ -2270,15 +2246,39 @@
      "gloin",
      "gimli",
      "boromir",
-     "faramir"
+     "ugluk"
     ]
    },
    {
-    "count": 113,
-    "averagePlace": 5.39,
-    "top4Pct": 33.63,
-    "winPct": 2.65,
-    "pickPct": 1.41,
+    "count": 108,
+    "averagePlace": 5.59,
+    "top4Pct": 26.85,
+    "winPct": 0,
+    "pickPct": 1.35,
+    "traits": [
+     {
+      "trait": "mordor",
+      "level": 0
+     },
+     {
+      "trait": "guardian",
+      "level": 0
+     }
+    ],
+    "units": [
+     "shagrat",
+     "olog-hai",
+     "grishnakh",
+     "mouth-of-sauron",
+     "gimli"
+    ]
+   },
+   {
+    "count": 107,
+    "averagePlace": 5.79,
+    "top4Pct": 24.3,
+    "winPct": 1.87,
+    "pickPct": 1.34,
     "traits": [
      {
       "trait": "guardian",
@@ -2291,18 +2291,18 @@
     ],
     "units": [
      "hama",
-     "eomer",
      "eowyn",
      "gamling",
-     "boromir"
+     "eomer",
+     "gimli"
     ]
    },
    {
-    "count": 101,
-    "averagePlace": 6.1,
-    "top4Pct": 19.8,
-    "winPct": 2.97,
-    "pickPct": 1.26,
+    "count": 97,
+    "averagePlace": 6.4,
+    "top4Pct": 18.56,
+    "winPct": 0,
+    "pickPct": 1.21,
     "traits": [
      {
       "trait": "isengard",
@@ -2315,18 +2315,66 @@
     ],
     "units": [
      "grima",
-     "radagast",
      "alatar",
+     "radagast",
      "sharku",
-     "ugluk"
+     "lurtz"
     ]
    },
    {
-    "count": 87,
-    "averagePlace": 4.45,
-    "top4Pct": 51.72,
-    "winPct": 9.2,
-    "pickPct": 1.09,
+    "count": 95,
+    "averagePlace": 3.76,
+    "top4Pct": 70.53,
+    "winPct": 5.26,
+    "pickPct": 1.19,
+    "traits": [
+     {
+      "trait": "captain",
+      "level": 1
+     },
+     {
+      "trait": "dwarf",
+      "level": 0
+     }
+    ],
+    "units": [
+     "balin",
+     "gloin",
+     "boromir",
+     "shagrat",
+     "faramir"
+    ]
+   },
+   {
+    "count": 90,
+    "averagePlace": 4.6,
+    "top4Pct": 51.11,
+    "winPct": 3.33,
+    "pickPct": 1.13,
+    "traits": [
+     {
+      "trait": "captain",
+      "level": 0
+     },
+     {
+      "trait": "dwarf",
+      "level": 0
+     }
+    ],
+    "units": [
+     "balin",
+     "gloin",
+     "gimli",
+     "ugluk",
+     "boromir"
+    ]
+   },
+   {
+    "count": 89,
+    "averagePlace": 4.1,
+    "top4Pct": 60.67,
+    "winPct": 10.11,
+    "pickPct": 1.11,
     "traits": [
      {
       "trait": "captain",
@@ -2342,15 +2390,15 @@
      "shagrat",
      "ugluk",
      "balin",
-     "gloin"
+     "theoden"
     ]
    },
    {
-    "count": 76,
-    "averagePlace": 4.38,
-    "top4Pct": 52.63,
-    "winPct": 5.26,
-    "pickPct": 0.95,
+    "count": 78,
+    "averagePlace": 3.71,
+    "top4Pct": 65.38,
+    "winPct": 12.82,
+    "pickPct": 0.98,
     "traits": [
      {
       "trait": "guardian",
@@ -2362,71 +2410,23 @@
      }
     ],
     "units": [
-     "dain",
      "gimli",
+     "dain",
      "boromir",
-     "eowyn",
-     "hama"
+     "sam",
+     "beregond"
     ]
    },
    {
     "count": 75,
-    "averagePlace": 3.63,
-    "top4Pct": 74.67,
+    "averagePlace": 4.33,
+    "top4Pct": 53.33,
     "winPct": 9.33,
     "pickPct": 0.94,
     "traits": [
      {
-      "trait": "captain",
-      "level": 1
-     },
-     {
-      "trait": "dwarf",
-      "level": 0
-     }
-    ],
-    "units": [
-     "gloin",
-     "balin",
-     "boromir",
-     "shagrat",
-     "faramir"
-    ]
-   },
-   {
-    "count": 71,
-    "averagePlace": 4.7,
-    "top4Pct": 49.3,
-    "winPct": 7.04,
-    "pickPct": 0.89,
-    "traits": [
-     {
       "trait": "guardian",
       "level": 1
-     },
-     {
-      "trait": "gondor",
-      "level": 0
-     }
-    ],
-    "units": [
-     "beregond",
-     "boromir",
-     "gimli",
-     "hama",
-     "eowyn"
-    ]
-   },
-   {
-    "count": 71,
-    "averagePlace": 4.97,
-    "top4Pct": 40.85,
-    "winPct": 2.82,
-    "pickPct": 0.89,
-    "traits": [
-     {
-      "trait": "rider",
-      "level": 0
      },
      {
       "trait": "rohan",
@@ -2434,18 +2434,42 @@
      }
     ],
     "units": [
-     "eomer",
-     "gamling",
-     "theoden",
      "hama",
-     "arwen"
+     "eowyn",
+     "gimli",
+     "boromir",
+     "olog-hai"
+    ]
+   },
+   {
+    "count": 74,
+    "averagePlace": 4.96,
+    "top4Pct": 39.19,
+    "winPct": 4.05,
+    "pickPct": 0.93,
+    "traits": [
+     {
+      "trait": "mordor",
+      "level": 0
+     },
+     {
+      "trait": "captain",
+      "level": 0
+     }
+    ],
+    "units": [
+     "shagrat",
+     "gothmog",
+     "mouth-of-sauron",
+     "grishnakh",
+     "gorbag"
     ]
    },
    {
     "count": 69,
-    "averagePlace": 4.52,
-    "top4Pct": 49.28,
-    "winPct": 4.35,
+    "averagePlace": 4.65,
+    "top4Pct": 50.72,
+    "winPct": 5.8,
     "pickPct": 0.86,
     "traits": [
      {
@@ -2460,39 +2484,39 @@
     "units": [
      "shagrat",
      "olog-hai",
-     "gimli",
      "beregond",
-     "dain"
+     "hama",
+     "gimli"
     ]
    },
    {
     "count": 68,
-    "averagePlace": 4.84,
-    "top4Pct": 42.65,
+    "averagePlace": 5.25,
+    "top4Pct": 29.41,
     "winPct": 4.41,
     "pickPct": 0.85,
     "traits": [
      {
-      "trait": "captain",
-      "level": 0
+      "trait": "guardian",
+      "level": 1
      },
      {
-      "trait": "dwarf",
+      "trait": "gondor",
       "level": 0
      }
     ],
     "units": [
-     "gloin",
-     "balin",
-     "ugluk",
+     "beregond",
+     "boromir",
+     "sam",
      "gimli",
-     "boromir"
+     "hama"
     ]
    },
    {
     "count": 68,
-    "averagePlace": 5.46,
-    "top4Pct": 29.41,
+    "averagePlace": 5.54,
+    "top4Pct": 30.88,
     "winPct": 0,
     "pickPct": 0.85,
     "traits": [
@@ -2508,17 +2532,17 @@
     "units": [
      "grishnakh",
      "ringwraith",
+     "gorbag",
      "shagrat",
-     "gollum",
-     "gorbag"
+     "merry"
     ]
    },
    {
-    "count": 68,
-    "averagePlace": 5.84,
-    "top4Pct": 25,
-    "winPct": 4.41,
-    "pickPct": 0.85,
+    "count": 67,
+    "averagePlace": 6.24,
+    "top4Pct": 17.91,
+    "winPct": 2.99,
+    "pickPct": 0.84,
     "traits": [
      {
       "trait": "isengard",
@@ -2534,15 +2558,83 @@
      "bilbo",
      "sharku",
      "arwen",
+     "ugluk"
+    ]
+   },
+   {
+    "count": 66,
+    "averagePlace": 5.21,
+    "top4Pct": 36.36,
+    "winPct": 0,
+    "pickPct": 0.83,
+    "traits": [
+     {
+      "trait": "rider",
+      "level": 0
+     },
+     {
+      "trait": "rohan",
+      "level": 0
+     }
+    ],
+    "units": [
+     "eomer",
+     "gamling",
+     "hama",
+     "theoden",
+     "arwen"
+    ]
+   },
+   {
+    "count": 64,
+    "averagePlace": 4.83,
+    "top4Pct": 48.44,
+    "winPct": 4.69,
+    "pickPct": 0.8,
+    "traits": [
+     {
+      "trait": "guardian",
+      "level": 0
+     },
+     {
+      "trait": "archer",
+      "level": 0
+     }
+    ],
+    "units": [
+     "ugluk",
+     "lurtz",
+     "gimli",
+     "olog-hai",
+     "sam"
+    ]
+   },
+   {
+    "count": 62,
+    "averagePlace": 5.71,
+    "top4Pct": 29.03,
+    "winPct": 0,
+    "pickPct": 0.78,
+    "traits": [
+     {
+      "trait": "archer",
+      "level": 0
+     }
+    ],
+    "units": [
+     "gorbag",
+     "faramir",
+     "haldir",
+     "pippin",
      "lurtz"
     ]
    },
    {
-    "count": 65,
-    "averagePlace": 3.52,
-    "top4Pct": 67.69,
-    "winPct": 16.92,
-    "pickPct": 0.81,
+    "count": 61,
+    "averagePlace": 3.74,
+    "top4Pct": 63.93,
+    "winPct": 22.95,
+    "pickPct": 0.76,
     "traits": [
      {
       "trait": "hobbit",
@@ -2555,86 +2647,18 @@
     ],
     "units": [
      "pippin",
+     "gollum",
      "bilbo",
      "bandobras",
-     "gollum",
      "faramir"
     ]
    },
    {
-    "count": 64,
-    "averagePlace": 5.38,
-    "top4Pct": 34.38,
-    "winPct": 1.56,
-    "pickPct": 0.8,
-    "traits": [
-     {
-      "trait": "mordor",
-      "level": 0
-     },
-     {
-      "trait": "captain",
-      "level": 0
-     }
-    ],
-    "units": [
-     "shagrat",
-     "gothmog",
-     "gorbag",
-     "grishnakh",
-     "mouth-of-sauron"
-    ]
-   },
-   {
-    "count": 62,
-    "averagePlace": 6.21,
-    "top4Pct": 17.74,
-    "winPct": 0,
-    "pickPct": 0.78,
-    "traits": [
-     {
-      "trait": "guardian",
-      "level": 1
-     }
-    ],
-    "units": [
-     "sam",
-     "gimli",
-     "hama",
-     "boromir",
-     "olog-hai"
-    ]
-   },
-   {
     "count": 61,
-    "averagePlace": 5.18,
-    "top4Pct": 39.34,
-    "winPct": 8.2,
+    "averagePlace": 5.87,
+    "top4Pct": 26.23,
+    "winPct": 1.64,
     "pickPct": 0.76,
-    "traits": [
-     {
-      "trait": "guardian",
-      "level": 1
-     },
-     {
-      "trait": "rohan",
-      "level": 0
-     }
-    ],
-    "units": [
-     "hama",
-     "eowyn",
-     "gimli",
-     "sam",
-     "boromir"
-    ]
-   },
-   {
-    "count": 58,
-    "averagePlace": 6.17,
-    "top4Pct": 17.24,
-    "winPct": 0,
-    "pickPct": 0.73,
     "traits": [
      {
       "trait": "gondor",
@@ -2648,45 +2672,45 @@
     "units": [
      "beregond",
      "boromir",
-     "gimli",
      "sam",
-     "hama"
+     "hama",
+     "dain"
     ]
    },
    {
-    "count": 56,
-    "averagePlace": 4.91,
-    "top4Pct": 39.29,
-    "winPct": 7.14,
-    "pickPct": 0.7,
+    "count": 58,
+    "averagePlace": 1.71,
+    "top4Pct": 94.83,
+    "winPct": 65.52,
+    "pickPct": 0.73,
     "traits": [
-     {
-      "trait": "archer",
-      "level": 0
-     },
      {
       "trait": "guardian",
-      "level": 0
-     }
-    ],
-    "units": [
-     "ugluk",
-     "gimli",
-     "lurtz",
-     "olog-hai",
-     "faramir"
-    ]
-   },
-   {
-    "count": 53,
-    "averagePlace": 3.79,
-    "top4Pct": 64.15,
-    "winPct": 15.09,
-    "pickPct": 0.66,
-    "traits": [
+      "level": 1
+     },
      {
       "trait": "dwarf",
       "level": 1
+     }
+    ],
+    "units": [
+     "gimli",
+     "dain",
+     "balin",
+     "boromir",
+     "shagrat"
+    ]
+   },
+   {
+    "count": 57,
+    "averagePlace": 4.79,
+    "top4Pct": 49.12,
+    "winPct": 5.26,
+    "pickPct": 0.71,
+    "traits": [
+     {
+      "trait": "dwarf",
+      "level": 0
      },
      {
       "trait": "guardian",
@@ -2696,61 +2720,17 @@
     "units": [
      "gimli",
      "dain",
+     "sam",
      "balin",
-     "gloin",
-     "boromir"
+     "shagrat"
     ]
    },
    {
-    "count": 53,
-    "averagePlace": 4.36,
-    "top4Pct": 56.6,
-    "winPct": 5.66,
-    "pickPct": 0.66,
-    "traits": [
-     {
-      "trait": "elf",
-      "level": 0
-     },
-     {
-      "trait": "archer",
-      "level": 0
-     }
-    ],
-    "units": [
-     "haldir",
-     "arwen",
-     "ugluk",
-     "elrond",
-     "faramir"
-    ]
-   },
-   {
-    "count": 53,
-    "averagePlace": 6.08,
-    "top4Pct": 16.98,
-    "winPct": 0,
-    "pickPct": 0.66,
-    "traits": [
-     {
-      "trait": "archer",
-      "level": 0
-     }
-    ],
-    "units": [
-     "haldir",
-     "gorbag",
-     "lurtz",
-     "faramir",
-     "pippin"
-    ]
-   },
-   {
-    "count": 52,
-    "averagePlace": 4.4,
-    "top4Pct": 55.77,
-    "winPct": 7.69,
-    "pickPct": 0.65,
+    "count": 56,
+    "averagePlace": 4.14,
+    "top4Pct": 62.5,
+    "winPct": 5.36,
+    "pickPct": 0.7,
     "traits": [
      {
       "trait": "rider",
@@ -2764,120 +2744,24 @@
     "units": [
      "eomer",
      "gamling",
-     "theoden",
      "arwen",
+     "theoden",
      "sharku"
     ]
    },
    {
-    "count": 51,
-    "averagePlace": 5.08,
-    "top4Pct": 39.22,
-    "winPct": 1.96,
-    "pickPct": 0.64,
+    "count": 55,
+    "averagePlace": 6.31,
+    "top4Pct": 21.82,
+    "winPct": 1.82,
+    "pickPct": 0.69,
     "traits": [
-     {
-      "trait": "guardian",
-      "level": 0
-     },
-     {
-      "trait": "dwarf",
-      "level": 0
-     }
-    ],
-    "units": [
-     "gimli",
-     "dain",
-     "sam",
-     "balin",
-     "boromir"
-    ]
-   },
-   {
-    "count": 50,
-    "averagePlace": 2.2,
-    "top4Pct": 92,
-    "winPct": 42,
-    "pickPct": 0.63,
-    "traits": [
-     {
-      "trait": "guardian",
-      "level": 1
-     },
-     {
-      "trait": "dwarf",
-      "level": 1
-     }
-    ],
-    "units": [
-     "gimli",
-     "dain",
-     "balin",
-     "boromir",
-     "gloin"
-    ]
-   },
-   {
-    "count": 49,
-    "averagePlace": 4,
-    "top4Pct": 69.39,
-    "winPct": 16.33,
-    "pickPct": 0.61,
-    "traits": [
-     {
-      "trait": "guardian",
-      "level": 1
-     },
-     {
-      "trait": "gondor",
-      "level": 1
-     }
-    ],
-    "units": [
-     "beregond",
-     "boromir",
-     "faramir",
-     "gimli",
-     "hama"
-    ]
-   },
-   {
-    "count": 45,
-    "averagePlace": 5.4,
-    "top4Pct": 37.78,
-    "winPct": 2.22,
-    "pickPct": 0.56,
-    "traits": [
-     {
-      "trait": "captain",
-      "level": 0
-     },
-     {
-      "trait": "isengard",
-      "level": 0
-     }
-    ],
-    "units": [
-     "ugluk",
-     "sharku",
-     "grima",
-     "shagrat",
-     "boromir"
-    ]
-   },
-   {
-    "count": 45,
-    "averagePlace": 6.07,
-    "top4Pct": 26.67,
-    "winPct": 0,
-    "pickPct": 0.56,
-    "traits": [
-     {
-      "trait": "isengard",
-      "level": 0
-     },
      {
       "trait": "rider",
+      "level": 0
+     },
+     {
+      "trait": "isengard",
       "level": 0
      }
     ],
@@ -2890,291 +2774,171 @@
     ]
    },
    {
-    "count": 43,
-    "averagePlace": 6.49,
-    "top4Pct": 13.95,
-    "winPct": 0,
-    "pickPct": 0.54,
+    "count": 52,
+    "averagePlace": 3.71,
+    "top4Pct": 75,
+    "winPct": 9.62,
+    "pickPct": 0.65,
     "traits": [
      {
-      "trait": "sage",
-      "level": 0
+      "trait": "dwarf",
+      "level": 1
      },
      {
-      "trait": "sorcerer",
+      "trait": "guardian",
       "level": 0
      }
     ],
     "units": [
-     "grima",
-     "elrond",
-     "alatar",
-     "mouth-of-sauron",
-     "radagast"
+     "gimli",
+     "dain",
+     "balin",
+     "gloin",
+     "shagrat"
     ]
    },
    {
-    "count": 42,
-    "averagePlace": 6.19,
-    "top4Pct": 19.05,
-    "winPct": 0,
-    "pickPct": 0.53,
+    "count": 51,
+    "averagePlace": 3.45,
+    "top4Pct": 70.59,
+    "winPct": 21.57,
+    "pickPct": 0.64,
     "traits": [
+     {
+      "trait": "guardian",
+      "level": 1
+     },
+     {
+      "trait": "gondor",
+      "level": 1
+     }
+    ],
+    "units": [
+     "boromir",
+     "beregond",
+     "faramir",
+     "gimli",
+     "shagrat"
+    ]
+   },
+   {
+    "count": 49,
+    "averagePlace": 4.45,
+    "top4Pct": 51.02,
+    "winPct": 16.33,
+    "pickPct": 0.61,
+    "traits": [
+     {
+      "trait": "guardian",
+      "level": 1
+     },
      {
       "trait": "hobbit",
       "level": 0
      }
     ],
     "units": [
-     "bandobras",
      "sam",
-     "pippin",
-     "bilbo",
-     "merry"
+     "boromir",
+     "gimli",
+     "eowyn",
+     "olog-hai"
     ]
    },
    {
-    "count": 39,
-    "averagePlace": 5.67,
-    "top4Pct": 28.21,
+    "count": 47,
+    "averagePlace": 6.6,
+    "top4Pct": 12.77,
     "winPct": 0,
-    "pickPct": 0.49,
+    "pickPct": 0.59,
     "traits": [
-     {
-      "trait": "guardian",
-      "level": 0
-     },
      {
       "trait": "isengard",
       "level": 0
      }
     ],
     "units": [
-     "sharku",
      "grima",
+     "sharku",
      "lurtz",
-     "gimli",
-     "sam"
+     "ugluk",
+     "beregond"
     ]
    },
    {
-    "count": 38,
-    "averagePlace": 1.74,
-    "top4Pct": 92.11,
-    "winPct": 65.79,
-    "pickPct": 0.48,
+    "count": 45,
+    "averagePlace": 5.49,
+    "top4Pct": 33.33,
+    "winPct": 2.22,
+    "pickPct": 0.56,
     "traits": [
      {
       "trait": "guardian",
       "level": 1
-     },
-     {
-      "trait": "captain",
-      "level": 1
-     }
-    ],
-    "units": [
-     "shagrat",
-     "boromir",
-     "gimli",
-     "balin",
-     "gloin"
-    ]
-   },
-   {
-    "count": 38,
-    "averagePlace": 3.84,
-    "top4Pct": 65.79,
-    "winPct": 18.42,
-    "pickPct": 0.48,
-    "traits": [
-     {
-      "trait": "guardian",
-      "level": 1
-     },
-     {
-      "trait": "hobbit",
-      "level": 0
      }
     ],
     "units": [
      "sam",
      "gimli",
-     "boromir",
+     "olog-hai",
      "eowyn",
-     "gollum"
-    ]
-   },
-   {
-    "count": 38,
-    "averagePlace": 4.82,
-    "top4Pct": 36.84,
-    "winPct": 2.63,
-    "pickPct": 0.48,
-    "traits": [
-     {
-      "trait": "gondor",
-      "level": 1
-     },
-     {
-      "trait": "guardian",
-      "level": 0
-     }
-    ],
-    "units": [
-     "beregond",
-     "boromir",
-     "faramir",
-     "eowyn",
-     "gimli"
-    ]
-   },
-   {
-    "count": 37,
-    "averagePlace": 1.51,
-    "top4Pct": 97.3,
-    "winPct": 72.97,
-    "pickPct": 0.46,
-    "traits": [
-     {
-      "trait": "captain",
-      "level": 1
-     },
-     {
-      "trait": "archer",
-      "level": 1
-     }
-    ],
-    "units": [
-     "ugluk",
-     "faramir",
-     "lurtz",
-     "haldir",
-     "balin"
-    ]
-   },
-   {
-    "count": 36,
-    "averagePlace": 5.22,
-    "top4Pct": 38.89,
-    "winPct": 0,
-    "pickPct": 0.45,
-    "traits": [
-     {
-      "trait": "burglar",
-      "level": 0
-     },
-     {
-      "trait": "guardian",
-      "level": 0
-     }
-    ],
-    "units": [
-     "gollum",
-     "ringwraith",
-     "bilbo",
-     "gimli",
      "boromir"
     ]
    },
    {
-    "count": 36,
-    "averagePlace": 6.53,
-    "top4Pct": 19.44,
-    "winPct": 2.78,
-    "pickPct": 0.45,
+    "count": 44,
+    "averagePlace": 4.7,
+    "top4Pct": 47.73,
+    "winPct": 2.27,
+    "pickPct": 0.55,
     "traits": [
      {
-      "trait": "isengard",
+      "trait": "archer",
+      "level": 0
+     },
+     {
+      "trait": "elf",
       "level": 0
      }
     ],
     "units": [
-     "grima",
-     "sharku",
-     "ugluk",
+     "haldir",
+     "arwen",
      "lurtz",
-     "balin"
+     "faramir",
+     "elrond"
     ]
    },
    {
-    "count": 32,
-    "averagePlace": 4.47,
-    "top4Pct": 53.13,
-    "winPct": 6.25,
-    "pickPct": 0.4,
+    "count": 43,
+    "averagePlace": 1.77,
+    "top4Pct": 97.67,
+    "winPct": 60.47,
+    "pickPct": 0.54,
     "traits": [
-     {
-      "trait": "mordor",
-      "level": 1
-     },
      {
       "trait": "captain",
-      "level": 0
-     }
-    ],
-    "units": [
-     "gothmog",
-     "shagrat",
-     "gorbag",
-     "mouth-of-sauron",
-     "grishnakh"
-    ]
-   },
-   {
-    "count": 32,
-    "averagePlace": 5.47,
-    "top4Pct": 25,
-    "winPct": 6.25,
-    "pickPct": 0.4,
-    "traits": [
-     {
-      "trait": "istari",
-      "level": 0
+      "level": 1
      },
      {
-      "trait": "sorcerer",
-      "level": 0
-     }
-    ],
-    "units": [
-     "alatar",
-     "radagast",
-     "grima",
-     "mouth-of-sauron",
-     "bilbo"
-    ]
-   },
-   {
-    "count": 31,
-    "averagePlace": 1.68,
-    "top4Pct": 96.77,
-    "winPct": 58.06,
-    "pickPct": 0.39,
-    "traits": [
-     {
-      "trait": "hobbit",
-      "level": 2
-     },
-     {
-      "trait": "burglar",
+      "trait": "guardian",
       "level": 1
      }
     ],
     "units": [
-     "frodo",
-     "gollum",
-     "merry",
-     "bilbo",
-     "bandobras"
+     "boromir",
+     "shagrat",
+     "gimli",
+     "balin",
+     "faramir"
     ]
    },
    {
-    "count": 31,
-    "averagePlace": 4.26,
-    "top4Pct": 61.29,
-    "winPct": 9.68,
-    "pickPct": 0.39,
+    "count": 40,
+    "averagePlace": 4.1,
+    "top4Pct": 55,
+    "winPct": 5,
+    "pickPct": 0.5,
     "traits": [
      {
       "trait": "rohan",
@@ -3190,67 +2954,87 @@
      "eowyn",
      "eomer",
      "gamling",
-     "theoden"
+     "boromir"
     ]
    },
    {
-    "count": 30,
-    "averagePlace": 2.83,
-    "top4Pct": 73.33,
-    "winPct": 56.67,
-    "pickPct": 0.38,
-    "traits": [
-     {
-      "trait": "archer",
-      "level": 1
-     },
-     {
-      "trait": "isengard",
-      "level": 1
-     }
-    ],
-    "units": [
-     "ugluk",
-     "lurtz",
-     "sharku",
-     "grima",
-     "faramir"
-    ]
-   },
-   {
-    "count": 29,
-    "averagePlace": 4.86,
-    "top4Pct": 41.38,
-    "winPct": 0,
-    "pickPct": 0.36,
-    "traits": [
-     {
-      "trait": "archer",
-      "level": 0
-     },
-     {
-      "trait": "burglar",
-      "level": 0
-     }
-    ],
-    "units": [
-     "bilbo",
-     "faramir",
-     "gollum",
-     "lurtz",
-     "ugluk"
-    ]
-   },
-   {
-    "count": 27,
-    "averagePlace": 4.07,
-    "top4Pct": 55.56,
-    "winPct": 3.7,
-    "pickPct": 0.34,
+    "count": 38,
+    "averagePlace": 4.08,
+    "top4Pct": 63.16,
+    "winPct": 7.89,
+    "pickPct": 0.48,
     "traits": [
      {
       "trait": "mordor",
       "level": 1
+     },
+     {
+      "trait": "captain",
+      "level": 0
+     }
+    ],
+    "units": [
+     "shagrat",
+     "gothmog",
+     "gorbag",
+     "mouth-of-sauron",
+     "olog-hai"
+    ]
+   },
+   {
+    "count": 38,
+    "averagePlace": 5.82,
+    "top4Pct": 26.32,
+    "winPct": 2.63,
+    "pickPct": 0.48,
+    "traits": [
+     {
+      "trait": "hobbit",
+      "level": 0
+     }
+    ],
+    "units": [
+     "bandobras",
+     "sam",
+     "pippin",
+     "gollum",
+     "merry"
+    ]
+   },
+   {
+    "count": 37,
+    "averagePlace": 5.22,
+    "top4Pct": 45.95,
+    "winPct": 0,
+    "pickPct": 0.46,
+    "traits": [
+     {
+      "trait": "captain",
+      "level": 0
+     },
+     {
+      "trait": "isengard",
+      "level": 0
+     }
+    ],
+    "units": [
+     "ugluk",
+     "sharku",
+     "grima",
+     "balin",
+     "gothmog"
+    ]
+   },
+   {
+    "count": 36,
+    "averagePlace": 5.31,
+    "top4Pct": 41.67,
+    "winPct": 2.78,
+    "pickPct": 0.45,
+    "traits": [
+     {
+      "trait": "burglar",
+      "level": 0
      },
      {
       "trait": "guardian",
@@ -3258,43 +3042,19 @@
      }
     ],
     "units": [
-     "shagrat",
-     "olog-hai",
-     "mouth-of-sauron",
-     "grishnakh",
-     "gorbag"
-    ]
-   },
-   {
-    "count": 26,
-    "averagePlace": 1.04,
-    "top4Pct": 100,
-    "winPct": 96.15,
-    "pickPct": 0.33,
-    "traits": [
-     {
-      "trait": "captain",
-      "level": 2
-     },
-     {
-      "trait": "dwarf",
-      "level": 1
-     }
-    ],
-    "units": [
-     "balin",
-     "gloin",
      "gimli",
-     "shagrat",
-     "faramir"
+     "gollum",
+     "ringwraith",
+     "bilbo",
+     "eowyn"
     ]
    },
    {
-    "count": 26,
-    "averagePlace": 3.92,
-    "top4Pct": 61.54,
-    "winPct": 7.69,
-    "pickPct": 0.33,
+    "count": 35,
+    "averagePlace": 3.8,
+    "top4Pct": 57.14,
+    "winPct": 20,
+    "pickPct": 0.44,
     "traits": [
      {
       "trait": "captain",
@@ -3309,20 +3069,188 @@
      "boromir",
      "faramir",
      "shagrat",
-     "gothmog",
-     "theoden"
+     "balin",
+     "gloin"
     ]
    },
    {
-    "count": 25,
-    "averagePlace": 1.44,
-    "top4Pct": 100,
-    "winPct": 76,
-    "pickPct": 0.31,
+    "count": 34,
+    "averagePlace": 2.26,
+    "top4Pct": 85.29,
+    "winPct": 58.82,
+    "pickPct": 0.43,
     "traits": [
      {
-      "trait": "captain",
+      "trait": "archer",
+      "level": 1
+     },
+     {
+      "trait": "isengard",
+      "level": 1
+     }
+    ],
+    "units": [
+     "ugluk",
+     "lurtz",
+     "grima",
+     "sharku",
+     "faramir"
+    ]
+   },
+   {
+    "count": 34,
+    "averagePlace": 5.15,
+    "top4Pct": 32.35,
+    "winPct": 0,
+    "pickPct": 0.43,
+    "traits": [
+     {
+      "trait": "mordor",
+      "level": 1
+     },
+     {
+      "trait": "guardian",
+      "level": 0
+     }
+    ],
+    "units": [
+     "shagrat",
+     "olog-hai",
+     "gorbag",
+     "mouth-of-sauron",
+     "grishnakh"
+    ]
+   },
+   {
+    "count": 33,
+    "averagePlace": 1.42,
+    "top4Pct": 96.97,
+    "winPct": 75.76,
+    "pickPct": 0.41,
+    "traits": [
+     {
+      "trait": "hobbit",
       "level": 2
+     },
+     {
+      "trait": "burglar",
+      "level": 1
+     }
+    ],
+    "units": [
+     "gollum",
+     "merry",
+     "bilbo",
+     "frodo",
+     "bandobras"
+    ]
+   },
+   {
+    "count": 33,
+    "averagePlace": 6.58,
+    "top4Pct": 18.18,
+    "winPct": 0,
+    "pickPct": 0.41,
+    "traits": [
+     {
+      "trait": "sage",
+      "level": 0
+     },
+     {
+      "trait": "sorcerer",
+      "level": 0
+     }
+    ],
+    "units": [
+     "grima",
+     "arwen",
+     "elrond",
+     "mouth-of-sauron",
+     "alatar"
+    ]
+   },
+   {
+    "count": 32,
+    "averagePlace": 1.72,
+    "top4Pct": 93.75,
+    "winPct": 71.88,
+    "pickPct": 0.4,
+    "traits": [
+     {
+      "trait": "archer",
+      "level": 1
+     },
+     {
+      "trait": "captain",
+      "level": 1
+     }
+    ],
+    "units": [
+     "faramir",
+     "ugluk",
+     "lurtz",
+     "haldir",
+     "boromir"
+    ]
+   },
+   {
+    "count": 31,
+    "averagePlace": 5.03,
+    "top4Pct": 35.48,
+    "winPct": 6.45,
+    "pickPct": 0.39,
+    "traits": [
+     {
+      "trait": "archer",
+      "level": 0
+     },
+     {
+      "trait": "burglar",
+      "level": 0
+     }
+    ],
+    "units": [
+     "faramir",
+     "ugluk",
+     "bilbo",
+     "gollum",
+     "ringwraith"
+    ]
+   },
+   {
+    "count": 31,
+    "averagePlace": 6.03,
+    "top4Pct": 16.13,
+    "winPct": 0,
+    "pickPct": 0.39,
+    "traits": [
+     {
+      "trait": "sorcerer",
+      "level": 0
+     },
+     {
+      "trait": "istari",
+      "level": 0
+     }
+    ],
+    "units": [
+     "alatar",
+     "radagast",
+     "grima",
+     "arwen",
+     "shagrat"
+    ]
+   },
+   {
+    "count": 30,
+    "averagePlace": 3.4,
+    "top4Pct": 66.67,
+    "winPct": 26.67,
+    "pickPct": 0.38,
+    "traits": [
+     {
+      "trait": "mordor",
+      "level": 1
      },
      {
       "trait": "archer",
@@ -3330,39 +3258,43 @@
      }
     ],
     "units": [
-     "faramir",
-     "ugluk",
-     "balin",
-     "gloin",
-     "shagrat"
+     "gorbag",
+     "mouth-of-sauron",
+     "olog-hai",
+     "shagrat",
+     "gothmog"
     ]
    },
    {
-    "count": 25,
-    "averagePlace": 5.64,
-    "top4Pct": 20,
-    "winPct": 0,
-    "pickPct": 0.31,
+    "count": 30,
+    "averagePlace": 3.53,
+    "top4Pct": 63.33,
+    "winPct": 33.33,
+    "pickPct": 0.38,
     "traits": [
      {
-      "trait": "mordor",
+      "trait": "archer",
+      "level": 1
+     },
+     {
+      "trait": "hobbit",
       "level": 0
      }
     ],
     "units": [
-     "gorbag",
-     "grishnakh",
-     "gothmog",
-     "mouth-of-sauron",
-     "shagrat"
+     "pippin",
+     "faramir",
+     "lurtz",
+     "ugluk",
+     "gollum"
     ]
    },
    {
-    "count": 24,
-    "averagePlace": 3.63,
-    "top4Pct": 70.83,
-    "winPct": 12.5,
-    "pickPct": 0.3,
+    "count": 28,
+    "averagePlace": 3.82,
+    "top4Pct": 60.71,
+    "winPct": 17.86,
+    "pickPct": 0.35,
     "traits": [
      {
       "trait": "gondor",
@@ -3382,107 +3314,11 @@
     ]
    },
    {
-    "count": 24,
-    "averagePlace": 3.75,
-    "top4Pct": 66.67,
-    "winPct": 16.67,
-    "pickPct": 0.3,
-    "traits": [
-     {
-      "trait": "archer",
-      "level": 1
-     },
-     {
-      "trait": "hobbit",
-      "level": 0
-     }
-    ],
-    "units": [
-     "pippin",
-     "ugluk",
-     "lurtz",
-     "haldir",
-     "faramir"
-    ]
-   },
-   {
-    "count": 24,
-    "averagePlace": 4.29,
-    "top4Pct": 58.33,
-    "winPct": 8.33,
-    "pickPct": 0.3,
-    "traits": [
-     {
-      "trait": "rohan",
-      "level": 1
-     },
-     {
-      "trait": "rider",
-      "level": 0
-     }
-    ],
-    "units": [
-     "gamling",
-     "eomer",
-     "theoden",
-     "hama",
-     "eowyn"
-    ]
-   },
-   {
-    "count": 24,
-    "averagePlace": 4.46,
-    "top4Pct": 54.17,
-    "winPct": 8.33,
-    "pickPct": 0.3,
-    "traits": [
-     {
-      "trait": "sage",
-      "level": 0
-     },
-     {
-      "trait": "elf",
-      "level": 0
-     }
-    ],
-    "units": [
-     "arwen",
-     "elrond",
-     "grima",
-     "haldir",
-     "bilbo"
-    ]
-   },
-   {
-    "count": 23,
-    "averagePlace": 2.22,
-    "top4Pct": 91.3,
-    "winPct": 39.13,
-    "pickPct": 0.29,
-    "traits": [
-     {
-      "trait": "guardian",
-      "level": 2
-     },
-     {
-      "trait": "captain",
-      "level": 0
-     }
-    ],
-    "units": [
-     "boromir",
-     "shagrat",
-     "gimli",
-     "beregond",
-     "dain"
-    ]
-   },
-   {
-    "count": 23,
-    "averagePlace": 4.87,
-    "top4Pct": 47.83,
+    "count": 26,
+    "averagePlace": 4.65,
+    "top4Pct": 46.15,
     "winPct": 0,
-    "pickPct": 0.29,
+    "pickPct": 0.33,
     "traits": [
      {
       "trait": "captain",
@@ -3496,16 +3332,132 @@
     "units": [
      "boromir",
      "faramir",
-     "shagrat",
+     "balin",
+     "gloin",
+     "shagrat"
+    ]
+   },
+   {
+    "count": 26,
+    "averagePlace": 4.73,
+    "top4Pct": 46.15,
+    "winPct": 0,
+    "pickPct": 0.33,
+    "traits": [
+     {
+      "trait": "gondor",
+      "level": 1
+     },
+     {
+      "trait": "guardian",
+      "level": 0
+     }
+    ],
+    "units": [
      "beregond",
-     "balin"
+     "boromir",
+     "faramir",
+     "gimli",
+     "olog-hai"
+    ]
+   },
+   {
+    "count": 26,
+    "averagePlace": 5.5,
+    "top4Pct": 26.92,
+    "winPct": 0,
+    "pickPct": 0.33,
+    "traits": [
+     {
+      "trait": "archer",
+      "level": 1
+     }
+    ],
+    "units": [
+     "gorbag",
+     "haldir",
+     "lurtz",
+     "pippin",
+     "faramir"
+    ]
+   },
+   {
+    "count": 26,
+    "averagePlace": 6.19,
+    "top4Pct": 26.92,
+    "winPct": 0,
+    "pickPct": 0.33,
+    "traits": [
+     {
+      "trait": "guardian",
+      "level": 0
+     },
+     {
+      "trait": "isengard",
+      "level": 0
+     }
+    ],
+    "units": [
+     "sharku",
+     "grima",
+     "gimli",
+     "lurtz",
+     "hama"
+    ]
+   },
+   {
+    "count": 24,
+    "averagePlace": 1,
+    "top4Pct": 100,
+    "winPct": 100,
+    "pickPct": 0.3,
+    "traits": [
+     {
+      "trait": "captain",
+      "level": 2
+     },
+     {
+      "trait": "dwarf",
+      "level": 1
+     }
+    ],
+    "units": [
+     "balin",
+     "gloin",
+     "faramir",
+     "gimli",
+     "boromir"
     ]
    },
    {
     "count": 23,
-    "averagePlace": 5.17,
-    "top4Pct": 39.13,
-    "winPct": 0,
+    "averagePlace": 4.13,
+    "top4Pct": 56.52,
+    "winPct": 17.39,
+    "pickPct": 0.29,
+    "traits": [
+     {
+      "trait": "rohan",
+      "level": 1
+     },
+     {
+      "trait": "rider",
+      "level": 0
+     }
+    ],
+    "units": [
+     "gamling",
+     "eomer",
+     "hama",
+     "theoden",
+     "eowyn"
+    ]
+   },
+   {
+    "count": 23,
+    "averagePlace": 4.74,
+    "top4Pct": 47.83,
+    "winPct": 17.39,
     "pickPct": 0.29,
     "traits": [
      {
@@ -3526,35 +3478,39 @@
     ]
    },
    {
-    "count": 23,
-    "averagePlace": 5.35,
-    "top4Pct": 34.78,
-    "winPct": 0,
-    "pickPct": 0.29,
-    "traits": [
-     {
-      "trait": "archer",
-      "level": 1
-     }
-    ],
-    "units": [
-     "pippin",
-     "faramir",
-     "gorbag",
-     "lurtz",
-     "haldir"
-    ]
-   },
-   {
     "count": 22,
-    "averagePlace": 3.91,
-    "top4Pct": 59.09,
+    "averagePlace": 3.82,
+    "top4Pct": 63.64,
     "winPct": 22.73,
     "pickPct": 0.28,
     "traits": [
      {
-      "trait": "mordor",
+      "trait": "hobbit",
       "level": 1
+     },
+     {
+      "trait": "guardian",
+      "level": 0
+     }
+    ],
+    "units": [
+     "sam",
+     "bandobras",
+     "bilbo",
+     "gimli",
+     "gollum"
+    ]
+   },
+   {
+    "count": 20,
+    "averagePlace": 1.5,
+    "top4Pct": 95,
+    "winPct": 85,
+    "pickPct": 0.25,
+    "traits": [
+     {
+      "trait": "captain",
+      "level": 2
      },
      {
       "trait": "archer",
@@ -3562,35 +3518,4725 @@
      }
     ],
     "units": [
-     "gorbag",
+     "faramir",
+     "ugluk",
+     "balin",
      "shagrat",
-     "gothmog",
-     "mouth-of-sauron",
-     "olog-hai"
+     "gloin"
     ]
    },
    {
-    "count": 21,
-    "averagePlace": 3.81,
-    "top4Pct": 61.9,
-    "winPct": 19.05,
-    "pickPct": 0.26,
+    "count": 20,
+    "averagePlace": 2.7,
+    "top4Pct": 90,
+    "winPct": 20,
+    "pickPct": 0.25,
     "traits": [
      {
-      "trait": "sorcerer",
-      "level": 1
+      "trait": "guardian",
+      "level": 2
      },
      {
-      "trait": "isengard",
+      "trait": "captain",
       "level": 0
      }
     ],
     "units": [
-     "grima",
-     "radagast",
-     "alatar",
-     "lurtz",
-     "sharku"
+     "boromir",
+     "shagrat",
+     "gimli",
+     "beregond",
+     "eowyn"
+    ]
+   },
+   {
+    "count": 20,
+    "averagePlace": 3.7,
+    "top4Pct": 65,
+    "winPct": 25,
+    "pickPct": 0.25,
+    "traits": [
+     {
+      "trait": "captain",
+      "level": 1
+     },
+     {
+      "trait": "mordor",
+      "level": 0
+     }
+    ],
+    "units": [
+     "shagrat",
+     "gothmog",
+     "balin",
+     "faramir",
+     "gloin"
+    ]
+   },
+   {
+    "count": 20,
+    "averagePlace": 6,
+    "top4Pct": 20,
+    "winPct": 0,
+    "pickPct": 0.25,
+    "traits": [
+     {
+      "trait": "mordor",
+      "level": 0
+     }
+    ],
+    "units": [
+     "gorbag",
+     "grishnakh",
+     "mouth-of-sauron",
+     "olog-hai",
+     "shagrat"
+    ]
+   }
+  ],
+  "fights": [
+   {
+    "id": "pippin",
+    "seats": 3829,
+    "totals": [
+     {
+      "star": 1,
+      "stage": 2,
+      "fights": 10885,
+      "dealt": 7695786,
+      "taken": 4957858,
+      "healing": 148558,
+      "teamDealt": 32631923
+     },
+     {
+      "star": 2,
+      "stage": 2,
+      "fights": 5825,
+      "dealt": 8324831,
+      "taken": 3467068,
+      "healing": 177093,
+      "teamDealt": 20758045
+     },
+     {
+      "star": 3,
+      "stage": 2,
+      "fights": 2,
+      "dealt": 4403,
+      "taken": 880,
+      "healing": 0,
+      "teamDealt": 9333
+     },
+     {
+      "star": 1,
+      "stage": 3,
+      "fights": 9823,
+      "dealt": 6798736,
+      "taken": 4962401,
+      "healing": 256876,
+      "teamDealt": 40791858
+     },
+     {
+      "star": 2,
+      "stage": 3,
+      "fights": 6250,
+      "dealt": 8596607,
+      "taken": 4048912,
+      "healing": 278049,
+      "teamDealt": 31643050
+     },
+     {
+      "star": 3,
+      "stage": 3,
+      "fights": 88,
+      "dealt": 249315,
+      "taken": 51850,
+      "healing": 9438,
+      "teamDealt": 502454
+     },
+     {
+      "star": 1,
+      "stage": 4,
+      "fights": 3646,
+      "dealt": 2253152,
+      "taken": 2323522,
+      "healing": 143060,
+      "teamDealt": 25261431
+     },
+     {
+      "star": 2,
+      "stage": 4,
+      "fights": 7589,
+      "dealt": 10829453,
+      "taken": 6582175,
+      "healing": 497959,
+      "teamDealt": 60291482
+     },
+     {
+      "star": 3,
+      "stage": 4,
+      "fights": 597,
+      "dealt": 1805574,
+      "taken": 705918,
+      "healing": 104437,
+      "teamDealt": 5583677
+     },
+     {
+      "star": 1,
+      "stage": 5,
+      "fights": 771,
+      "dealt": 459125,
+      "taken": 565134,
+      "healing": 30167,
+      "teamDealt": 7069333
+     },
+     {
+      "star": 2,
+      "stage": 5,
+      "fights": 3523,
+      "dealt": 4973881,
+      "taken": 3409123,
+      "healing": 251145,
+      "teamDealt": 36403277
+     },
+     {
+      "star": 3,
+      "stage": 5,
+      "fights": 580,
+      "dealt": 1499812,
+      "taken": 782099,
+      "healing": 63325,
+      "teamDealt": 6512091
+     },
+     {
+      "star": 1,
+      "stage": 6,
+      "fights": 73,
+      "dealt": 35930,
+      "taken": 50799,
+      "healing": 3481,
+      "teamDealt": 871471
+     },
+     {
+      "star": 2,
+      "stage": 6,
+      "fights": 375,
+      "dealt": 497154,
+      "taken": 373156,
+      "healing": 26814,
+      "teamDealt": 4458352
+     },
+     {
+      "star": 3,
+      "stage": 6,
+      "fights": 93,
+      "dealt": 253898,
+      "taken": 153535,
+      "healing": 11737,
+      "teamDealt": 1142309
+     }
+    ]
+   },
+   {
+    "id": "sam",
+    "seats": 3758,
+    "totals": [
+     {
+      "star": 1,
+      "stage": 2,
+      "fights": 10934,
+      "dealt": 2989190,
+      "taken": 9168604,
+      "healing": 2427745,
+      "teamDealt": 31306759
+     },
+     {
+      "star": 2,
+      "stage": 2,
+      "fights": 5708,
+      "dealt": 3729569,
+      "taken": 7112304,
+      "healing": 1982597,
+      "teamDealt": 18976239
+     },
+     {
+      "star": 3,
+      "stage": 2,
+      "fights": 5,
+      "dealt": 4645,
+      "taken": 8664,
+      "healing": 1666,
+      "teamDealt": 18882
+     },
+     {
+      "star": 1,
+      "stage": 3,
+      "fights": 9621,
+      "dealt": 2671848,
+      "taken": 8621716,
+      "healing": 2758795,
+      "teamDealt": 38960309
+     },
+     {
+      "star": 2,
+      "stage": 3,
+      "fights": 6451,
+      "dealt": 4281207,
+      "taken": 8176017,
+      "healing": 2993122,
+      "teamDealt": 30727633
+     },
+     {
+      "star": 3,
+      "stage": 3,
+      "fights": 68,
+      "dealt": 95869,
+      "taken": 110877,
+      "healing": 51735,
+      "teamDealt": 342297
+     },
+     {
+      "star": 1,
+      "stage": 4,
+      "fights": 3587,
+      "dealt": 940072,
+      "taken": 3854215,
+      "healing": 1340273,
+      "teamDealt": 24713393
+     },
+     {
+      "star": 2,
+      "stage": 4,
+      "fights": 7623,
+      "dealt": 4939298,
+      "taken": 11795682,
+      "healing": 4519399,
+      "teamDealt": 59362688
+     },
+     {
+      "star": 3,
+      "stage": 4,
+      "fights": 568,
+      "dealt": 836329,
+      "taken": 1071812,
+      "healing": 592976,
+      "teamDealt": 5200160
+     },
+     {
+      "star": 1,
+      "stage": 5,
+      "fights": 768,
+      "dealt": 186754,
+      "taken": 944256,
+      "healing": 318286,
+      "teamDealt": 7028717
+     },
+     {
+      "star": 2,
+      "stage": 5,
+      "fights": 3003,
+      "dealt": 1936032,
+      "taken": 5156675,
+      "healing": 1918364,
+      "teamDealt": 29673608
+     },
+     {
+      "star": 3,
+      "stage": 5,
+      "fights": 506,
+      "dealt": 769298,
+      "taken": 1138604,
+      "healing": 558611,
+      "teamDealt": 5719542
+     },
+     {
+      "star": 1,
+      "stage": 6,
+      "fights": 93,
+      "dealt": 21749,
+      "taken": 112479,
+      "healing": 37648,
+      "teamDealt": 1098156
+     },
+     {
+      "star": 2,
+      "stage": 6,
+      "fights": 303,
+      "dealt": 223367,
+      "taken": 527824,
+      "healing": 201160,
+      "teamDealt": 3634233
+     },
+     {
+      "star": 3,
+      "stage": 6,
+      "fights": 79,
+      "dealt": 115202,
+      "taken": 196478,
+      "healing": 87364,
+      "teamDealt": 941481
+     }
+    ]
+   },
+   {
+    "id": "gorbag",
+    "seats": 3676,
+    "totals": [
+     {
+      "star": 1,
+      "stage": 2,
+      "fights": 10962,
+      "dealt": 6781620,
+      "taken": 4316656,
+      "healing": 117616,
+      "teamDealt": 31710427
+     },
+     {
+      "star": 2,
+      "stage": 2,
+      "fights": 5712,
+      "dealt": 6961192,
+      "taken": 2989135,
+      "healing": 199653,
+      "teamDealt": 19669145
+     },
+     {
+      "star": 3,
+      "stage": 2,
+      "fights": 12,
+      "dealt": 23827,
+      "taken": 9764,
+      "healing": 1200,
+      "teamDealt": 52585
+     },
+     {
+      "star": 1,
+      "stage": 3,
+      "fights": 9421,
+      "dealt": 5495969,
+      "taken": 4102750,
+      "healing": 235413,
+      "teamDealt": 38406375
+     },
+     {
+      "star": 2,
+      "stage": 3,
+      "fights": 5977,
+      "dealt": 6917731,
+      "taken": 3378072,
+      "healing": 315569,
+      "teamDealt": 29027826
+     },
+     {
+      "star": 3,
+      "stage": 3,
+      "fights": 84,
+      "dealt": 182654,
+      "taken": 46614,
+      "healing": 10400,
+      "teamDealt": 489664
+     },
+     {
+      "star": 1,
+      "stage": 4,
+      "fights": 3107,
+      "dealt": 1627724,
+      "taken": 1684059,
+      "healing": 75421,
+      "teamDealt": 21090676
+     },
+     {
+      "star": 2,
+      "stage": 4,
+      "fights": 7449,
+      "dealt": 8839546,
+      "taken": 5867989,
+      "healing": 500924,
+      "teamDealt": 57844106
+     },
+     {
+      "star": 3,
+      "stage": 4,
+      "fights": 476,
+      "dealt": 1279130,
+      "taken": 481481,
+      "healing": 84027,
+      "teamDealt": 4511451
+     },
+     {
+      "star": 1,
+      "stage": 5,
+      "fights": 558,
+      "dealt": 285874,
+      "taken": 336217,
+      "healing": 9522,
+      "teamDealt": 4936003
+     },
+     {
+      "star": 2,
+      "stage": 5,
+      "fights": 2987,
+      "dealt": 3337729,
+      "taken": 2621059,
+      "healing": 176883,
+      "teamDealt": 29740681
+     },
+     {
+      "star": 3,
+      "stage": 5,
+      "fights": 481,
+      "dealt": 1030913,
+      "taken": 544912,
+      "healing": 68124,
+      "teamDealt": 5472103
+     },
+     {
+      "star": 1,
+      "stage": 6,
+      "fights": 80,
+      "dealt": 33792,
+      "taken": 46573,
+      "healing": 1025,
+      "teamDealt": 883808
+     },
+     {
+      "star": 2,
+      "stage": 6,
+      "fights": 345,
+      "dealt": 378848,
+      "taken": 320299,
+      "healing": 19024,
+      "teamDealt": 4130354
+     },
+     {
+      "star": 3,
+      "stage": 6,
+      "fights": 79,
+      "dealt": 185311,
+      "taken": 100373,
+      "healing": 11073,
+      "teamDealt": 981401
+     }
+    ]
+   },
+   {
+    "id": "ugluk",
+    "seats": 3520,
+    "totals": [
+     {
+      "star": 1,
+      "stage": 2,
+      "fights": 1402,
+      "dealt": 771979,
+      "taken": 703770,
+      "healing": 5470,
+      "teamDealt": 4775059
+     },
+     {
+      "star": 2,
+      "stage": 2,
+      "fights": 9,
+      "dealt": 13316,
+      "taken": 7565,
+      "healing": 0,
+      "teamDealt": 41461
+     },
+     {
+      "star": 1,
+      "stage": 3,
+      "fights": 7624,
+      "dealt": 4356937,
+      "taken": 4365399,
+      "healing": 224169,
+      "teamDealt": 33068607
+     },
+     {
+      "star": 2,
+      "stage": 3,
+      "fights": 885,
+      "dealt": 1087609,
+      "taken": 656027,
+      "healing": 59703,
+      "teamDealt": 4626230
+     },
+     {
+      "star": 1,
+      "stage": 4,
+      "fights": 6848,
+      "dealt": 3512807,
+      "taken": 4767292,
+      "healing": 193768,
+      "teamDealt": 48181484
+     },
+     {
+      "star": 2,
+      "stage": 4,
+      "fights": 9071,
+      "dealt": 10855050,
+      "taken": 8992568,
+      "healing": 590237,
+      "teamDealt": 75753886
+     },
+     {
+      "star": 3,
+      "stage": 4,
+      "fights": 83,
+      "dealt": 203205,
+      "taken": 131924,
+      "healing": 16449,
+      "teamDealt": 769592
+     },
+     {
+      "star": 1,
+      "stage": 5,
+      "fights": 2569,
+      "dealt": 1305518,
+      "taken": 2055753,
+      "healing": 73414,
+      "teamDealt": 24560134
+     },
+     {
+      "star": 2,
+      "stage": 5,
+      "fights": 6000,
+      "dealt": 7679552,
+      "taken": 6465771,
+      "healing": 549571,
+      "teamDealt": 63143513
+     },
+     {
+      "star": 3,
+      "stage": 5,
+      "fights": 178,
+      "dealt": 535919,
+      "taken": 268130,
+      "healing": 41121,
+      "teamDealt": 2091863
+     },
+     {
+      "star": 1,
+      "stage": 6,
+      "fights": 382,
+      "dealt": 184141,
+      "taken": 332293,
+      "healing": 11391,
+      "teamDealt": 3958694
+     },
+     {
+      "star": 2,
+      "stage": 6,
+      "fights": 813,
+      "dealt": 1153219,
+      "taken": 954052,
+      "healing": 81193,
+      "teamDealt": 9974536
+     },
+     {
+      "star": 3,
+      "stage": 6,
+      "fights": 50,
+      "dealt": 178789,
+      "taken": 100229,
+      "healing": 19085,
+      "teamDealt": 696572
+     }
+    ]
+   },
+   {
+    "id": "shagrat",
+    "seats": 3504,
+    "totals": [
+     {
+      "star": 1,
+      "stage": 2,
+      "fights": 4399,
+      "dealt": 2689061,
+      "taken": 4164011,
+      "healing": 633385,
+      "teamDealt": 15445172
+     },
+     {
+      "star": 2,
+      "stage": 2,
+      "fights": 189,
+      "dealt": 234420,
+      "taken": 234282,
+      "healing": 36478,
+      "teamDealt": 764091
+     },
+     {
+      "star": 1,
+      "stage": 3,
+      "fights": 10744,
+      "dealt": 6640499,
+      "taken": 10576055,
+      "healing": 1909521,
+      "teamDealt": 47459003
+     },
+     {
+      "star": 2,
+      "stage": 3,
+      "fights": 1791,
+      "dealt": 2282527,
+      "taken": 2465031,
+      "healing": 438998,
+      "teamDealt": 9463584
+     },
+     {
+      "star": 3,
+      "stage": 3,
+      "fights": 1,
+      "dealt": 1666,
+      "taken": 662,
+      "healing": 600,
+      "teamDealt": 6453
+     },
+     {
+      "star": 1,
+      "stage": 4,
+      "fights": 5126,
+      "dealt": 3116816,
+      "taken": 5952111,
+      "healing": 1272787,
+      "teamDealt": 37428164
+     },
+     {
+      "star": 2,
+      "stage": 4,
+      "fights": 8776,
+      "dealt": 11413212,
+      "taken": 14428439,
+      "healing": 2833024,
+      "teamDealt": 74493932
+     },
+     {
+      "star": 3,
+      "stage": 4,
+      "fights": 165,
+      "dealt": 418906,
+      "taken": 377190,
+      "healing": 79652,
+      "teamDealt": 1480428
+     },
+     {
+      "star": 1,
+      "stage": 5,
+      "fights": 1657,
+      "dealt": 1032659,
+      "taken": 2130124,
+      "healing": 495099,
+      "teamDealt": 14904612
+     },
+     {
+      "star": 2,
+      "stage": 5,
+      "fights": 5741,
+      "dealt": 7743123,
+      "taken": 10508429,
+      "healing": 2252038,
+      "teamDealt": 60417454
+     },
+     {
+      "star": 3,
+      "stage": 5,
+      "fights": 222,
+      "dealt": 641544,
+      "taken": 586045,
+      "healing": 146500,
+      "teamDealt": 2467492
+     },
+     {
+      "star": 1,
+      "stage": 6,
+      "fights": 176,
+      "dealt": 101262,
+      "taken": 243686,
+      "healing": 56188,
+      "teamDealt": 1888440
+     },
+     {
+      "star": 2,
+      "stage": 6,
+      "fights": 711,
+      "dealt": 1000365,
+      "taken": 1435357,
+      "healing": 289539,
+      "teamDealt": 8575255
+     },
+     {
+      "star": 3,
+      "stage": 6,
+      "fights": 30,
+      "dealt": 74929,
+      "taken": 77804,
+      "healing": 18565,
+      "teamDealt": 336579
+     }
+    ]
+   },
+   {
+    "id": "haldir",
+    "seats": 3360,
+    "totals": [
+     {
+      "star": 1,
+      "stage": 2,
+      "fights": 9814,
+      "dealt": 7750128,
+      "taken": 3827717,
+      "healing": 166900,
+      "teamDealt": 29977092
+     },
+     {
+      "star": 2,
+      "stage": 2,
+      "fights": 5405,
+      "dealt": 8226779,
+      "taken": 2625438,
+      "healing": 192181,
+      "teamDealt": 19440352
+     },
+     {
+      "star": 3,
+      "stage": 2,
+      "fights": 5,
+      "dealt": 12294,
+      "taken": 356,
+      "healing": 1800,
+      "teamDealt": 20221
+     },
+     {
+      "star": 1,
+      "stage": 3,
+      "fights": 6952,
+      "dealt": 5231483,
+      "taken": 3057615,
+      "healing": 266725,
+      "teamDealt": 28924410
+     },
+     {
+      "star": 2,
+      "stage": 3,
+      "fights": 5632,
+      "dealt": 8267201,
+      "taken": 3016411,
+      "healing": 321156,
+      "teamDealt": 28920139
+     },
+     {
+      "star": 3,
+      "stage": 3,
+      "fights": 45,
+      "dealt": 127878,
+      "taken": 23160,
+      "healing": 9133,
+      "teamDealt": 265369
+     },
+     {
+      "star": 1,
+      "stage": 4,
+      "fights": 1872,
+      "dealt": 1297754,
+      "taken": 987646,
+      "healing": 46167,
+      "teamDealt": 12979876
+     },
+     {
+      "star": 2,
+      "stage": 4,
+      "fights": 5998,
+      "dealt": 9202344,
+      "taken": 4663101,
+      "healing": 451452,
+      "teamDealt": 48384990
+     },
+     {
+      "star": 3,
+      "stage": 4,
+      "fights": 392,
+      "dealt": 1290771,
+      "taken": 393801,
+      "healing": 61636,
+      "teamDealt": 3822593
+     },
+     {
+      "star": 1,
+      "stage": 5,
+      "fights": 426,
+      "dealt": 263467,
+      "taken": 257906,
+      "healing": 12431,
+      "teamDealt": 3905702
+     },
+     {
+      "star": 2,
+      "stage": 5,
+      "fights": 2834,
+      "dealt": 4130910,
+      "taken": 2361245,
+      "healing": 205464,
+      "teamDealt": 29562721
+     },
+     {
+      "star": 3,
+      "stage": 5,
+      "fights": 375,
+      "dealt": 1095761,
+      "taken": 452282,
+      "healing": 48328,
+      "teamDealt": 4329575
+     },
+     {
+      "star": 1,
+      "stage": 6,
+      "fights": 88,
+      "dealt": 51965,
+      "taken": 50133,
+      "healing": 6192,
+      "teamDealt": 900650
+     },
+     {
+      "star": 2,
+      "stage": 6,
+      "fights": 381,
+      "dealt": 542227,
+      "taken": 354919,
+      "healing": 21948,
+      "teamDealt": 4523488
+     },
+     {
+      "star": 3,
+      "stage": 6,
+      "fights": 44,
+      "dealt": 101718,
+      "taken": 65517,
+      "healing": 2222,
+      "teamDealt": 530892
+     }
+    ]
+   },
+   {
+    "id": "hama",
+    "seats": 3343,
+    "totals": [
+     {
+      "star": 1,
+      "stage": 2,
+      "fights": 10199,
+      "dealt": 3771439,
+      "taken": 8094922,
+      "healing": 1244631,
+      "teamDealt": 29078866
+     },
+     {
+      "star": 2,
+      "stage": 2,
+      "fights": 5436,
+      "dealt": 4630778,
+      "taken": 6417911,
+      "healing": 891568,
+      "teamDealt": 18497969
+     },
+     {
+      "star": 3,
+      "stage": 2,
+      "fights": 5,
+      "dealt": 10252,
+      "taken": 7329,
+      "healing": 1000,
+      "teamDealt": 26101
+     },
+     {
+      "star": 1,
+      "stage": 3,
+      "fights": 7254,
+      "dealt": 2821414,
+      "taken": 6256200,
+      "healing": 1469044,
+      "teamDealt": 29198923
+     },
+     {
+      "star": 2,
+      "stage": 3,
+      "fights": 6002,
+      "dealt": 5237144,
+      "taken": 7131875,
+      "healing": 1404536,
+      "teamDealt": 29256778
+     },
+     {
+      "star": 3,
+      "stage": 3,
+      "fights": 72,
+      "dealt": 132646,
+      "taken": 107520,
+      "healing": 29000,
+      "teamDealt": 402120
+     },
+     {
+      "star": 1,
+      "stage": 4,
+      "fights": 2087,
+      "dealt": 776800,
+      "taken": 2070530,
+      "healing": 577843,
+      "teamDealt": 14389356
+     },
+     {
+      "star": 2,
+      "stage": 4,
+      "fights": 6203,
+      "dealt": 5416766,
+      "taken": 9133877,
+      "healing": 2090478,
+      "teamDealt": 48563462
+     },
+     {
+      "star": 3,
+      "stage": 4,
+      "fights": 478,
+      "dealt": 918950,
+      "taken": 937520,
+      "healing": 262525,
+      "teamDealt": 4359820
+     },
+     {
+      "star": 1,
+      "stage": 5,
+      "fights": 431,
+      "dealt": 149867,
+      "taken": 472960,
+      "healing": 140779,
+      "teamDealt": 4057897
+     },
+     {
+      "star": 2,
+      "stage": 5,
+      "fights": 2567,
+      "dealt": 2177682,
+      "taken": 4138241,
+      "healing": 1060391,
+      "teamDealt": 25171686
+     },
+     {
+      "star": 3,
+      "stage": 5,
+      "fights": 362,
+      "dealt": 704752,
+      "taken": 854451,
+      "healing": 239630,
+      "teamDealt": 4046621
+     },
+     {
+      "star": 1,
+      "stage": 6,
+      "fights": 40,
+      "dealt": 11987,
+      "taken": 46359,
+      "healing": 12594,
+      "teamDealt": 408682
+     },
+     {
+      "star": 2,
+      "stage": 6,
+      "fights": 236,
+      "dealt": 192573,
+      "taken": 400034,
+      "healing": 98457,
+      "teamDealt": 2755414
+     },
+     {
+      "star": 3,
+      "stage": 6,
+      "fights": 49,
+      "dealt": 97404,
+      "taken": 123300,
+      "healing": 35498,
+      "teamDealt": 646941
+     }
+    ]
+   },
+   {
+    "id": "beregond",
+    "seats": 3305,
+    "totals": [
+     {
+      "star": 1,
+      "stage": 2,
+      "fights": 10431,
+      "dealt": 4062412,
+      "taken": 8346571,
+      "healing": 1333089,
+      "teamDealt": 30260554
+     },
+     {
+      "star": 2,
+      "stage": 2,
+      "fights": 5667,
+      "dealt": 4988589,
+      "taken": 6643928,
+      "healing": 956614,
+      "teamDealt": 19405743
+     },
+     {
+      "star": 3,
+      "stage": 2,
+      "fights": 2,
+      "dealt": 2768,
+      "taken": 2165,
+      "healing": 200,
+      "teamDealt": 7201
+     },
+     {
+      "star": 1,
+      "stage": 3,
+      "fights": 7287,
+      "dealt": 2999475,
+      "taken": 6309834,
+      "healing": 1554703,
+      "teamDealt": 29729029
+     },
+     {
+      "star": 2,
+      "stage": 3,
+      "fights": 5336,
+      "dealt": 4945115,
+      "taken": 6278591,
+      "healing": 1381430,
+      "teamDealt": 26382798
+     },
+     {
+      "star": 3,
+      "stage": 3,
+      "fights": 94,
+      "dealt": 174694,
+      "taken": 119876,
+      "healing": 39129,
+      "teamDealt": 510944
+     },
+     {
+      "star": 1,
+      "stage": 4,
+      "fights": 1926,
+      "dealt": 802648,
+      "taken": 1917960,
+      "healing": 571660,
+      "teamDealt": 13520620
+     },
+     {
+      "star": 2,
+      "stage": 4,
+      "fights": 5857,
+      "dealt": 5482199,
+      "taken": 8411779,
+      "healing": 2074526,
+      "teamDealt": 47446019
+     },
+     {
+      "star": 3,
+      "stage": 4,
+      "fights": 513,
+      "dealt": 1080713,
+      "taken": 963220,
+      "healing": 274909,
+      "teamDealt": 4848798
+     },
+     {
+      "star": 1,
+      "stage": 5,
+      "fights": 480,
+      "dealt": 176008,
+      "taken": 520795,
+      "healing": 160128,
+      "teamDealt": 4547390
+     },
+     {
+      "star": 2,
+      "stage": 5,
+      "fights": 2685,
+      "dealt": 2379318,
+      "taken": 4331827,
+      "healing": 1094560,
+      "teamDealt": 27105142
+     },
+     {
+      "star": 3,
+      "stage": 5,
+      "fights": 400,
+      "dealt": 782815,
+      "taken": 899449,
+      "healing": 241858,
+      "teamDealt": 4511754
+     },
+     {
+      "star": 1,
+      "stage": 6,
+      "fights": 41,
+      "dealt": 15755,
+      "taken": 51218,
+      "healing": 16144,
+      "teamDealt": 388860
+     },
+     {
+      "star": 2,
+      "stage": 6,
+      "fights": 242,
+      "dealt": 201989,
+      "taken": 395348,
+      "healing": 107819,
+      "teamDealt": 2832475
+     },
+     {
+      "star": 3,
+      "stage": 6,
+      "fights": 44,
+      "dealt": 86426,
+      "taken": 118805,
+      "healing": 27540,
+      "teamDealt": 514025
+     }
+    ]
+   },
+   {
+    "id": "faramir",
+    "seats": 3101,
+    "totals": [
+     {
+      "star": 1,
+      "stage": 2,
+      "fights": 1157,
+      "dealt": 1202486,
+      "taken": 400150,
+      "healing": 3994,
+      "teamDealt": 4469122
+     },
+     {
+      "star": 2,
+      "stage": 2,
+      "fights": 11,
+      "dealt": 23241,
+      "taken": 4785,
+      "healing": 560,
+      "teamDealt": 46746
+     },
+     {
+      "star": 1,
+      "stage": 3,
+      "fights": 6133,
+      "dealt": 6599308,
+      "taken": 2662700,
+      "healing": 141787,
+      "teamDealt": 29823437
+     },
+     {
+      "star": 2,
+      "stage": 3,
+      "fights": 478,
+      "dealt": 1004905,
+      "taken": 226045,
+      "healing": 16678,
+      "teamDealt": 2722365
+     },
+     {
+      "star": 1,
+      "stage": 4,
+      "fights": 5653,
+      "dealt": 5840172,
+      "taken": 3222956,
+      "healing": 113342,
+      "teamDealt": 42318203
+     },
+     {
+      "star": 2,
+      "stage": 4,
+      "fights": 7787,
+      "dealt": 16523525,
+      "taken": 5906193,
+      "healing": 322395,
+      "teamDealt": 69732113
+     },
+     {
+      "star": 3,
+      "stage": 4,
+      "fights": 104,
+      "dealt": 415810,
+      "taken": 105410,
+      "healing": 5601,
+      "teamDealt": 1027409
+     },
+     {
+      "star": 1,
+      "stage": 5,
+      "fights": 1873,
+      "dealt": 1849045,
+      "taken": 1243487,
+      "healing": 44958,
+      "teamDealt": 17912026
+     },
+     {
+      "star": 2,
+      "stage": 5,
+      "fights": 6388,
+      "dealt": 13850088,
+      "taken": 5572651,
+      "healing": 388425,
+      "teamDealt": 69784965
+     },
+     {
+      "star": 3,
+      "stage": 5,
+      "fights": 264,
+      "dealt": 1270166,
+      "taken": 309691,
+      "healing": 48946,
+      "teamDealt": 3288767
+     },
+     {
+      "star": 1,
+      "stage": 6,
+      "fights": 290,
+      "dealt": 263418,
+      "taken": 206735,
+      "healing": 5704,
+      "teamDealt": 3170151
+     },
+     {
+      "star": 2,
+      "stage": 6,
+      "fights": 908,
+      "dealt": 2220799,
+      "taken": 878297,
+      "healing": 86913,
+      "teamDealt": 11366850
+     },
+     {
+      "star": 3,
+      "stage": 6,
+      "fights": 71,
+      "dealt": 335948,
+      "taken": 92827,
+      "healing": 10643,
+      "teamDealt": 970240
+     }
+    ]
+   },
+   {
+    "id": "grishnakh",
+    "seats": 2985,
+    "totals": [
+     {
+      "star": 1,
+      "stage": 2,
+      "fights": 9310,
+      "dealt": 4846934,
+      "taken": 5291397,
+      "healing": 111787,
+      "teamDealt": 26347756
+     },
+     {
+      "star": 2,
+      "stage": 2,
+      "fights": 5434,
+      "dealt": 6595389,
+      "taken": 4397692,
+      "healing": 207429,
+      "teamDealt": 18773499
+     },
+     {
+      "star": 3,
+      "stage": 2,
+      "fights": 2,
+      "dealt": 4645,
+      "taken": 1224,
+      "healing": 0,
+      "teamDealt": 7905
+     },
+     {
+      "star": 1,
+      "stage": 3,
+      "fights": 6184,
+      "dealt": 2836694,
+      "taken": 3712679,
+      "healing": 176598,
+      "teamDealt": 24571538
+     },
+     {
+      "star": 2,
+      "stage": 3,
+      "fights": 5471,
+      "dealt": 6147361,
+      "taken": 4563219,
+      "healing": 335125,
+      "teamDealt": 27074810
+     },
+     {
+      "star": 3,
+      "stage": 3,
+      "fights": 86,
+      "dealt": 222425,
+      "taken": 108831,
+      "healing": 18017,
+      "teamDealt": 508560
+     },
+     {
+      "star": 1,
+      "stage": 4,
+      "fights": 1502,
+      "dealt": 603103,
+      "taken": 1002445,
+      "healing": 51926,
+      "teamDealt": 10031532
+     },
+     {
+      "star": 2,
+      "stage": 4,
+      "fights": 5503,
+      "dealt": 5695672,
+      "taken": 5555248,
+      "healing": 449964,
+      "teamDealt": 42298100
+     },
+     {
+      "star": 3,
+      "stage": 4,
+      "fights": 455,
+      "dealt": 1206571,
+      "taken": 690522,
+      "healing": 116476,
+      "teamDealt": 4184066
+     },
+     {
+      "star": 1,
+      "stage": 5,
+      "fights": 311,
+      "dealt": 114851,
+      "taken": 236183,
+      "healing": 12899,
+      "teamDealt": 2815757
+     },
+     {
+      "star": 2,
+      "stage": 5,
+      "fights": 2097,
+      "dealt": 1879465,
+      "taken": 2267132,
+      "healing": 163468,
+      "teamDealt": 20688780
+     },
+     {
+      "star": 3,
+      "stage": 5,
+      "fights": 327,
+      "dealt": 650538,
+      "taken": 543439,
+      "healing": 50290,
+      "teamDealt": 3533049
+     },
+     {
+      "star": 1,
+      "stage": 6,
+      "fights": 43,
+      "dealt": 17649,
+      "taken": 33153,
+      "healing": 1270,
+      "teamDealt": 477422
+     },
+     {
+      "star": 2,
+      "stage": 6,
+      "fights": 235,
+      "dealt": 200459,
+      "taken": 255017,
+      "healing": 26710,
+      "teamDealt": 2748368
+     },
+     {
+      "star": 3,
+      "stage": 6,
+      "fights": 37,
+      "dealt": 73144,
+      "taken": 60629,
+      "healing": 5914,
+      "teamDealt": 447880
+     }
+    ]
+   },
+   {
+    "id": "lurtz",
+    "seats": 2964,
+    "totals": [
+     {
+      "star": 1,
+      "stage": 2,
+      "fights": 3767,
+      "dealt": 3134820,
+      "taken": 1610675,
+      "healing": 24662,
+      "teamDealt": 12608160
+     },
+     {
+      "star": 2,
+      "stage": 2,
+      "fights": 157,
+      "dealt": 242844,
+      "taken": 88611,
+      "healing": 2982,
+      "teamDealt": 629894
+     },
+     {
+      "star": 1,
+      "stage": 3,
+      "fights": 9190,
+      "dealt": 7630720,
+      "taken": 4625130,
+      "healing": 241423,
+      "teamDealt": 39715561
+     },
+     {
+      "star": 2,
+      "stage": 3,
+      "fights": 1885,
+      "dealt": 3120956,
+      "taken": 1168998,
+      "healing": 91960,
+      "teamDealt": 9964736
+     },
+     {
+      "star": 1,
+      "stage": 4,
+      "fights": 3915,
+      "dealt": 3223957,
+      "taken": 2628609,
+      "healing": 128548,
+      "teamDealt": 27458434
+     },
+     {
+      "star": 2,
+      "stage": 4,
+      "fights": 7982,
+      "dealt": 14043576,
+      "taken": 6924735,
+      "healing": 505783,
+      "teamDealt": 67979110
+     },
+     {
+      "star": 3,
+      "stage": 4,
+      "fights": 330,
+      "dealt": 1261565,
+      "taken": 362115,
+      "healing": 71184,
+      "teamDealt": 3250309
+     },
+     {
+      "star": 1,
+      "stage": 5,
+      "fights": 969,
+      "dealt": 843239,
+      "taken": 816186,
+      "healing": 28356,
+      "teamDealt": 8858938
+     },
+     {
+      "star": 2,
+      "stage": 5,
+      "fights": 4589,
+      "dealt": 8681104,
+      "taken": 4621543,
+      "healing": 383735,
+      "teamDealt": 49225648
+     },
+     {
+      "star": 3,
+      "stage": 5,
+      "fights": 542,
+      "dealt": 2171900,
+      "taken": 719254,
+      "healing": 102624,
+      "teamDealt": 6415447
+     },
+     {
+      "star": 1,
+      "stage": 6,
+      "fights": 147,
+      "dealt": 138658,
+      "taken": 137286,
+      "healing": 5578,
+      "teamDealt": 1562530
+     },
+     {
+      "star": 2,
+      "stage": 6,
+      "fights": 564,
+      "dealt": 1187597,
+      "taken": 609893,
+      "healing": 59268,
+      "teamDealt": 6980702
+     },
+     {
+      "star": 3,
+      "stage": 6,
+      "fights": 110,
+      "dealt": 495246,
+      "taken": 158594,
+      "healing": 23562,
+      "teamDealt": 1504468
+     }
+    ]
+   },
+   {
+    "id": "boromir",
+    "seats": 2942,
+    "totals": [
+     {
+      "star": 1,
+      "stage": 2,
+      "fights": 1129,
+      "dealt": 656951,
+      "taken": 1036385,
+      "healing": 220543,
+      "teamDealt": 4181181
+     },
+     {
+      "star": 2,
+      "stage": 2,
+      "fights": 9,
+      "dealt": 10419,
+      "taken": 10243,
+      "healing": 2295,
+      "teamDealt": 36928
+     },
+     {
+      "star": 1,
+      "stage": 3,
+      "fights": 6052,
+      "dealt": 3425820,
+      "taken": 6124068,
+      "healing": 1321632,
+      "teamDealt": 28378003
+     },
+     {
+      "star": 2,
+      "stage": 3,
+      "fights": 598,
+      "dealt": 728993,
+      "taken": 798018,
+      "healing": 170058,
+      "teamDealt": 3187751
+     },
+     {
+      "star": 1,
+      "stage": 4,
+      "fights": 5398,
+      "dealt": 2540729,
+      "taken": 6435787,
+      "healing": 1384357,
+      "teamDealt": 40572257
+     },
+     {
+      "star": 2,
+      "stage": 4,
+      "fights": 7793,
+      "dealt": 8699675,
+      "taken": 13400316,
+      "healing": 2505205,
+      "teamDealt": 66187326
+     },
+     {
+      "star": 3,
+      "stage": 4,
+      "fights": 103,
+      "dealt": 230107,
+      "taken": 235255,
+      "healing": 29097,
+      "teamDealt": 964328
+     },
+     {
+      "star": 1,
+      "stage": 5,
+      "fights": 1970,
+      "dealt": 839204,
+      "taken": 2534514,
+      "healing": 568605,
+      "teamDealt": 17864428
+     },
+     {
+      "star": 2,
+      "stage": 5,
+      "fights": 5669,
+      "dealt": 6001710,
+      "taken": 10788125,
+      "healing": 2067912,
+      "teamDealt": 59520232
+     },
+     {
+      "star": 3,
+      "stage": 5,
+      "fights": 238,
+      "dealt": 579938,
+      "taken": 638201,
+      "healing": 133630,
+      "teamDealt": 2660631
+     },
+     {
+      "star": 1,
+      "stage": 6,
+      "fights": 208,
+      "dealt": 81169,
+      "taken": 282701,
+      "healing": 63184,
+      "teamDealt": 2211712
+     },
+     {
+      "star": 2,
+      "stage": 6,
+      "fights": 742,
+      "dealt": 751153,
+      "taken": 1458076,
+      "healing": 272259,
+      "teamDealt": 8806320
+     },
+     {
+      "star": 3,
+      "stage": 6,
+      "fights": 36,
+      "dealt": 82902,
+      "taken": 114317,
+      "healing": 18928,
+      "teamDealt": 440949
+     }
+    ]
+   },
+   {
+    "id": "gimli",
+    "seats": 2737,
+    "totals": [
+     {
+      "star": 1,
+      "stage": 2,
+      "fights": 1236,
+      "dealt": 1030163,
+      "taken": 1089471,
+      "healing": 205545,
+      "teamDealt": 4811672
+     },
+     {
+      "star": 2,
+      "stage": 2,
+      "fights": 15,
+      "dealt": 24900,
+      "taken": 26575,
+      "healing": 2600,
+      "teamDealt": 67935
+     },
+     {
+      "star": 1,
+      "stage": 3,
+      "fights": 6722,
+      "dealt": 6323792,
+      "taken": 6312094,
+      "healing": 1344574,
+      "teamDealt": 33122401
+     },
+     {
+      "star": 2,
+      "stage": 3,
+      "fights": 614,
+      "dealt": 1160847,
+      "taken": 754481,
+      "healing": 174849,
+      "teamDealt": 3470464
+     },
+     {
+      "star": 1,
+      "stage": 4,
+      "fights": 4110,
+      "dealt": 3679361,
+      "taken": 4771655,
+      "healing": 1073207,
+      "teamDealt": 31267912
+     },
+     {
+      "star": 2,
+      "stage": 4,
+      "fights": 7154,
+      "dealt": 14227544,
+      "taken": 11306219,
+      "healing": 2351906,
+      "teamDealt": 64800943
+     },
+     {
+      "star": 3,
+      "stage": 4,
+      "fights": 132,
+      "dealt": 529539,
+      "taken": 226612,
+      "healing": 57699,
+      "teamDealt": 1313584
+     },
+     {
+      "star": 1,
+      "stage": 5,
+      "fights": 1281,
+      "dealt": 1093105,
+      "taken": 1630136,
+      "healing": 381856,
+      "teamDealt": 12225293
+     },
+     {
+      "star": 2,
+      "stage": 5,
+      "fights": 5704,
+      "dealt": 11862420,
+      "taken": 9975712,
+      "healing": 2217032,
+      "teamDealt": 63661195
+     },
+     {
+      "star": 3,
+      "stage": 5,
+      "fights": 329,
+      "dealt": 1416722,
+      "taken": 674585,
+      "healing": 178428,
+      "teamDealt": 4031401
+     },
+     {
+      "star": 1,
+      "stage": 6,
+      "fights": 199,
+      "dealt": 165688,
+      "taken": 264045,
+      "healing": 65740,
+      "teamDealt": 2193502
+     },
+     {
+      "star": 2,
+      "stage": 6,
+      "fights": 751,
+      "dealt": 1688080,
+      "taken": 1411929,
+      "healing": 335529,
+      "teamDealt": 9348732
+     },
+     {
+      "star": 3,
+      "stage": 6,
+      "fights": 85,
+      "dealt": 432125,
+      "taken": 220861,
+      "healing": 54998,
+      "teamDealt": 1128624
+     }
+    ]
+   },
+   {
+    "id": "grima",
+    "seats": 2663,
+    "totals": [
+     {
+      "star": 1,
+      "stage": 2,
+      "fights": 9458,
+      "dealt": 3488338,
+      "taken": 4850045,
+      "healing": 141833,
+      "teamDealt": 23942959
+     },
+     {
+      "star": 2,
+      "stage": 2,
+      "fights": 6370,
+      "dealt": 4985464,
+      "taken": 5034902,
+      "healing": 334004,
+      "teamDealt": 19146209
+     },
+     {
+      "star": 3,
+      "stage": 2,
+      "fights": 3,
+      "dealt": 4484,
+      "taken": 3334,
+      "healing": 0,
+      "teamDealt": 10845
+     },
+     {
+      "star": 1,
+      "stage": 3,
+      "fights": 6078,
+      "dealt": 2197622,
+      "taken": 3402072,
+      "healing": 220134,
+      "teamDealt": 23179391
+     },
+     {
+      "star": 2,
+      "stage": 3,
+      "fights": 6850,
+      "dealt": 5366505,
+      "taken": 5720204,
+      "healing": 603892,
+      "teamDealt": 30448162
+     },
+     {
+      "star": 3,
+      "stage": 3,
+      "fights": 153,
+      "dealt": 244353,
+      "taken": 151211,
+      "healing": 22198,
+      "teamDealt": 853395
+     },
+     {
+      "star": 1,
+      "stage": 4,
+      "fights": 1761,
+      "dealt": 609616,
+      "taken": 1267911,
+      "healing": 67326,
+      "teamDealt": 11780880
+     },
+     {
+      "star": 2,
+      "stage": 4,
+      "fights": 5972,
+      "dealt": 4624203,
+      "taken": 6290400,
+      "healing": 687783,
+      "teamDealt": 44050874
+     },
+     {
+      "star": 3,
+      "stage": 4,
+      "fights": 723,
+      "dealt": 1172253,
+      "taken": 1072615,
+      "healing": 153054,
+      "teamDealt": 6282971
+     },
+     {
+      "star": 1,
+      "stage": 5,
+      "fights": 322,
+      "dealt": 101422,
+      "taken": 279644,
+      "healing": 15230,
+      "teamDealt": 2798427
+     },
+     {
+      "star": 2,
+      "stage": 5,
+      "fights": 1764,
+      "dealt": 1378465,
+      "taken": 2051694,
+      "healing": 202993,
+      "teamDealt": 17778901
+     },
+     {
+      "star": 3,
+      "stage": 5,
+      "fights": 366,
+      "dealt": 576455,
+      "taken": 587393,
+      "healing": 62615,
+      "teamDealt": 4143621
+     },
+     {
+      "star": 1,
+      "stage": 6,
+      "fights": 39,
+      "dealt": 14604,
+      "taken": 35520,
+      "healing": 698,
+      "teamDealt": 483533
+     },
+     {
+      "star": 2,
+      "stage": 6,
+      "fights": 182,
+      "dealt": 158145,
+      "taken": 224636,
+      "healing": 20012,
+      "teamDealt": 2192264
+     },
+     {
+      "star": 3,
+      "stage": 6,
+      "fights": 51,
+      "dealt": 85696,
+      "taken": 72339,
+      "healing": 13867,
+      "teamDealt": 695375
+     }
+    ]
+   },
+   {
+    "id": "gloin",
+    "seats": 2562,
+    "totals": [
+     {
+      "star": 1,
+      "stage": 2,
+      "fights": 9051,
+      "dealt": 4348855,
+      "taken": 6798363,
+      "healing": 240127,
+      "teamDealt": 26404329
+     },
+     {
+      "star": 2,
+      "stage": 2,
+      "fights": 6011,
+      "dealt": 7280124,
+      "taken": 6431673,
+      "healing": 445069,
+      "teamDealt": 21416384
+     },
+     {
+      "star": 3,
+      "stage": 2,
+      "fights": 6,
+      "dealt": 9759,
+      "taken": 3755,
+      "healing": 1925,
+      "teamDealt": 23929
+     },
+     {
+      "star": 1,
+      "stage": 3,
+      "fights": 6588,
+      "dealt": 3299523,
+      "taken": 4905626,
+      "healing": 270975,
+      "teamDealt": 28863912
+     },
+     {
+      "star": 2,
+      "stage": 3,
+      "fights": 6979,
+      "dealt": 8631641,
+      "taken": 7021594,
+      "healing": 661026,
+      "teamDealt": 36356850
+     },
+     {
+      "star": 3,
+      "stage": 3,
+      "fights": 128,
+      "dealt": 296072,
+      "taken": 129575,
+      "healing": 14018,
+      "teamDealt": 733362
+     },
+     {
+      "star": 1,
+      "stage": 4,
+      "fights": 2023,
+      "dealt": 957971,
+      "taken": 1677499,
+      "healing": 72858,
+      "teamDealt": 15286613
+     },
+     {
+      "star": 2,
+      "stage": 4,
+      "fights": 7030,
+      "dealt": 8976495,
+      "taken": 8996971,
+      "healing": 899564,
+      "teamDealt": 59649390
+     },
+     {
+      "star": 3,
+      "stage": 4,
+      "fights": 780,
+      "dealt": 2150294,
+      "taken": 1165152,
+      "healing": 200070,
+      "teamDealt": 7567601
+     },
+     {
+      "star": 1,
+      "stage": 5,
+      "fights": 705,
+      "dealt": 308438,
+      "taken": 616488,
+      "healing": 14073,
+      "teamDealt": 7127098
+     },
+     {
+      "star": 2,
+      "stage": 5,
+      "fights": 4000,
+      "dealt": 5099881,
+      "taken": 5574461,
+      "healing": 548406,
+      "teamDealt": 42784798
+     },
+     {
+      "star": 3,
+      "stage": 5,
+      "fights": 909,
+      "dealt": 2355024,
+      "taken": 1578196,
+      "healing": 178508,
+      "teamDealt": 10934314
+     },
+     {
+      "star": 1,
+      "stage": 6,
+      "fights": 81,
+      "dealt": 32267,
+      "taken": 69305,
+      "healing": 636,
+      "teamDealt": 974880
+     },
+     {
+      "star": 2,
+      "stage": 6,
+      "fights": 539,
+      "dealt": 696935,
+      "taken": 783097,
+      "healing": 84025,
+      "teamDealt": 6447538
+     },
+     {
+      "star": 3,
+      "stage": 6,
+      "fights": 122,
+      "dealt": 319356,
+      "taken": 237563,
+      "healing": 34223,
+      "teamDealt": 1582048
+     }
+    ]
+   },
+   {
+    "id": "bilbo",
+    "seats": 2389,
+    "totals": [
+     {
+      "star": 1,
+      "stage": 2,
+      "fights": 889,
+      "dealt": 637124,
+      "taken": 556038,
+      "healing": 1877,
+      "teamDealt": 3156322
+     },
+     {
+      "star": 2,
+      "stage": 2,
+      "fights": 9,
+      "dealt": 13596,
+      "taken": 7213,
+      "healing": 0,
+      "teamDealt": 35605
+     },
+     {
+      "star": 1,
+      "stage": 3,
+      "fights": 5190,
+      "dealt": 3797830,
+      "taken": 3597768,
+      "healing": 153921,
+      "teamDealt": 23411326
+     },
+     {
+      "star": 2,
+      "stage": 3,
+      "fights": 585,
+      "dealt": 954185,
+      "taken": 583720,
+      "healing": 41738,
+      "teamDealt": 3227401
+     },
+     {
+      "star": 1,
+      "stage": 4,
+      "fights": 4007,
+      "dealt": 2638844,
+      "taken": 3328902,
+      "healing": 127270,
+      "teamDealt": 28871558
+     },
+     {
+      "star": 2,
+      "stage": 4,
+      "fights": 6955,
+      "dealt": 10557428,
+      "taken": 8393265,
+      "healing": 498717,
+      "teamDealt": 60264595
+     },
+     {
+      "star": 3,
+      "stage": 4,
+      "fights": 178,
+      "dealt": 611558,
+      "taken": 269538,
+      "healing": 32410,
+      "teamDealt": 1789757
+     },
+     {
+      "star": 1,
+      "stage": 5,
+      "fights": 1580,
+      "dealt": 985819,
+      "taken": 1527283,
+      "healing": 58238,
+      "teamDealt": 15540994
+     },
+     {
+      "star": 2,
+      "stage": 5,
+      "fights": 4872,
+      "dealt": 7873601,
+      "taken": 6705681,
+      "healing": 623839,
+      "teamDealt": 52779541
+     },
+     {
+      "star": 3,
+      "stage": 5,
+      "fights": 448,
+      "dealt": 1678060,
+      "taken": 803702,
+      "healing": 151188,
+      "teamDealt": 5596450
+     },
+     {
+      "star": 1,
+      "stage": 6,
+      "fights": 261,
+      "dealt": 146723,
+      "taken": 259647,
+      "healing": 6602,
+      "teamDealt": 2789886
+     },
+     {
+      "star": 2,
+      "stage": 6,
+      "fights": 752,
+      "dealt": 1195487,
+      "taken": 1150870,
+      "healing": 134914,
+      "teamDealt": 9256091
+     },
+     {
+      "star": 3,
+      "stage": 6,
+      "fights": 115,
+      "dealt": 442901,
+      "taken": 248356,
+      "healing": 44817,
+      "teamDealt": 1577646
+     }
+    ]
+   },
+   {
+    "id": "merry",
+    "seats": 2140,
+    "totals": [
+     {
+      "star": 1,
+      "stage": 2,
+      "fights": 2800,
+      "dealt": 1638332,
+      "taken": 1678075,
+      "healing": 18718,
+      "teamDealt": 9106860
+     },
+     {
+      "star": 2,
+      "stage": 2,
+      "fights": 97,
+      "dealt": 116894,
+      "taken": 82605,
+      "healing": 420,
+      "teamDealt": 380546
+     },
+     {
+      "star": 1,
+      "stage": 3,
+      "fights": 6128,
+      "dealt": 3509653,
+      "taken": 4035388,
+      "healing": 135211,
+      "teamDealt": 25674117
+     },
+     {
+      "star": 2,
+      "stage": 3,
+      "fights": 1118,
+      "dealt": 1499170,
+      "taken": 1044313,
+      "healing": 55896,
+      "teamDealt": 5791859
+     },
+     {
+      "star": 1,
+      "stage": 4,
+      "fights": 2442,
+      "dealt": 1250460,
+      "taken": 1931266,
+      "healing": 66944,
+      "teamDealt": 17799205
+     },
+     {
+      "star": 2,
+      "stage": 4,
+      "fights": 5970,
+      "dealt": 7293910,
+      "taken": 6883142,
+      "healing": 359734,
+      "teamDealt": 50579923
+     },
+     {
+      "star": 3,
+      "stage": 4,
+      "fights": 255,
+      "dealt": 686794,
+      "taken": 394139,
+      "healing": 44977,
+      "teamDealt": 2558047
+     },
+     {
+      "star": 1,
+      "stage": 5,
+      "fights": 867,
+      "dealt": 406580,
+      "taken": 784857,
+      "healing": 23332,
+      "teamDealt": 8461979
+     },
+     {
+      "star": 2,
+      "stage": 5,
+      "fights": 3802,
+      "dealt": 4417525,
+      "taken": 4871467,
+      "healing": 268216,
+      "teamDealt": 40268753
+     },
+     {
+      "star": 3,
+      "stage": 5,
+      "fights": 525,
+      "dealt": 1362159,
+      "taken": 893977,
+      "healing": 75178,
+      "teamDealt": 6481145
+     },
+     {
+      "star": 1,
+      "stage": 6,
+      "fights": 148,
+      "dealt": 68704,
+      "taken": 153262,
+      "healing": 4051,
+      "teamDealt": 1798098
+     },
+     {
+      "star": 2,
+      "stage": 6,
+      "fights": 583,
+      "dealt": 694532,
+      "taken": 791397,
+      "healing": 50428,
+      "teamDealt": 7253335
+     },
+     {
+      "star": 3,
+      "stage": 6,
+      "fights": 108,
+      "dealt": 291512,
+      "taken": 190885,
+      "healing": 13635,
+      "teamDealt": 1425461
+     }
+    ]
+   },
+   {
+    "id": "gollum",
+    "seats": 2118,
+    "totals": [
+     {
+      "star": 1,
+      "stage": 2,
+      "fights": 730,
+      "dealt": 570073,
+      "taken": 533823,
+      "healing": 105193,
+      "teamDealt": 2656797
+     },
+     {
+      "star": 2,
+      "stage": 2,
+      "fights": 12,
+      "dealt": 18508,
+      "taken": 11073,
+      "healing": 3127,
+      "teamDealt": 51815
+     },
+     {
+      "star": 1,
+      "stage": 3,
+      "fights": 4221,
+      "dealt": 3405737,
+      "taken": 3426805,
+      "healing": 762896,
+      "teamDealt": 19650535
+     },
+     {
+      "star": 2,
+      "stage": 3,
+      "fights": 364,
+      "dealt": 609050,
+      "taken": 408109,
+      "healing": 122700,
+      "teamDealt": 1992854
+     },
+     {
+      "star": 1,
+      "stage": 4,
+      "fights": 3548,
+      "dealt": 2570560,
+      "taken": 3451714,
+      "healing": 643008,
+      "teamDealt": 25744448
+     },
+     {
+      "star": 2,
+      "stage": 4,
+      "fights": 6406,
+      "dealt": 10750178,
+      "taken": 9223768,
+      "healing": 2565896,
+      "teamDealt": 56088908
+     },
+     {
+      "star": 3,
+      "stage": 4,
+      "fights": 175,
+      "dealt": 614145,
+      "taken": 310773,
+      "healing": 125131,
+      "teamDealt": 1780026
+     },
+     {
+      "star": 1,
+      "stage": 5,
+      "fights": 1414,
+      "dealt": 976619,
+      "taken": 1549730,
+      "healing": 265518,
+      "teamDealt": 13423563
+     },
+     {
+      "star": 2,
+      "stage": 5,
+      "fights": 4752,
+      "dealt": 8484747,
+      "taken": 7782047,
+      "healing": 2338980,
+      "teamDealt": 50974724
+     },
+     {
+      "star": 3,
+      "stage": 5,
+      "fights": 519,
+      "dealt": 2180547,
+      "taken": 1136508,
+      "healing": 532149,
+      "teamDealt": 6586671
+     },
+     {
+      "star": 1,
+      "stage": 6,
+      "fights": 189,
+      "dealt": 118916,
+      "taken": 217180,
+      "healing": 31527,
+      "teamDealt": 2065215
+     },
+     {
+      "star": 2,
+      "stage": 6,
+      "fights": 658,
+      "dealt": 1250967,
+      "taken": 1192448,
+      "healing": 374399,
+      "teamDealt": 7900712
+     },
+     {
+      "star": 3,
+      "stage": 6,
+      "fights": 140,
+      "dealt": 652888,
+      "taken": 384230,
+      "healing": 188534,
+      "teamDealt": 1947561
+     }
+    ]
+   },
+   {
+    "id": "balin",
+    "seats": 2015,
+    "totals": [
+     {
+      "star": 1,
+      "stage": 2,
+      "fights": 2914,
+      "dealt": 1737696,
+      "taken": 2233427,
+      "healing": 37494,
+      "teamDealt": 10224158
+     },
+     {
+      "star": 2,
+      "stage": 2,
+      "fights": 102,
+      "dealt": 132687,
+      "taken": 99278,
+      "healing": 4445,
+      "teamDealt": 415273
+     },
+     {
+      "star": 1,
+      "stage": 3,
+      "fights": 6555,
+      "dealt": 4158659,
+      "taken": 5144879,
+      "healing": 269422,
+      "teamDealt": 30849386
+     },
+     {
+      "star": 2,
+      "stage": 3,
+      "fights": 1348,
+      "dealt": 1903638,
+      "taken": 1320473,
+      "healing": 139311,
+      "teamDealt": 7458867
+     },
+     {
+      "star": 1,
+      "stage": 4,
+      "fights": 2262,
+      "dealt": 1253747,
+      "taken": 2042002,
+      "healing": 78018,
+      "teamDealt": 17446109
+     },
+     {
+      "star": 2,
+      "stage": 4,
+      "fights": 6339,
+      "dealt": 9030991,
+      "taken": 8406718,
+      "healing": 705290,
+      "teamDealt": 56440449
+     },
+     {
+      "star": 3,
+      "stage": 4,
+      "fights": 298,
+      "dealt": 896186,
+      "taken": 497880,
+      "healing": 78947,
+      "teamDealt": 3043468
+     },
+     {
+      "star": 1,
+      "stage": 5,
+      "fights": 801,
+      "dealt": 412566,
+      "taken": 788958,
+      "healing": 30612,
+      "teamDealt": 7958336
+     },
+     {
+      "star": 2,
+      "stage": 5,
+      "fights": 4826,
+      "dealt": 7242650,
+      "taken": 7112070,
+      "healing": 812826,
+      "teamDealt": 53417325
+     },
+     {
+      "star": 3,
+      "stage": 5,
+      "fights": 528,
+      "dealt": 1562910,
+      "taken": 1001306,
+      "healing": 168979,
+      "teamDealt": 6441392
+     },
+     {
+      "star": 1,
+      "stage": 6,
+      "fights": 116,
+      "dealt": 58981,
+      "taken": 118226,
+      "healing": 3921,
+      "teamDealt": 1157914
+     },
+     {
+      "star": 2,
+      "stage": 6,
+      "fights": 646,
+      "dealt": 1044512,
+      "taken": 1034051,
+      "healing": 135768,
+      "teamDealt": 8049597
+     },
+     {
+      "star": 3,
+      "stage": 6,
+      "fights": 100,
+      "dealt": 319348,
+      "taken": 239482,
+      "healing": 34236,
+      "teamDealt": 1369150
+     }
+    ]
+   },
+   {
+    "id": "bandobras",
+    "seats": 1864,
+    "totals": [
+     {
+      "star": 1,
+      "stage": 2,
+      "fights": 2348,
+      "dealt": 1346802,
+      "taken": 2125293,
+      "healing": 34147,
+      "teamDealt": 8031584
+     },
+     {
+      "star": 2,
+      "stage": 2,
+      "fights": 90,
+      "dealt": 125580,
+      "taken": 109904,
+      "healing": 6559,
+      "teamDealt": 375478
+     },
+     {
+      "star": 1,
+      "stage": 3,
+      "fights": 4713,
+      "dealt": 2801983,
+      "taken": 4455912,
+      "healing": 214888,
+      "teamDealt": 20638570
+     },
+     {
+      "star": 2,
+      "stage": 3,
+      "fights": 802,
+      "dealt": 1091058,
+      "taken": 1072750,
+      "healing": 70266,
+      "teamDealt": 4347223
+     },
+     {
+      "star": 1,
+      "stage": 4,
+      "fights": 1325,
+      "dealt": 744170,
+      "taken": 1463687,
+      "healing": 78079,
+      "teamDealt": 9433329
+     },
+     {
+      "star": 2,
+      "stage": 4,
+      "fights": 4187,
+      "dealt": 5367011,
+      "taken": 6659115,
+      "healing": 495532,
+      "teamDealt": 35930934
+     },
+     {
+      "star": 3,
+      "stage": 4,
+      "fights": 125,
+      "dealt": 335841,
+      "taken": 289642,
+      "healing": 34435,
+      "teamDealt": 1180894
+     },
+     {
+      "star": 1,
+      "stage": 5,
+      "fights": 476,
+      "dealt": 260412,
+      "taken": 593869,
+      "healing": 41686,
+      "teamDealt": 4559864
+     },
+     {
+      "star": 2,
+      "stage": 5,
+      "fights": 2660,
+      "dealt": 3318002,
+      "taken": 4747747,
+      "healing": 443070,
+      "teamDealt": 29093705
+     },
+     {
+      "star": 3,
+      "stage": 5,
+      "fights": 181,
+      "dealt": 474196,
+      "taken": 449113,
+      "healing": 56982,
+      "teamDealt": 2076794
+     },
+     {
+      "star": 1,
+      "stage": 6,
+      "fights": 86,
+      "dealt": 40066,
+      "taken": 112988,
+      "healing": 3125,
+      "teamDealt": 956778
+     },
+     {
+      "star": 2,
+      "stage": 6,
+      "fights": 370,
+      "dealt": 439812,
+      "taken": 723529,
+      "healing": 59182,
+      "teamDealt": 4643737
+     },
+     {
+      "star": 3,
+      "stage": 6,
+      "fights": 23,
+      "dealt": 51241,
+      "taken": 49361,
+      "healing": 8132,
+      "teamDealt": 274261
+     }
+    ]
+   },
+   {
+    "id": "sharku",
+    "seats": 1787,
+    "totals": [
+     {
+      "star": 1,
+      "stage": 2,
+      "fights": 2252,
+      "dealt": 1325953,
+      "taken": 1561218,
+      "healing": 12430,
+      "teamDealt": 7226700
+     },
+     {
+      "star": 2,
+      "stage": 2,
+      "fights": 73,
+      "dealt": 97386,
+      "taken": 74798,
+      "healing": 1725,
+      "teamDealt": 288597
+     },
+     {
+      "star": 1,
+      "stage": 3,
+      "fights": 4623,
+      "dealt": 2483282,
+      "taken": 3699823,
+      "healing": 144197,
+      "teamDealt": 19362075
+     },
+     {
+      "star": 2,
+      "stage": 3,
+      "fights": 973,
+      "dealt": 1275934,
+      "taken": 1127931,
+      "healing": 62401,
+      "teamDealt": 4994882
+     },
+     {
+      "star": 3,
+      "stage": 3,
+      "fights": 2,
+      "dealt": 5102,
+      "taken": 4726,
+      "healing": 1102,
+      "teamDealt": 15929
+     },
+     {
+      "star": 1,
+      "stage": 4,
+      "fights": 1592,
+      "dealt": 767121,
+      "taken": 1520218,
+      "healing": 62544,
+      "teamDealt": 10842637
+     },
+     {
+      "star": 2,
+      "stage": 4,
+      "fights": 4915,
+      "dealt": 5663905,
+      "taken": 7117927,
+      "healing": 316924,
+      "teamDealt": 40893008
+     },
+     {
+      "star": 3,
+      "stage": 4,
+      "fights": 300,
+      "dealt": 771198,
+      "taken": 701935,
+      "healing": 55429,
+      "teamDealt": 2818722
+     },
+     {
+      "star": 1,
+      "stage": 5,
+      "fights": 389,
+      "dealt": 188073,
+      "taken": 422019,
+      "healing": 10157,
+      "teamDealt": 3539716
+     },
+     {
+      "star": 2,
+      "stage": 5,
+      "fights": 2507,
+      "dealt": 2899450,
+      "taken": 4079709,
+      "healing": 186270,
+      "teamDealt": 26552576
+     },
+     {
+      "star": 3,
+      "stage": 5,
+      "fights": 415,
+      "dealt": 935112,
+      "taken": 1027257,
+      "healing": 53362,
+      "teamDealt": 4691571
+     },
+     {
+      "star": 1,
+      "stage": 6,
+      "fights": 47,
+      "dealt": 18741,
+      "taken": 61022,
+      "healing": 2128,
+      "teamDealt": 572105
+     },
+     {
+      "star": 2,
+      "stage": 6,
+      "fights": 349,
+      "dealt": 417817,
+      "taken": 635080,
+      "healing": 31488,
+      "teamDealt": 4426047
+     },
+     {
+      "star": 3,
+      "stage": 6,
+      "fights": 76,
+      "dealt": 171008,
+      "taken": 198165,
+      "healing": 9640,
+      "teamDealt": 1040686
+     }
+    ]
+   },
+   {
+    "id": "olog-hai",
+    "seats": 1313,
+    "totals": [
+     {
+      "star": 1,
+      "stage": 2,
+      "fights": 47,
+      "dealt": 40685,
+      "taken": 59676,
+      "healing": 7940,
+      "teamDealt": 181835
+     },
+     {
+      "star": 1,
+      "stage": 3,
+      "fights": 516,
+      "dealt": 491533,
+      "taken": 645375,
+      "healing": 120295,
+      "teamDealt": 2665082
+     },
+     {
+      "star": 2,
+      "stage": 3,
+      "fights": 1,
+      "dealt": 1595,
+      "taken": 955,
+      "healing": 400,
+      "teamDealt": 7012
+     },
+     {
+      "star": 1,
+      "stage": 4,
+      "fights": 3690,
+      "dealt": 3385497,
+      "taken": 5452068,
+      "healing": 1027132,
+      "teamDealt": 28770959
+     },
+     {
+      "star": 2,
+      "stage": 4,
+      "fights": 611,
+      "dealt": 1157461,
+      "taken": 1304562,
+      "healing": 196313,
+      "teamDealt": 5528726
+     },
+     {
+      "star": 1,
+      "stage": 5,
+      "fights": 1807,
+      "dealt": 1529961,
+      "taken": 3015093,
+      "healing": 589917,
+      "teamDealt": 17233970
+     },
+     {
+      "star": 2,
+      "stage": 5,
+      "fights": 721,
+      "dealt": 1292779,
+      "taken": 1667236,
+      "healing": 274968,
+      "teamDealt": 7838450
+     },
+     {
+      "star": 1,
+      "stage": 6,
+      "fights": 237,
+      "dealt": 210318,
+      "taken": 407119,
+      "healing": 84209,
+      "teamDealt": 2532489
+     },
+     {
+      "star": 2,
+      "stage": 6,
+      "fights": 130,
+      "dealt": 221267,
+      "taken": 310204,
+      "healing": 42968,
+      "teamDealt": 1593169
+     }
+    ]
+   },
+   {
+    "id": "ringwraith",
+    "seats": 1254,
+    "totals": [
+     {
+      "star": 1,
+      "stage": 2,
+      "fights": 1866,
+      "dealt": 1042866,
+      "taken": 996366,
+      "healing": 7423,
+      "teamDealt": 5929314
+     },
+     {
+      "star": 2,
+      "stage": 2,
+      "fights": 73,
+      "dealt": 96681,
+      "taken": 55634,
+      "healing": 589,
+      "teamDealt": 303671
+     },
+     {
+      "star": 1,
+      "stage": 3,
+      "fights": 2811,
+      "dealt": 1493726,
+      "taken": 1624668,
+      "healing": 64028,
+      "teamDealt": 11493167
+     },
+     {
+      "star": 2,
+      "stage": 3,
+      "fights": 513,
+      "dealt": 629017,
+      "taken": 441325,
+      "healing": 23507,
+      "teamDealt": 2645614
+     },
+     {
+      "star": 1,
+      "stage": 4,
+      "fights": 669,
+      "dealt": 286687,
+      "taken": 436610,
+      "healing": 16167,
+      "teamDealt": 4692763
+     },
+     {
+      "star": 2,
+      "stage": 4,
+      "fights": 2565,
+      "dealt": 2913142,
+      "taken": 2607959,
+      "healing": 131117,
+      "teamDealt": 21525238
+     },
+     {
+      "star": 3,
+      "stage": 4,
+      "fights": 108,
+      "dealt": 270621,
+      "taken": 152201,
+      "healing": 11642,
+      "teamDealt": 1058350
+     },
+     {
+      "star": 1,
+      "stage": 5,
+      "fights": 215,
+      "dealt": 82764,
+      "taken": 150233,
+      "healing": 4047,
+      "teamDealt": 2087816
+     },
+     {
+      "star": 2,
+      "stage": 5,
+      "fights": 1537,
+      "dealt": 1701635,
+      "taken": 1695786,
+      "healing": 108351,
+      "teamDealt": 16237880
+     },
+     {
+      "star": 3,
+      "stage": 5,
+      "fights": 176,
+      "dealt": 354985,
+      "taken": 280737,
+      "healing": 14685,
+      "teamDealt": 2080063
+     },
+     {
+      "star": 1,
+      "stage": 6,
+      "fights": 53,
+      "dealt": 23290,
+      "taken": 46061,
+      "healing": 1732,
+      "teamDealt": 648659
+     },
+     {
+      "star": 2,
+      "stage": 6,
+      "fights": 204,
+      "dealt": 207623,
+      "taken": 230065,
+      "healing": 19325,
+      "teamDealt": 2508593
+     },
+     {
+      "star": 3,
+      "stage": 6,
+      "fights": 23,
+      "dealt": 53578,
+      "taken": 39460,
+      "healing": 2876,
+      "teamDealt": 311368
+     }
+    ]
+   },
+   {
+    "id": "dain",
+    "seats": 1232,
+    "totals": [
+     {
+      "star": 1,
+      "stage": 2,
+      "fights": 45,
+      "dealt": 37227,
+      "taken": 41283,
+      "healing": 7400,
+      "teamDealt": 168986
+     },
+     {
+      "star": 1,
+      "stage": 3,
+      "fights": 554,
+      "dealt": 492237,
+      "taken": 511868,
+      "healing": 131951,
+      "teamDealt": 2886906
+     },
+     {
+      "star": 1,
+      "stage": 4,
+      "fights": 3596,
+      "dealt": 3326667,
+      "taken": 4199468,
+      "healing": 1080350,
+      "teamDealt": 29632834
+     },
+     {
+      "star": 2,
+      "stage": 4,
+      "fights": 698,
+      "dealt": 1305363,
+      "taken": 1101389,
+      "healing": 240540,
+      "teamDealt": 6603516
+     },
+     {
+      "star": 1,
+      "stage": 5,
+      "fights": 1996,
+      "dealt": 1936312,
+      "taken": 2627345,
+      "healing": 764901,
+      "teamDealt": 20605962
+     },
+     {
+      "star": 2,
+      "stage": 5,
+      "fights": 1085,
+      "dealt": 2243798,
+      "taken": 1840746,
+      "healing": 531884,
+      "teamDealt": 12821775
+     },
+     {
+      "star": 1,
+      "stage": 6,
+      "fights": 239,
+      "dealt": 221719,
+      "taken": 331902,
+      "healing": 79290,
+      "teamDealt": 2681214
+     },
+     {
+      "star": 2,
+      "stage": 6,
+      "fights": 212,
+      "dealt": 447758,
+      "taken": 404897,
+      "healing": 113102,
+      "teamDealt": 2797355
+     }
+    ]
+   },
+   {
+    "id": "eowyn",
+    "seats": 1059,
+    "totals": [
+     {
+      "star": 1,
+      "stage": 2,
+      "fights": 22,
+      "dealt": 27351,
+      "taken": 15158,
+      "healing": 4400,
+      "teamDealt": 93097
+     },
+     {
+      "star": 1,
+      "stage": 3,
+      "fights": 363,
+      "dealt": 435830,
+      "taken": 272666,
+      "healing": 98732,
+      "teamDealt": 1821337
+     },
+     {
+      "star": 2,
+      "stage": 3,
+      "fights": 1,
+      "dealt": 2440,
+      "taken": 1612,
+      "healing": 200,
+      "teamDealt": 5796
+     },
+     {
+      "star": 1,
+      "stage": 4,
+      "fights": 3153,
+      "dealt": 3731824,
+      "taken": 3196486,
+      "healing": 955249,
+      "teamDealt": 25209625
+     },
+     {
+      "star": 2,
+      "stage": 4,
+      "fights": 534,
+      "dealt": 1374183,
+      "taken": 719484,
+      "healing": 206160,
+      "teamDealt": 5067669
+     },
+     {
+      "star": 1,
+      "stage": 5,
+      "fights": 1709,
+      "dealt": 1934392,
+      "taken": 1951296,
+      "healing": 597014,
+      "teamDealt": 17287383
+     },
+     {
+      "star": 2,
+      "stage": 5,
+      "fights": 664,
+      "dealt": 1547777,
+      "taken": 973071,
+      "healing": 287895,
+      "teamDealt": 7514489
+     },
+     {
+      "star": 1,
+      "stage": 6,
+      "fights": 197,
+      "dealt": 201105,
+      "taken": 243861,
+      "healing": 76761,
+      "teamDealt": 2193750
+     },
+     {
+      "star": 2,
+      "stage": 6,
+      "fights": 134,
+      "dealt": 330493,
+      "taken": 225106,
+      "healing": 58830,
+      "teamDealt": 1670794
+     }
+    ]
+   },
+   {
+    "id": "gamling",
+    "seats": 1046,
+    "totals": [
+     {
+      "star": 1,
+      "stage": 2,
+      "fights": 1852,
+      "dealt": 849849,
+      "taken": 1219117,
+      "healing": 8351,
+      "teamDealt": 5834529
+     },
+     {
+      "star": 2,
+      "stage": 2,
+      "fights": 56,
+      "dealt": 66800,
+      "taken": 49516,
+      "healing": 927,
+      "teamDealt": 217213
+     },
+     {
+      "star": 1,
+      "stage": 3,
+      "fights": 2880,
+      "dealt": 1329232,
+      "taken": 2023489,
+      "healing": 62579,
+      "teamDealt": 11952321
+     },
+     {
+      "star": 2,
+      "stage": 3,
+      "fights": 472,
+      "dealt": 508343,
+      "taken": 465422,
+      "healing": 26790,
+      "teamDealt": 2407717
+     },
+     {
+      "star": 1,
+      "stage": 4,
+      "fights": 577,
+      "dealt": 236659,
+      "taken": 476313,
+      "healing": 20792,
+      "teamDealt": 4042741
+     },
+     {
+      "star": 2,
+      "stage": 4,
+      "fights": 2332,
+      "dealt": 2166034,
+      "taken": 2909874,
+      "healing": 135419,
+      "teamDealt": 18931119
+     },
+     {
+      "star": 3,
+      "stage": 4,
+      "fights": 140,
+      "dealt": 281511,
+      "taken": 227924,
+      "healing": 16954,
+      "teamDealt": 1286676
+     },
+     {
+      "star": 1,
+      "stage": 5,
+      "fights": 188,
+      "dealt": 68811,
+      "taken": 181289,
+      "healing": 7368,
+      "teamDealt": 1728774
+     },
+     {
+      "star": 2,
+      "stage": 5,
+      "fights": 1169,
+      "dealt": 957605,
+      "taken": 1620876,
+      "healing": 59421,
+      "teamDealt": 11632765
+     },
+     {
+      "star": 3,
+      "stage": 5,
+      "fights": 183,
+      "dealt": 333850,
+      "taken": 385015,
+      "healing": 26847,
+      "teamDealt": 2058039
+     },
+     {
+      "star": 1,
+      "stage": 6,
+      "fights": 12,
+      "dealt": 5574,
+      "taken": 11345,
+      "healing": 0,
+      "teamDealt": 164918
+     },
+     {
+      "star": 2,
+      "stage": 6,
+      "fights": 127,
+      "dealt": 105792,
+      "taken": 183266,
+      "healing": 12340,
+      "teamDealt": 1566177
+     },
+     {
+      "star": 3,
+      "stage": 6,
+      "fights": 29,
+      "dealt": 55789,
+      "taken": 63850,
+      "healing": 3939,
+      "teamDealt": 343087
+     }
+    ]
+   },
+   {
+    "id": "frodo",
+    "seats": 1001,
+    "totals": [
+     {
+      "star": 1,
+      "stage": 2,
+      "fights": 20,
+      "dealt": 30928,
+      "taken": 13727,
+      "healing": 0,
+      "teamDealt": 80177
+     },
+     {
+      "star": 1,
+      "stage": 3,
+      "fights": 274,
+      "dealt": 403571,
+      "taken": 154376,
+      "healing": 7339,
+      "teamDealt": 1520009
+     },
+     {
+      "star": 2,
+      "stage": 3,
+      "fights": 3,
+      "dealt": 7495,
+      "taken": 3481,
+      "healing": 200,
+      "teamDealt": 17715
+     },
+     {
+      "star": 1,
+      "stage": 4,
+      "fights": 2819,
+      "dealt": 4089429,
+      "taken": 2147895,
+      "healing": 119381,
+      "teamDealt": 24354216
+     },
+     {
+      "star": 2,
+      "stage": 4,
+      "fights": 605,
+      "dealt": 1733248,
+      "taken": 575298,
+      "healing": 44983,
+      "teamDealt": 5928482
+     },
+     {
+      "star": 1,
+      "stage": 5,
+      "fights": 2090,
+      "dealt": 3118041,
+      "taken": 1869544,
+      "healing": 126769,
+      "teamDealt": 22971742
+     },
+     {
+      "star": 2,
+      "stage": 5,
+      "fights": 1112,
+      "dealt": 3095674,
+      "taken": 1167810,
+      "healing": 99914,
+      "teamDealt": 13204392
+     },
+     {
+      "star": 1,
+      "stage": 6,
+      "fights": 326,
+      "dealt": 482274,
+      "taken": 321263,
+      "healing": 26177,
+      "teamDealt": 3924375
+     },
+     {
+      "star": 2,
+      "stage": 6,
+      "fights": 279,
+      "dealt": 792862,
+      "taken": 335351,
+      "healing": 32129,
+      "teamDealt": 3689671
+     }
+    ]
+   },
+   {
+    "id": "gothmog",
+    "seats": 1000,
+    "totals": [
+     {
+      "star": 1,
+      "stage": 2,
+      "fights": 22,
+      "dealt": 16252,
+      "taken": 35889,
+      "healing": 0,
+      "teamDealt": 82224
+     },
+     {
+      "star": 1,
+      "stage": 3,
+      "fights": 265,
+      "dealt": 278608,
+      "taken": 463737,
+      "healing": 15314,
+      "teamDealt": 1412456
+     },
+     {
+      "star": 2,
+      "stage": 3,
+      "fights": 2,
+      "dealt": 4200,
+      "taken": 3350,
+      "healing": 248,
+      "teamDealt": 9809
+     },
+     {
+      "star": 1,
+      "stage": 4,
+      "fights": 2875,
+      "dealt": 2917049,
+      "taken": 7092587,
+      "healing": 122919,
+      "teamDealt": 23902112
+     },
+     {
+      "star": 2,
+      "stage": 4,
+      "fights": 457,
+      "dealt": 813263,
+      "taken": 1526891,
+      "healing": 37504,
+      "teamDealt": 4245342
+     },
+     {
+      "star": 1,
+      "stage": 5,
+      "fights": 1560,
+      "dealt": 1583832,
+      "taken": 4358400,
+      "healing": 68436,
+      "teamDealt": 15931342
+     },
+     {
+      "star": 2,
+      "stage": 5,
+      "fights": 744,
+      "dealt": 1271995,
+      "taken": 2797122,
+      "healing": 79917,
+      "teamDealt": 8386847
+     },
+     {
+      "star": 1,
+      "stage": 6,
+      "fights": 233,
+      "dealt": 229434,
+      "taken": 688780,
+      "healing": 6135,
+      "teamDealt": 2693629
+     },
+     {
+      "star": 2,
+      "stage": 6,
+      "fights": 163,
+      "dealt": 301180,
+      "taken": 712562,
+      "healing": 21489,
+      "teamDealt": 2004949
+     }
+    ]
+   },
+   {
+    "id": "radagast",
+    "seats": 868,
+    "totals": [
+     {
+      "star": 1,
+      "stage": 2,
+      "fights": 1791,
+      "dealt": 992498,
+      "taken": 864657,
+      "healing": 30735,
+      "teamDealt": 5405175
+     },
+     {
+      "star": 2,
+      "stage": 2,
+      "fights": 56,
+      "dealt": 68540,
+      "taken": 39945,
+      "healing": 2760,
+      "teamDealt": 210431
+     },
+     {
+      "star": 1,
+      "stage": 3,
+      "fights": 2149,
+      "dealt": 1222987,
+      "taken": 1154223,
+      "healing": 102983,
+      "teamDealt": 8647773
+     },
+     {
+      "star": 2,
+      "stage": 3,
+      "fights": 480,
+      "dealt": 589252,
+      "taken": 371693,
+      "healing": 41288,
+      "teamDealt": 2423288
+     },
+     {
+      "star": 3,
+      "stage": 3,
+      "fights": 2,
+      "dealt": 5181,
+      "taken": 1921,
+      "healing": 400,
+      "teamDealt": 12370
+     },
+     {
+      "star": 1,
+      "stage": 4,
+      "fights": 391,
+      "dealt": 226391,
+      "taken": 267678,
+      "healing": 12624,
+      "teamDealt": 2820831
+     },
+     {
+      "star": 2,
+      "stage": 4,
+      "fights": 1548,
+      "dealt": 1891374,
+      "taken": 1487816,
+      "healing": 119026,
+      "teamDealt": 12317618
+     },
+     {
+      "star": 3,
+      "stage": 4,
+      "fights": 110,
+      "dealt": 288366,
+      "taken": 149638,
+      "healing": 10132,
+      "teamDealt": 1038602
+     },
+     {
+      "star": 1,
+      "stage": 5,
+      "fights": 91,
+      "dealt": 48832,
+      "taken": 66457,
+      "healing": 1458,
+      "teamDealt": 918592
+     },
+     {
+      "star": 2,
+      "stage": 5,
+      "fights": 521,
+      "dealt": 684766,
+      "taken": 516275,
+      "healing": 51587,
+      "teamDealt": 5718825
+     },
+     {
+      "star": 3,
+      "stage": 5,
+      "fights": 102,
+      "dealt": 270195,
+      "taken": 135868,
+      "healing": 11990,
+      "teamDealt": 1223563
+     },
+     {
+      "star": 1,
+      "stage": 6,
+      "fights": 6,
+      "dealt": 1974,
+      "taken": 2964,
+      "healing": 0,
+      "teamDealt": 55759
+     },
+     {
+      "star": 2,
+      "stage": 6,
+      "fights": 56,
+      "dealt": 66214,
+      "taken": 51054,
+      "healing": 8028,
+      "teamDealt": 693012
+     },
+     {
+      "star": 3,
+      "stage": 6,
+      "fights": 20,
+      "dealt": 48101,
+      "taken": 27538,
+      "healing": 2329,
+      "teamDealt": 275387
+     }
+    ]
+   },
+   {
+    "id": "arwen",
+    "seats": 856,
+    "totals": [
+     {
+      "star": 1,
+      "stage": 2,
+      "fights": 547,
+      "dealt": 272178,
+      "taken": 515156,
+      "healing": 150708,
+      "teamDealt": 2003785
+     },
+     {
+      "star": 2,
+      "stage": 2,
+      "fights": 3,
+      "dealt": 3387,
+      "taken": 7418,
+      "healing": 3150,
+      "teamDealt": 14615
+     },
+     {
+      "star": 1,
+      "stage": 3,
+      "fights": 2101,
+      "dealt": 1034570,
+      "taken": 2080526,
+      "healing": 658591,
+      "teamDealt": 9648196
+     },
+     {
+      "star": 2,
+      "stage": 3,
+      "fights": 224,
+      "dealt": 246668,
+      "taken": 331135,
+      "healing": 134440,
+      "teamDealt": 1185142
+     },
+     {
+      "star": 3,
+      "stage": 3,
+      "fights": 1,
+      "dealt": 2059,
+      "taken": 1527,
+      "healing": 0,
+      "teamDealt": 5869
+     },
+     {
+      "star": 1,
+      "stage": 4,
+      "fights": 990,
+      "dealt": 421341,
+      "taken": 1093770,
+      "healing": 278383,
+      "teamDealt": 6942003
+     },
+     {
+      "star": 2,
+      "stage": 4,
+      "fights": 2456,
+      "dealt": 2502561,
+      "taken": 4480108,
+      "healing": 1724872,
+      "teamDealt": 20922372
+     },
+     {
+      "star": 3,
+      "stage": 4,
+      "fights": 143,
+      "dealt": 370168,
+      "taken": 450395,
+      "healing": 220721,
+      "teamDealt": 1359806
+     },
+     {
+      "star": 1,
+      "stage": 5,
+      "fights": 282,
+      "dealt": 112238,
+      "taken": 339252,
+      "healing": 89616,
+      "teamDealt": 2553364
+     },
+     {
+      "star": 2,
+      "stage": 5,
+      "fights": 1466,
+      "dealt": 1500493,
+      "taken": 2855269,
+      "healing": 1089845,
+      "teamDealt": 15149748
+     },
+     {
+      "star": 3,
+      "stage": 5,
+      "fights": 217,
+      "dealt": 529179,
+      "taken": 755957,
+      "healing": 397952,
+      "teamDealt": 2433121
+     },
+     {
+      "star": 1,
+      "stage": 6,
+      "fights": 32,
+      "dealt": 11128,
+      "taken": 48479,
+      "healing": 13275,
+      "teamDealt": 387230
+     },
+     {
+      "star": 2,
+      "stage": 6,
+      "fights": 165,
+      "dealt": 180426,
+      "taken": 345513,
+      "healing": 136141,
+      "teamDealt": 1976015
+     },
+     {
+      "star": 3,
+      "stage": 6,
+      "fights": 29,
+      "dealt": 79334,
+      "taken": 103485,
+      "healing": 50447,
+      "teamDealt": 355647
+     }
+    ]
+   },
+   {
+    "id": "eomer",
+    "seats": 772,
+    "totals": [
+     {
+      "star": 1,
+      "stage": 2,
+      "fights": 328,
+      "dealt": 347813,
+      "taken": 187247,
+      "healing": 3605,
+      "teamDealt": 1262638
+     },
+     {
+      "star": 2,
+      "stage": 2,
+      "fights": 3,
+      "dealt": 5995,
+      "taken": 300,
+      "healing": 0,
+      "teamDealt": 13720
+     },
+     {
+      "star": 1,
+      "stage": 3,
+      "fights": 1624,
+      "dealt": 1703268,
+      "taken": 1010736,
+      "healing": 40654,
+      "teamDealt": 7716474
+     },
+     {
+      "star": 2,
+      "stage": 3,
+      "fights": 189,
+      "dealt": 384255,
+      "taken": 144692,
+      "healing": 6952,
+      "teamDealt": 1040194
+     },
+     {
+      "star": 1,
+      "stage": 4,
+      "fights": 828,
+      "dealt": 754932,
+      "taken": 688960,
+      "healing": 20731,
+      "teamDealt": 5943137
+     },
+     {
+      "star": 2,
+      "stage": 4,
+      "fights": 2233,
+      "dealt": 4672210,
+      "taken": 2591124,
+      "healing": 144041,
+      "teamDealt": 19550009
+     },
+     {
+      "star": 3,
+      "stage": 4,
+      "fights": 109,
+      "dealt": 482230,
+      "taken": 162651,
+      "healing": 10209,
+      "teamDealt": 1099726
+     },
+     {
+      "star": 1,
+      "stage": 5,
+      "fights": 418,
+      "dealt": 337393,
+      "taken": 383080,
+      "healing": 7441,
+      "teamDealt": 3640706
+     },
+     {
+      "star": 2,
+      "stage": 5,
+      "fights": 1476,
+      "dealt": 3297934,
+      "taken": 1992310,
+      "healing": 162370,
+      "teamDealt": 15379288
+     },
+     {
+      "star": 3,
+      "stage": 5,
+      "fights": 208,
+      "dealt": 1077153,
+      "taken": 360736,
+      "healing": 52857,
+      "teamDealt": 2531759
+     },
+     {
+      "star": 1,
+      "stage": 6,
+      "fights": 42,
+      "dealt": 40328,
+      "taken": 41474,
+      "healing": 1568,
+      "teamDealt": 454263
+     },
+     {
+      "star": 2,
+      "stage": 6,
+      "fights": 182,
+      "dealt": 454659,
+      "taken": 274471,
+      "healing": 24153,
+      "teamDealt": 2234121
+     },
+     {
+      "star": 3,
+      "stage": 6,
+      "fights": 37,
+      "dealt": 184535,
+      "taken": 83303,
+      "healing": 14312,
+      "teamDealt": 441617
+     }
+    ]
+   },
+   {
+    "id": "theoden",
+    "seats": 755,
+    "totals": [
+     {
+      "star": 1,
+      "stage": 2,
+      "fights": 17,
+      "dealt": 21500,
+      "taken": 10603,
+      "healing": 0,
+      "teamDealt": 75320
+     },
+     {
+      "star": 1,
+      "stage": 3,
+      "fights": 220,
+      "dealt": 214452,
+      "taken": 169050,
+      "healing": 5263,
+      "teamDealt": 1113138
+     },
+     {
+      "star": 2,
+      "stage": 3,
+      "fights": 1,
+      "dealt": 3427,
+      "taken": 2077,
+      "healing": 770,
+      "teamDealt": 8309
+     },
+     {
+      "star": 1,
+      "stage": 4,
+      "fights": 1985,
+      "dealt": 1881308,
+      "taken": 1811950,
+      "healing": 59662,
+      "teamDealt": 15751370
+     },
+     {
+      "star": 2,
+      "stage": 4,
+      "fights": 384,
+      "dealt": 748355,
+      "taken": 480049,
+      "healing": 19926,
+      "teamDealt": 3569731
+     },
+     {
+      "star": 1,
+      "stage": 5,
+      "fights": 1154,
+      "dealt": 992330,
+      "taken": 1160909,
+      "healing": 44780,
+      "teamDealt": 11276962
+     },
+     {
+      "star": 2,
+      "stage": 5,
+      "fights": 587,
+      "dealt": 1016432,
+      "taken": 767922,
+      "healing": 25692,
+      "teamDealt": 6636765
+     },
+     {
+      "star": 1,
+      "stage": 6,
+      "fights": 181,
+      "dealt": 144867,
+      "taken": 190748,
+      "healing": 5251,
+      "teamDealt": 1940336
+     },
+     {
+      "star": 2,
+      "stage": 6,
+      "fights": 113,
+      "dealt": 213053,
+      "taken": 176267,
+      "healing": 11378,
+      "teamDealt": 1427703
+     }
+    ]
+   },
+   {
+    "id": "mouth-of-sauron",
+    "seats": 751,
+    "totals": [
+     {
+      "star": 1,
+      "stage": 2,
+      "fights": 35,
+      "dealt": 27211,
+      "taken": 18780,
+      "healing": 0,
+      "teamDealt": 125815
+     },
+     {
+      "star": 1,
+      "stage": 3,
+      "fights": 341,
+      "dealt": 308789,
+      "taken": 190745,
+      "healing": 7912,
+      "teamDealt": 1708180
+     },
+     {
+      "star": 2,
+      "stage": 3,
+      "fights": 4,
+      "dealt": 8794,
+      "taken": 2320,
+      "healing": 182,
+      "teamDealt": 27299
+     },
+     {
+      "star": 1,
+      "stage": 4,
+      "fights": 2028,
+      "dealt": 1817271,
+      "taken": 1587479,
+      "healing": 63480,
+      "teamDealt": 15189580
+     },
+     {
+      "star": 2,
+      "stage": 4,
+      "fights": 455,
+      "dealt": 782330,
+      "taken": 497956,
+      "healing": 13170,
+      "teamDealt": 4111840
+     },
+     {
+      "star": 1,
+      "stage": 5,
+      "fights": 768,
+      "dealt": 665668,
+      "taken": 635131,
+      "healing": 36901,
+      "teamDealt": 7449450
+     },
+     {
+      "star": 2,
+      "stage": 5,
+      "fights": 431,
+      "dealt": 703249,
+      "taken": 523253,
+      "healing": 24479,
+      "teamDealt": 4799549
+     },
+     {
+      "star": 1,
+      "stage": 6,
+      "fights": 130,
+      "dealt": 125335,
+      "taken": 107093,
+      "healing": 14556,
+      "teamDealt": 1542743
+     },
+     {
+      "star": 2,
+      "stage": 6,
+      "fights": 78,
+      "dealt": 129271,
+      "taken": 100102,
+      "healing": 9429,
+      "teamDealt": 1018252
+     }
+    ]
+   },
+   {
+    "id": "alatar",
+    "seats": 544,
+    "totals": [
+     {
+      "star": 1,
+      "stage": 2,
+      "fights": 299,
+      "dealt": 272137,
+      "taken": 151669,
+      "healing": 11520,
+      "teamDealt": 1012107
+     },
+     {
+      "star": 2,
+      "stage": 2,
+      "fights": 1,
+      "dealt": 1825,
+      "taken": 1092,
+      "healing": 0,
+      "teamDealt": 3693
+     },
+     {
+      "star": 1,
+      "stage": 3,
+      "fights": 1348,
+      "dealt": 1334107,
+      "taken": 703861,
+      "healing": 62222,
+      "teamDealt": 6128246
+     },
+     {
+      "star": 2,
+      "stage": 3,
+      "fights": 141,
+      "dealt": 262935,
+      "taken": 102499,
+      "healing": 7643,
+      "teamDealt": 788339
+     },
+     {
+      "star": 1,
+      "stage": 4,
+      "fights": 619,
+      "dealt": 596816,
+      "taken": 407486,
+      "healing": 16928,
+      "teamDealt": 4432365
+     },
+     {
+      "star": 2,
+      "stage": 4,
+      "fights": 1332,
+      "dealt": 2609672,
+      "taken": 1247587,
+      "healing": 88033,
+      "teamDealt": 11266647
+     },
+     {
+      "star": 3,
+      "stage": 4,
+      "fights": 67,
+      "dealt": 257989,
+      "taken": 83317,
+      "healing": 8040,
+      "teamDealt": 663444
+     },
+     {
+      "star": 1,
+      "stage": 5,
+      "fights": 168,
+      "dealt": 157161,
+      "taken": 127458,
+      "healing": 5115,
+      "teamDealt": 1598762
+     },
+     {
+      "star": 2,
+      "stage": 5,
+      "fights": 632,
+      "dealt": 1334342,
+      "taken": 669081,
+      "healing": 67151,
+      "teamDealt": 6664909
+     },
+     {
+      "star": 3,
+      "stage": 5,
+      "fights": 107,
+      "dealt": 523728,
+      "taken": 155949,
+      "healing": 24613,
+      "teamDealt": 1345969
+     },
+     {
+      "star": 1,
+      "stage": 6,
+      "fights": 14,
+      "dealt": 12180,
+      "taken": 10438,
+      "healing": 496,
+      "teamDealt": 140957
+     },
+     {
+      "star": 2,
+      "stage": 6,
+      "fights": 70,
+      "dealt": 149240,
+      "taken": 76685,
+      "healing": 8320,
+      "teamDealt": 855667
+     },
+     {
+      "star": 3,
+      "stage": 6,
+      "fights": 22,
+      "dealt": 107135,
+      "taken": 25181,
+      "healing": 4960,
+      "teamDealt": 304522
+     }
+    ]
+   },
+   {
+    "id": "elrond",
+    "seats": 342,
+    "totals": [
+     {
+      "star": 1,
+      "stage": 2,
+      "fights": 19,
+      "dealt": 8382,
+      "taken": 16700,
+      "healing": 14119,
+      "teamDealt": 75954
+     },
+     {
+      "star": 1,
+      "stage": 3,
+      "fights": 173,
+      "dealt": 64968,
+      "taken": 131609,
+      "healing": 125338,
+      "teamDealt": 791185
+     },
+     {
+      "star": 1,
+      "stage": 4,
+      "fights": 882,
+      "dealt": 314672,
+      "taken": 823436,
+      "healing": 830315,
+      "teamDealt": 7017524
+     },
+     {
+      "star": 2,
+      "stage": 4,
+      "fights": 146,
+      "dealt": 98108,
+      "taken": 189214,
+      "healing": 231403,
+      "teamDealt": 1298973
+     },
+     {
+      "star": 1,
+      "stage": 5,
+      "fights": 508,
+      "dealt": 172695,
+      "taken": 510917,
+      "healing": 507241,
+      "teamDealt": 4998972
+     },
+     {
+      "star": 2,
+      "stage": 5,
+      "fights": 160,
+      "dealt": 97281,
+      "taken": 220477,
+      "healing": 288740,
+      "teamDealt": 1907291
+     },
+     {
+      "star": 1,
+      "stage": 6,
+      "fights": 48,
+      "dealt": 15639,
+      "taken": 54374,
+      "healing": 46702,
+      "teamDealt": 543758
+     },
+     {
+      "star": 2,
+      "stage": 6,
+      "fights": 29,
+      "dealt": 18030,
+      "taken": 32563,
+      "healing": 53946,
+      "teamDealt": 398060
+     }
+    ]
+   },
+   {
+    "id": "khamul",
+    "seats": 97,
+    "totals": [
+     {
+      "star": 1,
+      "stage": 2,
+      "fights": 2,
+      "dealt": 967,
+      "taken": 1941,
+      "healing": 0,
+      "teamDealt": 5634
+     },
+     {
+      "star": 1,
+      "stage": 3,
+      "fights": 30,
+      "dealt": 30443,
+      "taken": 22981,
+      "healing": 1519,
+      "teamDealt": 156927
+     },
+     {
+      "star": 1,
+      "stage": 4,
+      "fights": 222,
+      "dealt": 185588,
+      "taken": 210490,
+      "healing": 8809,
+      "teamDealt": 1721782
+     },
+     {
+      "star": 2,
+      "stage": 4,
+      "fights": 36,
+      "dealt": 62620,
+      "taken": 40024,
+      "healing": 1365,
+      "teamDealt": 344170
+     },
+     {
+      "star": 1,
+      "stage": 5,
+      "fights": 174,
+      "dealt": 120250,
+      "taken": 175555,
+      "healing": 4932,
+      "teamDealt": 1595365
+     },
+     {
+      "star": 2,
+      "stage": 5,
+      "fights": 42,
+      "dealt": 72822,
+      "taken": 70716,
+      "healing": 2848,
+      "teamDealt": 417939
+     },
+     {
+      "star": 1,
+      "stage": 6,
+      "fights": 21,
+      "dealt": 13541,
+      "taken": 23027,
+      "healing": 0,
+      "teamDealt": 215381
+     },
+     {
+      "star": 2,
+      "stage": 6,
+      "fights": 4,
+      "dealt": 4411,
+      "taken": 8951,
+      "healing": 600,
+      "teamDealt": 48773
+     }
+    ]
+   },
+   {
+    "id": "legolas",
+    "seats": 76,
+    "totals": [
+     {
+      "star": 1,
+      "stage": 4,
+      "fights": 81,
+      "dealt": 101475,
+      "taken": 54270,
+      "healing": 3351,
+      "teamDealt": 696559
+     },
+     {
+      "star": 1,
+      "stage": 5,
+      "fights": 181,
+      "dealt": 201541,
+      "taken": 127758,
+      "healing": 3901,
+      "teamDealt": 1987850
+     },
+     {
+      "star": 2,
+      "stage": 5,
+      "fights": 4,
+      "dealt": 9919,
+      "taken": 994,
+      "healing": 0,
+      "teamDealt": 55154
+     },
+     {
+      "star": 1,
+      "stage": 6,
+      "fights": 45,
+      "dealt": 47566,
+      "taken": 37410,
+      "healing": 745,
+      "teamDealt": 505339
+     },
+     {
+      "star": 2,
+      "stage": 6,
+      "fights": 3,
+      "dealt": 9614,
+      "taken": 633,
+      "healing": 0,
+      "teamDealt": 55341
+     }
+    ]
+   },
+   {
+    "id": "aragorn",
+    "seats": 69,
+    "totals": [
+     {
+      "star": 1,
+      "stage": 4,
+      "fights": 73,
+      "dealt": 89043,
+      "taken": 77059,
+      "healing": 56701,
+      "teamDealt": 700716
+     },
+     {
+      "star": 2,
+      "stage": 4,
+      "fights": 4,
+      "dealt": 8604,
+      "taken": 7691,
+      "healing": 7735,
+      "teamDealt": 42501
+     },
+     {
+      "star": 1,
+      "stage": 5,
+      "fights": 179,
+      "dealt": 194452,
+      "taken": 202429,
+      "healing": 126754,
+      "teamDealt": 2051584
+     },
+     {
+      "star": 2,
+      "stage": 5,
+      "fights": 5,
+      "dealt": 5743,
+      "taken": 12125,
+      "healing": 4170,
+      "teamDealt": 37652
+     },
+     {
+      "star": 1,
+      "stage": 6,
+      "fights": 57,
+      "dealt": 56905,
+      "taken": 60289,
+      "healing": 37653,
+      "teamDealt": 734132
+     }
+    ]
+   },
+   {
+    "id": "saruman",
+    "seats": 68,
+    "totals": [
+     {
+      "star": 1,
+      "stage": 4,
+      "fights": 84,
+      "dealt": 133042,
+      "taken": 63861,
+      "healing": 614,
+      "teamDealt": 730839
+     },
+     {
+      "star": 1,
+      "stage": 5,
+      "fights": 128,
+      "dealt": 211699,
+      "taken": 124296,
+      "healing": 2450,
+      "teamDealt": 1420615
+     },
+     {
+      "star": 1,
+      "stage": 6,
+      "fights": 39,
+      "dealt": 67639,
+      "taken": 35251,
+      "healing": 36,
+      "teamDealt": 522597
+     }
+    ]
+   },
+   {
+    "id": "treebeard",
+    "seats": 61,
+    "totals": [
+     {
+      "star": 1,
+      "stage": 4,
+      "fights": 116,
+      "dealt": 169488,
+      "taken": 142741,
+      "healing": 65385,
+      "teamDealt": 1059204
+     },
+     {
+      "star": 1,
+      "stage": 5,
+      "fights": 174,
+      "dealt": 283352,
+      "taken": 243909,
+      "healing": 116994,
+      "teamDealt": 1961300
+     },
+     {
+      "star": 2,
+      "stage": 5,
+      "fights": 3,
+      "dealt": 10085,
+      "taken": 3389,
+      "healing": 2481,
+      "teamDealt": 51711
+     },
+     {
+      "star": 1,
+      "stage": 6,
+      "fights": 35,
+      "dealt": 58000,
+      "taken": 61419,
+      "healing": 20882,
+      "teamDealt": 410489
+     },
+     {
+      "star": 2,
+      "stage": 6,
+      "fights": 3,
+      "dealt": 7414,
+      "taken": 3096,
+      "healing": 2490,
+      "teamDealt": 41760
+     }
+    ]
+   },
+   {
+    "id": "shelob",
+    "seats": 52,
+    "totals": [
+     {
+      "star": 1,
+      "stage": 4,
+      "fights": 106,
+      "dealt": 108133,
+      "taken": 160310,
+      "healing": 5052,
+      "teamDealt": 855397
+     },
+     {
+      "star": 1,
+      "stage": 5,
+      "fights": 107,
+      "dealt": 103584,
+      "taken": 167633,
+      "healing": 8623,
+      "teamDealt": 1077301
+     },
+     {
+      "star": 2,
+      "stage": 5,
+      "fights": 4,
+      "dealt": 10445,
+      "taken": 11580,
+      "healing": 0,
+      "teamDealt": 41556
+     },
+     {
+      "star": 1,
+      "stage": 6,
+      "fights": 29,
+      "dealt": 41185,
+      "taken": 50397,
+      "healing": 4581,
+      "teamDealt": 356731
+     },
+     {
+      "star": 2,
+      "stage": 6,
+      "fights": 1,
+      "dealt": 1804,
+      "taken": 3885,
+      "healing": 0,
+      "teamDealt": 6390
+     }
+    ]
+   },
+   {
+    "id": "sauron",
+    "seats": 32,
+    "totals": [
+     {
+      "star": 1,
+      "stage": 4,
+      "fights": 37,
+      "dealt": 45826,
+      "taken": 37436,
+      "healing": 368,
+      "teamDealt": 326689
+     },
+     {
+      "star": 1,
+      "stage": 5,
+      "fights": 81,
+      "dealt": 103305,
+      "taken": 96400,
+      "healing": 1546,
+      "teamDealt": 883499
+     },
+     {
+      "star": 1,
+      "stage": 6,
+      "fights": 19,
+      "dealt": 17632,
+      "taken": 23353,
+      "healing": 77,
+      "teamDealt": 261798
+     }
+    ]
+   },
+   {
+    "id": "galadriel",
+    "seats": 14,
+    "totals": [
+     {
+      "star": 1,
+      "stage": 4,
+      "fights": 19,
+      "dealt": 26943,
+      "taken": 10439,
+      "healing": 49175,
+      "teamDealt": 196711
+     },
+     {
+      "star": 1,
+      "stage": 5,
+      "fights": 48,
+      "dealt": 66891,
+      "taken": 44179,
+      "healing": 131159,
+      "teamDealt": 559064
+     },
+     {
+      "star": 1,
+      "stage": 6,
+      "fights": 9,
+      "dealt": 18311,
+      "taken": 14337,
+      "healing": 25805,
+      "teamDealt": 114164
+     }
+    ]
+   },
+   {
+    "id": "gandalf",
+    "seats": 9,
+    "totals": [
+     {
+      "star": 1,
+      "stage": 4,
+      "fights": 8,
+      "dealt": 10140,
+      "taken": 6047,
+      "healing": 0,
+      "teamDealt": 60499
+     },
+     {
+      "star": 1,
+      "stage": 5,
+      "fights": 22,
+      "dealt": 53162,
+      "taken": 11741,
+      "healing": 950,
+      "teamDealt": 296906
+     },
+     {
+      "star": 1,
+      "stage": 6,
+      "fights": 12,
+      "dealt": 27076,
+      "taken": 8857,
+      "healing": 1110,
+      "teamDealt": 191140
+     }
+    ]
+   },
+   {
+    "id": "witch-king",
+    "seats": 9,
+    "totals": [
+     {
+      "star": 1,
+      "stage": 4,
+      "fights": 13,
+      "dealt": 20887,
+      "taken": 15282,
+      "healing": 0,
+      "teamDealt": 104735
+     },
+     {
+      "star": 1,
+      "stage": 5,
+      "fights": 8,
+      "dealt": 9551,
+      "taken": 7593,
+      "healing": 0,
+      "teamDealt": 81609
+     },
+     {
+      "star": 1,
+      "stage": 6,
+      "fights": 6,
+      "dealt": 3425,
+      "taken": 6717,
+      "healing": 0,
+      "teamDealt": 43170
+     }
     ]
    }
   ]

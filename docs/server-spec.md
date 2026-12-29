@@ -72,13 +72,14 @@ packages/server/
     report.ts      game reports, fingerprints and replaying a match's record
     lobby.ts       one lobby: seats, lobby host, start, connections
     lobbies.ts     every lobby on a server: codes, joining, closing idle lobbies
-    open-lobbies.ts  the list of open lobbies, and who is watching it
+    open-lobbies.ts  open lobbies and who watches
     chronicle.ts   notes on each seat, for the stored summary (data-spec.md)
-    played-game.ts a game as it is stored
-    account.ts     an account, and which names it can have (accounts-spec.md)
+    fought.ts      what a seat's units did in fights
+    played-game.ts a game as stored
+    account.ts     an account, and its allowed names (accounts-spec.md)
     stats/         the statistics' numbers, and what a page may count
     node/          Postgres, the API, signing in and the statistics' password
-    security.ts    which web origins may open a WebSocket, and the security headers
+    security.ts    web origins that may open a WebSocket, and security headers
     server.ts      the Node server: HTTP, static files and WebSockets
     main.ts        reads PORT, starts the server and writes its logs
   scripts/

@@ -19,7 +19,7 @@ Implementation spec for what a server keeps about the games played on it, and th
 **Out of scope (later)**
 
 - Backups.
-- Deleting old games. A game takes about 20 KB and its match record, so a small server's disk holds hundreds of thousands.
+- Deleting old games. A game takes about 40 KB and its match record, so a small server's disk holds hundreds of thousands.
 
 **What a server has depends on two settings:**
 
@@ -39,7 +39,7 @@ Implementation spec for what a server keeps about the games played on it, and th
 
 `Match` keeps a `Chronicle`: notes on each seat, taken as the game goes and read by nothing in the game. It takes no random numbers and is no part of a match's record, so games play and replay the same with it.
 
-- **Each round**, as its fights start, for every seat still in the game: level, gold, HP, rerolls since the last fight, whether the person was Ready in planning, and the board that fought, units filled in from the bench included, each with its ★ and items. A round's rerolls count the person's only: bots reroll inside the autopilot.
+- **Each round**, as its fights start, for every seat still in the game: level, gold, HP, rerolls since the last fight, whether the person was Ready in planning, and the board that fought, units filled in from the bench included, each with its ★ and items, and what it dealt, took and healed in the seat's own fight (section 5.1, Damage), with whether that was against a player, a ghost or monsters. A round's rerolls count the person's only: bots reroll inside the autopilot.
 - **Each Council**: who picked which option, by the match's bots too.
 - **The round a seat was knocked out in.**
 - **The round a person left in**, by the Leave button, or by disconnecting and not coming back before the game was over for them. A person who leaves once they are out has not left early.
@@ -79,7 +79,7 @@ A match record plays again only on the version it was played on, so when a serve
 | Table | Holds |
 |---|---|
 | `games` | A row for each game |
-| `game_seats` | A row for each of its seats, bots too: place, last board, traits, Gifts, Council picks, numbers by stage, and every round |
+| `game_seats` | A row for each of its seats, bots too: place, last board, traits, Gifts, Council picks, numbers by stage, what its units did in fights by unit, ★ and stage, and every round |
 | `game_records` | The match records of the running version |
 | `players`, `player_identities`, `sessions` | Accounts (`accounts-spec.md` section 7) |
 | `player_ratings`, `rating_book` | Ratings (`ratings-spec.md` section 5) |
@@ -126,6 +126,12 @@ Only seats **played to the end** count: a person's, with a place, who didn't lea
 - **Final boards**, grouped by the board's two highest active traits, with the 5 units seen most in each group.
 - **The bots' numbers beside each**, from 1,000 games between 8 bots, made by `pnpm bot-numbers` with the same functions and kept in `packages/client/src/stats/bot-numbers.json`. Each release makes them again (`CHANGELOG.md`, Versions). Groups of boards with fewer than 20 seats are left out, and bots' rerolls aren't known.
 - A row with fewer than 30 seats is marked **few**.
+- **Damage**, for each unit, to help explain its places, not as a target of its own: raw damage mostly follows ★ and stage, and has little to do with who wins.
+  - **Fights** against other players' boards count, a ghost's among them, for the seat whose fight it is; those against monsters don't. Two of a unit on a board are two fights. They count from every round, not only the last board's; the average place is still the Units table's.
+  - A summon's damage and healing are its owner's, absorbed damage counts in full, and healing includes shields, as in the damage meter: both take them from `creditsOf` in `packages/sim/src/combat/credit.ts`.
+  - **Relative damage**, dealt and taken: a unit's total over what the bots' units of its cost would average in the same fights, each fight at its own ★ and stage. 1× is that average, for people and bots alike, since people's games are too few for a steady one. Fights where the bots had fewer than 30 like them are left out of it.
+  - **Share of its side**: of the damage all units of the board dealt in those fights, without the Eye's Nazgûl, which is nobody's.
+  - Games stored before it was kept have none, and count nowhere in it.
 
 ### 5.2 How they use the game
 
@@ -158,4 +164,4 @@ By version, newest first: games, games that broke, errors on the server and in p
 
 ## 7. Tests
 
-`chronicle.test.ts`, `stats.test.ts`, `storage.test.ts` and `api.test.ts` in the server, and `page-counter.test.ts` and `stats-page.test.ts` in the client. The database tests run on PGlite, Postgres built for WebAssembly, so they need no server. PGlite has one connection, so what depends on several, or on a connection timing out, is tried by hand against a real Postgres.
+`chronicle.test.ts`, `stats.test.ts`, `storage.test.ts` and `api.test.ts` in the server, and `page-counter.test.ts`, `stats-page.test.ts` and `stats-damage.test.ts` in the client. The database tests run on PGlite, Postgres built for WebAssembly, so they need no server. PGlite has one connection, so what depends on several, or on a connection timing out, is tried by hand against a real Postgres.

@@ -1,6 +1,7 @@
 import { errorInfo, type Logger } from '../log.js';
 import type { PlayedGame } from '../played-game.js';
 import type { PageCount } from '../stats/page-counts.js';
+import { unitStageTotals } from '../fought.js';
 import { stageNumbers } from '../stats/play.js';
 import { forgetExpired } from './accounts.js';
 import { migrate } from './migrations.js';
@@ -166,8 +167,8 @@ async function insertGame(sql: Sql, game: PlayedGame, startedAt: Date): Promise<
     const player = account === null ? null : await stillThere(sql, account);
     await sql.query(
       `insert into game_seats (game_id, seat, person, place, out_stage, out_round, left_stage, left_round, disconnects, rejoins,
-         ready_rounds, level, board, traits, gifts, picks, stages, rounds_played, rounds, player_id, player_deleted, claim_hash)
-       values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20, $21, $22)`,
+         ready_rounds, level, board, traits, gifts, picks, stages, rounds_played, rounds, player_id, player_deleted, claim_hash, unit_totals)
+       values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20, $21, $22, $23)`,
       [
         game.id,
         seat.seat,
@@ -191,6 +192,7 @@ async function insertGame(sql: Sql, game: PlayedGame, startedAt: Date): Promise<
         player,
         account !== null && player === null,
         owner !== null && 'token' in owner ? tokenHash(owner.token) : null,
+        JSON.stringify(unitStageTotals(seat.rounds)),
       ],
     );
   }

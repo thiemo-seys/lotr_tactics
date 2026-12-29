@@ -1,7 +1,8 @@
-import type { GameSeed } from '@lotr-tactics/sim';
+import { fightTotals, simulateCombat, type GameSeed } from '@lotr-tactics/sim';
 import { describe, expect, it } from 'vitest';
 import { activeTraits } from '../src/chronicle.js';
 import { LOBBY } from '../src/config.js';
+import { ownFights } from '../src/fought.js';
 import { Lobbies } from '../src/lobbies.js';
 import type { Client } from '../src/lobby.js';
 import type { PlayedGame } from '../src/played-game.js';
@@ -56,6 +57,58 @@ describe("a match's chronicle (data-spec section 2)", () => {
       expect(councils.size).toBe(seat.picks.length);
       if (last.stage > 2) expect(seat.picks.length).toBeGreaterThan(0);
     }
+  });
+
+  it("has what each unit dealt, took and healed in its own fight, a ghost's fights left out", () => {
+    const t = testMatch(7, [0]);
+    const dealt = new Map<string, number>();
+    const taken = new Map<string, number>();
+    const kinds = new Set<string>();
+    const fight = t.match.game.fight.bind(t.match.game);
+    t.match.game.fight = () => {
+      const report = fight();
+      for (const { kind, home, away, result } of report.fights) {
+        kinds.add(kind);
+        for (const { spawn, ...totals } of fightTotals(result.events)) {
+          const seat = spawn.team === 'A' ? home : kind === 'pvp' ? away : null;
+          if (seat === null || spawn.summon) continue;
+          const key = `${report.stage}-${report.round}/${seat}/${spawn.unitId}`;
+          dealt.set(key, (dealt.get(key) ?? 0) + totals.dealt);
+          taken.set(key, (taken.get(key) ?? 0) + totals.taken);
+        }
+      }
+      return report;
+    };
+    playOut(t);
+    expect(kinds).toEqual(new Set(['pve', 'pvp', 'ghost']));
+    const kept = { dealt: new Map<string, number>(), taken: new Map<string, number>() };
+    for (const { seat, rounds } of t.match.summary().seats) {
+      for (const { stage, round, fight: kind, board } of rounds) {
+        expect(kind).not.toBeNull();
+        for (const unit of board) {
+          const key = `${stage}-${round}/${seat}/${unit.unitId}`;
+          kept.dealt.set(key, (kept.dealt.get(key) ?? 0) + unit.dealt);
+          kept.taken.set(key, (kept.taken.get(key) ?? 0) + unit.taken);
+        }
+      }
+    }
+    expect([...kept.dealt].sort()).toEqual([...dealt].sort());
+    expect([...kept.taken].sort()).toEqual([...taken].sort());
+  });
+
+  it('keeps two of a unit apart by where they stood, and leaves the fight out of the last board', () => {
+    const at = (col: number, row: number, star: 1 | 2) => ({ unitId: 'gimli', star, col, row, items: [] }) as const;
+    const input = { seed: 1, stage: 2, teams: { A: [{ unitId: 'sam', star: 1, col: 3, row: 3, items: [] }], B: [at(6, 0, 1), at(3, 3, 2)] } } as const;
+    const result = simulateCombat(input);
+    const [, away] = ownFights([{ kind: 'pvp', home: 4, away: 2, input, result }]);
+    expect(away).toMatchObject({ seat: 2, fight: 'pvp', board: [{ star: 1 }, { star: 2 }] });
+    for (const unit of away!.board) {
+      const { dealt, taken, healing } = fightTotals(result.events).find(({ spawn }) => spawn.unitId === 'gimli' && spawn.star === unit.star)!;
+      expect(unit).toEqual({ unitId: 'gimli', star: unit.star, items: [], dealt, taken, healing });
+    }
+    const t = testMatch(7, [0]);
+    playOut(t);
+    expect(Object.keys(t.match.summary().seats[0]!.board[0]!)).toEqual(['unitId', 'star', 'items']);
   });
 
   it('has the board that fought, with the units that filled its empty places from the bench', () => {

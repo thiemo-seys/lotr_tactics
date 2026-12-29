@@ -4,31 +4,41 @@ import { FPS_STEPS, LOAD_SECONDS, type BoardGroup, type Placing, type RankedTrai
 export const FEW_SEATS = 30;
 const MOST_COLUMNS = 62;
 
-export interface Compared {
+export interface Compared<Row = Placing> {
   readonly key: string;
-  readonly people: Placing | null;
-  readonly bots: Placing | null;
+  readonly people: Row | null;
+  readonly bots: Row | null;
 }
 
 export const PLACING_COLUMNS = ['pickPct', 'averagePlace', 'top4Pct', 'winPct', 'count'] as const;
 export type PlacingColumn = (typeof PLACING_COLUMNS)[number];
 
-export function compared<Row extends Placing>(people: readonly Row[], bots: readonly Row[], keyOf: (row: Row) => string): Compared[] {
-  const byKey = new Map<string, { people: Placing | null; bots: Placing | null }>();
+export function compared<Row>(people: readonly Row[], bots: readonly Row[], keyOf: (row: Row) => string): Compared<Row>[] {
+  const byKey = new Map<string, { people: Row | null; bots: Row | null }>();
   for (const row of people) byKey.set(keyOf(row), { people: row, bots: null });
   for (const row of bots) byKey.set(keyOf(row), { people: byKey.get(keyOf(row))?.people ?? null, bots: row });
   return [...byKey].map(([key, placings]) => ({ key, ...placings }));
 }
 
-export function sorted(rows: readonly Compared[], column: PlacingColumn | 'name', descending: boolean, nameOf: (key: string) => string): Compared[] {
-  const byName = (a: Compared, b: Compared) => nameOf(a.key).localeCompare(nameOf(b.key));
+const COUNTED: ReadonlySet<string> = new Set(['pickPct', 'count', 'fights']);
+
+export type Numbers<Column extends string> = Readonly<Record<Column, number | null>>;
+
+export function sorted<Column extends string, Values extends Numbers<Column>>(
+  rows: readonly Compared<Values>[],
+  column: Column | 'name',
+  descending: boolean,
+  nameOf: (key: string) => string,
+): Compared<Values>[] {
+  type Row = Compared<Values>;
+  const byName = (a: Row, b: Row) => nameOf(a.key).localeCompare(nameOf(b.key));
   const way = descending ? -1 : 1;
   if (column === 'name') return [...rows].sort((a, b) => way * byName(a, b));
-  const value = (row: Compared) => row.people?.[column] ?? (column === 'pickPct' || column === 'count' ? 0 : null);
+  const missing = COUNTED.has(column) ? 0 : null;
+  const compare = (x: number | null, y: number | null) => (x === null || y === null ? Number(x === null) - Number(y === null) : way * (x - y));
   return [...rows].sort((a, b) => {
-    const [x, y] = [value(a), value(b)];
-    if (x === null || y === null) return Number(x === null) - Number(y === null) || byName(a, b);
-    return way * (x - y) || byName(a, b);
+    const byPeople = compare(a.people?.[column] ?? missing, b.people?.[column] ?? missing);
+    return byPeople || compare(a.bots?.[column] ?? missing, b.bots?.[column] ?? missing) || byName(a, b);
   });
 }
 

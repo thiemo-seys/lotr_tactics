@@ -133,7 +133,7 @@ packages/sim/
       damage.ts
       statuses.ts     stuns, slows, buffs, reductions and shields on one unit
       abilities.ts    ability selectors and the geometry behind them
-      cast.ts         a cast as it is set up at the cast tick: locks, landing ticks, aims and the hexes it claims (section 10.6)
+      cast.ts         a cast as set up at its tick: locks, landing ticks, aims and claimed hexes (section 10.6)
       traits.ts       trait hooks
       isengard.ts     the breeding pits' Health and damage amp (section 12.3)
       sage.ts         feeding the carry: the fed unit and its mana (section 12.3)
@@ -145,10 +145,11 @@ packages/sim/
       rohan.ts        the tide of battle (section 12.3)
       istari.ts       growing power (section 12.3)
       item-effects.ts what a unit's items do at each moment of a fight (sections 12.4 and 12.7)
-      gift-effects.ts what a team's Gifts do in a fight, with their `gift` events (section 12.5)
+      gift-effects.ts what Gifts do in a fight, with their events (section 12.5)
       happenings.ts   what those modules return for combat.ts to apply: buffs, shields, statuses, heals, damage, summons and `gift` events
       items.ts        item stats and the items a unit holds
       events.ts       event types
+      credit.ts       whose damage and healing it is
     index.ts
   test/
 ```

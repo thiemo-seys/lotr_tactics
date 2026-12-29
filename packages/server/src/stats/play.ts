@@ -1,5 +1,6 @@
 import { isRingOfPower, type GiftId, type ItemId, type TraitId, type UnitId } from '@lotr-tactics/sim';
 import type { ActiveTrait, BoardUnit, CouncilPick, SeatRound, SeatSummary } from '../chronicle.js';
+import { unitStageTotals, type UnitStageTotals } from '../fought.js';
 import { playedToTheEnd } from '../played-game.js';
 
 export interface StageNumbers {
@@ -17,6 +18,7 @@ export interface PlayedSeat {
   readonly gifts: readonly GiftId[];
   readonly picks: readonly CouncilPick[];
   readonly stages: readonly StageNumbers[];
+  readonly units: readonly UnitStageTotals[];
 }
 
 export interface Placing {
@@ -49,6 +51,12 @@ export interface StageRow {
   readonly rerolls: number;
 }
 
+export interface UnitFights {
+  readonly id: UnitId;
+  readonly seats: number;
+  readonly totals: readonly Omit<UnitStageTotals, 'unitId'>[];
+}
+
 export interface PlayStats {
   readonly seats: number;
   readonly units: readonly Ranked<UnitId>[];
@@ -60,6 +68,7 @@ export interface PlayStats {
   readonly councilItems: readonly Ranked<ItemId>[];
   readonly stages: readonly StageRow[];
   readonly boards: readonly BoardGroup[];
+  readonly fights: readonly UnitFights[];
 }
 
 const BOARD_TRAITS = 2;
@@ -121,7 +130,7 @@ export function stageNumbers(rounds: readonly SeatRound[]): StageNumbers[] {
 
 export function playedSeat(seat: SeatSummary): PlayedSeat | null {
   const { place, board, traits, gifts, picks, rounds } = seat;
-  return !playedToTheEnd(seat) || place === null ? null : { place, board, traits, gifts, picks, stages: stageNumbers(rounds) };
+  return !playedToTheEnd(seat) || place === null ? null : { place, board, traits, gifts, picks, stages: stageNumbers(rounds), units: unitStageTotals(rounds) };
 }
 
 export function playStats(seats: readonly PlayedSeat[]): PlayStats {
@@ -157,6 +166,7 @@ export function playStats(seats: readonly PlayedSeat[]): PlayStats {
     councilItems: councilItems.ranked(n),
     stages: stageRows(seats),
     boards: boardGroups(seats),
+    fights: unitFights(seats),
   };
 }
 
@@ -189,6 +199,33 @@ function boardGroups(seats: readonly PlayedSeat[]): BoardGroup[] {
       units: [...units].sort(([a, x], [b, y]) => y - x || (a < b ? -1 : 1)).slice(0, BOARD_UNITS).map(([id]) => id),
     }))
     .sort(mostPicked((group) => group.traits.map(({ trait, level }) => `${trait}/${level}`).join('+')));
+}
+
+function unitFights(seats: readonly PlayedSeat[]): UnitFights[] {
+  const units = new Map<UnitId, { seats: number; readonly totals: Map<string, UnitFights['totals'][number]> }>();
+  for (const seat of seats) {
+    for (const id of new Set(seat.units.map(({ unitId }) => unitId))) {
+      const unit = units.get(id) ?? { seats: 0, totals: new Map() };
+      unit.seats++;
+      units.set(id, unit);
+    }
+    for (const { unitId, star, stage, fights, dealt, taken, healing, teamDealt } of seat.units) {
+      const { totals } = units.get(unitId)!;
+      const before = totals.get(`${stage}/${star}`);
+      totals.set(`${stage}/${star}`, {
+        star,
+        stage,
+        fights: (before?.fights ?? 0) + fights,
+        dealt: (before?.dealt ?? 0) + dealt,
+        taken: (before?.taken ?? 0) + taken,
+        healing: (before?.healing ?? 0) + healing,
+        teamDealt: (before?.teamDealt ?? 0) + teamDealt,
+      });
+    }
+  }
+  return [...units]
+    .map(([id, { seats: played, totals }]) => ({ id, seats: played, totals: [...totals.values()].sort((a, b) => a.stage - b.stage || a.star - b.star) }))
+    .sort((a, b) => b.seats - a.seats || (a.id < b.id ? -1 : 1));
 }
 
 export interface BotNumbers {

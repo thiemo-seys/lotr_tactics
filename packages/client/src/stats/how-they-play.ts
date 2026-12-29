@@ -4,9 +4,10 @@ import { itemArtUrl } from '../item-art.js';
 import { TRAIT_ICONS } from '../icons.js';
 import { portraitUrl } from '../portraits.js';
 import { el, icon } from '../ui/dom.js';
+import { comparedDamage } from './damage.js';
 import { card, lines, nothing } from './parts.js';
 import { FEW_SEATS, boardKey, boardName, compared, giftName, itemName, stageSeries, traitKey, traitName, unitName } from './rows.js';
-import { placingTable } from './tables.js';
+import { damageTable, placingTable } from './tables.js';
 
 const picture = (src: string | null) => {
   if (src === null) return null;
@@ -28,6 +29,14 @@ type Draw = (people: PlayStats, bots: PlayStats) => HTMLElement[];
 
 const SECTIONS: readonly { readonly id: string; readonly name: string; readonly draw: Draw }[] = [
   { id: '', name: 'Units', draw: (p, b) => [placingTable({ what: 'Unit', rows: compared(p.units, b.units, idOf), nameOf: unitName, face: unitFace })] },
+  {
+    id: 'damage',
+    name: 'Damage',
+    draw: (p, b) => [
+      el('p', 'legend', '1× is what bots’ units of the same cost and ★ average in the same stage.'),
+      damageTable({ what: 'Unit', rows: comparedDamage(p, b), nameOf: unitName, face: unitFace }),
+    ],
+  },
   { id: 'traits', name: 'Traits', draw: (p, b) => [placingTable({ what: 'Trait', rows: compared(p.traits, b.traits, traitKey), nameOf: traitName, face: traitFace })] },
   { id: 'items', name: 'Items', draw: (p, b) => [placingTable({ what: 'Item', rows: compared(p.items, b.items, idOf), nameOf: itemName, face: itemFace })] },
   { id: 'rings', name: 'Rings of Power', draw: (p, b) => [placingTable({ what: 'Ring', rows: compared(p.rings, b.rings, idOf), nameOf: itemName, face: itemFace })] },
