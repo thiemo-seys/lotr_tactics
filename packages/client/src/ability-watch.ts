@@ -115,7 +115,8 @@ export class AbilityWatch {
     const delays = UNITS[id].ability.steps.flatMap((step) => ('delaySeconds' in step ? [Math.round(step.delaySeconds * TICKS_PER_SECOND)] : []));
     const enemy = event.aims.filter((a) => a.side === 'enemy');
     const aims = enemy.length > 0 ? enemy : delays.length > 0 ? [] : event.aims;
-    const hits = Math.max(1, ...aims.map((a) => (a.delivery === 'slide' ? a.units.length : a.hits)));
+    const hits = Math.max(1, ...aims.map((a) => a.hits));
+    const arrows = aims.find((a) => a.delivery === 'slide')?.units;
     const gap = Math.max(0, ...aims.map((a) => a.hitGap));
     const lands = aims.flatMap((a) => (a.units.length > 0 ? a.units : a.hexes).map((x) => x.landTick));
     const last = Math.max(event.releaseTick, ...lands);
@@ -139,9 +140,9 @@ export class AbilityWatch {
     }
     for (const delay of delays) add(event.releaseTick + delay, event.releaseTick + delay);
     const landings = [...impacts].map(([tick, needs]) => ({ tick, needs })).sort((a, b) => a.tick - b.tick);
-    const releases = Array.from({ length: hits }, (_, k) => {
+    const releases = Array.from({ length: arrows?.length ?? hits }, (_, k) => {
       const tick = event.releaseTick + k * gap;
-      const lands = hits === 1 ? (landings.at(-1)?.tick ?? last) : (landings[k]?.tick ?? tick);
+      const lands = arrows?.[k]?.landTick ?? (hits === 1 ? (landings.at(-1)?.tick ?? last) : (landings[k]?.tick ?? tick));
       return { tick, k, travel: Math.max(0, lands - tick) };
     });
     const cast: Pending = {

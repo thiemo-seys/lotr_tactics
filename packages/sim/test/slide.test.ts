@@ -40,6 +40,27 @@ describe('Shield-surf (sim-spec 10.3 and 10.4, Slide)', () => {
     expect(distance(dash!.to, gimli.hex)).toBe(legolas.stats.range);
   });
 
+  it('goes by his nearest enemy he can target, not by his target, and no arrow seeks one he cannot', () => {
+    const aimed = (fight: Fight, legolas: UnitState) => Object.assign(legolas, { target: fight.state.units.find((u) => u.unitId === 'gimli')!.id });
+    const enemies = [enemy('gimli', 3, 6), enemy('sam', 0, 4)];
+    const seen = surf(enemies, { prepare: aimed });
+    const unseen = surf(enemies, {
+      prepare: (fight, legolas) => {
+        aimed(fight, legolas);
+        const sam = fight.state.units.find((u) => u.unitId === 'sam')!;
+        fight.applyStatus(sam.id, sam.id, { kind: 'untargetable', seconds: 3 });
+      },
+    });
+    const [gimli, sam] = [seen.unit('gimli').hex, seen.unit('sam').hex];
+    const spots = BOARD_HEXES.filter((hex) => distance(at(3, 3), hex) <= 3 && distance(hex, gimli) <= seen.legolas.stats.range && !hexEquals(hex, gimli) && !hexEquals(hex, sam));
+    const nearest = (hex: typeof gimli) => Math.min(distance(hex, gimli), distance(hex, sam));
+    expect(nearest(seen.dash!.to)).toBe(Math.max(...spots.map(nearest)));
+    expect(distance(unseen.dash!.to, gimli)).toBe(Math.max(...spots.map((hex) => distance(hex, gimli))));
+    expect(nearest(unseen.dash!.to)).toBeLessThan(nearest(seen.dash!.to));
+    expect(new Set(seen.cast.aims[0]!.units.map((u) => u.unit))).toEqual(new Set([seen.unit('gimli').id, seen.unit('sam').id]));
+    expect(new Set(unseen.cast.aims[0]!.units.map((u) => u.unit))).toEqual(new Set([unseen.unit('gimli').id]));
+  });
+
   it('takes the longer slide among spots as far from the enemies, then the tie-break of section 5 in his team’s perspective', () => {
     const range = { range: 4 };
     const free = () => true;
@@ -93,7 +114,7 @@ describe('Shield-surf (sim-spec 10.3 and 10.4, Slide)', () => {
     expect(crits).toBeGreaterThan(0);
   });
 
-  it('deals the arrows round the enemies near his path, his target first, then the nearest to it', () => {
+  it('deals the arrows round the enemies near his path, his target first, then those nearest the path', () => {
     const { cast, unit, dash } = surf([enemy('gimli', 3, 4), enemy('haldir', 3, 6), enemy('sam', 3, 5)]);
     const path = slidePath('A', at(3, 3), dash!.to);
     const gap = (id: string) => Math.min(...path.map((hex) => distance(hex, unit(id).hex)));
@@ -129,6 +150,16 @@ describe('Shield-surf (sim-spec 10.3 and 10.4, Slide)', () => {
     const events = stepTo(fight, 50);
     expect(hexEquals(legolas.hex, at(3, 3))).toBe(true);
     expect(ofType(events, 'damage')).toEqual([]);
+  });
+
+  it('stunned after the release, slides on to the end and looses every arrow', () => {
+    const { fight, legolas, dash } = surf([enemy('gimli', 3, 4)]);
+    stepTo(fight, RELEASE + 1);
+    fight.applyStatus(legolas.id, legolas.id, { kind: 'stun', seconds: 2 });
+    const events = stepTo(fight, 50);
+    expect(ofType(events, 'interrupt')).toEqual([]);
+    expect(legolas.hex).toEqual(dash!.to);
+    expect(ofType(events, 'damage').filter((e) => e.source === legolas.id).map((e) => e.tick)).toEqual([0, 1, 2, 3, 4].map((k) => RELEASE + k * GAP + flight(4)));
   });
 
   it('dead on the way, lands the arrows he has loosed and no more', () => {

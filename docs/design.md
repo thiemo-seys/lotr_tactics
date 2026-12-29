@@ -267,7 +267,7 @@ A unit tag for Treebeard, Sauron, the Olog-hai, Shelob and the big PvE enemies (
 - **Captain of the Tower:** each cast adds +20 Armor and +20 Magic Resist that last the rest of the fight, on top of the casts before it.
 - **Shield-surf:** the shield down the stairs of Helm's Deep, a carry's way out from under a Burglar or a Rider.
   - **Where to:** the free hex within 3 hexes that is farthest from the nearest enemy while his target stays in his Range. Among equals he takes the longer slide, so he surfs even when nobody presses him; he stays put only if his own hex is the best there is.
-  - **The arrows** go round the enemies near his path, his target first, then the nearest to it, until all 5 are loosed. A lone enemy takes all five, a crowd shares them.
+  - **The arrows** go round the enemies near his path, his target first, then those nearest the path, until all 5 are loosed. A lone enemy takes all five, a crowd shares them.
   - The slide isn't a control effect or a displacement. A stun in the wind-up stops it; one after that doesn't.
 - **Bred for war:** the Isengard allies within 2 hexes as it goes off, Uglúk among them. A stun that lands on one of them while it can't be stunned interrupts nothing.
 - **Troll's grip:** the Olog-hai picks the enemy at the cast and the hex next to him it will be dragged to, the one nearest it; at the release the enemy is dragged there at 6 hexes a second, and the smash lands as it arrives, wherever it is by then. An enemy already next to him, a Large one, or a Hobbit whose stout heart shrugs the pull off isn't moved, and the smash still lands. With no enemy within 3 hexes, the cast does nothing.
